@@ -2,7 +2,7 @@
 
 > Gerado por `npm run docs:gerar` a partir do código (rotas do Expo Router e componentes Janela*, Pagina*, Form*, Escolher*, Montar*). Cada linha diz a funcionalidade do catálogo que a cita; "—" é lacuna de catalogação. O inventário com a árvore de navegação e as condições de exibição, feito à mão na auditoria, está em [docs/audit/INVENTORY.md](../audit/INVENTORY.md).
 
-## Rotas (87)
+## Rotas (84)
 
 | Rota | Arquivo | Módulo | Funcionalidades |
 |---|---|---|---|
@@ -10,7 +10,6 @@
 | `/analises` | `src/app/(abas)/analises.tsx` | dinheiro | `dinheiro.analises` |
 | `/carro` | `src/app/(abas)/carro.tsx` | carro | `carro` |
 | `/casa` | `src/app/(abas)/casa.tsx` | casa | `casa`, `casa.seda` |
-| `/casa/atividade` | `src/app/(abas)/casa/atividade.tsx` | casa | `casa.nacasa` |
 | `/casa/filme/[id]` | `src/app/(abas)/casa/filme/[id].tsx` | filmes | `filmes` |
 | `/casa/filmes` | `src/app/(abas)/casa/filmes.tsx` | filmes | `filmes` |
 | `/casa/liga` | `src/app/(abas)/casa/liga.tsx` | gamificacao | `gamificacao.liga` |
@@ -18,7 +17,6 @@
 | `/casa/moradores` | `src/app/(abas)/casa/moradores.tsx` | casa | `casa.moradores` |
 | `/casa/mural` | `src/app/(abas)/casa/mural.tsx` | casa | `casa.mural` |
 | `/casa/nota/[id]` | `src/app/(abas)/casa/nota/[id].tsx` | notas | `notas` |
-| `/casa/notas` | `src/app/(abas)/casa/notas.tsx` | notas | `notas` |
 | `/casa/pets` | `src/app/(abas)/casa/pets.tsx` | casa | `casa.pets` |
 | `/casa/pontos` | `src/app/(abas)/casa/pontos.tsx` | gamificacao | `gamificacao` |
 | `/casa/quem-fez` | `src/app/(abas)/casa/quem-fez.tsx` | casa | `casa.quemfez` |
@@ -56,7 +54,6 @@
 | `/eu/personalizar` | `src/app/(abas)/eu/personalizar/index.tsx` | personalizacao | `personalizacao` |
 | `/eu/personalizar/[secao]` | `src/app/(abas)/eu/personalizar/[secao].tsx` | personalizacao | `personalizacao` |
 | `/eu/plus` | `src/app/(abas)/eu/plus.tsx` | plus | `plus` |
-| `/eu/rotina` | `src/app/(abas)/eu/rotina/index.tsx` | rotina | `rotina` |
 | `/eu/semana` | `src/app/(abas)/eu/semana.tsx` | habitos | `habitos.semana` |
 | `/financas` | `src/app/(abas)/financas.tsx` | dinheiro | `dinheiro`, `dinheiro.seda` |
 | `/financas/bolsos` | `src/app/(abas)/financas/bolsos.tsx` | dinheiro | `dinheiro.bolsos` |
@@ -82,13 +79,13 @@
 | `/habito/[id]/materia/[sid]` | `src/app/(abas)/habito/[id]/materia/[sid].tsx` | habitos.estudo | `habitos.estudo` |
 | `/historico` | `src/app/(abas)/historico.tsx` | compras | `compras.historico` |
 | `/mercado` | `src/app/(abas)/mercado.tsx` | compras | `compras.finalizar`, `compras.mercado`, `design-system.computador` |
-| `/metas` | `src/app/(abas)/metas.tsx` | habitos | `rotina` |
 | `/nota/[id]` | `src/app/(abas)/nota/[id].tsx` | notas | `notas` |
 | `/notas` | `src/app/(abas)/notas.tsx` | notas | `notas` |
 | `/oauth/consent` | `src/app/oauth/consent.tsx` | assistente | `assistente.area-h2` |
 | `/pedir` | `src/app/(abas)/pedir.tsx` | assistente | `assistente.chat-h2`, `design-system.computador` |
 | `/plano` | `src/app/(abas)/plano.tsx` | dinheiro | `dinheiro.plano` |
 | `/projeto/[id]` | `src/app/(abas)/projeto/[id].tsx` | projetos | `projetos` |
+| `/resumo` | `src/app/(abas)/resumo.tsx` | hoje | `hoje.resumodasemana` |
 | `/rotina` | `src/app/(abas)/rotina.tsx` | rotina | `rotina` |
 | `/rotina/[tipo]` | `src/app/(abas)/rotina/[tipo].tsx` | rotina | `rotina` |
 | `/tarefas` | `src/app/(abas)/tarefas.tsx` | tarefas | `tarefas` |
@@ -99,7 +96,7 @@
 | Componente | Onde | Funcionalidades |
 |---|---|---|
 | `EscolherAtalhosDaSecao` | `src/components/comum/AtalhosEditaveis.tsx:39` | `P-ATALHOS-PESSOAL`, `personalizacao.atalhos` |
-| `EscolherCasa` | `src/components/casa/Mais.tsx:109` | `P-ATALHOS-CASA` |
+| `EscolherCasa` | `src/components/casa/Mais.tsx:110` | `P-ATALHOS-CASA` |
 | `EscolherCompras` | `src/components/comum/Personalizar.tsx:24` | `P-COMPRAS-BLOCOS`, `personalizacao.blocos` |
 | `EscolherFundo` | `src/components/eu/EscolherFundo.tsx:13` | `P-APARENCIA-FUNDO`, `design-system.seda` |
 | `EscolherRotina` | `src/components/rotina/PersonalizarRotina.tsx:28` | `P-ROTINA`, `rotina.personalizar` |
@@ -118,7 +115,7 @@
 | `JanelaCarroFeito` | `src/components/dinheiro/Janelas.tsx:1736` | `carro.gastos` |
 | `JanelaCodigo` | `src/components/compras/CodigoDeBarras.tsx:16` | `compras.codigodebarras` |
 | `JanelaColarExtrato` | `src/components/dinheiro/Planilha.tsx:49` | `dinheiro.planilha` |
-| `JanelaComida` | `src/components/eu/EspacoSeda.tsx:170` | `habitos.seda` |
+| `JanelaComida` | `src/components/eu/EspacoSeda.tsx:169` | `habitos.seda` |
 | `JanelaComodo` | `src/components/casa/Janelas.tsx:214` | `casa.comodos` |
 | `JanelaCompromisso` | `src/components/tarefas/JanelaCompromisso.tsx:19` | `agenda` |
 | `JanelaConta` | `src/components/dinheiro/Janelas.tsx:103` | `dinheiro.contas` |
@@ -137,13 +134,13 @@
 | `JanelaGasto` | `src/components/dinheiro/Janelas.tsx:1072` | `dinheiro.gastos` |
 | `JanelaGastos` | `src/components/dinheiro/Janelas.tsx:859` | `dinheiro.gastos` |
 | `JanelaHabito` | `src/components/eu/JanelaHabito.tsx:38` | `habitos.criar` |
-| `JanelaHumor` | `src/components/eu/EspacoSeda.tsx:253` | `habitos.seda` |
+| `JanelaHumor` | `src/components/eu/EspacoSeda.tsx:252` | `habitos.seda` |
 | `JanelaInstalar` | `src/components/hoje/Instalar.tsx:69` | `hoje.instalar` |
 | `JanelaItem` | `src/components/compras/Item.tsx:19` | `compras.lista.item` |
 | `JanelaItem` | `src/components/dinheiro/Carro.tsx:500` | `carro.gastos` |
 | `JanelaKm` | `src/components/dinheiro/Carro.tsx:451` | `carro.km` |
 | `JanelaLancar` | `src/components/dinheiro/Guardar.tsx:242` | `dinheiro.guardar` |
-| `JanelaLeitura` | `src/components/eu/EspacoSeda.tsx:202` | `habitos.seda` |
+| `JanelaLeitura` | `src/components/eu/EspacoSeda.tsx:201` | `habitos.seda` |
 | `JanelaLimite` | `src/components/dinheiro/Plano.tsx:196` | `dinheiro.plano` |
 | `JanelaMercado` | `src/components/compras/Mercado.tsx:23` | `compras.mercado.escolher` |
 | `JanelaMeta` | `src/components/casa/Janelas.tsx:50` | `P-CASA-META`, `gamificacao` |
@@ -213,7 +210,6 @@
 | `PaginaMorador` | `src/components/casa/Morador.tsx:27` | `casa.moradores` |
 | `PaginaMoradores` | `src/components/casa/Moradores.tsx:15` | `casa.moradores` |
 | `PaginaMural` | `src/components/casa/Mural.tsx:54` | `casa.mural` |
-| `PaginaNaCasa` | `src/components/casa/NaCasa.tsx:25` | `casa.nacasa` |
 | `PaginaNegociar` | `src/app/(abas)/financas/negociar.tsx:35` | `dinheiro.coach-negociar` |
 | `PaginaNotas` | `src/components/casa/Notas.tsx:90` | `notas` |
 | `PaginaObjetivos` | `src/app/(abas)/financas/objetivos.tsx:20` | `dinheiro.caminho` |
@@ -223,13 +219,14 @@
 | `PaginaPets` | `src/components/casa/Pets.tsx:236` | `casa.pets` |
 | `PaginaPontos` | `src/components/casa/Pontos.tsx:54` | `gamificacao` |
 | `PaginaProduto` | `src/components/compras/Produto.tsx:13` | `compras.precos` |
-| `PaginaQuemFez` | `src/components/casa/QuemFez.tsx:35` | `casa.quemfez` |
+| `PaginaQuemFez` | `src/components/casa/QuemFez.tsx:38` | `casa.quemfez` |
 | `PaginaQuitei` | `src/app/(abas)/financas/quitei.tsx:22` | `dinheiro.checkup` |
 | `PaginaReceita` | `src/components/compras/Cardapio.tsx:481` | `compras.cardapio.receita` |
 | `PaginaRenda` | `src/app/(abas)/financas/renda.tsx:34` | `dinheiro.renda-fontes` |
+| `PaginaResumo` | `src/app/(abas)/resumo.tsx:42` | `hoje.resumodasemana` |
 | `PaginaRitmo` | `src/components/compras/Ritmo.tsx:133` | `compras.ritmo` |
 | `PaginaRitmoItem` | `src/components/compras/Ritmo.tsx:244` | `compras.ritmo` |
 | `PaginaRotina` | `src/app/(abas)/rotina.tsx:40` | `rotina` |
-| `PaginaSemana` | `src/app/(abas)/eu/semana.tsx:15` | `habitos.semana` |
+| `PaginaSemana` | `src/app/(abas)/eu/semana.tsx:5` | `habitos.semana` |
 | `PaginaTitulo` | `src/components/eu/Perfil.tsx:263` | `gamificacao.bordas` |
 | `PaginaVirada` | `src/app/(abas)/financas/virada.tsx:28` | `dinheiro.mes-flexivel` |

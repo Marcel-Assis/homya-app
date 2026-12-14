@@ -4,6 +4,7 @@
    análises (gráfico, média, recorde, o mês e o ano) aparecem borradas com o convite do Plus por cima (PreviaPlus), e os meses anteriores numa linha do Plus (useTravas, Gus 25/10). Treino (Hevy, Strong): Treino · Histórico · Evolução, com a página do
    exercício. Dieta (MyFitnessPal, Yazio): Hoje · Plano · Evolução. Os outros: Hoje · Histórico · Evolução. O peso e o jejum têm a
    Evolução do assunto (PaginaNumero); o de marcar, o contar, respirar e luta ficam com os dias, a sequência e o Desempenho. */
+import { exemplosDoHabito } from '@/dados/regras/myaDasPaginas';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -60,7 +61,7 @@ function PaginaHabito() {
   const [luta, setLuta] = useState<Habito | null>(null);
   const g = ctx?.habitos.find(x => x.id === id);
   const deHoje = de === 'hoje';
-  const voltar: [string, '/' | '/eu' | '/eu/semana'] = deHoje ? ['Hoje', '/'] : de === 'semana' ? ['Sua semana', '/eu/semana'] : ['Pessoal', '/eu'];
+  const voltar: [string, '/' | '/eu' | '/resumo'] = deHoje ? ['Hoje', '/'] : de === 'semana' || de === 'resumo' ? ['Resumo', '/resumo'] : ['Pessoal', '/eu'];
   if (!ctx) return null;
   if (!g)
     return (
@@ -121,7 +122,7 @@ function PaginaHabito() {
     .filter(Boolean)
     .join(' · ');
   return (
-    <Tela titulo={g.title} voltar={voltar} aba={deHoje ? 'index' : 'eu'} direita={editarBtn}>
+    <Tela titulo={g.title} voltar={voltar} aba={deHoje ? 'index' : 'eu'} direita={editarBtn} mya={exemplosDoHabito(g.kind)}>
       {/* as abas sublinhadas logo abaixo do título (Homya Seda, DEC-M-022) */}
       <View className="mb-5">
         <AbasSeda

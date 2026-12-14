@@ -24,7 +24,7 @@ Catálogo: [compras.yaml](../catalogos/funcionalidades/compras.yaml). Estado = o
 | · `compras.finalizar` | Finalizar compra | /mercado › Finalizar | implementada | todos |
 | · `compras.historico` | Histórico de compras | Compras › Histórico (/historico) › /compras/compra/[id] | implementada | Grátis: mês atual; Plus: meses anteriores (histDesde) |
 | · `compras.lista` | Lista do mercado | Compras | implementada | todos |
-| · · `compras.lista.anotar` | Anotar item | Compras › campo "Anotar item" | implementada | todos |
+| · · `compras.lista.anotar` | Anotar item | Compras › campo "Anotar item"; Compras › campo do alto | implementada | todos |
 | · · `compras.lista.emcasa` | Em casa (estoque) | Compras › Em casa | implementada | todos |
 | · · `compras.lista.frequentes` | Costuma acabar | — | implementada | todos |
 | · · `compras.lista.item` | Janela do item | Compras › tocar no nome do item | implementada (F-001/IA-001 corrigido (24/11): a janela abre com e sem preço e com e sem histórico; regr…) | todos |
@@ -53,7 +53,7 @@ Catálogo: [compras.yaml](../catalogos/funcionalidades/compras.yaml). Estado = o
 - **Finalizar compra** (`compras.finalizar`): Grava a ida (purchases e purchase_items), tira os itens do carrinho, mostra o resumo (o que subiu, a economia e os pontos) e permite ler a nota fiscal. _Também: fechar compra, terminar compra, erro ao finalizar compra._
 - **Histórico de compras** (`compras.historico`): As idas ao mercado, com total, itens e quem foi; abre a compra para corrigir.
 - **Lista do mercado** (`compras.lista`): A lista da casa por seção do mercado, com o que costuma acabar, a previsão do gasto e a verba.
-- **Anotar item** (`compras.lista.anotar`): Campo no alto da lista; separa vários itens por vírgula ou linha, lê quantidade e medida e não repete o que já está na lista. _Também: adicionar item, colar lista._
+- **Anotar item** (`compras.lista.anotar`): Campo no alto da lista; separa vários itens por vírgula ou linha, lê quantidade e medida e não repete o que já está na lista. Fino como o campo do alto (DEC-M-189): a pílula de 48 px, o + à esquerda, o botão de pôr só com texto e, dentro, o botão de ler a nota fiscal (a leitura por código de barras saiu). O campo do alto de Compras também põe itens na lista, pela mesma gravação. _Também: adicionar item, colar lista._
 - **Em casa (estoque)** (`compras.lista.emcasa`): Marca o que ainda tem em casa e tira do estoque ao acabar.
 - **Costuma acabar** (`compras.lista.frequentes`): Sugere o que a casa compra com frequência e ainda não está na lista; dá para não sugerir mais.
 - **Janela do item** (`compras.lista.item`): Nome, quantidade, medida, seção, quem vê e os preços por mercado do produto.
@@ -179,7 +179,7 @@ Estado das regras das 26 funcionalidades: 1 nos-filhos, 21 lido-no-codigo, 2 nao
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I41` | compras → operacao | existente | No celular, a página da nota é lida direto (notaPeloCelular); a função nfce do banco é o apoio. Na web, só o total. |
 
-## Código (43 arquivos, 8511 linhas)
+## Código (43 arquivos, 8522 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -187,7 +187,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 |---|---|---|---|
 | `src/dados/regras/compras.ts` | 1261 | Compras, sem tela e sem rede (testado em __tests__/compras.test.ts). | SECOES, secaoDe, emojiDe, porSecao, posicaoDaSecao, ultimosPrecos, precoNaQtd, previsao, totalCarrinho, periodo, sobraDaVerba, fraseVerba, jaNaLista, nomeDoFre… |
 | `src/components/compras/Cardapio.tsx` | 883 | Compras › Cardápio da semana (Gus 13/12/2026, prints aprovados em project-files/cardapio-semana, DEC-M-130 a … | PaginaCardapio, JanelaReceita, PaginaReceita, PaginaPassos, useResumoDoCardapio, useCardapioDeHoje |
-| `src/app/(abas)/compras.tsx` | 526 | Compras na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022). | Compras |
+| `src/app/(abas)/compras.tsx` | 525 | Compras na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022). | Compras |
 | `src/dados/compras.ts` | 513 | As gravações de Compras, como no PWA (addShop, toggleShop, savePrice, deleteShop e finalizePurchase em js/sho… | useCompras |
 | `src/app/(abas)/mercado.tsx` | 417 | Modo mercado: | Mercado |
 | `src/components/compras/Ritmo.tsx` | 361 | Compras › De quanto em quanto tempo (Gus 11/12/2026, prints aprovados em project-files/ritmo-de-compra): | useRitmos, LinhaRitmo, PaginaRitmo, PaginaRitmoItem |
@@ -200,7 +200,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/compras/Item.tsx` | 232 | O item da lista (SHEETS.shopedit do PWA): | JanelaItem |
 | `src/components/compras/UmaCompra.tsx` | 229 | Uma compra do Histórico (SHEETS.purchase do PWA): | PaginaCompra |
 | `src/components/compras/Preco.tsx` | 216 | O preço no mercado (SHEETS.price do PWA): | JanelaPreco |
-| `src/components/compras/CampoAnotar.tsx` | 186 | O campo "Anotar item" de Compras: | CampoAnotar |
+| `src/components/compras/CampoAnotar.tsx` | 191 | O campo "Anotar item" de Compras: | CampoAnotar |
 | `src/dados/cardapio.ts` | 174 | As gravações do cardápio da semana (v228): | useSabeDaCasa, useCardapio |
 | `src/dados/idas.ts` | 169 | Corrigir uma compra do Histórico e registrar pela nota fiscal, como no PWA (js/shop-history.js e js/shop-comp… | useIdas |
 | `src/components/compras/EmCasa.tsx` | 155 | Em casa (o estoque, viewShopBank do PWA): | JanelaEmCasa |
@@ -212,7 +212,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/compras/Produto.tsx` | 109 | A página de um produto (priceDetail do PWA; Gus, 25/10: | PaginaProduto |
 | `src/dados/mercado.ts` | 107 | As gravações do mercado da casa, como no PWA (saveBudget, saveMarketDay, saveMarketRepeat e aisleOrdSave em j… | useMercado, mudarLimiteIda, useLimiteIda, escolherLojaDaCapa, lojaEscolhidaNaCapa |
 | `src/components/IconeProduto.tsx` | 104 | O ícone de um item de compra (no lugar do emoji, Gus 21/10): | iconeDoProduto, iconeDaSecao, IconeProduto |
-| `src/dados/regras/comprasSeda.ts` | 69 | Compras na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022): | cartaoDoMercado, numerosDoMercado, sugestoesDasCompras |
+| `src/dados/regras/comprasSeda.ts` | 76 | Compras na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022): | cartaoDoMercado, fraseDoLimite, numerosDoMercado, sugestoesDasCompras |
 | `src/components/compras/NotaNaPagina.tsx` | 65 | A página da nota aberta no app, escondida, como no Safari (Gus 12/11: | NotaNaPagina |
 | `src/components/compras/MercadoDaCasa.tsx` | 57 | Compras › Mercado da casa (curadoria de espaço, Gus 01/11: | PaginaMercadoDaCasa |
 | `src/app/(abas)/compras/lista/[k].tsx` | 38 | A página de uma outra lista (Farmácia, Pet, Decoração…), pelo nome dela: |  |
@@ -276,7 +276,7 @@ Estados: em análise 44, em implementação 2, planejada 3. Nada aqui está apro
 - `EVO-01COMPRASD-014` [em análise] - Ativação: oferecer importar planilha/lista, primeira compra conciliada, primeiro plano→lista, primeiro…
 - … +37 (veja o arquivo)
 
-## Decisões do proprietário (12)
+## Decisões do proprietário (13)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -292,3 +292,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-130` Gus, 13/12/2026: O Homya ganha o Cardápio da semana, pequeno e ligado ao que já existe: mora em Compras (a primeira linha de Mais do mercado), cada casa salva as próprias receitas (da casa ou só suas) e escolhe o prato de cada dia e refeição; com um toque,… (thread "Criar o cardápio da semana com receitas" (projeto Homya): pergunta do Gus às 08:33Z ("acha uma boa ideia ter um modulo de receitas no homya linkado com a lista de compras e dieta?"), prints em project-files/cardapio-semana aprovados às 08:38Z ("perfeito"))
 - `DEC-M-132` Gus, 13/12/2026: A receita se edita (o mesmo formulário da nova, com o que vai escrito) e mostra quanto custa pelo último preço de cada item nas compras registradas, só quando todo o que vai tem preço (o básico, como sal e óleo, e o que vai às colheres não… (thread "Criar o cardápio da semana com receitas" (projeto Homya): mensagens do Gus às 08:45Z ("a receita deve ter a possibilidade de alterar os ingredientes caso seja necessario") e 08:46Z ("e mostre quanto aquela receita irá custar (se houver registros de compra com preço de todos os ingredientes)"))
 - `DEC-M-133` Gus, 13/12/2026: A receita com como fazer abre o Cozinhar passo a passo: um passo por tela em letra grande, Voltar e Próximo, e o tempo do passo vira um botão que marca e avisa quando acaba. (thread "Criar o cardápio da semana com receitas" (projeto Homya): mensagem do Gus às 08:44Z ("que tenha um passo a passo pra eu seguir tambem"))
+- `DEC-M-180` Gus, 14/12/2026: Número e palavra batem em todo lugar. Compras: com limite e previsão, a linha do cartão diz o que já foi no período e o total com a lista ("Já foi R$ 700 · com a lista, R$ 845 de R$ 800"), e a sugestão da Mya usa a mesma palavra do cartão … (thread "Melhorar a coerência do app inteiro" (projeto Homya), pedido do Gus às 10:03Z ("pense fora da caixinha pra tudo no app e me traga sugestoes de melhoria e coerencia") e ok às 10:18Z ("começe pelo A"), sobre o print 1-numeros da avaliação (project-files/coerencia-app))

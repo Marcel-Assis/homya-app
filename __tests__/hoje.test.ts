@@ -23,7 +23,7 @@ test('ordem: o que venceu, o que tem hora (em ordem), o resto', () => {
   );
   expect(h.itens.map(i => i.titulo)).toEqual(['Ontem', 'Às 8h', 'Dentista', 'Às 18h', 'Sem hora']);
   expect(h.agora?.titulo).toBe('Ontem');
-  expect(h.itens[0]).toMatchObject({ estado: 'atrasado', detalhe: ['venceu ontem'] });
+  expect(h.itens[0]).toMatchObject({ estado: 'atrasado', detalhe: ['atrasada desde ontem'] });
 });
 
 test('Agora: sem nada vencido, o próximo com hora (o que começou há pouco ainda conta)', () => {
@@ -39,14 +39,14 @@ test('contas: a vencida e a de hoje entram; a paga e a que outra pessoa paga, n�
     }),
     EU, H, 540,
   );
-  expect(h.itens.map(i => [i.titulo, i.detalhe[0]])).toEqual([['Luz', 'venceu 10/10'], ['Água', 'vence hoje']]);
+  expect(h.itens.map(i => [i.titulo, i.detalhe[0]])).toEqual([['Luz', 'atrasada desde 10/10'], ['Água', 'vence hoje']]);
 });
 
 test('limpeza por frequência não "atrasa"; a que só se repete atrasa, como em Tarefas e no PWA (isLate)', () => {
   const h = montarHoje(base({ tarefas: [t({ title: 'Varrer', due_date: '2026-10-19', recurrence_days: 15, opts: { f: true } })] }), EU, H, 540);
   expect(h.itens[0]).toMatchObject({ estado: 'normal' });
   const r = montarHoje(base({ tarefas: [t({ title: 'Varanda', due_date: '2026-10-19', recurrence_days: 2 })] }), EU, H, 540);
-  expect(r.itens[0]).toMatchObject({ estado: 'atrasado', detalhe: ['venceu 19/10'] });
+  expect(r.itens[0]).toMatchObject({ estado: 'atrasado', detalhe: ['atrasada desde 19/10'] });
 });
 
 test('teto de 8: o que venceu e o que tem hora ficam à vista; uma a mais não vale "Ver mais"', () => {
@@ -82,7 +82,7 @@ test('a conta que varia mostra o valor do mês anterior como estimativa', () => 
 test('a conta dividida mostra a sua parte e sai do Hoje quando a sua parte foi paga', () => {
   const cond = c({ title: 'Condomínio', amount: 640, due_day: 10, split: { mode: 'eq', parts: [{ u: EU }, { u: 'ma' }] } });
   const h = montarHoje(base({ contas: [cond] }), EU, H, 540);
-  expect(h.itens.map(i => [i.titulo, i.detalhe, i.tipo === 'conta' ? i.valor : null])).toEqual([['Condomínio', ['venceu 10/10', 'sua parte'], 320]]);
+  expect(h.itens.map(i => [i.titulo, i.detalhe, i.tipo === 'conta' ? i.valor : null])).toEqual([['Condomínio', ['atrasada desde 10/10', 'sua parte'], 320]]);
   const paga = montarHoje(base({ contas: [cond], partes: [{ id: 'x', bill_id: 'Condomínio', month: '2026-10-01', user_id: EU, amount: 320, paid_on: H }] }), EU, H, 540);
   expect(paga.itens).toHaveLength(0);
 });
@@ -213,7 +213,7 @@ test('a etapa de projeto que vence hoje ou venceu entra em Para hoje, com o nome
   const p = { id: 'p', kind: 'steps', title: 'Reforma', created_by: 'eu', status: 'active', created_at: '2026-10-01', steps: [{ id: 'a', t: 'Piso', d: H }, { id: 'b', t: 'Pintar', d: '2026-10-20' }, { id: 'c', t: 'Box', d: '2026-10-28' }] } as unknown as Habito;
   const it = etapasNoHoje([p], 'eu', H, [], []);
   expect(it.map(i => [i.titulo, i.detalhe, i.estado])).toEqual([
-    ['Pintar', ['venceu 20/10', 'Reforma'], 'atrasado'],
+    ['Pintar', ['atrasada desde 20/10', 'Reforma'], 'atrasado'],
     ['Piso', ['Reforma'], 'normal'],
   ]);
   const h = montarHoje(base({}), EU, H, 600, { etapas: it });

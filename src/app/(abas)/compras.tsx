@@ -12,11 +12,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useResumoDoCardapio } from '@/components/compras/Cardapio';
-import { ChartLine, Check, ChefHat, ClipboardCheck, Lightbulb, Plus, ScanBarcode, Settings2, Share2, Store } from 'lucide-react-native';
+import { ChartLine, Check, ChefHat, ClipboardCheck, Lightbulb, Plus, Receipt, Settings2, Share2, Store } from 'lucide-react-native';
 
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
-import { JanelaCodigo } from '@/components/compras/CodigoDeBarras';
 import { JanelaEmCasa } from '@/components/compras/EmCasa';
 import { JanelaItem } from '@/components/compras/Item';
 import { JanelaMercado, type PagMercado } from '@/components/compras/Mercado';
@@ -29,7 +28,7 @@ import { CartaoDoResultado, PreviaBarras, PreviaNumero, PreviaVariacoes } from '
 import { pedirFalaNoChat, pedirFocoNoChat } from '@/dados/focoDoChat';
 import { mercadoDoMes, precoPorMercado } from '@/dados/regras/resultadoPlus';
 import { usePerfil } from '@/dados/perfil';
-import { AbasSeda, AlvoPasseio, BarraSeda, BotaoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaSeda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
+import { AbasSeda, AlvoPasseio, BarraSeda, BotaoPilula, BotaoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaSeda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
 import { JanelaSeda } from '@/components/ui/JanelaSeda';
 import { TelaSeda } from '@/components/ui/TelaSeda';
@@ -42,13 +41,13 @@ import {
   candidatoRepetir, chaveDoMercado, chaveLoja, lojasParaComparar, precoDoItemNaLoja, precosPorLoja, previsaoNaLoja, costumaAcabar, podeAcabar, porSecao, somarQuantidade, sugestoesAoDigitar, emCasa, fraseVerba, listasOutras, posicaoDaSecao, previsao, proximaIda, quandoMercado, secaoDe,
   sequenciaDasSecoes, sobraDaIda, sobraDaVerba, textoDaLista, totalCarrinho, ultimosPrecos, produtos, variacoesDePreco, type ItemLista,
 } from '@/dados/regras/compras';
-import { cartaoDoMercado, sugestoesDasCompras } from '@/dados/regras/comprasSeda';
+import { cartaoDoMercado, fraseDoLimite, sugestoesDasCompras } from '@/dados/regras/comprasSeda';
 import { secaoDaAba } from '@/dados/regras/busca';
 import { brl, hojeStr, mesChave, nomeMes } from '@/lib/datas';
 import { chaveProduto, lerQtd } from '@/dados/regras/anotar';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
-import { FONTE, ROTULO_DO_CARTAO } from '@/tema/tokens';
+import { FONTE, NUMERO_DO_CARTAO, ROTULO_DO_CARTAO } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 
 /* a lista vazia mostra itens comuns para pôr num toque (varredura de UX, Gus 11/12/2026) */
@@ -77,7 +76,7 @@ export default function Compras() {
       /* o título é a aba (Gus 06/12/2026: "Mercado" repetia a aba de baixo); o nome da casa fica em cima, sem repetir "Compras" */
       contexto={dados.casa.nome ?? ''}
       titulo="Compras"
-      ia={{ sugestoes, dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push('/pedir')) : abrirCriar(secaoDaAba('compras'))), aoFalar: comIA ? () => (pedirFalaNoChat(), router.push('/pedir')) : undefined }}
+      ia={{ sugestoes, anota: { aba: 'compras' }, dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push('/pedir')) : abrirCriar(secaoDaAba('compras'))), aoFalar: comIA ? () => (pedirFalaNoChat(), router.push('/pedir')) : undefined }}
       /* as listas em abas sublinhadas (o filtro da Seda, DEC-M-022): o Mercado aqui, cada outra lista na página dela, + para uma nova */
       abas={
         <AlvoPasseio nome="compras.abas">
@@ -125,7 +124,6 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
   const [aberto, setAberto] = useState<ItemLista | null>(null);
   /* o check do item já pergunta o preço, a quantidade e a marca, para ele ir ao carrinho preenchido; "Pular" põe como está */
   const [pondo, setPondo] = useState<ItemLista | null>(null);
-  const [codigo, setCodigo] = useState(false);
   const [mercado, setMercado] = useState<PagMercado | null>(null);
   const [estoque, setEstoque] = useState(false);
   const [nota, setNota] = useState(false);
@@ -249,8 +247,8 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
     abrindo: carregando && !dados.compras.length,
   });
   const frase = [
-    /* com a previsão, a pílula já diz se passa e quanto; o quanto sobra no mês é de Finanças, e a barra mostra que cabe (DEC-M-120) */
-    verba && lista.length && prev.conhecidos ? '' : (fraseVerba(verba) ?? ''),
+    /* com a previsão, a linha diz de onde vem o "passa"/"cabe" da pílula: o que já foi e o total com a lista (DEC-M-180) */
+    verba && lista.length && prev.conhecidos ? fraseDoLimite({ usado: verba.usado, total: prev.total, verba: verba.verba }) : (fraseVerba(verba) ?? ''),
     ida ? `mercado ${quandoMercado(ida, dados.mercado.hora, hojeStr()).toLowerCase()}` : '',
   ]
     .filter(Boolean)
@@ -325,8 +323,9 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
           aoAnotar={(t, q) => anotar(t, q)}
           sugerir={t => sugestoesAoDigitar(dados.frequentes, dados.compras, t).map(f => ({ id: f.id, titulo: f.title, qtd: f.quantity }))}
           extra={
-            <Pressable accessibilityRole="button" accessibilityLabel="Ler o código de barras" onPress={() => setCodigo(true)} style={s.codigo}>
-              <ScanBarcode color={cores['texto-suave']} size={tam(22)} strokeWidth={2} />
+            /* a nota fiscal dentro do campo (Gus 14/12/2026: "quero o botão de ler nota fiscal" no lugar do código de barras) */
+            <Pressable accessibilityRole="button" accessibilityLabel="Ler a nota fiscal" onPress={() => setNota(true)} style={s.codigo}>
+              <Receipt color={cores['texto-suave']} size={tam(22)} strokeWidth={2} />
             </Pressable>
           }
         />
@@ -402,14 +401,15 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
           </View>
           <Text style={[s.texto, { color: cores.texto }]}>{`${voces ? 'Vocês compram' : 'Você compra'} ${sugestao.titulo} a cada ${sugestao.dias} dias. Quer que ele volte para a lista sozinho?`}</Text>
           <View style={s.botoes}>
-            <BotaoSeda
+            {/* em pílulas: o botão preto da tela é o Começar compra (um por tela, DEC-M-187) */}
+            <BotaoPilula
               titulo={`Repetir a cada ${sugestao.dias} dias`}
-              onPress={() => {
+              aoTocar={() => {
                 repetirNaLista(sugestao.titulo, sugestao.dias);
                 aviso(`${sugestao.titulo} volta para a lista a cada ${sugestao.dias} dias`);
               }}
             />
-            <BotaoSeda titulo="Agora não" contorno onPress={() => aviso('Não vou sugerir de novo', { desfazer: naoSugerirRepetir(sugestao.titulo) })} />
+            <BotaoPilula titulo="Agora não" aoTocar={() => aviso('Não vou sugerir de novo', { desfazer: naoSugerirRepetir(sugestao.titulo) })} />
           </View>
         </CartaoVidro>
       ) : null}
@@ -485,7 +485,6 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
         </CartaoVidro>
         <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>Conta o último preço de cada item nesse mercado. Se o item nunca foi comprado lá, usa o último preço de qualquer mercado.</Text>
       </JanelaSeda>
-      <JanelaCodigo aberta={codigo} aoFechar={() => setCodigo(false)} />
     </View>
   );
 }
@@ -501,7 +500,7 @@ const s = StyleSheet.create({
   vazia: { fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular },
   link: { fontSize: tam(14), fontFamily: FONTE.regular },
   valorLinha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], flexWrap: 'wrap', marginTop: ESPACO_SEDA[2] },
-  numero: { fontSize: tam(38), lineHeight: tam(46), letterSpacing: -tam(1), fontFamily: FONTE.leve, fontVariant: ['tabular-nums'] },
+  numero: NUMERO_DO_CARTAO,
   numeroMenor: { fontSize: tam(28), lineHeight: tam(36), letterSpacing: -tam(0.6), fontFamily: FONTE.leve },
   loja: { flexDirection: 'row', alignItems: 'center', gap: tam(4), minHeight: ESPACO_SEDA.toque, alignSelf: 'flex-start' },
   pequeno: { fontSize: tam(14), lineHeight: tam(20), fontFamily: FONTE.regular },

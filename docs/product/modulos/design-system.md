@@ -61,21 +61,21 @@ Estado das regras das 2 funcionalidades: 2 lido-no-codigo (critérios em [cobert
 - A liga das casas abre pelo troféu ao lado do sino, no alto das 5 abas (DEC-M-099; antes ficava em destaque na Casa, DEC-M-029): liga do mês, lugar, quanto falta para subir e o ranking do grupo. (`design-system.seda`; evidência: `src/components/casa/Liga.tsx#PaginaDaLiga`)
 - O anel de luz tem dez cores para escolher desde o começo e Cobre, Prata e Ouro pelo nível; sem escolha, segue o tom do nível (DEC-M-029). (`design-system.seda`; evidência: `src/components/bordas/anel.ts#anelDe`)
 
-## Código (65 arquivos, 7973 linhas)
+## Código (66 arquivos, 8117 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
+| `src/components/ui/Seda.tsx` | 494 | As peças da identidade Homya Seda (Gus, 04/12/2026, DEC-M-020). | CartaoVidro, ContornoNeon, CampoIA, BotaoSeda, Pilula, LinhaAgenda, MenuVidro |
 | `src/components/ui/mya/Mya.tsx` | 490 | A Mya, a cara da IA do Homya (Gus, 10/12/2026: | FORMAS_MYA, coresDoBrilho, useMenosMovimentoMya, Mya, Desenho |
-| `src/components/ui/Seda.tsx` | 482 | As peças da identidade Homya Seda (Gus, 04/12/2026, DEC-M-020). | CartaoVidro, ContornoNeon, CampoIA, BotaoSeda, Pilula, LinhaAgenda, MenuVidro |
 | `src/components/ui/Graficos.tsx` | 426 | Gráficos de Finanças, como no PWA (js/charts.js): | corDaFatia, Rosca, Barras, PrecoNoTempo, Barra, ArcoQueEnche, Anel, BarraDividida |
 | `src/components/ui/SedaLista.tsx` | 344 | Peças de lista da Homya Seda (Gus, 04/12/2026, DEC-M-020), nascidas com Finanças e para as próximas telas: | SecaoSeda, DivisorSeda, LinhaSeda, BotaoPilula, LinhaAtencao, LinhaRecolhida, BarraSeda, FichasSeda, AbasSeda, ChaveSeda |
 | `src/components/ui/Lista.tsx` | 332 | Lista agrupada, como nos Ajustes do iPhone: | Grupo, SecaoDoGrupo, Divisoria, AcaoNoPe, CaixaDoIcone, IconeTile, Linha, LinhaChave, Escolha, useAberta, QuemVe |
-| `src/components/ui/Tela.tsx` | 322 | Tela de seção: | Tela |
-| `src/tema/tokens.ts` | 279 | Tokens do design system do Homya: | PALETA_PADRAO, PALETAS, CORES, DEGRADE, COR_DO_ASSUNTO, CORES_DO_HABITO, corDoHabito, degradeDe, BRILHO_DO_BOTAO, NOMES_DO_HABITO, DALTONISMO, coresDe, FONTE, … |
+| `src/components/ui/Tela.tsx` | 326 | Tela de seção: | Tela |
+| `src/tema/tokens.ts` | 282 | Tokens do design system do Homya: | PALETA_PADRAO, PALETAS, CORES, DEGRADE, COR_DO_ASSUNTO, CORES_DO_HABITO, corDoHabito, degradeDe, BRILHO_DO_BOTAO, NOMES_DO_HABITO, DALTONISMO, coresDe, FONTE, … |
 | `src/components/ui/LinhaItem.tsx` | 271 | A linha de um item (itemRowHtml do PWA): | LinhaItem, CirculoDoItem |
-| `src/components/ui/TelaSeda.tsx` | 253 | A tela de aba na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): | useBalaoDaMya, TelaSeda |
+| `src/components/ui/TelaSeda.tsx` | 256 | A tela de aba na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): | useBalaoDaMya, TelaSeda |
 | `src/components/ui/Passeio.tsx` | 225 | O passeio da aba (Gus 12/12/2026, prints ambientar-abas: | AlvoPasseio, ondeEsta, Passeio |
 | `src/components/ui/Comemorar.tsx` | 206 | O retorno de concluir (Gus 02/11: | vibrar, Estouro, ComemorarProvider, useComemorar |
 | `src/components/ui/Previa.tsx` | 202 | A prévia da seção (Gus, 31/10): | Previa, usePrevia, BotaoComoFunciona |
@@ -83,6 +83,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/PortasSeda.tsx` | 185 | Peças da Finanças completa (Gus, 12/12/2026), na Homya Seda: | LinhaPorta, EtapasSeda, DeslizarSeda, VezesSeda |
 | `src/components/ui/mya/pose.ts` | 165 | A Mya (Gus, 10/12/2026): | MOMENTOS_MYA, NOME_DO_MOMENTO, MISTURA_S, DURACAO_DO_PRONTO_S, suave, piscar, misturar, pose, PULINHO_S, comJeito, comHumor |
 | `src/components/ui/Fichas.tsx` | 161 | Fichas de um toque, em pílula (as sugestões, os dias da semana, o que pesou): | Fichas, FiltroFichas, Atalhos |
+| `src/components/ui/CampoMya.tsx` | 158 | O campo da Mya no alto das 5 abas (Gus 13/12/2026, DEC-M-171, prints em project-files/mya-no-topo): | ALTURA_DO_CAMPO_MYA, CampoMya |
 | `src/components/ui/Cartao.tsx` | 157 | O cartão de número: | CORES_DO_CARTAO, corDoCartao, Cartao, CartaoNovo, Cartoes |
 | `src/components/ui/Aviso.tsx` | 143 | Aviso curto no alto da tela, logo abaixo da barra de status, como os avisos do iPhone: | AvisoProvider, useAviso |
 | `src/components/ui/JanelaSeda.tsx` | 131 | A janela da Homya Seda (Gus, 04/12/2026, DEC-M-020): | JanelaSeda, FolhaSeda |
@@ -106,8 +107,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/lib/mascaras.ts` | 69 | Máscaras dos campos de número (Gus 02/11): | decimalDosDigitos, noFormatoDecimal, tempoDosDigitos, horaDosDigitos, dataDosDigitos, aplicarMascara, tecladoDaMascara, tamanhoDaMascara |
 | `src/components/ui/Seletores.tsx` | 68 | Escolher qualquer dia (Gus, 06/12/2026: | CalendarioDia |
 | `src/components/ui/PilulasEscolha.tsx` | 67 | As pílulas de escolher com um toque (redesenho etapa 2, Gus 10/12/2026, print 20): | PilulasEscolha |
-| `src/components/ui/Campo.tsx` | 66 | Campo de texto: | Campo |
-| … | | +25 arquivos | |
+| … | | +26 arquivos | |
 
 ## Testes
 
@@ -153,7 +153,7 @@ Estados: em análise 18, rejeitada 1. Nada aqui está aprovado só por estar lis
 - `EVO-IA-088` [em análise; P2] Resolver IA-088: tokens.ts 98,111,118,127 e Campo.tsx 38,43: exemplo claro #86869A sobre card #F5F2F0 = 3,20:1; escuro #7A7F98 sobre…
 - … +7 (veja o arquivo)
 
-## Decisões do proprietário (21)
+## Decisões do proprietário (23)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -178,3 +178,5 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-120` Gus, 12/12/2026: Telas enxutas nas 5 abas: o cartão principal reúne o que importa com 1 ou 2 números e as barras alternadas (uma por tarefa ou conta); o atrasado entra no Seu dia; a Casa mostra Tarefas da semana e o custo numa linha, sem filtro de pessoa n… (thread "Deixar as telas mais simples e enxutas" (projeto Homya): pedido do Gus às 18:19Z ("excesso de informacoes e carga cognitiva necessaria pro uso diario"); às 18:37Z pediu manter o cartão principal e as barras alternadas; prints v3 aprovados às 18:56Z ("ok pode seguir"); louros sem a parte apagada pedidos às 18:57Z)
 - `DEC-M-124` Gus, 12/12/2026: Quem vê no alto de todo formulário de criar, antes do nome: uma chave grande "A casa \| Só eu" (ChaveQuemVe, ui/ChaveQuemVe.tsx) de um toque, com uma frase embaixo do que acontece; sai da fileira de pílulas e de Mais detalhes. O botão de cr… (thread "Deixar o Quem vê à mão ao criar" (projeto Homya): pedido do Gus às 19:09Z ("o Quem vê está meio distante e apagado... eu queria criar coisas pessoais mas automaticamente ia pra casa"); prints em project-files/quem-ve-a-mao/ aprovados às 19:13Z ("bem melhor, obrigado, pode aplicar"))
 - `DEC-M-158` Gus, 13/12/2026: Uma versão só de cada peça no app todo. Janela: o nome à esquerda e o X à direita, sem "Salvar" no alto; Quem vê logo abaixo (A casa \| Só eu, também na conta, no gasto e na entrada); um botão cheio embaixo ("Criar" quando é novo, "Salvar" … (thread "Revisar a UX do app por heurísticas" (projeto Homya): regra do Gus às 11:13Z ("tudo precisa estar conciso, nada pode estar diferente de outra coisa por algum motivo"), prints 1 a 5 em project-files/pente-fino-ux, aprovados às 11:47Z ("ok aprovado"))
+- `DEC-M-186` Gus, 14/12/2026: O cartão principal das 5 abas segue um molde só: rótulo em maiúsculas pequenas, o número grande com a palavra pequena ao lado (peça NumeroDoCartao, letra NUMERO_DO_CARTAO), a barra e uma linha. Hoje ("3 de 6 feitas") e Pessoal ("2 de 10 no… (thread "Melhorar a coerência do app inteiro" (projeto Homya), print 3 "O cartão do alto igual nas 5 abas" (project-files/coerencia-app/3-cartao.png) e mensagem do Gus às 10:18Z ("começe pelo A, mas ja faça as threads pro B, C e D"); aplicado na thread "Deixar as peças iguais no app todo", onde o Gus aprovou o print 3 às 10:35Z (cartão de decisão: "Aprovo o print 3"))
+- `DEC-M-187` Gus, 14/12/2026: No máximo um botão preto cheio por tela, só para a ação principal (Começar compra, Informar a renda, Montar a casa). O resto vira pílula na linha, como "Pôr na lista": o acerto da Finanças é uma linha (quem deve e quanto, a quem e o mês) c… (thread "Melhorar a coerência do app inteiro" (projeto Homya), print 3 (a regra do botão preto) e print 5 ("Acerto vira linha com pílula, sem botão preto"), aprovado pelo Gus às 10:18Z ("Gostei do design proposto do menu"))

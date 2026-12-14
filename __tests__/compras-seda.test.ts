@@ -54,3 +54,11 @@ describe('números do cartão Para comprar (Gus 06/12/2026, no lugar do botão d
     expect(r[1]).toEqual({ rotulo: 'ÚLTIMA COMPRA', valor: 'R$ 50', nota: 'ontem' });
   });
 });
+
+describe('a linha do limite no cartão do Mercado (DEC-M-180)', () => {
+  it('diz o que já foi e o total com a lista, de onde vem o "passa"', () => {
+    const { fraseDoLimite } = require('../src/dados/regras/comprasSeda');
+    expect(fraseDoLimite({ usado: 699.55, total: 145, verba: 800 })).toBe('Já foi R$ 700 · com a lista, R$ 845 de R$ 800');
+    expect(fraseDoLimite({ usado: 0, total: 145, verba: 800 })).toBe('A lista deve dar R$ 145 de R$ 800');
+  });
+});

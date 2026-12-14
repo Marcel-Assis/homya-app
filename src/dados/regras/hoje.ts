@@ -137,7 +137,9 @@ export const ehFreq = (t: Pick<Tarefa, 'recurrence_days' | 'opts'>) => !!t.recur
    A mãe com tarefas dentro não atrasa sozinha (agrupar, em tarefas.ts) */
 export const venceu = (t: Pick<Tarefa, 'status' | 'due_date' | 'recurrence_days' | 'opts'>, hoje: string) => t.status === 'open' && t.due_date < hoje && !ehFreq(t);
 /* o texto de quando venceu, igual em todo lugar: "venceu ontem" ou "venceu 12/10" */
-export const textoVenceu = (dia: string, hoje: string) => (dia.slice(0, 10) === somarDias(hoje, -1) ? 'venceu ontem' : `venceu ${dia.slice(8, 10)}/${dia.slice(5, 7)}`);
+/* a mesma palavra em todo lugar para o que passou do dia (DEC-M-180, Gus 14/12/2026): "atrasada desde ontem", no Hoje, na Casa,
+   nas Tarefas e nas contas, no lugar de "venceu ontem" num lugar e "atrasada" no outro */
+export const textoVenceu = (dia: string, hoje: string) => (dia.slice(0, 10) === somarDias(hoje, -1) ? 'atrasada desde ontem' : `atrasada desde ${dia.slice(8, 10)}/${dia.slice(5, 7)}`);
 
 /* forMe do PWA (js/core.js): com você, sem ninguém, ou com alguém que já não mora na casa */
 export const ehMinha = (t: { assigned_to: string | null }, eu: string, membros: Membro[]) =>

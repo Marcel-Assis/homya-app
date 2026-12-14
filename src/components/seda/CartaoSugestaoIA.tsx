@@ -61,12 +61,37 @@ export const botaoDaLinha = (botao: string) => (botao.length <= 12 ? botao : 'Ve
 
 /* mes: o mês como a tela mostra (Finanças passa o do mês e do bolso abertos, para a ideia bater com o número da tela) */
 export type MesDoCartao = { renda: number; sobra: number; tipos: Record<string, number>; nome?: string; sobraMensal?: number };
+/* a linha da Mya em pergunta (DEC-M-140): a Mya pequena, a pergunta, a seta e o X, no contorno da IA. A mesma peça para toda ideia
+   da Mya numa linha, também o resumo pronto do Hoje (Gus 14/12/2026, print 2 da coerência) */
+export function PerguntaDaMya({ texto, aoTocar, aoFechar, rotulo, rotuloFechar = 'Fechar a sugestão da Mya' }: { texto: string; aoTocar: () => void; aoFechar: () => void; rotulo?: string; rotuloFechar?: string }) {
+  const { cores } = useSeda();
+  return (
+    <ContornoNeon raio={RAIO_SEDA.cartao}>
+      <View style={[s.perguntaCartao, { backgroundColor: cores.superficie }]}>
+        <View style={s.pergunta}>
+          <Pressable accessibilityRole="button" accessibilityLabel={rotulo ?? `Mya: ${texto}`} onPress={aoTocar} style={s.perguntaToque}>
+            <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              <Mya tamanho={tam(44)} />
+            </View>
+            <Text style={[s.perguntaTexto, { color: cores.texto }]}>{texto}</Text>
+            <ChevronRight color={cores['texto-suave']} size={tam(20)} strokeWidth={2} />
+          </Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel={rotuloFechar} onPress={aoFechar} style={s.perguntaFechar}>
+            <X color={cores['texto-suave']} size={tam(18)} strokeWidth={2} />
+          </Pressable>
+        </View>
+      </View>
+    </ContornoNeon>
+  );
+}
+
 /* a linha da Mya numa página (DEC-M-140: "não só na seção mas nas páginas também"): só com a Mya liberada */
 export function LinhaDaMya({ tela, bloco }: { tela: TelaDoCartao; bloco?: BlocoDaMya }) {
   return useIALiberada() ? <CartaoSugestaoIA tela={tela} jeito="pergunta" bloco={bloco} /> : null;
 }
 
-export function CartaoSugestaoIA({ tela, jeito = 'linha', mes, bloco }: { tela: TelaDoCartao; jeito?: JeitoDoCartao; mes?: MesDoCartao; bloco?: BlocoDaMya }) {
+/* todos: na 'pergunta', a melhor ideia da tela inteira, com as dos blocos (o Hoje, que tem uma linha da Mya só: Gus 14/12/2026) */
+export function CartaoSugestaoIA({ tela, jeito = 'linha', mes, bloco, todos }: { tela: TelaDoCartao; jeito?: JeitoDoCartao; mes?: MesDoCartao; bloco?: BlocoDaMya; todos?: boolean }) {
   const router = useRouter();
   const aviso = useAviso();
   const { cores, modo } = useSeda();
@@ -136,7 +161,7 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes, bloco }: { tela: 
   const c = !escondidos
     ? null
     : jeito === 'pergunta'
-    ? cartaoDaTela(casosDoBloco(casos, tela, bloco), escondidos, hoje)
+    ? cartaoDaTela(todos ? casos : casosDoBloco(casos, tela, bloco), escondidos, hoje)
     : jeito === 'balao' && balaoDescansa(escondidos, tela, hoje)
     ? null
     : cartaoDaTela(casos, escondidos, hoje);
@@ -265,26 +290,7 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes, bloco }: { tela: 
     const pergunta = G?.plus ? G.frase : c.pergunta;
     return (
       <>
-        <ContornoNeon raio={RAIO_SEDA.cartao}>
-          <View style={[s.perguntaCartao, { backgroundColor: cores.superficie }]}>
-            <View style={s.pergunta}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={G?.plus ? 'Ver o que o Plus faz' : `Mya: ${pergunta}`}
-                onPress={tocar}
-                style={s.perguntaToque}>
-                <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                  <Mya tamanho={tam(44)} />
-                </View>
-                <Text style={[s.perguntaTexto, { color: cores.texto }]}>{pergunta}</Text>
-                <ChevronRight color={cores['texto-suave']} size={tam(20)} strokeWidth={2} />
-              </Pressable>
-              <Pressable accessibilityRole="button" accessibilityLabel="Fechar a sugestão da Mya" onPress={agoraNao} style={s.perguntaFechar}>
-                <X color={cores['texto-suave']} size={tam(18)} strokeWidth={2} />
-              </Pressable>
-            </View>
-          </View>
-        </ContornoNeon>
+        <PerguntaDaMya texto={pergunta} aoTocar={tocar} aoFechar={agoraNao} rotulo={G?.plus ? 'Ver o que o Plus faz' : `Mya: ${pergunta}`} />
         {plus}
       </>
     );

@@ -5,7 +5,7 @@ funcionalidades:
   - id: hoje
     nome: Hoje
     aliases: [início, tela inicial, home, meu dia]
-    descricao: 'A tela inicial na Homya Seda (Gus, 04/12/2026, DEC-M-020): só o dia. O campo da IA no alto (com a IA liberada abre o Peça ao Homya; sem ela, o Criar), o cartão Seu dia (Gus 04/12: simples, a barra de quantas de hoje foram feitas e a frase do dia; as coisas para marcar ficam só na agenda) e a agenda de Hoje e de Amanhã, com a hora à esquerda, a faixa da categoria e o check à direita (conclui ou paga, com Desfazer). No alto, entre o ? e o sino, o botão redondo do calendário abre a Semana e o Mês de Tarefas (DEC-M-056). Só o que é seu.'
+    descricao: 'A tela inicial na Homya Seda (Gus, 04/12/2026, DEC-M-020): só o dia. O campo da Mya no alto e o cartão Seu dia, que é a lista do dia (DEC-M-183, 14/12/2026): a barra de quantas de hoje foram feitas, o que venceu (check à direita e "Amanhã" numa pílula) e as coisas de hoje com a hora à esquerda, a faixa da categoria e o check à direita (conclui ou paga, com Desfazer); no pé, uma linha só com as feitas e o amanhã, que abre e leva à agenda da semana e do mês. Abaixo do cartão, uma linha da Mya por vez (o resumo pronto ou a melhor ideia do dia). Só o que é seu.'
     onde: aba Hoje (/)
     arquivos: ["src/app/(abas)/index.tsx"]
     simbolos: ["src/app/(abas)/index.tsx#Hoje", src/components/hoje/useHojeDoDia.ts#useHojeDoDia, src/dados/regras/hoje.ts#montarHoje, src/dados/regras/hojeSeda.ts#cartaoSeuDia, src/dados/regras/hojeSeda.ts#ordemDaAgenda, src/dados/regras/hojeSeda.ts#colunaDaHora, src/dados/regras/hojeSeda.ts#resumoDaFrase, src/dados/regras/hojeSeda.ts#sugestoesDoHoje, src/dados/regras/amanha.ts#montarAmanha, src/components/ui/TelaSeda.tsx#TelaSeda]
@@ -13,7 +13,7 @@ funcionalidades:
     regras:
     - regra: 'O cartão Seu dia conta como feito o que saiu da lista hoje sem virar conclusão: a conta paga por você, a etapa marcada à mão e a refeição com horário já marcada (assim a barra não encolhe ao marcar).'
       evidencia: src/dados/regras/hoje-mais.ts#refeicoesFeitasHoje
-    - regra: 'Amanhã segue o Hoje: sem Finanças liberada (Grátis), as contas ficam de fora; a linha "Amanhã: os nomes" abre no lugar e fica no alto aberta, como a das feitas.'
+    - regra: 'Amanhã segue o Hoje: sem Finanças liberada (Grátis), as contas ficam de fora; o que é de amanhã só abre, não se marca. As feitas e o amanhã dividem a linha do pé do cartão ("1 feita · Amanhã: regar as plantas"); aberta, mostra as feitas, o amanhã e "Abrir a agenda" (DEC-M-183).'
       evidencia: src/dados/regras/amanha.ts#montarAmanha
     regras_estado: lido-no-codigo
     estado: implementada
@@ -39,10 +39,10 @@ funcionalidades:
   - id: hoje.resumodasemana
     nome: Resumo da semana e do mês
     aliases: [recap, retrospectiva, resumo do mês, resumo semanal]
-    descricao: 'O desenho aprovado pelo Gus na estratégia comercial (C-06, 11/12/2026: telas tipo story, cada uma compartilhável, a Mya da pessoa narrando, a Liga e a ideia da Mya só para a pessoa), montado por regra fixa, sem pedido de IA (P2 da avaliação crítica, 12/12/2026). Mais dados da casa em cada tela (Gus, 12/12/2026 07:34: "tem muito espaço vazio, quero trazer mais dados"). O cartão aparece no Hoje no domingo e na segunda (semana) e do dia 1 ao 3 (mês); some depois de visto ou dispensado. É análise: do Plus; no Grátis, o cartão mostra os números da casa e leva ao Plus.'
-    onde: cartão no Hoje (/), abre as telas por cima
-    arquivos: [src/components/hoje/Resumo.tsx, src/dados/regras/resumo.ts]
-    simbolos: [src/components/hoje/Resumo.tsx#CartaoDoResumo, src/components/hoje/Resumo.tsx#TelasDoResumo, src/components/hoje/Resumo.tsx#useResumo, src/components/hoje/Resumo.tsx#previaDoGratis, src/dados/regras/resumo.ts#montarResumo, src/dados/regras/resumo.ts#resumoDeHoje, src/dados/regras/resumo.ts#periodoDoResumo, src/dados/regras/resumo.ts#ideiaDoResumo, src/dados/regras/resumo.ts#ligaNoResumo, src/dados/regras/resumo.ts#textoParaCompartilhar]
+    descricao: 'O desenho aprovado pelo Gus na estratégia comercial (C-06, 11/12/2026: telas tipo story, cada uma compartilhável, a Mya da pessoa narrando, a Liga e a ideia da Mya só para a pessoa), montado por regra fixa, sem pedido de IA (P2 da avaliação crítica, 12/12/2026). Mais dados da casa em cada tela (Gus, 12/12/2026 07:34: "tem muito espaço vazio, quero trazer mais dados"). Aparece no Hoje como linha da Mya logo abaixo do cartão Seu dia ("O resumo da semana está pronto. Quer ver?", DEC-M-183, no lugar do cartão com botão), no domingo e na segunda (semana) e do dia 1 ao 3 (mês); some depois de visto ou dispensado. É análise: do Plus; no Grátis, a linha mostra os números da casa e leva ao Plus. Desde 14/12/2026 (DEC-M-190) é um Resumo só, uma página (/resumo) com Semana | Mês, as setas do período e uma parte por aba (Casa, Compras, Finanças e Pessoal, só você vê) e a ideia da Mya; as telas uma por vez saíram. As portas abrem a página já na parte da aba: a linha do Hoje (no período que fechou), "Resumo da semana" na Casa, "Resumo da semana e do mês" no Pessoal e "Ver o resumo do mês" no cartão do mês que fechou em Finanças.'
+    onde: página Resumo (/resumo); portas no Hoje, na Casa, no Pessoal e em Finanças
+    arquivos: ["src/app/(abas)/resumo.tsx", src/components/hoje/Resumo.tsx, src/dados/regras/resumo.ts]
+    simbolos: ["src/app/(abas)/resumo.tsx#PaginaResumo", src/components/hoje/Resumo.tsx#useResumoDo, src/dados/regras/resumo.ts#proximoPeriodo, src/dados/regras/resumo.ts#textoDoMercado, src/components/hoje/Resumo.tsx#useLinhaDoResumo, src/components/hoje/Resumo.tsx#useResumo, src/components/hoje/Resumo.tsx#previaDoGratis, src/dados/regras/resumo.ts#montarResumo, src/dados/regras/resumo.ts#resumoDeHoje, src/dados/regras/resumo.ts#periodoDoResumo, src/dados/regras/resumo.ts#ideiaDoResumo, src/dados/regras/resumo.ts#ligaNoResumo, src/dados/regras/resumo.ts#textoParaCompartilhar]
     testes: [__tests__/resumo.test.ts]
     regras:
     - regra: 'A semana vai de segunda a domingo: no domingo, a que termina hoje; na segunda, a que fechou. O mês é o que passou.'
@@ -55,8 +55,10 @@ funcionalidades:
       evidencia: src/dados/regras/resumo.ts#contasNoPeriodo
     - regra: 'A ideia (só a pessoa vê): a tarefa semanal que atrasou 2 vezes passa para o dia seguinte da semana (Aplicar, com Desfazer); senão a conta sem dono; senão a tarefa sempre com a mesma pessoa. Na mesma tela, quanto saiu em contas e no mercado, em reais.'
       evidencia: src/dados/regras/resumo.ts#ideiaDoResumo
-    - regra: 'Compartilhar esta tela: a imagem da tela no celular (react-native-view-shot e expo-sharing); sem a imagem, vai o texto.'
-      evidencia: src/components/hoje/Resumo.tsx#TelasDoResumo
+    - regra: 'Cada parte da casa tem o seu Compartilhar (o texto da parte, com homya.app); o Pessoal não se compartilha. As setas vão do período que está correndo para trás; a porta abre a página descendo até a parte da aba de onde a pessoa veio.'
+      evidencia: "src/app/(abas)/resumo.tsx#PaginaResumo"
+    - regra: 'No Grátis, a casa fica na prévia do Plus com os números dela (previaDoGratis); a semana do Pessoal continua livre e o mês do Pessoal é do Plus, como era na Sua semana.'
+      evidencia: "src/app/(abas)/resumo.tsx#PaginaResumo"
     regras_estado: lido-no-codigo
     estado: implementada
   - id: hoje.proxima
@@ -123,7 +125,7 @@ funcionalidades:
     aliases: [escala, 12x36, turno, tipos de dia, hora de dormir, dia normal]
     descricao: A escala e os tipos de dia (com blocos do acordar ao dormir); trocar a escala nunca reescreve o passado; imprevisto muda só um dia.
     onde: Hoje › Rotina (/rotina, /rotina/[tipo])
-    arquivos: ["src/app/(abas)/rotina.tsx", "src/app/(abas)/rotina/[tipo].tsx", "src/app/(abas)/eu/rotina/index.tsx", "src/app/(abas)/metas.tsx"]
+    arquivos: ["src/app/(abas)/rotina.tsx", "src/app/(abas)/rotina/[tipo].tsx"]
     simbolos: ["src/app/(abas)/rotina.tsx#PaginaRotina", "src/app/(abas)/rotina/[tipo].tsx#PaginaTipo", src/dados/rotina.ts#useRotina, src/dados/regras/rotina.ts#escalaDoDia, src/dados/regras/rotina.ts#tipoDoDia]
     integracoes: [I09, I37]
     regras: ["A rotina mora num goals de kind rotina (Só eu, cfg até 16 KB, v178) e fica fora das listas de hábitos (FORA)."]

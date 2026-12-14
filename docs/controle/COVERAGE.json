@@ -22,11 +22,6 @@
     "casa.seda"
    ]
   },
-  "/casa/atividade": {
-   "funcionalidades": [
-    "casa.nacasa"
-   ]
-  },
   "/casa/filme/[id]": {
    "funcionalidades": [
     "filmes"
@@ -58,11 +53,6 @@
    ]
   },
   "/casa/nota/[id]": {
-   "funcionalidades": [
-    "notas"
-   ]
-  },
-  "/casa/notas": {
    "funcionalidades": [
     "notas"
    ]
@@ -256,11 +246,6 @@
     "plus"
    ]
   },
-  "/eu/rotina": {
-   "funcionalidades": [
-    "rotina"
-   ]
-  },
   "/eu/semana": {
    "funcionalidades": [
     "habitos.semana"
@@ -390,11 +375,6 @@
     "design-system.computador"
    ]
   },
-  "/metas": {
-   "funcionalidades": [
-    "rotina"
-   ]
-  },
   "/nota/[id]": {
    "funcionalidades": [
     "notas"
@@ -424,6 +404,11 @@
   "/projeto/[id]": {
    "funcionalidades": [
     "projetos"
+   ]
+  },
+  "/resumo": {
+   "funcionalidades": [
+    "hoje.resumodasemana"
    ]
   },
   "/rotina": {
@@ -1036,11 +1021,6 @@
     "casa.mural"
    ]
   },
-  "src/components/casa/NaCasa.tsx#PaginaNaCasa": {
-   "funcionalidades": [
-    "casa.nacasa"
-   ]
-  },
   "src/app/(abas)/financas/negociar.tsx#PaginaNegociar": {
    "funcionalidades": [
     "dinheiro.coach-negociar"
@@ -1104,6 +1084,11 @@
   "src/app/(abas)/financas/renda.tsx#PaginaRenda": {
    "funcionalidades": [
     "dinheiro.renda-fontes"
+   ]
+  },
+  "src/app/(abas)/resumo.tsx#PaginaResumo": {
+   "funcionalidades": [
+    "hoje.resumodasemana"
    ]
   },
   "src/components/compras/Ritmo.tsx#PaginaRitmo": {
@@ -3002,6 +2987,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/campo-do-alto.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/captcha.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3422,6 +3411,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/pecas-iguais.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/pedidos.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3764,12 +3757,6 @@
     "casa.seda"
    ]
   },
-  "src/app/(abas)/casa/atividade.tsx": {
-   "modulo": "casa",
-   "funcionalidades": [
-    "casa.nacasa"
-   ]
-  },
   "src/app/(abas)/casa/filme/[id].tsx": {
    "modulo": "filmes",
    "funcionalidades": [
@@ -3807,12 +3794,6 @@
    ]
   },
   "src/app/(abas)/casa/nota/[id].tsx": {
-   "modulo": "notas",
-   "funcionalidades": [
-    "notas"
-   ]
-  },
-  "src/app/(abas)/casa/notas.tsx": {
    "modulo": "notas",
    "funcionalidades": [
     "notas"
@@ -4032,12 +4013,6 @@
     "plus"
    ]
   },
-  "src/app/(abas)/eu/rotina/index.tsx": {
-   "modulo": "rotina",
-   "funcionalidades": [
-    "rotina"
-   ]
-  },
   "src/app/(abas)/eu/semana.tsx": {
    "modulo": "habitos",
    "funcionalidades": [
@@ -4198,12 +4173,6 @@
     "design-system.computador"
    ]
   },
-  "src/app/(abas)/metas.tsx": {
-   "modulo": "habitos",
-   "funcionalidades": [
-    "rotina"
-   ]
-  },
   "src/app/(abas)/nota/[id].tsx": {
    "modulo": "notas",
    "funcionalidades": [
@@ -4233,6 +4202,12 @@
    "modulo": "projetos",
    "funcionalidades": [
     "projetos"
+   ]
+  },
+  "src/app/(abas)/resumo.tsx": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "hoje.resumodasemana"
    ]
   },
   "src/app/(abas)/rotina.tsx": {
@@ -4288,6 +4263,13 @@
   "src/components/Avatar.tsx": {
    "modulo": "perfil",
    "soPeloModulo": true
+  },
+  "src/components/CampoDoAlto.tsx": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.campo-que-anota",
+    "compras.lista.anotar"
+   ]
   },
   "src/components/Captcha.tsx": {
    "modulo": "auth",
@@ -4486,7 +4468,7 @@
   "src/components/casa/NaCasa.tsx": {
    "modulo": "casa",
    "funcionalidades": [
-    "casa.nacasa"
+    "casa.quemfez"
    ]
   },
   "src/components/casa/Notas.tsx": {
@@ -5411,6 +5393,7 @@
   "src/components/ui/CampoMya.tsx": {
    "modulo": "design-system",
    "funcionalidades": [
+    "assistente.campo-que-anota",
     "assistente.chat-h2"
    ]
   },
@@ -5527,6 +5510,12 @@
    "modulo": "design-system",
    "funcionalidades": [
     "design-system.computador"
+   ]
+  },
+  "src/components/ui/NumeroDoCartao.tsx": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "design-system.seda"
    ]
   },
   "src/components/ui/Ordenar.tsx": {
@@ -6286,6 +6275,12 @@
     "dinheiro.caminho"
    ]
   },
+  "src/dados/regras/campoDoAlto.ts": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.campo-que-anota"
+   ]
+  },
   "src/dados/regras/cardapio.ts": {
    "modulo": "compras",
    "funcionalidades": [
@@ -6790,6 +6785,7 @@
   "src/dados/regras/myaBasica.ts": {
    "modulo": "plus",
    "funcionalidades": [
+    "assistente.campo-que-anota",
     "plus"
    ]
   },
@@ -7256,8 +7252,8 @@
  },
  "totais": {
   "rotas": {
-   "total": 87,
-   "ligados": 87,
+   "total": 84,
+   "ligados": 84,
    "justificados": 0,
    "soPeloModulo": 0,
    "semClassificacao": 0
@@ -7284,9 +7280,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 785,
+   "total": 787,
    "ligados": 500,
-   "justificados": 214,
+   "justificados": 216,
    "soPeloModulo": 71,
    "semClassificacao": 0
   }

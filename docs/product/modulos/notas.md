@@ -33,7 +33,7 @@ Estado das regras das 1 funcionalidades: 1 nao-verificado (critérios em [cobert
 | `I20` | notas → tarefas | existente | paraTarefa cria a tarefa (com passos dos itens) e liga a nota a ela. |
 | `I21` | notas → habitos.estudo | proposta | referência estável; exportação; sem duplicar sessões |
 
-## Código (8 arquivos, 1328 linhas)
+## Código (7 arquivos, 1320 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -44,7 +44,6 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/paginaDaNota.ts` | 168 | A página da NFC-e (consulta pública da Sefaz) lida no próprio celular. | lerPaginaDaNota, proximoEndereco, HTTP_LIBERADO, doGoverno, notaPeloCelular, paginaBloqueada, passoDaPagina |
 | `src/dados/notas.ts` | 101 | As gravações das Anotações, como noteCommit, notearch, notedel e noteto do PWA (js/notas.js): | useNotas |
 | `src/app/(abas)/casa/nota/[id].tsx` | 11 | o endereço antigo da anotação (antes de ir para a raiz, 26/10): |  |
-| `src/app/(abas)/casa/notas.tsx` | 8 | o endereço antigo das Anotações (antes de irem para a raiz, 26/10): | NotasAntigas |
 | `src/app/(abas)/nota/[id].tsx` | 6 | a anotação (a página está em src/components/casa/Notas.tsx) |  |
 | `src/app/(abas)/notas.tsx` | 5 | Anotações (a página está em src/components/casa/Notas.tsx): |  |
 

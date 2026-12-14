@@ -18,8 +18,10 @@ funcionalidades:
     aliases: [seu espaço, pessoal seda, o que você acompanha, explorar ferramentas, você hoje, também seu]
     descricao: 'A aba Pessoal no redesenho aprovado pelo Gus em 10/12/2026 (DEC-M-066, prints 5-pessoal-v2 e 5b-pessoal-registrar): o título Seu espaço, o cartão Seus hábitos hoje (só a barra do dia), a ideia da IA numa linha, O que você acompanha (cada coisa com ícone, como está agora e o registro rápido à direita) e as linhas Acompanhar outra coisa, Como você está hoje?, Sua semana e seu mês e Explorar ferramentas (anotações, tarefas só suas, minhas listas, respirar, pausados e conquistados).'
     onde: aba Pessoal (/eu)
-    simbolos: ["src/app/(abas)/eu.tsx#Eu", src/components/eu/EspacoSeda.tsx#CartaoHabitosHoje, src/components/eu/EspacoSeda.tsx#LinhaDoEspaco, src/components/eu/EspacoSeda.tsx#JanelaComida, src/components/eu/EspacoSeda.tsx#JanelaLeitura, src/components/eu/EspacoSeda.tsx#JanelaHumor, src/dados/regras/pessoalSeda.ts#toqueDoEspaco, src/dados/regras/pessoalSeda.ts#voceHoje, src/dados/regras/pessoalSeda.ts#sugestoesDoPessoal]
+    simbolos: ["src/app/(abas)/eu.tsx#Eu", src/components/eu/EspacoSeda.tsx#CartaoHabitosHoje, src/components/eu/EspacoSeda.tsx#LinhaDoEspaco, src/components/eu/EspacoSeda.tsx#JanelaComida, src/components/eu/EspacoSeda.tsx#JanelaLeitura, src/components/eu/EspacoSeda.tsx#JanelaHumor, src/dados/regras/pessoalSeda.ts#toqueDoEspaco, src/dados/regras/pessoalSeda.ts#voceHoje, src/dados/regras/pessoalSeda.ts#fraseDosHabitos, src/dados/regras/pessoalSeda.ts#sugestoesDoPessoal]
     regras:
+    - regra: 'O cartão Seus hábitos hoje segue o molde das 5 abas (DEC-M-186): o número grande "2 de 10 no alvo", a barra e uma linha sobre os hábitos ("Beber água e Meditar já foram"; "Nenhum ainda hoje"; "Todos em dia hoje").'
+      evidencia: src/dados/regras/pessoalSeda.ts#fraseDosHabitos
     - regra: 'O toque da direita registra sem abrir a página. A água soma um copo na hora, com Desfazer; a comida abre a folha "O que você comeu?" (refeições de hoje e o que comeu fora do plano); a leitura abre "Quantas páginas hoje?" (− e +, 5, 10, 20 e Terminei o livro); o hábito simples marca o dia; o contador soma 1; respirar e luta começam; treino, sono e o resto abrem a página.'
       evidencia: src/dados/regras/pessoalSeda.ts#toqueDoEspaco
     - regra: 'O humor sai da lista e vira a linha "Como você está hoje?", que abre as cinco carinhas; sem o hábito do humor, ela cria um.'
@@ -37,7 +39,7 @@ funcionalidades:
     descricao: 'Cada pessoa comparada só com ela mesma (Gus, 12/12/2026: sem competição entre moradores; prints aprovados em project-files/voltar-todo-dia, DEC-M-126). Uma frase no cartão principal do Pessoal ("12% mais água que na semana passada") e no Dia fechado do Hoje ("2 a mais que no sábado passado"); abaixo do cartão do Pessoal, a lista Sua evolução (Só você vê). A frase é do Grátis; a lista completa é do Plus: no Grátis a primeira linha à vista, as outras apagadas e "Ver as outras no Plus".'
     onde: aba Pessoal (/eu), cartão e "Sua evolução"; cartão Dia fechado do Hoje
     arquivos: [src/components/eu/SuaEvolucao.tsx, src/dados/regras/voltar.ts]
-    simbolos: [src/components/eu/SuaEvolucao.tsx#SuaEvolucao, src/components/eu/SuaEvolucao.tsx#useEvolucao, src/components/eu/SuaEvolucao.tsx#FraseDaEvolucao, src/dados/regras/voltar.ts#evolucao, src/dados/regras/voltar.ts#hojeContraSemanaPassada]
+    simbolos: [src/components/eu/SuaEvolucao.tsx#SuaEvolucao, src/components/eu/SuaEvolucao.tsx#useEvolucao, src/dados/regras/voltar.ts#evolucao, src/dados/regras/voltar.ts#hojeContraSemanaPassada]
     testes: [__tests__/voltar.test.ts]
     regras:
     - regra: 'Só entra o que melhorou ou ficou igual; o que piorou não aparece. Água: % a mais que a semana passada até o mesmo dia (5% ou mais). Corrida, leitura, estudo e contador: o que cresceu da semana passada. Contas: meses seguidos, para trás a partir do mês passado, com tudo o que a pessoa pagou até o vencimento (2 ou mais). Tarefas da semana contra a passada. Dias fechados no mês.'
@@ -87,8 +89,8 @@ funcionalidades:
     estado: removida
   - id: habitos.semana
     nome: Sua semana e Seu mês
-    descricao: A semana escrita pela IA (DEC-M-054), o resumo das tarefas e dos hábitos da semana e do mês.
-    onde: Pessoal › Sua semana (/eu/semana)
+    descricao: 'A semana escrita pela IA (DEC-M-054), o resumo das tarefas e dos hábitos da semana e do mês. Desde 14/12/2026 (DEC-M-190) é a parte Pessoal do Resumo só (/resumo); a página /eu/semana leva para lá.'
+    onde: Resumo › Pessoal (/resumo?parte=pessoal); Pessoal › Resumo da semana e do mês
     arquivos: ["src/app/(abas)/eu/semana.tsx", supabase/functions/semana-ia/index.ts, supabase/migrations/20261207090000_v203_semana_com_ia.sql]
     simbolos: ["src/app/(abas)/eu/semana.tsx#PaginaSemana", src/components/eu/SuaSemana.tsx#Semana, src/components/eu/SuaSemana.tsx#Mes, src/dados/regras/habitos/mes.ts#suaSemana, src/components/eu/SemanaComIA.tsx#SemanaComIA, supabase/functions/semana-ia/regras.ts#lerSemana, supabase/functions/semana-ia/regras.ts#paraOPlano]
     regras:
@@ -123,7 +125,7 @@ funcionalidades:
     nome: Análise de cada hábito e painel da semana
     aliases: [como você está, o que a gente percebeu, descobertas, semana em dia, seu ritmo, o que se liga com o quê, produtividade]
     descricao: 'A Evolução de cada hábito responde em linguagem simples a "como você está" (a frase com a comparação e o gráfico), "o que a gente percebeu" (padrões dos registros) e "uma ideia para esta semana" (ou a sugestão da IA de domingo). A Sua semana vira o painel de produtividade (a semana em dia, o seu ritmo e o que se liga com o quê) e o Seu mês ganha o mês em dia.'
-    onde: 'Pessoal › hábito › Evolução (/habito/[id]); Pessoal › Sua semana (/eu/semana)'
+    onde: 'Pessoal › hábito › Evolução (/habito/[id]); Resumo › Pessoal (/resumo)'
     arquivos: [src/dados/regras/habitos/analise.ts, src/dados/regras/habitos/detalhes.ts, src/dados/regras/habitos/produtividade.ts, src/components/eu/AnaliseHabito.tsx]
     simbolos: [src/dados/regras/habitos/analise.ts#comoEsta, src/dados/regras/habitos/analise.ts#descobertas, src/dados/regras/habitos/analise.ts#fraseDaPerda, src/dados/regras/habitos/produtividade.ts#semanaEmDia, src/dados/regras/habitos/produtividade.ts#seuRitmo, src/dados/regras/habitos/produtividade.ts#ligacoesDaSemana, src/components/eu/AnaliseHabito.tsx#AnaliseHabito, supabase/functions/semana-ia/regras.ts#detalheDosHabitos, src/dados/regras/habitos/detalhes.ts#descobertasDosDetalhes, src/dados/regras/habitos/agua.ts#comHora]
     regras:

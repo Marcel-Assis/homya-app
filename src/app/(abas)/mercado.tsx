@@ -9,7 +9,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } fr
 import { LARGURA_DO_CONTEUDO, useComputador } from '@/tema/largura';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Check, ChevronDown, ChevronLeft, Minus, Plus, Receipt, Store, TrendingDown, TrendingUp, Zap } from 'lucide-react-native';
+import { Check, ChevronDown, ChevronLeft, Minus, Plus, Receipt, Store, Tag, TrendingDown, TrendingUp, Zap } from 'lucide-react-native';
 
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
 import { JanelaMercado, type PagMercado } from '@/components/compras/Mercado';
@@ -385,7 +385,7 @@ function Resumo({ ida, aoVer, aoFechar }: { ida: Compra; aoVer: () => void; aoFe
       ) : null}
       {r.semValor || jogo ? (
         <Grupo>
-          {r.semValor ? <Linha icone={Receipt} titulo={n(r.semValor, 'item sem valor', 'itens sem valor')} detalhe="Dá para pôr o preço na compra" /> : null}
+          {r.semValor ? <Linha icone={Tag} titulo={n(r.semValor, 'item sem valor', 'itens sem valor')} detalhe="Dá para pôr o preço na compra" /> : null}
           {jogo ? <Linha icone={Zap} titulo={`+${r.pontos} pts`} detalhe="para o desafio da semana" /> : null}
         </Grupo>
       ) : null}
