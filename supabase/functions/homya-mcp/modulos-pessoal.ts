@@ -181,7 +181,7 @@ export const KINDS_DE_SAUDE = ["cycle"];
 const SO_EU_SEMPRE = ["cycle", "quit", "fast", "diet"];
 /* MAX_ATIVOS e FORA de regras/habitos/base.ts */
 export const MAX_ATIVOS = 10;
-const FORA_DOS_HABITOS = ["save", "debt", "steps", "meta", "rotina"];
+const FORA_DOS_HABITOS = ["save", "debt", "steps", "meta", "rotina", "mood"]; // o humor antigo (DEC-M-200) não ocupa vaga
 /* CICLO de regras/habitos/ciclo.ts (a configuração de fábrica) */
 const CICLO = { len: 28, dur: 5, warn: false, fw: false, next: null, mode: "track", bc: null, bcw: false, sym: [] as string[], ended: null };
 const PEGAR_NO_SONO = 15; // sono.ts

@@ -206,6 +206,12 @@ describe('criar_habito no banco (falso)', () => {
     expect(r.isError).toBe(true);
     expect(gravadas(b.consultas, 'goals')).toHaveLength(0);
   });
+  test('o humor antigo não ocupa vaga dos 10 (DEC-M-200)', async () => {
+    const nove = Array.from({ length: 9 }, (_, i) => ({ id: String(i), kind: 'habit' }));
+    const b = bancoFalso({ goals: q => (q.op === 'insert' ? { data: { id: 'g1' }, error: null } : { data: [...nove, { id: 'h', kind: 'mood' }], error: null }) });
+    const r: any = await chamarPessoal(ctx(b.db), 'criar_habito', { titulo: 'Ler', vezes: 3, periodo: 'week' });
+    expect(r.isError).toBe(false);
+  });
 });
 
 describe('marcar_passo', () => {

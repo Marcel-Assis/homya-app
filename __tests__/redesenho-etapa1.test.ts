@@ -111,3 +111,12 @@ describe('Divisão da semana', () => {
     expect(r?.linhas.find((l: { u: string }) => l.u === 'b')?.parte).toBe(0.75);
   });
 });
+
+describe('o humor saiu do app (DEC-M-200)', () => {
+  const { semOQueSaiu, vaiEmHabitos } = require('@/dados/regras/habitos/base');
+  it('a cópia guardada no aparelho perde o humor e os registros dele', () => {
+    const d = { habitos: [{ id: 'h', kind: 'mood' }, { id: 'a', kind: 'water' }], entradas: [{ goal_id: 'h' }, { goal_id: 'a' }], outra: 1 };
+    expect(semOQueSaiu(d)).toEqual({ habitos: [{ id: 'a', kind: 'water' }], entradas: [{ goal_id: 'a' }], outra: 1 });
+    expect(vaiEmHabitos({ kind: 'mood' })).toBe(false);
+  });
+});

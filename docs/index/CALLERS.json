@@ -2052,6 +2052,7 @@
   "src/dados/regras/acesso.ts#pontosDeCada": ["src/dados/dados.tsx#DadosProvider","src/dados/dados.tsx#DadosProvider.concluir","src/dados/dados.tsx#DadosProvider.feita"],
   "src/dados/regras/acesso.ts#pontosEsperam": ["src/dados/dados.tsx#DadosProvider","src/dados/dados.tsx#DadosProvider.concluir","src/dados/dados.tsx#DadosProvider.feita"],
   "src/dados/regras/acesso.ts#textoDeFeita": ["src/dados/dados.tsx#DadosProvider","src/dados/dados.tsx#DadosProvider.feita"],
+  "src/dados/regras/habitos/base.ts#semOQueSaiu": ["src/dados/dados.tsx#DadosProvider"],
   "src/dados/regras/habitos/tarefas.ts#marcaDoTreinoDeHoje": ["src/dados/dados.tsx#DadosProvider","src/dados/dados.tsx#DadosProvider.desconcluir"],
   "src/dados/regras/habitos/tarefas.ts#marcasDaTarefa": ["src/dados/dados.tsx#DadosProvider","src/dados/dados.tsx#DadosProvider.concluir"],
   "src/dados/regras/hoje.ts#maeQueFecha": ["src/dados/dados.tsx#DadosProvider","src/dados/dados.tsx#DadosProvider.concluir"],

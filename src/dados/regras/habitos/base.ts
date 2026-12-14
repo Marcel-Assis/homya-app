@@ -60,6 +60,12 @@ export const ehHabito = (g: { kind: string }) => !FORA.includes(g.kind);
    O humor (kind 'mood') saiu do app (Gus 14/12/2026, DEC-M-200): os registros antigos ficam no banco, mas o app não os lê mais. */
 export const SAIU_DO_APP = ['mood'];
 export const vaiEmHabitos = (g: { kind: string }) => g.kind !== 'save' && g.kind !== 'debt' && !SAIU_DO_APP.includes(g.kind);
+/* a cópia guardada no aparelho (de antes da DEC-M-200) ainda pode ter o humor: tira os hábitos que saíram e os registros deles */
+export function semOQueSaiu<T extends { habitos: { id: string; kind: string }[]; entradas: { goal_id: string }[] }>(d: T): T {
+  const sairam = new Set(d.habitos.filter(g => SAIU_DO_APP.includes(g.kind)).map(g => g.id));
+  if (!sairam.size) return d;
+  return { ...d, habitos: d.habitos.filter(g => !sairam.has(g.id)), entradas: d.entradas.filter(e => !sairam.has(e.goal_id)) };
+}
 export const GPER: Record<string, [string, string, string]> = {
   day: ['Dia', 'hoje', 'por dia'],
   week: ['Semana', 'nesta semana', 'por semana'],
