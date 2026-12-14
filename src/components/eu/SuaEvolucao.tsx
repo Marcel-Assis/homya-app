@@ -31,12 +31,6 @@ export function useEvolucao() {
   );
 }
 
-/* a frase do cartão principal: "↑ 12% mais água que na semana passada." */
-export function FraseDaEvolucao({ frase }: { frase: string }) {
-  const { cores } = useSeda();
-  return <Text style={[s.frase, { color: cores.texto }]}>{`↑ ${frase}`}</Text>;
-}
-
 export function SuaEvolucao({ itens }: { itens: Evolucao[] }) {
   const { cores } = useSeda();
   const { gratis } = useTravas();
@@ -87,7 +81,6 @@ const s = StyleSheet.create({
   bloco: { gap: ESPACO_SEDA[2] },
   cabeca: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: ESPACO_SEDA.toque },
   secao: { fontSize: tam(18), fontFamily: FONTE.media },
-  frase: { fontSize: tam(15), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[3] },
   linha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], minHeight: ESPACO_SEDA.toque, paddingVertical: ESPACO_SEDA[2] },
   icone: { width: tam(36), height: tam(36), borderRadius: RAIO_SEDA.cartao / 2, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   textos: { flex: 1 },

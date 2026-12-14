@@ -14,8 +14,8 @@ test('a lista por dia: atrasadas, hoje, amanhã, os próximos dias juntos e depo
 test('venceu igual em todo lugar: "venceu ontem" ou a data; a limpeza por frequência fica em Hoje, pedindo atenção', () => {
   const [g] = porDia([t({ title: 'Varanda', due_date: '2026-10-20', recurrence_days: 2 })], H);
   expect(g.rotulo).toBe('Atrasadas');
-  expect(detalheDaTarefa(g.tarefas[0], 'a', [], H)[0]).toBe('venceu ontem');
-  expect(detalheDaTarefa(t({ due_date: '2026-10-12' }), 'a', [], H)[0]).toBe('venceu 12/10');
+  expect(detalheDaTarefa(g.tarefas[0], 'a', [], H)[0]).toBe('atrasada desde ontem');
+  expect(detalheDaTarefa(t({ due_date: '2026-10-12' }), 'a', [], H)[0]).toBe('atrasada desde 12/10');
   const [f] = porDia([t({ title: 'Roupa de cama', due_date: '2026-10-20', recurrence_days: 15, opts: { f: true } })], H);
   expect(f.rotulo).toBe('Hoje');
   expect(detalheDaTarefa(f.tarefas[0], 'a', [], H)[0]).toBe('pede atenção');

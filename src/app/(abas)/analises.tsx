@@ -27,7 +27,7 @@ import { useBolsos } from '@/dados/bolsos';
 import { usePerfil } from '@/dados/perfil';
 import { avaliacaoGuardada, avaliarMes, type Avaliacao } from '@/dados/avaliarFinancas';
 import { analiseDoMes, anoDinheiro, porPessoa, type Fatia } from '@/dados/regras/analises';
-import { agrupar, anoEmDetalhe, contasQueMudaram, contasQueSubiramNoAno, fixasEDiaADia, itensDaFatia, itensQueSairam, mercadoDoMes, resumoDoAnoParaIA, resumoParaIA, ritmo, type ItemSaiu } from '@/dados/regras/analisesMais';
+import { agrupar, anoEmDetalhe, contasQueMudaram, contasQueSubiramNoAno, fixasEDiaADia, itensDaFatia, itensQueSairam, mercadoDoMes, tipoNaLinha, resumoDoAnoParaIA, resumoParaIA, ritmo, type ItemSaiu } from '@/dados/regras/analisesMais';
 import { porBolso, totalDoMes, type Vista } from '@/dados/regras/dinheiro';
 import { planoDoMes } from '@/dados/regras/plano';
 import { corDoTipo } from '@/dados/regras/dinheiroSeda';
@@ -148,7 +148,7 @@ export default function Analises() {
                 </View>
               ))}
               <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>{`Feitas em ${curto(aval.em.slice(0, 10))} com os números desta tela. A Mya pode errar: confira antes de mudar algo.`}</Text>
-              <BotaoSeda titulo="Sugerir de novo (1 pedido)" contorno enviando={avaliando} onPress={avaliar} />
+              <BotaoSeda titulo="Sugerir de novo" contorno enviando={avaliando} onPress={avaliar} />
             </View>
           ) : (
             <View style={s.aval}>
@@ -158,7 +158,7 @@ export default function Analises() {
                   {`A Mya lê os números desta tela e diz o que fazer para sobrar mais ${oQue === 'mês' ? 'no mês' : 'no ano que vem'}, com quanto cada mudança rende.`}
                 </Text>
               </View>
-              <BotaoSeda titulo={`Pedir sugestões (1 pedido)`} enviando={avaliando} onPress={avaliar} />
+              <BotaoSeda titulo="Pedir sugestões" enviando={avaliando} onPress={avaliar} />
             </View>
           )}
           {erroIA ? <Text style={[s.pequeno, { color: cores.erro }]}>{erroIA}</Text> : null}
@@ -346,7 +346,7 @@ export default function Analises() {
                     {X.itens.slice(0, 5).map((x, i) => (
                       <View key={`${x.t}-${i}`}>
                         {i ? <DivisorSeda /> : null}
-                        <LinhaSeda titulo={x.t} detalhe={[nomeDoTipo(x.tipo), x.d ? curto(x.d) : ''].filter(Boolean).join(' · ')} valor={brl(x.v)} />
+                        <LinhaSeda titulo={x.t} detalhe={[tipoNaLinha(x, nomeDoTipo), x.d ? curto(x.d) : ''].filter(Boolean).join(' · ')} valor={brl(x.v)} />
                       </View>
                     ))}
                   </CartaoVidro>

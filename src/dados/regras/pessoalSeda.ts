@@ -11,8 +11,9 @@ export const horas = (h: number) => `${Math.floor(h)}h${String(Math.round((h % 1
 export type LinhaDoDia = { id?: string; nome: string; valor: string; per?: string; pct: number };
 
 /* o que os três anéis mostravam, em linhas com barra: Hábitos (quantos em dia), Mover (corrida e treino) e Dormir (a última noite) */
-export function voceHoje(ativos: Habito[], c: Ctx): { feitos: number; total: number; linhas: LinhaDoDia[] } {
-  const feitos = ativos.filter(g => emDia(g, c)).length;
+export function voceHoje(ativos: Habito[], c: Ctx): { feitos: number; total: number; nomes: string[]; linhas: LinhaDoDia[] } {
+  const emDiaHoje = ativos.filter(g => emDia(g, c));
+  const feitos = emDiaHoje.length;
   const linhas: LinhaDoDia[] = [{ nome: 'Hábitos', valor: `${feitos} de ${ativos.length}`, per: 'em dia', pct: ativos.length ? feitos / ativos.length : 0 }];
   const mov = ativos.filter(g => MOVER.includes(g.kind));
   if (mov.length) {
@@ -26,7 +27,18 @@ export function voceHoje(ativos: Habito[], c: Ctx): { feitos: number; total: num
     const h = n ? noite(n).h : 0;
     linhas.push({ id: dorme.id, nome: 'Dormir', valor: n ? horas(h) : 'sem registro', per: n ? `alvo ${horas(num(dorme.target))}` : '', pct: h / (num(dorme.target) || 8) });
   }
-  return { feitos, total: ativos.length, linhas };
+  return { feitos, total: ativos.length, nomes: emDiaHoje.map(g => g.title), linhas };
+}
+
+/* a linha do cartão "Seus hábitos hoje": fala dos hábitos, o mesmo assunto do número (peças iguais, DEC-M-186; antes era o ritmo
+   das tarefas). "Beber água e Meditar já foram", "Ler, Treinar e mais 2 já foram" */
+export function fraseDosHabitos(nomes: string[], total: number): string {
+  if (!total) return '';
+  if (!nomes.length) return 'Nenhum ainda hoje';
+  if (nomes.length >= total) return total === 1 ? 'Em dia hoje' : 'Todos em dia hoje';
+  if (nomes.length === 1) return `${nomes[0]} já foi`;
+  if (nomes.length === 2) return `${nomes[0]} e ${nomes[1]} já foram`;
+  return `${nomes[0]}, ${nomes[1]} e mais ${nomes.length - 2} já foram`;
 }
 
 /* o que o campo da IA sugere no Pessoal (troca a cada 3 s) */

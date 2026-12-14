@@ -3397,6 +3397,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/pecas-iguais.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/pedidos.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -5480,6 +5484,12 @@
     "design-system.computador"
    ]
   },
+  "src/components/ui/NumeroDoCartao.tsx": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "design-system.seda"
+   ]
+  },
   "src/components/ui/Ordenar.tsx": {
    "modulo": "design-system",
    "soPeloModulo": true
@@ -7235,9 +7245,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 781,
-   "ligados": 496,
-   "justificados": 214,
+   "total": 783,
+   "ligados": 497,
+   "justificados": 215,
    "soPeloModulo": 71,
    "semClassificacao": 0
   }

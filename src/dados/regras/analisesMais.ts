@@ -15,6 +15,11 @@ import type { Fatia } from './analises';
 
 export type ItemSaiu = { t: string; v: number; d: string; tipo: string; sub: string; fixa: boolean };
 
+/* o que a linha diz de cada saída, igual à lista de Gastos (DEC-M-180, Gus 14/12/2026): a conta é "Conta paga", a compra é
+   "Compra do mercado", o carro vem pelo nome; o gasto, pelo tipo (nomeTipo traduz o nome guardado) */
+export const tipoNaLinha = (x: ItemSaiu, nomeTipo: (t: string) => string) =>
+  x.sub === 'Conta' ? 'Conta paga' : x.sub === 'Mercado' ? 'Compra do mercado' : x.tipo === 'Carro' && x.sub ? x.sub : nomeTipo(x.tipo);
+
 /* cada coisa que saiu, com os mesmos valores e tipos de M.tipos (o Guardar fica fora, como nas Análises) */
 export function itensQueSairam(M: Mes): ItemSaiu[] {
   const out: ItemSaiu[] = [];
