@@ -4,7 +4,9 @@
    Com `colar`, o campo aceita uma lista colada com várias linhas (a do WhatsApp): o Enter continua pondo na lista, e quem
    chama separa as linhas (linhasColadas em dados/regras/compras.ts). No celular, o campo aceita as linhas; no navegador, que
    juntaria as linhas numa só, o colar com mais de uma linha vai direto para a lista.
-   Com `seda` (as telas na Homya Seda, Gus 04/12/2026): o campo de vidro com o + invertido e as sugestões em fichas de contorno. */
+   Com `seda` (as telas na Homya Seda, Gus 04/12/2026): o campo de vidro com o + invertido e as sugestões em fichas de contorno.
+   Fino como o campo do alto (Gus 14/12/2026, DEC-M-189: "melhor deixar um campo fino na compras mesmo"): a pílula de 48 px, o + à
+   esquerda e o botão de pôr só quando há texto. */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Plus } from 'lucide-react-native';
@@ -75,6 +77,8 @@ export function CampoAnotar({
       <View>
         {/* o foco aparece na borda do campo inteiro, no tom do texto suave (3:1), nunca no azul do navegador */}
         <View style={[e.campo, { borderColor: foco ? cs['texto-suave'] : cs.borda, backgroundColor: cs.superficie }]}>
+          {/* fino como o campo do alto (Gus 14/12/2026, DEC-M-189): o + à esquerda diz o que o campo faz; o botão de pôr só com texto */}
+          <Plus color={cs['texto-suave']} size={tam(20)} strokeWidth={2} />
           <EntradaDeTexto
             ref={campo}
             semContorno
@@ -94,14 +98,15 @@ export function CampoAnotar({
             style={[e.entrada, { color: cs.texto }, NATIVO && colar ? e.varias : null]}
           />
           {extra}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Pôr na lista"
-            disabled={!texto.trim()}
-            onPress={enviar}
-            style={({ pressed }) => [e.mais, { backgroundColor: cs.acao }, (!texto.trim() || pressed) && { opacity: 0.4 }]}>
-            <Plus color={cs['acao-texto']} size={tam(22)} strokeWidth={2} />
-          </Pressable>
+          {texto.trim() ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Pôr na lista"
+              onPress={enviar}
+              style={({ pressed }) => [e.mais, { backgroundColor: cs.acao }, pressed && { opacity: 0.6 }]}>
+              <Plus color={cs['acao-texto']} size={tam(22)} strokeWidth={2} />
+            </Pressable>
+          ) : null}
         </View>
         {sug.length ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" accessibilityLabel="Sugestões" style={e.sugestoes} contentContainerStyle={e.sugestoesDentro}>
@@ -174,8 +179,8 @@ export function CampoAnotar({
 }
 
 const e = StyleSheet.create({
-  campo: { flexDirection: 'row', alignItems: 'center', gap: tam(4), minHeight: 52, borderWidth: 1, borderRadius: RAIO_SEDA.campo, paddingLeft: ESPACO_SEDA[5], paddingRight: tam(4) },
-  entrada: { flex: 1, minWidth: 0, minHeight: 50, fontSize: LETRA_DO_CAMPO, fontFamily: FONTE.regular },
+  campo: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], minHeight: 48, borderWidth: 1, borderRadius: RAIO_SEDA.pilula, paddingLeft: ESPACO_SEDA[4], paddingRight: tam(2) },
+  entrada: { flex: 1, minWidth: 0, minHeight: 46, fontSize: LETRA_DO_CAMPO, fontFamily: FONTE.regular },
   varias: { maxHeight: 160, paddingVertical: tam(12) },
   mais: { width: 44, height: 44, borderRadius: tam(22), alignItems: 'center', justifyContent: 'center' },
   sugestoes: { flexGrow: 0, marginTop: ESPACO_SEDA[3], marginHorizontal: -ESPACO_SEDA[6] },

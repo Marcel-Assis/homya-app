@@ -2,11 +2,11 @@
    "Seus hábitos hoje" só com a barra do dia, a linha de cada coisa que a pessoa acompanha com o registro rápido à direita e as folhas
    curtas da comida ("O que você comeu?") e da leitura ("Quantas páginas hoje?"). A água soma um copo na hora, com Desfazer; o treino e
    o sono abrem a página. Nenhuma regra mudou: as gravações são as mesmas da página do hábito (useHabitos, pela fila). */
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Check, ChevronRight, Minus, Plus, type LucideIcon } from 'lucide-react-native';
 
-import { BotaoPilula, BotaoSeda, CartaoVidro, JanelaSeda, useAviso } from '@/components/ui';
+import { BotaoPilula, BotaoSeda, CartaoVidro, JanelaSeda, NumeroDoCartao, useAviso } from '@/components/ui';
 import { useHabitos } from '@/dados/habitos';
 import { cfgDe, doDia, fmt, num, podeMarcar, type Ctx, type Habito } from '@/dados/regras/habitos';
 import { AGUA, aguaDoDia } from '@/dados/regras/habitos/agua';
@@ -18,7 +18,7 @@ import { economia } from '@/dados/regras/habitos/parar';
 import { progresso } from '@/dados/regras/habitos/progresso';
 import { noite } from '@/dados/regras/habitos/sono';
 import { textoDasTarefas } from '@/dados/regras/habitos/tarefas';
-import { detalheDaComida, detalheDoSono, paginaDepois, paginasDaFolha, toqueDoEspaco, voceHoje } from '@/dados/regras/pessoalSeda';
+import { detalheDaComida, detalheDoSono, paginaDepois, paginasDaFolha, fraseDosHabitos, toqueDoEspaco, voceHoje } from '@/dados/regras/pessoalSeda';
 import { segmentos } from '@/dados/regras/hojeSeda';
 import { brl, somarDias } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
@@ -35,22 +35,21 @@ import { duplaDoHabito, fraseDoOutro, lados, vistaValida } from '@/dados/regras/
 const traco = (t: number) => (2 * 24) / t;
 
 /* o cartão do alto: "Seus hábitos hoje", quantos em dia e a barra do dia, sem números espalhados */
-export function CartaoHabitosHoje({ ativos, c, frase }: { ativos: Habito[]; c: Ctx; frase?: ReactNode }) {
+export function CartaoHabitosHoje({ ativos, c }: { ativos: Habito[]; c: Ctx }) {
   const { cores } = useSeda();
   const V = voceHoje(ativos, c);
+  const frase = fraseDosHabitos(V.nomes, V.total);
   return (
     <CartaoVidro>
-      <View style={e.cabeca}>
-        <Text style={[ROTULO_DO_CARTAO, { color: cores['texto-suave'] }]}>Seus hábitos hoje</Text>
-        <Text style={[e.cabecaTexto, { color: cores['texto-suave'] }]} accessibilityLiveRegion="polite">{`${V.feitos} de ${V.total}`}</Text>
-      </View>
+      <Text style={[ROTULO_DO_CARTAO, { color: cores['texto-suave'] }]}>Seus hábitos hoje</Text>
+      {/* o molde dos cartões das 5 abas (DEC-M-186): número grande, a barra e uma linha sobre os próprios hábitos */}
+      <NumeroDoCartao valor={`${V.feitos} de ${V.total}`} unidade="no alvo" />
       <View style={e.barra} accessibilityRole="progressbar" accessibilityLabel={`${V.feitos} de ${V.total} hábitos em dia hoje`} accessibilityValue={{ min: 0, max: V.total, now: V.feitos }}>
         {segmentos(V.feitos, V.total, 10).map((cheio, i) => (
           <View key={i} style={[e.segmento, { backgroundColor: cheio ? cores.ok : cores.barra }]} />
         ))}
       </View>
-      {/* a sua evolução numa frase: você contra você mesmo (DEC-M-126) */}
-      {frase}
+      {frase ? <Text style={[e.linhaDoCartao, { color: cores['texto-suave'] }]}>{frase}</Text> : null}
     </CartaoVidro>
   );
 }
@@ -282,10 +281,10 @@ export function JanelaHumor({ g, c, aoFechar }: { g: Habito | null; c: Ctx; aoFe
 }
 
 const e = StyleSheet.create({
-  cabeca: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  cabecaTexto: { fontSize: tam(15), fontFamily: FONTE.regular, fontVariant: ['tabular-nums'] },
-  barra: { flexDirection: 'row', gap: tam(4), marginTop: ESPACO_SEDA[3] },
-  segmento: { flex: 1, height: tam(5), borderRadius: tam(3) },
+  /* a barra e a linha no molde dos cartões das abas (as mesmas medidas do Hoje e da Casa, DEC-M-186) */
+  barra: { flexDirection: 'row', gap: tam(3), marginTop: ESPACO_SEDA[4] },
+  segmento: { flex: 1, height: tam(6), borderRadius: tam(3) },
+  linhaDoCartao: { fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[3] },
   linha: { flexDirection: 'row', alignItems: 'center', minHeight: tam(68) },
   toque: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], paddingVertical: ESPACO_SEDA[2] },
   caixa: { width: 44, height: 44, borderRadius: tam(14), borderWidth: 1, alignItems: 'center', justifyContent: 'center' },

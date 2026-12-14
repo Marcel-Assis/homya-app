@@ -48,6 +48,15 @@ export function fraseDoAcerto(de: string, para: string, eu: string | null, nome:
   return `${nome(de)} deve a ${nome(para)}`;
 }
 
+/* a linha do acerto no molde de lista (peças iguais, DEC-M-187): quem deve e quanto no título, a quem e o mês no detalhe; a ação
+   (Acertar, Recebi) vai numa pílula na própria linha, sem botão preto */
+export function linhaDoAcerto(de: string, para: string, eu: string | null, nome: (u: string) => string, valor: string, mes: string): { titulo: string; detalhe: string } {
+  const quando = `acerto de ${mes}`;
+  if (de === eu) return { titulo: `Você deve ${valor}`, detalhe: `a ${nome(para)} · ${quando}` };
+  if (para === eu) return { titulo: `${nome(de)} te deve ${valor}`, detalhe: quando };
+  return { titulo: `${nome(de)} deve ${valor}`, detalhe: `a ${nome(para)} · ${quando}` };
+}
+
 /* as sugestões do campo da IA em Finanças: o que dá para pedir sobre as contas, os gastos e o acerto */
 /* as frases seguem o que a casa já tem (Gus 10/12/2026: "mesmo que eu já tenha feito algo ela continua aparecendo?"): o que já existe sai e vira uma pergunta sobre ele */
 export function sugestoesDoDinheiro(o: { conta?: string | null; acerto?: boolean; temLuz?: boolean; temRenda?: boolean }): string[] {

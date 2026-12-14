@@ -85,7 +85,7 @@ export const trocarEtapa = (xs: Etapa[], id: string, patch: Partial<Etapa>) =>
 export function textoDoPrazo(d: string | null | undefined, hoje: string) {
   if (!d) return '';
   const n = diasEntre(hoje, d);
-  if (n < 0) return n === -1 ? 'venceu ontem' : `venceu ${d.slice(8, 10)}/${d.slice(5, 7)}`;
+  if (n < 0) return n === -1 ? 'atrasada desde ontem' : `atrasada desde ${d.slice(8, 10)}/${d.slice(5, 7)}`; // DEC-M-180
   return n === 0 ? 'vence hoje' : n === 1 ? 'vence amanhã' : `até ${d.slice(8, 10)}/${d.slice(5, 7)}`;
 }
 /* os prazos para escolher, de hoje até 1 mês */

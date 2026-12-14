@@ -23,7 +23,7 @@ Palavras que levam aqui: assistente, mya, sua mya, homya 2, homya core, ia, inte
 - **Conector ampliado (Gus, 12/12/2026, DEC-M-119):** todos os módulos, camada comum em `nucleo.ts` (nome no lugar do id, duplicado, páginas, `fazer_varios` com prévia e código, `trocar_lista`, registro, desfazer, chave do pedido, conjuntos), v223. Guia vivo, segurança, passo a passo do ChatGPT e matriz: [mcp-conector.md](../mcp-conector.md). A Mya segue com os blocos de antes até um ok separado.
 <!-- /manual -->
 
-## Funcionalidades (6)
+## Funcionalidades (7)
 
 Catálogo: [assistente.yaml](../catalogos/funcionalidades/assistente.yaml). Estado = o que existe no código; validação = o que comprova.
 
@@ -31,6 +31,7 @@ Catálogo: [assistente.yaml](../catalogos/funcionalidades/assistente.yaml). Esta
 |---|---|---|---|---|
 | `assistente` | IA do Homya (blocos, conector e chat) | Seu perfil › Conectar a sua IA (só com a flag); Edge Function homya-mcp | escondida | todos |
 | · `assistente.area-h2` | Área do Homya 2 e permissão da IA | Seu perfil > Homya 2 (/eu/homya2) e /oauth/consent | escondida | todos |
+| · `assistente.campo-que-anota` | Campo do alto que anota | campo no alto do Hoje, da Casa, de Compras, de Finanças e do Pessoal | implementada | todos |
 | · `assistente.chat-h2` | Chat com a IA do Homya | Tela Peça ao Homya (/pedir, Homya Seda, prints v15 aprovados), aberta pelo campo da IA do Hoje para as contas com a flag homya_2; servidor na rota /chat da Edge Function homya-mcp | escondida | todos |
 | · `assistente.conector` | Conector do Homya para a IA da pessoa (Homya 2) | Edge Function homya-mcp (MCP Streamable HTTP sem estado); login pelo OAuth 2.1 do Supabase Auth | escondida | todos |
 | · `assistente.energia-mya` | Energia da Mya (a Mya ganha energia com o que você faz no dia) e a área Sua Mya | Sua Mya (/eu/mya, pelo cartão Sua Mya dos Ajustes), a linha da manhã no Hoje (abaixo do Seu dia), o Fechar o dia e toda Mya que se mexe (a cara do dia) | implementada | todos |
@@ -40,6 +41,7 @@ Catálogo: [assistente.yaml](../catalogos/funcionalidades/assistente.yaml). Esta
 
 - **IA do Homya (blocos, conector e chat)** (`assistente`): O motor de blocos do Homya: a IA (a da pessoa, pelo conector, ou a do Homya, pelo chat) só lê e muda o Homya com blocos prontos, pelo RLS da pessoa. Em testes, só para contas com a flag homya_2. _Também: homya 2, ia, inteligência, homya core, criar por frase._
 - **Área do Homya 2 e permissão da IA** (`assistente.area-h2`): Em Seu perfil › Conectar a sua IA (só com a flag) a pessoa copia o endereço do conector, vê e desconecta as IAs, vê os blocos e o que cada IA fez; em /oauth/consent permite ou recusa a IA. _Também: homya 2, área fechada, conectar sua ia, ias conectadas, permitir acesso._
+- **Campo do alto que anota** (`assistente.campo-que-anota`): O campo da Mya das 5 abas é de escrever ali mesmo (DEC-M-189): o simples entra na hora, sem a Mya e sem gastar pedido, no Grátis e no Plus, pela leitura do Anotar; pergunta ou pedido vai para a conversa com a Mya já escrito. Parado, começa pelo exemplo de anotar da aba e depois as sugestões da Mya. _Também: campo da mya, anotar sem a mya, escrever no alto, um lugar só para escrever._
 - **Chat com a IA do Homya** (`assistente.chat-h2`): A pessoa conversa com a IA do Homya (Claude Haiku 5.5, paga pelo Homya, com cota de pedidos por mês e teto de custo). A IA lê a rotina, os hábitos, as metas e o dia, tira dúvidas (ex.: como criar um hábito) e propõe mudanças com os mesmos blocos do conector; nada muda sem a pessoa tocar em Aplicar, e o que foi aplicado tem Desfazer. Antes do primeiro pedido, a janela Antes de começar diz o que vai para a Anthropic e pede o ok (regra 5.1.2 da Apple); sem o ok nada vai ao servidor, nem o uso do mês nem o pedido vindo do Hoje; desligar a chave IA do Homya em Seu perfil (Privacidade) pede de novo. _Também: chat, conversa, converse com o homya, pergunte ou peça, haiku, ia paga pelo homya, propostas, aplicar, desfazer._
 - **Conector do Homya para a IA da pessoa (Homya 2)** (`assistente.conector`): A pessoa conecta a IA que já usa (ChatGPT, Claude, Gemini...) ao Homya; a IA usa os blocos prontos (mais de 100) com o login da própria pessoa para ler, criar, mudar e apagar em todos os módulos: tarefas e passos, agenda, compras, outras listas e Em casa, anotações, contas, gastos, plano do mês, renda, entradas e acertos, bolsos, hábitos, metas, treino e dieta, rotina e escala, remédios, carro, filmes, mural, votações, cômodos, avisos, planos pessoais, memória e o resumo da semana ou do mês. A camada comum (nucleo.ts) junta nome no lugar do id, aviso de duplicado, páginas, várias ações numa chamada com prévia para as em massa, trocar lista, registro, desfazer e chave do pedido. Guia e matriz: docs/product/mcp-conector.md. _Também: mcp, conector, conectar ia, chatgpt, claude, gemini, blocos, scratch, oauth._
 - **Energia da Mya (a Mya ganha energia com o que você faz no dia) e a área Sua Mya** (`assistente.energia-mya`): O que a pessoa faz no dia dá energia à sua Mya (DEC-M-172 a 174): a meta é o que está marcado para hoje (1 a 5), a cara dela muda (Sonolenta, Acordou, Animada, Radiante; dorme à noite), de manhã o Hoje mostra como ela terminou ontem e, a cada 5 dias cheios, ela ganha uma parte nova. Sua Mya é a área para ver como ela está e personalizar, com as partes recolhidas. _Também: energia da mya, fome da mya, bichinho virtual, cuidar da mya, humor da mya, mya sonolenta, mya radiante, dias cheios, prêmios da mya, sua mya, área da mya._
@@ -47,10 +49,14 @@ Catálogo: [assistente.yaml](../catalogos/funcionalidades/assistente.yaml). Esta
 
 ### Regras
 
-Estado das regras das 6 funcionalidades: 1 nos-filhos, 5 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+Estado das regras das 7 funcionalidades: 1 nos-filhos, 6 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
 - Sem a flag, a página diz "ainda não liberado" e a tela de permissão só deixa voltar para a IA. (`assistente.area-h2`; evidência: `src/app/oauth/consent.tsx#Consentimento`)
 - O pedido de acesso que chega sem login fica guardado na aba e volta depois de entrar. (`assistente.area-h2`; evidência: `src/dados/homya2.ts#useRetomarConsentimento`)
+- Cada aba entende o simples dela: em Compras o que não tem dia vira item da lista (com o nome do frequente e a lista colada do WhatsApp); em Finanças o número solto vira gasto; no Pessoal o registro entra no hábito e o resto nasce só seu; Casa e Hoje usam a leitura geral do Anotar. (`assistente.campo-que-anota`; evidência: `src/dados/regras/campoDoAlto.ts#lerNoCampo`)
+- Escrevendo, a linha de baixo diz o que o Enter faz ("Põe 3 itens na lista · sem a Mya", "Pergunta à Mya"); o que falta para gravar fica embaixo, no tom do erro, e o Enter não grava. (`assistente.campo-que-anota`; evidência: `src/components/ui/CampoMya.tsx#CampoMya`)
+- Anotar nunca gasta pedido. O limite do Grátis vale como no Anotar (o que passa fica de fora e o aviso diz); o aviso tem Desfazer de tudo o que entrou. (`assistente.campo-que-anota`; evidência: `src/components/CampoDoAlto.tsx#useCampoDoAlto`)
+- Pergunta, "monta", "organiza" ou frase comprida (pedeOPlus) abrem a conversa com o pedido já enviado; no Grátis, a conversa mostra a prévia do Plus. (`assistente.campo-que-anota`; evidência: `src/dados/regras/myaBasica.ts#pedeOPlus`)
 - Memória de preferências (memory_facts da v190, liberada para a flag homya_2 pela v193): a IA propõe lembrar só o que a pessoa contou, pelo cartão; esquecer é destrutivo e volta com Desfazer; o que ela lembra vai em cada pedido; a pessoa vê e esquece em Seu perfil › Conectar a sua IA (toque, com Desfazer). Até 300 itens, só da pessoa, some com a conta. (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/blocos.ts#lerLembrar`)
 - A resposta aparece aos poucos (Gus 04/12): o app pede com fluxo=true e o servidor manda uma linha JSON por pedaço de texto e, no fim, a resposta inteira com propostas, botões e fontes; a tela mostra a última volta que já tem texto, sem a linha » dos próximos pedidos. Onde o fetch não entrega em pedaços, vai do jeito de sempre, de uma vez. (`assistente.chat-h2`; evidência: `src/dados/chatH2.ts#textoAoVivo`)
 - Mexer na proposta antes de aplicar (Gus 04/12, "Tirar linha e editar no cartão"): no pacote, a marca redonda à direita de cada linha tira (fica riscada) e volta; tocar numa linha (ou no cartão único) abre os campos ali mesmo (nome, dia, hora, fim, repetir, valor, vencimento, conforme o bloco), com o erro embaixo do campo; o campo que não mudou fica como veio, e o fim do compromisso precisa de início e vem depois dele. Só tarefa, compromisso, conta, gasto e hábito são editáveis; o resumo novo segue o do servidor. (`assistente.chat-h2`; evidência: `src/dados/chatH2.ts#editarProposta`)
@@ -134,17 +140,17 @@ Estado das regras das 6 funcionalidades: 1 nos-filhos, 5 lido-no-codigo (critér
 |---|---|---|---|---|---|
 | `P-APARENCIA-MYA` | Sua Mya (a cara da IA) | Seixo, olhos em traço, sem bochechas, sem enfeite, brilho em cima, cor da casa, estouro, calma, direta | aparelho, chave homya-mya | aparelho | não |
 
-## Código (27 arquivos, 5744 linhas)
+## Código (29 arquivos, 5977 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/app/(abas)/pedir.tsx` | 1362 | Peça ao Homya (Gus, 04/12/2026, prints v15 em homya-casa-visual/v15-pedido): | Pedir |
-| `src/dados/regras/cartaoDaIA.ts` | 1105 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (lugar escolhido pelo Gus em 10/12/20… | casosDaTela, cartaoDaTela, esconder, usarIdeia, balaoDescansa, BLOCOS_DA_MYA, casosDoBloco, textoDoGratis |
+| `src/dados/regras/cartaoDaIA.ts` | 1106 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (lugar escolhido pelo Gus em 10/12/20… | casosDaTela, cartaoDaTela, esconder, usarIdeia, balaoDescansa, BLOCOS_DA_MYA, casosDoBloco, textoDoGratis |
 | `src/components/eu/SuaMya.tsx` | 547 | Pessoal › Aparência › Sua Mya (Gus 10/12/2026, print 11; lote 2 às 11:46Z, prints em project-files/mya/lote2): | SuaMya |
 | `src/dados/chatH2.ts` | 507 | Homya 2 — o chat dentro do app (Gus, 03/12). | lerDestaque, MAX_LETRAS, restaurarConversa, casaDaProposta, MAX_CONVERSAS, novaConversaId, tituloDaConversa, juntarNoIndice, quandoDaConversa, lerConversas, le… |
-| `src/components/seda/CartaoSugestaoIA.tsx` | 469 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (lugar escolhido pelo Gus em 10/12/20… | botaoDaLinha, LinhaDaMya, CartaoSugestaoIA |
+| `src/components/seda/CartaoSugestaoIA.tsx` | 475 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (lugar escolhido pelo Gus em 10/12/20… | botaoDaLinha, PerguntaDaMya, LinhaDaMya, CartaoSugestaoIA |
 | `src/dados/regras/escolhasDoCartao.ts` | 179 | As escolhas em pílulas dentro do cartão da IA (Gus 10/12/2026: | escolhasDe, valorComum, minutosDe, totalDoPacote, tempo, itensDaLista, marcarItem, itensComMarca, semInternos |
 | `src/dados/regras/energiaMya.ts` | 157 | A energia da Mya (Gus aprovou em 13/12/2026, prints em project-files/energia-mya; DEC-M-172 a 174). | META_MAXIMA, HORA_DE_DORMIR, HORA_DE_ACORDAR, DIAS_POR_PREMIO, NOME_DO_HUMOR, metaDoDia, humorDoDia, humorAgora, diaCheio, feitasForaDoDia, energiaDeHoje, rotu… |
 | `src/dados/fala.ts` | 151 | Falar com a Mya (Gus 10/12/2026, print 15): | falaDisponivel, useFala |
@@ -152,12 +158,14 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/app/(abas)/eu/homya2.tsx` | 147 | Homya 2 — a área fechada (só com a flag homya_2): | PaginaHomya2 |
 | `src/dados/homya2.ts` | 127 | Homya 2 — a área fechada dentro do app (ADR 0005): | ENDERECO_CONECTOR, useHomya2Liberado, useIALiberada, lerAcessos, desconectar, lerRegistro, apagarRegistro, lerMemoria, esquecerMemoria, voltarMemoria, consenti… |
 | `src/dados/energiaMya.ts` | 126 | A energia da Mya no app (DEC-M-172 a 174; regras em src/dados/regras/energiaMya.ts). | carregarDiasDaMya, definirEnergiaDeHoje, useEnergiaDaMya |
+| `src/components/CampoDoAlto.tsx` | 99 | O campo do alto que anota (DEC-M-189, regras em src/dados/regras/campoDoAlto.ts): | useCampoDoAlto |
+| `src/dados/regras/campoDoAlto.ts` | 97 | O campo do alto que anota (Gus aprovou os prints em 14/12/2026, DEC-M-189, project-files/campo-e-resumo): | EXEMPLO_DE_ANOTAR, fraseDoEnter, lerNoCampo, avisoDoAnotado |
+| `src/dados/regras/myaDasPaginas.ts` | 96 | Os exemplos do campo da Mya nas páginas de dentro (Gus 13/12/2026, DEC-M-171: | exemplosDoHabito, exemplosDoTipoDeDia, exemplosDaPagina, chamandoAMya |
 | `src/app/oauth/consent.tsx` | 81 | Homya 2 — a tela onde a pessoa permite (ou não) que a IA dela use o Homya. | Consentimento |
 | `src/dados/regras/sugestoesIA.ts` | 79 | Sugestões no Hoje (Gus 04/12, próximo lote da IA): | sugestoesDaIA, sugestoesDoChat, tipoDaSugestao |
 | `src/components/seda/EscolhasDaIA.tsx` | 76 | As peças do cartão da IA com escolhas (Gus 10/12/2026, print 8-ia-proposta): | useCasaDoCartao, useEscolhas, Escolhas, Marca |
 | `src/dados/focoDoChat.ts` | 68 | O campo da Mya das abas abre o chat já pronto para escrever (Gus 10/12/2026: | soltarCampoDePassagem, pedirFocoNoChat, tomarFocoDoChat, CONTINUA_A_CONVERSA_MS, continuaAConversa, pedirFalaNoChat, tomarFalaDoChat |
 | `src/components/seda/ConsentimentoIA.tsx` | 66 | A janela de consentimento da IA (regra 5.1.2(i) da Apple, Gus 05/12/2026): | ConsentimentoIA |
-| `src/dados/regras/myaDasPaginas.ts` | 66 | Os exemplos do campo da Mya nas páginas de dentro (Gus 13/12/2026, DEC-M-171: | exemplosDaPagina, chamandoAMya |
 | `src/components/eu/CartaoSuaMya.tsx` | 65 | O cartão "Sua Mya" do alto do Seu perfil (Gus, 10/12/2026, redesenho etapa 2, print 17-perfil): | CartaoSuaMya |
 | `src/dados/consentimentoIA.ts` | 64 | Consentimento da IA (regra 5.1.2(i) da Apple, Gus 05/12/2026): | VERSAO_CONSENTIMENTO_IA, lerConsentimentoIA, aceitarConsentimentoIA, retirarConsentimentoIA |
 | `src/dados/usoIA.ts` | 37 | O último uso da IA que o servidor mandou, guardado no aparelho para o contador do campo das abas (regras em r… | guardarUso, useUsoGuardado |
@@ -178,9 +186,9 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/cartao-da-ia.test.ts`, `__tests__/chat-pedido.test.ts`, `__tests__/consentimento-ia.test.ts`, `__tests__/energiaMya.test.ts`, `__tests__/escolhas-do-cartao.test.ts`, `__tests__/foco-do-chat.test.ts`, `__tests__/mya-das-paginas.test.ts`, `__tests__/mya.test.ts`, `__tests__/redesenho-etapa1.test.ts`, `__tests__/rodape-do-chat.test.ts`, `__tests__/sugestoes-ia.test.ts`, `__tests__/uso-ia-campo.test.ts`. Rodar: `npx jest __tests__/cartao-da-ia.test.ts __tests__/chat-pedido.test.ts __tests__/consentimento-ia.test.ts __tests__/energiaMya.test.ts __tests__/escolhas-do-cartao.test.ts __tests__/foco-do-chat.test.ts __tests__/mya-das-paginas.test.ts __tests__/mya.test.ts __tests__/redesenho-etapa1.test.ts __tests__/rodape-do-chat.test.ts __tests__/sugestoes-ia.test.ts __tests__/uso-ia-campo.test.ts`.
+`__tests__/campo-do-alto.test.ts`, `__tests__/cartao-da-ia.test.ts`, `__tests__/chat-pedido.test.ts`, `__tests__/consentimento-ia.test.ts`, `__tests__/energiaMya.test.ts`, `__tests__/escolhas-do-cartao.test.ts`, `__tests__/foco-do-chat.test.ts`, `__tests__/mya-das-paginas.test.ts`, `__tests__/mya.test.ts`, `__tests__/redesenho-etapa1.test.ts`, `__tests__/rodape-do-chat.test.ts`, `__tests__/sugestoes-ia.test.ts`, `__tests__/uso-ia-campo.test.ts`. Rodar: `npx jest __tests__/campo-do-alto.test.ts __tests__/cartao-da-ia.test.ts __tests__/chat-pedido.test.ts __tests__/consentimento-ia.test.ts __tests__/energiaMya.test.ts __tests__/escolhas-do-cartao.test.ts __tests__/foco-do-chat.test.ts __tests__/mya-das-paginas.test.ts __tests__/mya.test.ts __tests__/redesenho-etapa1.test.ts __tests__/rodape-do-chat.test.ts __tests__/sugestoes-ia.test.ts __tests__/uso-ia-campo.test.ts`.
 
-## Decisões do proprietário (32)
+## Decisões do proprietário (33)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -216,3 +224,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-173` Gus, 13/12/2026: Sua Mya vira a área da Mya: no alto, como ela está hoje (a cara, a barra da energia e o que falta), a semana, o próximo prêmio e "O que dá energia". Embaixo, Personalizar: as Prontas para usar à vista e cada parte (Forma, Olhos, Bochechas,… (thread "Criar a fome da Mya" (projeto Homya), Gus às 15:21Z ("a personalizaçao dela estar com a tela muito grande de rolagem, colapsa os elementos por favor"))
 - `DEC-M-174` Gus, 13/12/2026: Sem sequência: os dias cheios não precisam ser seguidos e perder um dia não zera nada. A cada 5 dias cheios ela ganha uma parte nova: Folhinha (5), Gota (10), Coroa (15, Plus), Olhos de coração (20, Plus), Estrela (25, Plus) e Nuvem (30, P… (thread "Criar a fome da Mya" (projeto Homya): print 2 da proposta (prêmios a cada 5 dias cheios, sem sequência; prêmio do Plus guardado com prévia), ok às 15:21Z)
 - `DEC-M-177` Gus, 14/12/2026: O campo da Mya no alto das abas e das páginas (DEC-M-171) perde o convite fixo "Em que a Mya ajuda hoje?": mostra só as sugestões da seção, uma de cada vez, como quem chama ("Mya, de quem é o lixo hoje?"). Nas 5 abas elas saem do que a cas… (thread "Deixar só sugestões no campo da Mya" (projeto Homya), mensagem do Gus às 02:04Z ("tire a frase "Em que a Mya te ajuda hoje?" do campo, deixe somente as sugestões baseadas nos dados atuais de cada seção"))
+- `DEC-M-189` Gus, 14/12/2026: O campo do alto das 5 abas é de escrever ali mesmo. O que é simples entra na hora, sem a Mya e sem gastar pedido, no Grátis e no Plus (a leitura do Anotar): Compras põe itens na lista, Finanças anota o gasto ("45 farmácia"), Casa cria a ta… (thread "Um campo só para anotar e um Resumo só" (projeto Homya): ok do Gus às 10:23Z aos prints 1-campo e 2-compras de project-files/campo-e-resumo; às 10:24Z "melhor deixar um campo fino na compras mesmo" (print 2b-compras-fino); às 10:26Z "quero o botao de ler nota fiscal" no lugar do código de barras)

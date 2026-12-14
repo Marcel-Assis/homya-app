@@ -53,8 +53,8 @@ test('o prazo em palavras', () => {
     '',
     'vence hoje',
     'vence amanhã',
-    'venceu ontem',
-    'venceu 12/10',
+    'atrasada desde ontem',
+    'atrasada desde 12/10',
     'até 03/11',
   ]);
 });

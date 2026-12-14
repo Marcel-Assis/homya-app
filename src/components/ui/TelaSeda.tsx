@@ -22,6 +22,7 @@ import { FONTE } from '@/tema/tokens';
 import { FundoLuz } from './FundoLuz';
 import { MOV } from './Movimento';
 import { CampoMya } from './CampoMya';
+import { useCampoDoAlto, type CampoQueAnota } from '@/components/CampoDoAlto';
 import { MarcaIA } from './MarcaIA';
 import { AlvoPasseio } from './Passeio';
 import { SobeComTeclado } from './Teclado';
@@ -42,7 +43,8 @@ type Props = {
   /* a Mya das 5 abas (Gus 13/12/2026, DEC-M-171): a Mya pequena no alto, ao lado do troféu, abre a área dela (Sua Mya: o estado e a
      aparência); o campo fino abaixo do título abre o chat (aoTocar) e mostra as sugestões da aba; o microfone dele abre o chat já
      ouvindo (aoFalar, só com a Mya liberada). dica ficou de quando o campo também anotava e não aparece mais */
-  ia?: { sugestoes: string[]; aoTocar: () => void; aoFalar?: () => void; dica?: string };
+  /* anota: o campo do alto anota o simples da aba sem a Mya (DEC-M-189, components/CampoDoAlto.tsx) */
+  ia?: { sugestoes: string[]; aoTocar: () => void; aoFalar?: () => void; dica?: string; anota?: CampoQueAnota };
   /* o nome do campo da Mya no passeio da aba (ui/Passeio.tsx), quando ele o mostra (o Hoje: "hoje.mya") */
   alvoDaMya?: string;
   /* o filtro da aba (AbasSeda), logo abaixo do título (DEC-M-022) */
@@ -70,6 +72,7 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
   const nav = useNavigation();
   /* no computador (src/tema/largura.ts): o "homya." mora no menu da lateral, e o conteúdo fica numa coluna no meio */
   const computador = useComputador();
+  const anotar = useCampoDoAlto(ia?.anota);
   const sv = useAnimatedRef<Animated.ScrollView>();
   useImperativeHandle(rolagem, () => sv.current as unknown as ComponentRef<typeof ScrollView>, [sv]);
   const aoRolarNaTela = useAnimatedScrollHandler(e => {
@@ -142,7 +145,7 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
         {ia ? (
           <View style={s.campoMya}>
             <AlvoPasseio nome={alvoDaMya}>
-              <CampoMya sugestoes={ia.sugestoes} aoTocar={ia.aoTocar} aoFalar={ia.aoFalar} />
+              <CampoMya sugestoes={ia.sugestoes} aoTocar={ia.aoTocar} aoFalar={ia.aoFalar} anotar={anotar} />
             </AlvoPasseio>
           </View>
         ) : null}

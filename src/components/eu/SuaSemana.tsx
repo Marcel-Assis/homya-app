@@ -58,7 +58,8 @@ function Habitos({ linhas, aoAbrir }: { linhas: LinhaHabito[]; aoAbrir: (id: str
   );
 }
 
-export function Semana({ w, c, atual, aoTrocar, aoAbrir }: { w: string; c: Ctx; atual: string; aoTrocar: (k: string) => void; aoAbrir: (id: string) => void }) {
+/* semTrocar: dentro do Resumo (DEC-M-190), as setas do período são as da página */
+export function Semana({ w, c, atual, aoTrocar, aoAbrir, semTrocar }: { w: string; c: Ctx; atual: string; aoTrocar: (k: string) => void; aoAbrir: (id: string) => void; semTrocar?: boolean }) {
   const { dados } = useDados();
   const travas = useTravas();
   const S = suaSemana(w, c, dados.notasSemana);
@@ -75,11 +76,11 @@ export function Semana({ w, c, atual, aoTrocar, aoAbrir }: { w: string; c: Ctx; 
       : undefined;
   return (
     <View>
-      <Trocar
+      {semTrocar ? null : <Trocar
         nome={S.cur ? 'Esta semana' : faixaDaSemana(w)}
         aoAntes={S.primeira || travada ? null : () => aoTrocar(anterior('week', w))}
         aoDepois={w < atual ? () => aoTrocar(proximo('week', w)) : null}
-      />
+      />}
       {/* "Como foi a semana?" saiu (Gus 06/12/2026, DEC-M-054): no lugar, a semana escrita pela IA */}
       <View className="mb-5">
         <SemanaComIA w={w} atual={atual} />
@@ -152,7 +153,7 @@ function NotaDaSemana({ E }: { E: ReturnType<typeof semanasEmDia> }) {
       <View style={{ flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', columnGap: tam(12), marginTop: tam(6) }}>
         <Text style={[st.grande, { color: cores.texto }]}>{E.atual.pct}%</Text>
         {um ? (
-          <Text style={[st.detalhe, { color: um > 0 ? cores.ok : cores.alerta }]}>{`${um > 0 ? '▲' : '▼'} ${Math.abs(um)} ${Math.abs(um) === 1 ? 'ponto' : 'pontos'} ${um > 0 ? 'a mais' : 'a menos'} que a semana passada`}</Text>
+          <Text style={[st.detalhe, { color: um > 0 ? cores.ok : cores.alerta }]}>{/* sem "pontos", a palavra do jogo (DEC-M-180): de quanto para quanto */ `${um > 0 ? '▲ subiu' : '▼ caiu'} de ${E.atual.pct - um}% para ${E.atual.pct}% desde a semana passada`}</Text>
         ) : null}
       </View>
       <Text style={[st.detalhe, { color: cores['texto-suave'], marginTop: tam(4) }]}>
@@ -219,15 +220,15 @@ const st = StyleSheet.create({
   detalhe: { fontSize: tam(14), lineHeight: tam(19), fontFamily: FONTE.media },
 });
 
-export function Mes({ k, c, atual, aoTrocar, aoAbrir }: { k: string; c: Ctx; atual: string; aoTrocar: (k: string) => void; aoAbrir: (id: string) => void }) {
+export function Mes({ k, c, atual, aoTrocar, aoAbrir, semTrocar }: { k: string; c: Ctx; atual: string; aoTrocar: (k: string) => void; aoAbrir: (id: string) => void; semTrocar?: boolean }) {
   const M = seuMes(k, c);
   return (
     <View>
-      <Trocar
+      {semTrocar ? null : <Trocar
         nome={M.R.cur ? 'Este mês' : `${M.nome[0].toUpperCase()}${M.nome.slice(1)} de ${M.ano}`}
         aoAntes={M.primeiro ? null : () => aoTrocar(anterior('month', k))}
         aoDepois={k < atual ? () => aoTrocar(proximo('month', k)) : null}
-      />
+      />}
       <NotaDoMes k={k} c={c} />
       <Blocos>
         <Bloco className="w-[48.25%]" rotulo="Tarefas feitas" valor={String(M.tarefas.n)} detalhe={M.tarefas.pts ? `${M.tarefas.pts} pts` : undefined} />

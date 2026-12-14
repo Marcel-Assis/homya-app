@@ -3,13 +3,13 @@
    custa no mês (as contas da casa, os gastos divididos, o mercado e o carro, como em Finanças › Casa) e os maiores tipos. Pagar, o
    acerto e as contas ficam em Finanças, aberta pelo toque. Desde a DEC-M-120 é uma linha dentro do cartão principal (CustoNaLinha). */
 import { useMemo } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
 
 import { useDadosDinheiro } from '@/dados/dinheiro';
 import { totalDoMes } from '@/dados/regras/dinheiro';
-import { custosDaCasa } from '@/dados/regras/casaSeda';
+import { custosDaCasa, partesDoCusto } from '@/dados/regras/casaSeda';
 import { brl, hojeStr, mesChave, nomeMes } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
@@ -17,7 +17,9 @@ import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 
 const s = StyleSheet.create({
-  tipo: { flex: 1, fontSize: tam(15), fontFamily: FONTE.regular },
+  tipo: { fontSize: tam(15), fontFamily: FONTE.regular },
+  partes: { fontSize: tam(13), fontFamily: FONTE.regular, marginTop: 2 },
+  textos: { flex: 1 },
   valor: { fontSize: tam(15), fontFamily: FONTE.media, fontVariant: ['tabular-nums'] },
   naLinha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], minHeight: ESPACO_SEDA.toque, marginTop: ESPACO_SEDA[4], borderTopWidth: StyleSheet.hairlineWidth },
 });
@@ -31,15 +33,21 @@ export function CustoNaLinha({ eu, varios }: { eu: string; varios: boolean }) {
   const k = mesChave();
   const hoje = hojeStr();
   const c = useMemo(() => custosDaCasa(totalDoMes(d, k, eu, hoje, varios ? 'casa' : 'tudo').tipos), [d, k, eu, hoje, varios]);
+  /* o que já saiu, o mesmo número do "Para onde foi" de Finanças; o resto ainda vai sair (contas a pagar, mercado previsto): DEC-M-180 */
+  const saiu = useMemo(() => custosDaCasa(totalDoMes(d, k, eu, hoje, varios ? 'casa' : 'tudo', true).tipos).total, [d, k, eu, hoje, varios]);
   if (!c.total) return null;
   const mes = nomeMes(k).toLowerCase();
+  const partes = c.total - saiu > 0.5 ? partesDoCusto(saiu, c.total) : null;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Custo da casa em ${mes}: ${brl(c.total)}. ${c.linhas.map(l => `${l.t} ${brl(l.v)}`).join(', ')}. Ver em Finanças`}
+      accessibilityLabel={`Custo da casa em ${mes}: ${brl(c.total)}${partes ? `, ${partes}` : ''}. ${c.linhas.map(l => `${l.t} ${brl(l.v)}`).join(', ')}. Ver em Finanças`}
       onPress={() => router.navigate('/financas')}
       style={({ pressed }) => [s.naLinha, { borderTopColor: cores.linha }, pressed && { opacity: 0.7 }]}>
-      <Text style={[s.tipo, { color: cores['texto-suave'] }]} numberOfLines={1}>{`Custo da casa em ${mes}`}</Text>
+      <View style={s.textos}>
+        <Text style={[s.tipo, { color: cores['texto-suave'] }]} numberOfLines={1}>{`Custo da casa em ${mes}`}</Text>
+        {partes ? <Text style={[s.partes, { color: cores['texto-suave'] }]} numberOfLines={1}>{partes}</Text> : null}
+      </View>
       <Text style={[s.valor, { color: cores.texto }]}>{brl(c.total)}</Text>
       <ChevronRight color={cores['texto-suave']} size={tam(16)} strokeWidth={2} />
     </Pressable>

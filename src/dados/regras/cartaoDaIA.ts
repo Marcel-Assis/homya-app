@@ -725,7 +725,8 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
           fato: `O mercado já usou ${Math.round((gasto / verba) * 100)}% do limite do mês.`,
           oferta: 'A Mya deixa na lista só o que precisa agora, para caber no que sobrou.',
           botao: 'Ajustar a lista',
-          pergunta: 'O mercado está perto do limite. Quer ajustar a lista?',
+          /* a mesma palavra do cartão do Mercado: "passou" quando passou, a % quando ainda cabe (DEC-M-180) */
+          pergunta: gasto >= verba ? 'O mercado passou do limite do mês. Quer ajustar a lista?' : `O mercado já usou ${Math.round((gasto / verba) * 100)}% do limite. Quer ajustar a lista?`,
           pedido: 'O mercado está quase no limite do mês. Ajusta a lista para caber no que sobrou',
         });
     }
