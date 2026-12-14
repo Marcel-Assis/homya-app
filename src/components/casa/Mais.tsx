@@ -29,7 +29,8 @@ const LINHAS: Record<ChaveDaCasa, { icone: LucideIcon; titulo: string; rota: Hre
   pontos: { icone: Gift, titulo: 'Pontos e prêmios', rota: '/casa/pontos' },
   mural: { icone: MessageSquare, titulo: 'Mural', rota: '/casa/mural' },
   filmes: { icone: Clapperboard, titulo: 'Para assistir', rota: '/casa/filmes' },
-  analises: { icone: ChartColumn, titulo: 'Quem fez o quê', rota: '/casa/quem-fez' },
+  /* a porta da Casa para o Resumo só (DEC-M-190): a semana da casa, com o Quem fez o quê lá dentro */
+  analises: { icone: ChartColumn, titulo: 'Resumo da semana', rota: { pathname: '/resumo', params: { parte: 'casa' } } },
 };
 /* as linhas que existem agora, na ordem da pessoa */
 function linhasDaCasa(telas: Parameters<typeof telaDe>[0], o: { jogo: boolean; mural: boolean; quem: boolean }, valores: Partial<Record<ChaveDaCasa, string>> = {}) {

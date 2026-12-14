@@ -55,6 +55,7 @@ const PAGINAS: Pagina[] = [
   /* Pessoal */
   { caminho: /^\/habito\/[^/]+(\/.*)?$/, exemplos: ['anota que eu fiz hoje', 'como estou esta semana?', 'muda a meta para 4 vezes por semana'] },
   { caminho: /^\/eu\/semana$/, exemplos: ['como foi minha semana?', 'o que eu posso melhorar?'] },
+  { caminho: /^\/resumo$/, exemplos: ['como foi a semana da casa?', 'o que eu posso melhorar?'] },
   { caminho: /^\/eu\/listas$/, exemplos: ['cria uma lista de presentes', 'põe um livro na minha lista'] },
   { caminho: /^\/eu\/rotina$/, exemplos: ['monta minha rotina de dia de folga', 'muda a hora de dormir para 23h'] },
 ];

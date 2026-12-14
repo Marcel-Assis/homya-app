@@ -126,6 +126,7 @@ const SEM_MAIS = new Set([
   'historico',
   'analises',
   'eu/semana',
+  'resumo',
   /* páginas de Finanças que só mostram ou fazem uma conta (pente fino de UX, Gus 13/12/2026): o + fica só onde algo se cria */
   'financas/quitei',
   'financas/negociar',

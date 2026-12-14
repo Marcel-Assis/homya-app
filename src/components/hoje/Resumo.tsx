@@ -21,7 +21,7 @@ import { useJogo, useRanking } from '@/dados/pontos';
 import { nomeDaLiga } from '@/dados/regras/casa';
 import {
   chaveDoResumo, falaDaMya, ligaNoResumo, montarResumo, periodoDoResumo, resumoDeHoje, textoParaCompartilhar,
-  type LigaDoResumo, type Resumo, type TipoResumo,
+  type LigaDoResumo, type Periodo, type Resumo, type TipoResumo,
 } from '@/dados/regras/resumo';
 import { gravar, ler } from '@/lib/guardado';
 import { brl, hojeStr } from '@/lib/datas';
@@ -48,6 +48,22 @@ export function useResumo(tipoPedido?: TipoResumo): { resumo: Resumo; liga: Liga
     const nome = dados.membros.find(m => m.user_id === eu)?.display_name || 'você';
     return { resumo, liga, nome, sozinho: dados.membros.length < 2 };
   }, [tipo, hoje, dados, eu, ligaOn, D]);
+}
+
+/* o resumo de um período qualquer, para a página do Resumo (DEC-M-190); null quando a casa não tem nada no período */
+export function useResumoDo(p: Periodo): { resumo: Resumo; liga: LigaDoResumo; nome: string; sozinho: boolean } | null {
+  const { dados, eu } = useDados();
+  const { liga: ligaOn } = useJogo();
+  const { D } = useRanking(ligaOn);
+  const hoje = hojeStr();
+  return useMemo(() => {
+    const resumo = montarResumo(dados, p, hoje);
+    if (resumo.vazio) return null;
+    const liga = ligaOn && D ? ligaNoResumo({ nome: nomeDaLiga(D.league), rows: D.rows, publica: D.public }) : null;
+    const nome = dados.membros.find(m => m.user_id === eu)?.display_name || 'você';
+    return { resumo, liga, nome, sozinho: dados.membros.length < 2 };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- o período muda pelo início e pelo tipo, não pelo objeto
+  }, [p.tipo, p.de, hoje, dados, eu, ligaOn, D]);
 }
 
 /* o cartão no Hoje: "O resumo da semana está pronto"; some depois de visto ou dispensado (por período, pessoa e casa, no aparelho) */

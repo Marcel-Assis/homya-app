@@ -601,7 +601,7 @@ export default function Financas() {
           {/* 1a. A Mya numa linha, logo abaixo das contas, com a ideia sobre elas (DEC-M-140) */}
           {comIA ? <CartaoSugestaoIA tela="financas" mes={mesDaIA} jeito="pergunta" bloco="financas-contas" /> : null}
 
-          {/* 1b. O mês fechou: do dia 1 ao 3, o resumo do mês que passou (Gus 06/12/2026); "Ver o mês" abre ele, o X esconde */}
+          {/* 1b. O mês fechou: do dia 1 ao 3, o resumo do mês que passou (Gus 06/12/2026); "Ver o resumo do mês" abre o Resumo só, o X esconde */}
           {fechou && k === agora ? (
             <CartaoVidro>
               <View style={s.valorLinha}>
@@ -620,7 +620,12 @@ export default function Financas() {
               <View style={s.botoes}>
                 {/* a virada do mês (lote 3, tela c4): como os limites fecharam e os sugeridos para o mês novo */}
                 {lims.length ? <BotaoSeda titulo={`Preparar ${nomeMes(agora)}`} onPress={() => router.push('/financas/virada')} /> : null}
-                <BotaoSeda titulo={`Ver ${nomeMes(somarMeses(agora, -1))}`} contorno onPress={() => setK(somarMeses(agora, -1))} />
+                {/* a porta de Finanças para o Resumo só (DEC-M-190): o mês que fechou, já na parte de Finanças */}
+                <BotaoSeda
+                  titulo="Ver o resumo do mês"
+                  contorno
+                  onPress={() => router.push({ pathname: '/resumo', params: { tipo: 'mes', de: somarMeses(agora, -1), parte: 'financas' } })}
+                />
               </View>
             </CartaoVidro>
           ) : null}

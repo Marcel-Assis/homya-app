@@ -74,6 +74,15 @@ export function periodoAnterior(p: Periodo): Periodo {
   return { tipo: 'semana', de: somarDias(p.de, -7), ate: somarDias(p.ate, -7) };
 }
 
+/* o período seguinte, ou null quando ele ainda não começou (o Resumo só vai até o período que está correndo, DEC-M-190) */
+export function proximoPeriodo(p: Periodo, hoje: string): Periodo | null {
+  const q: Periodo = p.tipo === 'mes' ? { tipo: 'mes', de: somarMeses(p.de, 1), ate: somarDias(somarMeses(p.de, 2), -1) } : { tipo: 'semana', de: somarDias(p.de, 7), ate: somarDias(p.ate, 7) };
+  return q.de > hoje ? null : q;
+}
+
+/* a linha do mercado no Resumo: "2 idas ao mercado" */
+export const textoDoMercado = (m: Mercado) => (m.idas ? `${m.idas} ${m.idas === 1 ? 'ida' : 'idas'} ao mercado` : 'Nenhuma ida ao mercado');
+
 /* 1) a semana em dia: das tarefas da casa do período, quantas foram feitas no prazo, contando as que ficaram para trás */
 export function emDiaNoPeriodo(d: DadosDoResumo, p: Periodo, hoje: string): EmDia {
   const feitas = d.conclusoes.filter(c => !c.private && dentro(diaDe(c.completed_at), p));

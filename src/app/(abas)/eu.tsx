@@ -69,7 +69,7 @@ export default function Eu() {
   /* as listas de compras só suas (Minhas listas): quantos itens faltam comprar nelas */
   const faltaListas = minhasListas(dados.outros, eu, dados.listasProntas).reduce((s, l) => s + l.falta, 0);
   useEffect(() => {
-    if (q.semana) router.navigate('/eu/semana');
+    if (q.semana) router.navigate({ pathname: '/resumo', params: { parte: 'pessoal' } });
   }, [q.semana, router]);
   useEffect(() => {
     if (q.abrir === 'respirar') setJanela('respirar'); // da busca do Anotar
@@ -209,7 +209,7 @@ export default function Eu() {
             ...(A
               ? [
                   { k: 'humor', icone: Smile, titulo: 'Como você está hoje?', aoTocar: () => (humorAtivo ? setHumor(humorAtivo) : novo({ novo: true, kind: 'mood' })) },
-                  { k: 'semana', icone: CalendarDays, titulo: 'Sua semana e seu mês', valor: nota ? NOTAS_SEMANA[nota.rating]?.[1] : undefined, aoTocar: () => router.navigate('/eu/semana') },
+                  { k: 'semana', icone: CalendarDays, titulo: 'Resumo da semana e do mês', valor: nota ? NOTAS_SEMANA[nota.rating]?.[1] : undefined, aoTocar: () => router.navigate({ pathname: '/resumo', params: { parte: 'pessoal' } }) },
                 ]
               : []),
             ...mais,
