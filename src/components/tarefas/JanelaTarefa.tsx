@@ -12,7 +12,7 @@ import { LinhasDiaHora, lerHora } from '@/components/casa/Quando';
 import { DIAS_FICHAS, Erro, Rotulo, alternar } from '@/components/eu/campos';
 import { LinhaMais } from '@/components/eu/LinhaMais';
 import { PilulasEscolha } from '@/components/ui/PilulasEscolha';
-import { diasPerto, horasRapidas } from '@/dados/regras/pilulasRapidas';
+import { diasPerto } from '@/dados/regras/pilulasRapidas';
 import {
   Abre,
   Botao,
@@ -95,6 +95,46 @@ export function JanelaTarefa({ alvo, aoFechar }: { alvo: AlvoTarefa; aoFechar: (
   /* no Grátis, até 30 tarefas por fazer: a nova abre o Plus; as que já existem abrem como sempre */
   if (!alvo.t && cheio('tasks')) return <JanelaPlanos aberta motivo={fraseDoLimite('tasks')} aoFechar={aoFechar} />;
   return <Form key={alvo.t?.id ?? `nova-${alvo.dia ?? ''}`} t={alvo.t} dia={alvo.dia} aoFechar={aoFechar} />;
+}
+
+/* a hora da tarefa (Gus 14/12/2026, DEC-M-193): só "Sem hora" ou "Escolher hora". Escolher abre ali mesmo o campo de hora, igual ao
+   de todo o app (máscara 00:00, teclado de números); a pílula de cima já mostra "Às 18:30". Manhã/Tarde/Noite eram atalhos para
+   08:00/14:00/20:00 e gravavam só a hora: as tarefas salvas seguem iguais */
+function EscolherHora({ hora, aoHora, fechar }: { hora: string; aoHora: (h: string) => void; fechar: () => void }) {
+  const [digitando, setDigitando] = useState(!!hora);
+  /* o texto do campo fica aqui: a hora só vale quando está inteira ("18:30"), ou ao sair do campo ("18" vira 18:00) */
+  const [txt, setTxt] = useState(lerHora(hora) ?? '');
+  const certa = lerHora(hora);
+  const digitar = (v: string) => {
+    setTxt(v);
+    if (v.length === 5 && lerHora(v)) aoHora(v);
+  };
+  return (
+    <>
+      <PilulasEscolha<'sem' | 'escolher'>
+        rotulo="Hora"
+        opcoes={[
+          { v: 'sem', titulo: 'Sem hora' },
+          { v: 'escolher', titulo: 'Escolher hora' },
+        ]}
+        valor={digitando || certa ? 'escolher' : 'sem'}
+        aoEscolher={v => (v === 'sem' ? (setDigitando(false), setTxt(''), aoHora(''), fechar()) : setDigitando(true))}
+      />
+      {digitando || certa ? (
+        <Campo
+          rotulo="Que horas?"
+          value={txt}
+          onChangeText={digitar}
+          onBlur={() => (txt && lerHora(txt) ? aoHora(lerHora(txt)!) : undefined)}
+          placeholder="Como 18:30"
+          mascara="hora"
+          autoFocus={!hora}
+          returnKeyType="done"
+          onSubmitEditing={() => (lerHora(txt) ? (aoHora(lerHora(txt)!), fechar()) : undefined)}
+        />
+      ) : null}
+    </>
+  );
 }
 
 const HORAS = ['08:00', '12:00', '18:00', '20:00'];
@@ -231,7 +271,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
     }
     setAberta(null);
   };
-  /* "Escolher dia" e a hora fora da lista abrem a linha certa dentro do "Mais" */
+  /* "Escolher dia" abre o calendário dentro do "Mais" */
   const abrirNoMais = (k: string) => {
     setMais(true);
     setAberta(k);
@@ -318,14 +358,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
             icone: Clock,
             valor: lerHora(vf.hora) ? `Às ${lerHora(vf.hora)}` : 'Sem hora',
             acende: vf.hora !== f.hora,
-            conteudo: fechar => (
-              <PilulasEscolha
-                rotulo="Hora"
-                opcoes={[...horasRapidas(lerHora(f.hora) ?? '').map(([v, titulo]) => ({ v: v || 'sem', titulo })), { v: 'escolher', titulo: 'Outra hora' }]}
-                valor={lerHora(f.hora) || 'sem'}
-                aoEscolher={v => (fechar(), v === 'escolher' ? abrirNoMais('hora') : escolherHora(v === 'sem' ? '' : v))}
-              />
-            ),
+            conteudo: fechar => <EscolherHora hora={vf.hora} aoHora={escolherHora} fechar={fechar} />,
           },
           {
             id: 'repete',
