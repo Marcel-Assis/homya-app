@@ -30,7 +30,7 @@ test('Hoje: a agenda do Hoje, com o que venceu primeiro, a hora na coluna e a fa
   expect(f.venceu).toBe('1 venceu');
   expect(f.proximo).toBe('Lixo, 20h');
   expect(f.linhas).toEqual([
-    { semana: 'TER', dia: '20', cat: 'limpeza', t: 'Luz', d: 'venceu ontem', venceu: true },
+    { semana: 'TER', dia: '20', cat: 'limpeza', t: 'Luz', d: 'atrasada desde ontem', venceu: true },
     { semana: '', dia: '20h', cat: 'limpeza', t: 'Lixo', d: '', venceu: false },
     { semana: 'TODO\nDIA', dia: '', cat: 'limpeza', t: 'Louça', d: '', venceu: false },
   ]);

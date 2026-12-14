@@ -25,6 +25,13 @@ export function cartaoDoMercado(o: { itens: number; total: number | null; sobra:
   return { rotulo, numero, previsto: true, pilula: o.sobra - o.total >= 0 ? { tom: 'ok', texto: 'cabe no limite' } : { tom: 'erro', texto: `passa ${curtoBrl(o.total - o.sobra)} do limite` } };
 }
 
+/* a linha de baixo do cartão quando há limite e previsão (DEC-M-180, Gus 14/12/2026): diz de onde vem o "passa"/"cabe", com o que
+   já foi no período e o total com a lista; sem nada gasto ainda, só a lista contra o limite */
+export function fraseDoLimite(o: { usado: number; total: number; verba: number }) {
+  const comLista = curtoBrl(o.usado + o.total), de = curtoBrl(o.verba);
+  return o.usado > 0 ? `Já foi ${curtoBrl(o.usado)} · com a lista, ${comLista} de ${de}` : `A lista deve dar ${comLista} de ${de}`;
+}
+
 /* os três números de baixo do cartão "Para comprar" (Gus, 06/12/2026: no lugar do botão "Ir ao mercado", o cartão com mais
    informação pertinente): o que já está no carrinho, a última compra (quanto, onde e há quanto tempo) e o mercado do mês.
    carrinho: itens marcados e o total dos que têm preço; idas: as compras finalizadas; mes: a chave do mês (AAAA-MM-01) */

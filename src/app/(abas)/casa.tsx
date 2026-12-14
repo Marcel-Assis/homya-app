@@ -31,6 +31,7 @@ import { useDados } from '@/dados/dados';
 import { useIALiberada } from '@/dados/homya2';
 import { comodosDe, ehDependente, metaParaGuardar, tarefasDoComodo } from '@/dados/regras/casa';
 import { segmentos } from '@/dados/regras/hojeSeda';
+import { textoVenceu } from '@/dados/regras/hoje';
 import { cartaoDaSemana, iniciais, linhaDoComodo, quandoDaTarefa, sugestoesDaCasa, tarefasDaSemana, tempoDaTarefa } from '@/dados/regras/casaSeda';
 import { secaoDaAba } from '@/dados/regras/busca';
 import { useSessao } from '@/dados/sessao';
@@ -215,7 +216,7 @@ export default function Casa() {
                     categoria={t.title === 'Dia da faxina' ? 'cat-casa' : 'cat-limpeza'}
                     atrasado={atrasada}
                     nome={t.title}
-                    detalhe={[atrasada ? 'atrasada' : null, t.assigned_to ? primeiro(t.assigned_to) : 'sem dono', min ? `${min} min` : null].filter(Boolean).join(' · ')}
+                    detalhe={[atrasada ? textoVenceu(t.due_date, ctx.hoje) : null, t.assigned_to ? primeiro(t.assigned_to) : 'sem dono', min ? `${min} min` : null].filter(Boolean).join(' · ')}
                     feito={false}
                     aoMarcar={() => marcar(t)}
                     aoTocar={() => setAlvo({ t })}
