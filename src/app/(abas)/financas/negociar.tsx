@@ -259,7 +259,7 @@ function FormProposta({ p, aoSalvar, aoTirar }: { p: Proposta | null; aoSalvar: 
 }
 
 const s = StyleSheet.create({
-  blocos: { gap: ESPACO_SEDA[6] },
+  blocos: { gap: ESPACO_SEDA[4] },
   flex: { flex: 1 },
   sub: { fontSize: tam(15), fontFamily: FONTE.regular, marginTop: -ESPACO_SEDA[4] },
   titulo: { fontSize: tam(17), fontFamily: FONTE.media, marginBottom: ESPACO_SEDA[2] },

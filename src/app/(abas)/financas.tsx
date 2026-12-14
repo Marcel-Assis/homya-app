@@ -939,7 +939,7 @@ export default function Financas() {
 }
 
 const s = StyleSheet.create({
-  blocos: { gap: ESPACO_SEDA[6] },
+  blocos: { gap: ESPACO_SEDA[4] },
   setas: { flexDirection: 'row', gap: ESPACO_SEDA[2] },
   seta: { width: 44, height: 44, borderRadius: tam(22), borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   cadeado: { position: 'absolute', right: -tam(2), top: -tam(2), width: tam(18), height: tam(18), borderRadius: tam(9), borderWidth: 1, alignItems: 'center', justifyContent: 'center' },

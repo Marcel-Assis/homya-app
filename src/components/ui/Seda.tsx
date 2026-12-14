@@ -418,7 +418,7 @@ export function MenuVidro({
 
 const s = StyleSheet.create({
   cartao: { borderRadius: RAIO_SEDA.cartao, borderWidth: 1, overflow: 'hidden' },
-  dentro: { padding: ESPACO_SEDA[5] },
+  dentro: { padding: ESPACO_SEDA[4] },
   campo: { flexDirection: 'row', alignItems: 'center', gap: tam(10), marginVertical: -tam(4), minHeight: ESPACO_SEDA.toque - 8 },
   campoTexto: { flex: 1, fontSize: tam(17), fontFamily: FONTE.regular },
   campoCompactoToque: { flex: 1 },

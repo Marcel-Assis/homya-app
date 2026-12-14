@@ -179,6 +179,7 @@ Regra do Gus: "tudo precisa estar conciso, nada pode estar diferente de outra co
   (`ui/Cartao.tsx`; o `Bloco` já desenha por ele) dentro de `Cartoes`: dois por fileira (o que sobra sozinho fica largo), 132 px no mínimo,
   na ordem ícone e nome → número grande na cor do cartão com a unidade em cinza (o toque do dia no canto) → detalhe e barra no pé. Cores em
   sequência por `corDoCartao(i)`. A `Capa` leva o rótulo em maiúsculas no alto pela prop `rotulo`. Nada de cartão desenhado à mão numa tela.
+- **Compacto onde a tela rola** (Gus 13-14/12/2026, DEC-M-178): sem vão vazio sem motivo nem informação repetida; na Seda, título de seção só com a altura do texto e 8 px até o conteúdo (a ação ao lado ganha os 44 px pelo hitSlop), linha de lista com 4 px em cima e embaixo (toque de 44 px), cartão com 16 px de respiro e 16 px entre blocos. Tela curta fica como está.
 - **Espaço** (curadoria 01/11, Gus): régua 4 · 8 · 12 · 16 · 24 · 32 (dentro da linha · entre pílulas e título→conteúdo · cartões e
   controles empilhados · margem e título da tela→1º bloco · entre blocos · antes do raro). Título de bloco é sempre a `Divisoria`, com a ação
   à direita (`acao`: texto, ou `icone`); a `Capa` leva o `rotulo` em maiúsculas. `Grupo` com mais de uma linha vira um cartão
