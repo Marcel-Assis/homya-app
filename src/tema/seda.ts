@@ -12,7 +12,7 @@ export type ModoSeda = 'escuro' | 'claro';
 export type CorDaCasa = 'verde' | 'azul' | 'ambar' | 'ametista';
 export const COR_DA_CASA_PADRAO: CorDaCasa = 'verde';
 /* o desenho do fundo: o papel de parede Vidro na cor da casa (Gus, 13/12/2026, DEC-M-176, no lugar da Curva e da Dobra) ou a Luz de sempre.
-   O Vidro é uma imagem pronta (assets/images/fundos, src/tema/papeis.ts) e vale só no escuro; no claro fica a Luz */
+   O Vidro é uma imagem pronta (assets/images/fundos, src/tema/papeis.ts) com uma versão escura e uma clara (DEC-M-195) */
 export type FundoSeda = 'luz' | 'vidro';
 export const FUNDO_SEDA_PADRAO: FundoSeda = 'vidro';
 export const FUNDOS_SEDA: { id: FundoSeda; nome: string }[] = [
