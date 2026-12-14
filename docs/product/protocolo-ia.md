@@ -23,7 +23,7 @@
 | 9 | Testes afetados | bloco de testes do `impact` (diretos e indiretos) |
 | 10 | Implementar o autorizado | regras do AGENTS.md; nada de produção, banco ou loja sem o ok do Gus |
 | 11 | Testes direcionados e regressões | `npm run verificar` (plano automático, tipos/lint/Jest quando aplicáveis, docs:check); consultar [testes por impacto](testes-por-impacto.md) e ampliar se o risco exceder a seleção; regressão completa no SHA final funcional |
-| 12 | Atualizar a documentação | [manutencao.md](manutencao.md): catálogo no mesmo PR, `npm run docs:gerar`, `npm run docs:check` |
+| 12 | Atualizar a documentação | [manutencao.md](manutencao.md): catálogo no mesmo PR (com o campo `mcp`: o conector e a Mya cobrem? DEC-M-204, lista em [mcp-cobertura.md](mcp-cobertura.md)), `npm run docs:gerar`, `npm run docs:check` |
 
 ## Gastar poucos tokens no fluxo inteiro
 O custo real é o número de chamadas × o contexto relido em cada uma ([economia-de-tokens.md](economia-de-tokens.md), medido).

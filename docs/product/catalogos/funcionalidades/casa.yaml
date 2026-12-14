@@ -3,6 +3,7 @@ verificado_em: 35ebd24
 modulo: casa
 funcionalidades:
   - id: casa
+    mcp: {estado: coberto, blocos: [ver_moradores, ver_combinados, mudar_comodos]}
     nome: Casa
     aliases: [lar, família, moradores, república]
     descricao: A semana da casa (cartão A casa na semana, agenda até domingo), cômodos e as páginas da Casa; até 6 pessoas; morando sozinho(a) continua com liga.
@@ -12,6 +13,7 @@ funcionalidades:
     regras_estado: nos-filhos
     estado: implementada
   - id: casa.seda
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     nome: Casa na Homya Seda (a semana da casa)
     aliases: [esta semana, casa na semana, casa seda, agenda da semana]
     descricao: 'A aba na identidade Seda (DEC-M-020; enxuta pela DEC-M-120, Gus 12/12/2026): "Sua casa" no título com os rostos de quem mora, o campo da Mya, o cartão principal com as tarefas da semana em barras e o custo do mês numa linha, as Próximas até domingo com o check à direita, os cômodos que pedem limpeza (Faxina no título), "Para votar" e Mais da casa.'
@@ -37,16 +39,19 @@ funcionalidades:
     estado: implementada
     validacao: __tests__/casa-seda.test.ts; prints v21-casa (mockup v19 aprovado pelo Gus em 04/12/2026)
   - id: casa.montar
+    mcp: {estado: parcial, blocos: [mudar_comodos, criar_tarefa], motivo: "Cria cômodos e tarefas; o Montar a casa inteiro não."}
     nome: Montar a casa
     simbolos: [src/components/casa/MontarCasa.tsx#MontarCasa, src/dados/regras/montarCasa.ts#ETAPAS_DA_CASA, src/dados/regras/montarCasa.ts#tarefasDaCasa]
     regras_estado: nao-verificado
     estado: implementada
   - id: casa.editar
+    mcp: {estado: fora, motivo: "Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202)."}
     nome: Editar casa (nome, emoji, título, moldura)
     simbolos: [src/components/casa/EditarCasa.tsx#JanelaEditarCasa, src/dados/editarCasa.ts#useSalvarCasa, src/dados/regras/editarCasa.ts#mudancasDaCasa]
     regras_estado: nao-verificado
     estado: implementada
   - id: casa.convidar
+    mcp: {estado: fora, motivo: "Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202)."}
     nome: Convidar para a casa
     aliases: [convite, link de convite]
     descricao: 'Convite com motivo (Gus 12/12/2026, print c1, DEC-M-104): a conta sem dono no Hoje, numa casa que ainda só tem você, oferece "Chamar alguém" ("para dividir a luz"); a mensagem nunca leva nada das contas, só quem chama, o código e o link (mensagemDoConvite), e sai pelo WhatsApp ou copiada. O link https://homya.app/?convite= abre o app instalado (iPhone pelo apple-app-site-association; Android pelo assetlinks.json com a SHA-256 da chave de assinatura da Play e o intentFilters do app.json, desde 07/12/2026).'
@@ -55,6 +60,7 @@ funcionalidades:
     regras_estado: nao-verificado
     estado: implementada
   - id: casa.moradores
+    mcp: {estado: coberto, blocos: [ver_moradores, ver_combinados, mudar_comodos]}
     nome: Quem mora e acesso do morador
     descricao: Moradores, responsáveis e dependentes com permissões (PERMISSOES); quem está parado há 2 dias sai do revezamento.
     arquivos: ["src/app/(abas)/casa/moradores.tsx", "src/app/(abas)/casa/morador/[id].tsx"]
@@ -63,6 +69,7 @@ funcionalidades:
     regras_estado: nao-verificado
     estado: implementada
   - id: casa.levar-e-tirar
+    mcp: {estado: parcial, blocos: [ver_moradores], motivo: "Lê quem mora; levar e tirar pessoas fica fora (segurança)."}
     nome: Levar para outra casa e tirar da casa
     aliases: [mover de casa, copiar para outra casa, transferir, remover morador, expulsar, tirar morador]
     descricao: 'Pedido do teste da Mya (Gus 10/12/2026, v209): tarefa, conta, hábito e lista vão para outra casa onde a pessoa também mora (Mover leva o histórico; Copiar começa do zero), e um responsável tira outra pessoa da casa.'
@@ -79,6 +86,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: casa.comodos
+    mcp: {estado: coberto, blocos: [ver_moradores, ver_combinados, mudar_comodos]}
     nome: Cômodos
     descricao: Os cômodos da casa, o que está em dia em cada um e o mais esquecido.
     arquivos: ["src/app/(abas)/comodo/[id].tsx"]
@@ -87,11 +95,13 @@ funcionalidades:
     regras_estado: nao-verificado
     estado: implementada
   - id: casa.faxina
+    mcp: {estado: parcial, blocos: [montar_escala, criar_tarefa], motivo: "A escala e as tarefas sim; o modo faxina não."}
     nome: Dia da faxina
     simbolos: [src/components/casa/Janelas.tsx#JanelaFaxina, src/dados/casa.ts#useCasa.marcarFaxina, src/dados/regras/casa.ts#horariosDaFaxina]
     regras_estado: nao-verificado
     estado: implementada
   - id: casa.mural
+    mcp: {estado: coberto, blocos: [ver_mural, escrever_no_mural]}
     nome: Mural e regras da casa
     descricao: Recados da casa (30 dias) e regras, só com quem mora junto. Abre pela linha "Mural" de Mais da casa (com quantos recados novos); /casa/mural?abrir=escrever abre já na janela de escrever (DEC-M-099).
     arquivos: ["src/app/(abas)/casa/mural.tsx"]
@@ -99,6 +109,7 @@ funcionalidades:
     regras_estado: nao-verificado
     estado: implementada
   - id: casa.quemfez
+    mcp: {estado: parcial, blocos: [ver_detalhe, ver_tarefas], motivo: "Lê quem fez cada tarefa (ver_detalhe); o placar não."}
     nome: Quem fez o quê
     aliases: [na casa, atividade, o que aconteceu]
     descricao: 'A semana ou o mês de cada um, o tempo gasto, o bloco "Na casa" (o que aconteceu, do mais novo ao mais antigo, com a votação aberta; era a página /casa/atividade, que se juntou a esta: DEC-M-185) e o acompanhamento do Plus. "Tudo o que aconteceu na casa" do sino abre aqui.'
@@ -107,12 +118,14 @@ funcionalidades:
     regras_estado: nao-verificado
     estado: implementada
   - id: casa.votos
+    mcp: {estado: coberto, blocos: [ver_combinados, mudar_votacao]}
     nome: Votação da casa
     descricao: Decisão que vale para a casa toda (tirar tarefa, mudar a meta) passa por maioria dos responsáveis.
     simbolos: [src/components/casa/Janelas.tsx#JanelaVoto, src/dados/casa.ts#useCasa.votar, src/dados/regras/casa.ts#votosNecessarios, src/dados/regras/casa.ts#podeProporTirar]
     regras_estado: nao-verificado
     estado: implementada
   - id: casa.pets
+    mcp: {estado: coberto, blocos: [ver_pets, salvar_pet, criar_cuidado_do_pet, comprei_racao]}
     nome: Pets
     aliases: [pet, cachorro, gato, bicho, animal de estimação, vacina do cachorro, vermífugo, banho e tosa, ração]
     descricao: 'Os pets da casa com os cuidados de cada um: vacina, vermífugo, antipulgas, banho, consulta e unhas viram tarefas que se repetem no Hoje de quem cuida (dá para revezar); a ração é contada pelo pacote; marcar feito pergunta quanto custou e o gasto vai para Finanças › Pet. O cartão diz quantos cuidados estão em dia (Gus 13/12/2026, DEC-M-135).'
@@ -139,6 +152,7 @@ funcionalidades:
     estado: implementada
     validacao: "__tests__/pets.test.ts; __tests__/mcp-nucleo.test.ts (executar: pets); supabase/tests/50_pets.test.sql; prints em project-files/pets (aprovados pelo Gus em 13/12/2026 às 10:33Z)"
   - id: casa.pets.plus
+    mcp: {estado: fora, motivo: "Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202)."}
     nome: Carteirinha por foto e custo do pet no ano
     aliases: [carteirinha de vacina, foto da carteirinha, quanto custa o pet, custo do cachorro]
     descricao: 'No Plus, a Mya lê a foto da carteirinha de vacina (as vacinas, a última dose e a próxima), a pessoa confere e cria os lembretes; e o cartão "Custo no ano" soma ração, banho, saúde e outros dos últimos 12 meses. No Grátis os dois mostram a prévia real com o convite do Plus (DEC-M-137).'
@@ -154,6 +168,7 @@ funcionalidades:
     estado: implementada
     validacao: __tests__/pets.test.ts
   - id: casa.trocar
+    mcp: {estado: coberto, blocos: [ver_casas]}
     nome: Minhas casas (trocar, criar, sair)
     arquivos: ["src/app/casas.tsx", "src/app/(abas)/eu/casas.tsx"]
     simbolos: ["src/app/casas.tsx#Casas", src/components/eu/Casas.tsx#MinhasCasas, src/dados/equipe.ts#sairDaCasa]
@@ -161,6 +176,7 @@ funcionalidades:
     estado: implementada
 
   - id: gamificacao
+    mcp: {estado: parcial, blocos: [ver_resumo], motivo: "Os pontos saem em ver_resumo; o jogo está fora de vista (DEC-M-033)."}
     modulo: gamificacao
     nome: Jogo da casa (pontos, meta e prêmio da semana)
     aliases: [pontos, ranking, meta da casa, prêmio]
@@ -172,6 +188,7 @@ funcionalidades:
     regras_estado: nos-filhos
     estado: implementada
   - id: gamificacao.liga
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     modulo: gamificacao
     nome: Liga da casa
     descricao: A temporada é o mês; cada casa pública disputa num grupo de até 20 casas da mesma liga, pela média por morador que pontuou; no fim do mês as 5 primeiras sobem uma liga e as 5 últimas descem uma, sem voltar ao Bronze (Gus 11/12/2026, DEC-M-084, v212). A página da Liga (aberta pelo troféu ao lado do sino, DEC-M-099) mostra o ranking sempre que há outra casa e alguém pontuou no mês, mesmo com a sua casa em 0 pts (Gus, 08/12/2026, PR #410).
@@ -185,6 +202,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: gamificacao.bordas
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     modulo: gamificacao
     nome: Anel de luz (borda do perfil e da casa) e títulos
     descricao: 'Homya Seda (Gus, 04/12/2026, escolheu "A. Anel de luz"): perfis e casas ganham um anel fino com luz difusa; o tom segue o nível (cobre 1 a 3, prata 4 a 6, ouro 7 a 9, a cor da casa do 10). Não se escolhe borda; as 73 bordas antigas e a surpresa do dia com vídeo saíram (o banco das bordas e de gift_state fica como está).'
@@ -210,6 +228,7 @@ funcionalidades:
     estado: removida
 
   - id: notas
+    mcp: {estado: coberto, blocos: [ver_anotacoes, anotar, editar_anotacao]}
     modulo: notas
     nome: Anotações
     aliases: [nota, anotação, lembrete, bloco de notas]
@@ -222,6 +241,7 @@ funcionalidades:
     estado: implementada
 
   - id: filmes
+    mcp: {estado: coberto, blocos: [ver_filmes, adicionar_filme, marcar_filme_visto]}
     modulo: filmes
     nome: Para assistir (filmes e séries)
     aliases: [filme, série, cinema, tmdb]

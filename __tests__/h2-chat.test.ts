@@ -188,7 +188,8 @@ describe('os próximos pedidos que viram botões (Gus 04/12)', () => {
     expect(INSTRUCOES).toContain('com 2 a 4 opções');
     expect(INSTRUCOES).not.toContain('Se faltar um dado indispensável, faça uma pergunta curta');
     // o regulamento ficou menor: o "qual bloco usar" mora na descrição de cada bloco
-    expect(INSTRUCOES.length).toBeLessThan(9000);
+    // 9.100 (14/12/2026): + a linha dos blocos fora da vista (tool search), que tira da entrada a maior parte dos esquemas dos blocos
+    expect(INSTRUCOES.length).toBeLessThan(9100);
   });
 });
 

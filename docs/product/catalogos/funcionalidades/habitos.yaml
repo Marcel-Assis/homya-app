@@ -4,6 +4,7 @@ verificado_em: 35ebd24
 modulo: habitos
 funcionalidades:
   - id: habitos
+    mcp: {estado: coberto, blocos: [ver_habitos, anotar_habito, criar_habito, editar_habito]}
     nome: Hábitos (aba Pessoal)
     aliases: [pessoal, eu, objetivos, rotina pessoal, metas pessoais]
     descricao: O que se repete ou se acompanha; o cartão Você hoje, um hábito por linha com o toque do dia e Também seu (Sua semana, Minhas listas, Anotações).
@@ -14,6 +15,7 @@ funcionalidades:
     regras_estado: nos-filhos
     estado: implementada
   - id: habitos.seda
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     nome: Seu espaço (Pessoal na Homya Seda)
     aliases: [seu espaço, pessoal seda, o que você acompanha, explorar ferramentas, você hoje, também seu]
     descricao: 'A aba Pessoal no redesenho aprovado pelo Gus em 10/12/2026 (DEC-M-066, prints 5-pessoal-v2 e 5b-pessoal-registrar): o título Seu espaço, o cartão Seus hábitos hoje (só a barra do dia), a ideia da IA numa linha, O que você acompanha (cada coisa com ícone, como está agora e o registro rápido à direita) (com a linha Novo hábito no fim, DEC-M-201) e as linhas Sua semana e seu mês e Explorar ferramentas (anotações, tarefas só suas, minhas listas, respirar, pausados e conquistados).'
@@ -34,6 +36,7 @@ funcionalidades:
     estado: implementada
     validacao: "__tests__/pessoal-seda.test.ts; prints 5-pessoal-v2 e 5b-pessoal-registrar (aprovados pelo Gus em 10/12/2026 às 03:37Z)"
   - id: habitos.evolucao
+    mcp: {estado: parcial, blocos: [ver_habitos, ver_detalhe], motivo: "Lê o hábito com o histórico (ver_detalhe); os gráficos não."}
     nome: Sua evolução
     aliases: [evolução pessoal, você contra você, melhor que a semana passada, progresso pessoal]
     descricao: 'Cada pessoa comparada só com ela mesma (Gus, 12/12/2026: sem competição entre moradores; prints aprovados em project-files/voltar-todo-dia, DEC-M-126). Uma frase no cartão principal do Pessoal ("12% mais água que na semana passada") e no Dia fechado do Hoje ("2 a mais que no sábado passado"); abaixo do cartão do Pessoal, a lista Sua evolução (Só você vê). A frase é do Grátis; a lista completa é do Plus: no Grátis a primeira linha à vista, as outras apagadas e "Ver as outras no Plus".'
@@ -49,6 +52,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: habitos.criar
+    mcp: {estado: coberto, blocos: [ver_habitos, anotar_habito, criar_habito, editar_habito]}
     nome: Novo hábito
     descricao: 'Criar um hábito em 3 toques (Gus 14/12/2026, DEC-M-201, prints em project-files/habito-facil): a linha Novo hábito no fim de O que você acompanha (ou o 1º quadrado do + no Pessoal) abre o Novo hábito com os 8 mais comuns em quadrados, os outros em pílulas e um campo para escrever; o hábito simples escolhe quantas vezes em pílulas prontas.'
     onde: Pessoal › O que você acompanha › Novo hábito; + › Hábito
@@ -67,6 +71,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: habitos.registrar
+    mcp: {estado: coberto, blocos: [ver_habitos, anotar_habito, criar_habito, editar_habito]}
     nome: Registrar o dia do hábito
     aliases: [marcar hábito, + copo, registro]
     descricao: O toque do dia (+1, + copo) na linha ou o registro completo (série, corrida, refeição, noite…); um registro de goal_entries por dia.
@@ -74,6 +79,7 @@ funcionalidades:
     regras_estado: nao-verificado
     estado: implementada
   - id: habitos.pagina
+    mcp: {estado: parcial, blocos: [ver_habitos, anotar_habito, criar_habito, editar_habito], motivo: "Lê e anota; as métricas da página não."}
     nome: Página do hábito
     descricao: Capa com o progresso, constância, calendário, desempenho (gráfico com meta e média) e o histórico.
     onde: /habito/[id]
@@ -83,12 +89,14 @@ funcionalidades:
     regras_estado: nao-verificado
     estado: implementada
   - id: habitos.agenda
+    mcp: {estado: parcial, blocos: [ver_habitos, anotar_habito, criar_habito, editar_habito], motivo: "Os horários do hábito não têm bloco próprio."}
     nome: Hábito com agenda em Tarefas
     simbolos: [src/dados/agendaHabito.ts#useAgendaDoHabito, src/dados/regras/habitos/agenda.ts#agendaEmTarefas, src/components/tarefas/DoHabito.tsx#DoHabito]
     integracoes: [I06]
     regras_estado: nao-verificado
     estado: implementada
   - id: habitos.pausar
+    mcp: {estado: coberto, blocos: [pausar_habito]}
     nome: Pausar e protetores da sequência
     simbolos: [src/dados/habitos.ts#useHabitos.pausar, src/dados/regras/habitos/base.ts#pausadoAgora, src/dados/regras/habitos/base.ts#PROTETORES, src/dados/regras/habitos/base.ts#sequencia]
     regras_estado: nao-verificado
@@ -99,6 +107,7 @@ funcionalidades:
     regras_estado: nao-verificado
     estado: removida
   - id: habitos.semana
+    mcp: {estado: parcial, blocos: [ver_habitos, anotar_habito, criar_habito, editar_habito], motivo: "A semana dos hábitos sai em ver_habitos; o resumo da semana não."}
     nome: Sua semana e Seu mês
     descricao: 'A semana escrita pela IA (DEC-M-054), o resumo das tarefas e dos hábitos da semana e do mês. Desde 14/12/2026 (DEC-M-190) é a parte Pessoal do Resumo só (/resumo); a página /eu/semana leva para lá.'
     onde: Resumo › Pessoal (/resumo?parte=pessoal); Pessoal › Resumo da semana e do mês
@@ -114,6 +123,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: habitos.dupla
+    mcp: {estado: coberto, blocos: [fazer_junto]}
     nome: Fazer um hábito junto com alguém da casa
     aliases: [fazer junto, dupla, hábito em dupla, correr junto, academia junto, dieta junto, dar força, convite de hábito]
     descricao: 'Um hábito do Pessoal vira dupla com alguém da casa: cada um com o próprio hábito e o próprio alvo, os dois veem no mesmo cartão o caminho de cada um até o próprio alvo e a evolução de cada um comparada com ela mesma, o dia a dia com um ponto de cada um e o "Dar força". O convite chega numa linha no Pessoal de quem foi chamado.'
@@ -133,6 +143,7 @@ funcionalidades:
     estado: implementada
     validacao: [__tests__/dupla.test.ts, supabase/tests/47_habitos_em_dupla.test.sql]
   - id: habitos.analise
+    mcp: {estado: parcial, blocos: [ver_habitos, anotar_habito, criar_habito, editar_habito], motivo: "A análise dos hábitos não tem bloco próprio."}
     nome: Análise de cada hábito e painel da semana
     aliases: [como você está, o que a gente percebeu, descobertas, semana em dia, seu ritmo, o que se liga com o quê, produtividade]
     descricao: 'A Evolução de cada hábito responde em linguagem simples a "como você está" (a frase com a comparação e o gráfico), "o que a gente percebeu" (padrões dos registros) e "uma ideia para esta semana" (ou a sugestão da IA de domingo). A Sua semana vira o painel de produtividade (a semana em dia, o seu ritmo e o que se liga com o quê) e o Seu mês ganha o mês em dia.'
@@ -158,22 +169,26 @@ funcionalidades:
     estado: implementada
     validacao: "__tests__/analise-habito.test.ts; __tests__/analise-detalhes.test.ts; supabase/tests/41_agua_hora.test.sql; __tests__/semana-ia.test.ts; prints em project-files/metricas-paginas (formato aprovado pelo Gus em 10/12/2026 às 02:52Z)"
   - id: habitos.anotar
+    mcp: {estado: coberto, blocos: [ver_habitos, anotar_habito, criar_habito, editar_habito]}
     nome: Anotar hábitos pelo texto
     simbolos: [src/dados/anotarHabitos.ts#useAnotarHabitos, src/dados/regras/habitos/anotar.ts#lerHabito]
     regras_estado: nao-verificado
     estado: implementada
   - id: habitos.numero
+    mcp: {estado: coberto, blocos: [ver_habitos, anotar_habito, criar_habito, editar_habito]}
     nome: Peso e medidas
     simbolos: [src/components/eu/PaginaNumero.tsx#EvolucaoNumero, src/dados/regras/habitos/numero.ts#evolucaoNumero]
     regras_estado: nao-verificado
     estado: implementada
   - id: habitos.tarefasdacasa
+    mcp: {estado: parcial, blocos: [ver_habitos, anotar_habito, criar_habito, editar_habito], motivo: "Tarefas da casa no hábito não têm bloco próprio."}
     nome: Fazer tarefas da casa (hábito)
     simbolos: [src/components/eu/CartaoTarefas.tsx#CartaoTarefas, src/dados/regras/habitos/tarefas.ts#tarefasParaConcluir]
     regras_estado: nao-verificado
     estado: implementada
 
   - id: habitos.dieta
+    mcp: {estado: coberto, blocos: [ver_treino_e_dieta, montar_dieta, anotar_comida]}
     modulo: habitos.dieta
     nome: Dieta
     aliases: [refeições, cardápio, calorias, alimentação]
@@ -186,6 +201,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: habitos.dieta.refeicoes
+    mcp: {estado: coberto, blocos: [ver_treino_e_dieta, montar_dieta, anotar_comida]}
     modulo: habitos.dieta
     nome: Refeições feitas no dia (e extras)
     simbolos: [src/dados/regras/habitos/dieta.ts#registroDoDia, src/dados/regras/habitos/dieta.ts#feitas, src/dados/regras/habitos/dieta.ts#extras, src/dados/regras/habitos/dieta.ts#proximaRefeicao, src/dados/regras/hoje-mais.ts#refeicoesNoHoje]
@@ -196,6 +212,7 @@ funcionalidades:
     regras_estado: parcial
     estado: implementada
   - id: habitos.dieta.alimentos
+    mcp: {estado: parcial, blocos: [ver_treino_e_dieta, montar_dieta, anotar_comida], motivo: "anotar_comida usa a base; buscar na base de alimentos não."}
     modulo: habitos.dieta
     nome: Base de alimentos, medidas caseiras e kcal
     simbolos: [src/dados/regras/habitos/alimentos.ts#buscarAlimentos, src/dados/regras/habitos/alimentos.ts#nutrientes, src/components/eu/Alimentos.tsx#SugestoesAlimento, src/dados/regras/habitos/dieta.ts#MEDIDAS, src/dados/regras/habitos/dieta.ts#pesoDaMedida]
@@ -206,6 +223,7 @@ funcionalidades:
     regras_estado: parcial
     estado: implementada
   - id: habitos.dieta.custo
+    mcp: {estado: parcial, blocos: [ver_treino_e_dieta, montar_dieta, anotar_comida], motivo: "O custo da dieta não tem bloco próprio."}
     modulo: habitos.dieta
     nome: Custo da dieta (lista do período, verba e gasto real)
     aliases: [custo mensal da dieta, quanto custa a dieta]
@@ -224,6 +242,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: habitos.dieta.energia
+    mcp: {estado: parcial, blocos: [ver_treino_e_dieta, montar_dieta, anotar_comida], motivo: "O gasto de kcal do dia não tem bloco próprio."}
     modulo: habitos.dieta
     nome: Calorias de hoje e balanço com o treino
     aliases: [calorias, kcal gastas, balanço calórico, registro de calorias]
@@ -238,6 +257,7 @@ funcionalidades:
     estado: implementada
 
   - id: habitos.treino
+    mcp: {estado: coberto, blocos: [montar_treino, anotar_treino]}
     modulo: habitos.treino
     nome: Treino (musculação)
     aliases: [academia, séries, carga, ficha]
@@ -247,6 +267,7 @@ funcionalidades:
     regras_estado: nao-verificado
     estado: implementada
   - id: habitos.treino.luta
+    mcp: {estado: coberto, blocos: [montar_treino, anotar_treino]}
     modulo: habitos.treino
     nome: Luta (rounds)
     descricao: Rounds e descanso com aviso e o áudio da sessão (toca com a tela bloqueada).
@@ -254,6 +275,7 @@ funcionalidades:
     regras_estado: nao-verificado
     estado: implementada
   - id: habitos.corrida
+    mcp: {estado: coberto, blocos: [ver_habitos, anotar_habito, criar_habito, editar_habito]}
     modulo: habitos.corrida
     nome: Corrida
     aliases: [pace, ritmo, distância]
@@ -262,6 +284,7 @@ funcionalidades:
     regras_estado: nao-verificado
     estado: implementada
   - id: habitos.leitura
+    mcp: {estado: coberto, blocos: [ver_habitos, anotar_habito, criar_habito, editar_habito]}
     modulo: habitos.leitura
     nome: Leitura
     aliases: [livro, páginas, estante]
@@ -271,6 +294,7 @@ funcionalidades:
     regras_estado: nao-verificado
     estado: implementada
   - id: habitos.estudo
+    mcp: {estado: coberto, blocos: [ver_habitos, anotar_habito, criar_habito, editar_habito]}
     modulo: habitos.estudo
     nome: Estudo e pomodoro
     aliases: [matéria, prova, revisão, pomodoro, questões]
@@ -279,6 +303,7 @@ funcionalidades:
     regras_estado: nao-verificado
     estado: implementada
   - id: habitos.saude.agua
+    mcp: {estado: coberto, blocos: [ver_habitos, anotar_habito, criar_habito, editar_habito]}
     modulo: habitos.saude
     nome: Beber água
     aliases: [água, copo, hidratação, registro de água]
@@ -296,6 +321,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: habitos.saude.sono
+    mcp: {estado: coberto, blocos: [ver_habitos, anotar_habito, criar_habito, editar_habito]}
     modulo: habitos.saude
     nome: Sono
     simbolos: [src/components/eu/PaginaSono.tsx#SemanaDeSono, src/components/eu/PaginaSono.tsx#EvolucaoSono, src/dados/regras/habitos/sono.ts#planoSono, src/dados/regras/habitos/sono.ts#dividaDeSono]
@@ -315,6 +341,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: removida
   - id: habitos.saude.ciclo
+    mcp: {estado: parcial, blocos: [ver_habitos, anotar_habito, criar_habito, editar_habito], motivo: "O ciclo é anotado como hábito; as previsões não."}
     modulo: habitos.saude
     nome: Ciclo menstrual
     simbolos: [src/components/eu/PaginaOutros.tsx#Ciclos, src/components/eu/PaginaOutros.tsx#EvolucaoCiclo, src/dados/regras/habitos/ciclo.ts#diaDoCiclo, src/dados/regras/habitos/ciclo.ts#AVISO_CICLO]
@@ -324,6 +351,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: habitos.saude.jejum
+    mcp: {estado: coberto, blocos: [ver_habitos, anotar_habito, criar_habito, editar_habito]}
     modulo: habitos.saude
     nome: Jejum intermitente
     simbolos: [src/components/eu/PaginaNumero.tsx#EvolucaoJejum, src/dados/regras/habitos/jejum.ts#emJejum, src/dados/regras/habitos/jejum.ts#etapaDoJejum]
@@ -333,6 +361,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: habitos.saude.parar
+    mcp: {estado: coberto, blocos: [ver_habitos, anotar_habito, criar_habito, editar_habito]}
     modulo: habitos.saude
     nome: Parar de…
     simbolos: [src/components/eu/PaginaOutros.tsx#EvolucaoParar, src/dados/regras/habitos/parar.ts#diasSem, src/dados/regras/habitos/parar.ts#economia]
@@ -345,6 +374,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: habitos.saude.respirar
+    mcp: {estado: coberto, blocos: [ver_habitos, anotar_habito, criar_habito, editar_habito]}
     modulo: habitos.saude
     nome: Respirar
     simbolos: [src/components/eu/Respirar.tsx#Respirar, src/dados/regras/habitos/respirar.ts#PASSOS, src/dados/regras/habitos/respirar.ts#MODOS_CALMA]

@@ -2601,3 +2601,35 @@ decisoes:
   - shell
   estado: aprovada pelo proprietário
   revisar_quando: Se as pessoas criarem muitos hábitos do tipo Outro com nomes que caberiam num pronto, ou se faltar um tipo comum entre os 8 quadrados.
+- id: DEC-M-202
+  quem: Gus
+  datas:
+  - 14/12/2026
+  fonte: 'thread "Igualar o MCP do Homya ao app" (projeto Homya): pedido às 14:26Z; às 14:34Z escolheu "Seguir os 4 lotes" no cartão de decisão e às 14:35Z escreveu "faça todos os lotes e junte tudo num PR, pode mandar o codigo do banco"; auditoria em https://claude.ai/artifact/EbkWsrzEqC2Tmx1Nh18DGB'
+  texto: 'O conector (homya-mcp) e a Mya ficam iguais ao app no que faz sentido pedir por conversa, em 4 lotes num PR só: base (anotações de leitura e de mudança, a mesma saída em toda mudança com o código do erro, simular no fazer_varios, ver_detalhe com o histórico e sem id de pessoa, ver_capacidades, conjuntos leve e cozinha, buscar em mais tabelas), receitas completas (DEC-M-203), módulos (todo hábito anotado pelo tipo, projetos, dívidas pela rota do app, adiar tarefa, tempo da tarefa, fechar o dia, aprovar tarefa, moradores) e a Mya com os blocos sob demanda (busca de blocos da Anthropic; 16 sempre à vista). Desfazer em toda mudança dos blocos novos. Ficam fora: convidar e tirar morador, aparência, senha, conta, cobrança, nota fiscal pela câmera e o admin.'
+  modulos:
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o custo da Mya subir com a busca de blocos ou se um cliente MCP não aceitar as anotações novas.
+- id: DEC-M-203
+  quem: Gus
+  datas:
+  - 14/12/2026
+  fonte: 'thread "Igualar o MCP do Homya ao app": a mesma escolha de 14:34Z ("Seguir os 4 lotes", com a foto da receita só por link e a tela da receita em prints antes); prints em project-files/mcp-paridade'
+  texto: 'A receita guarda o resto em recipes.info (v234): categorias, dificuldade, tempos de preparo e de fogo, utensílios, dicas, erros comuns, notas, até 5 links e a foto só por link https; a favorita é de cada pessoa (info.fav); cada ingrediente tem nota, "se quiser" e a receita do molho ou da base que entra nele, e cada passo tem tempo, fogo, temperatura, utensílio, técnica, "está pronto quando" e dica. items e steps seguem sendo o que vai e o passo a passo; os detalhes casam com cada linha pelo texto. O conector e a Mya mudam ingrediente e passo um a um, reordenam, escalam as porções e duplicam a receita.'
+  modulos:
+  - compras
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas quiserem foto enviada do celular (hoje só link) ou um catálogo grande de receitas.
+- id: DEC-M-204
+  quem: Gus
+  datas:
+  - 14/12/2026
+  fonte: 'thread "Igualar o MCP do Homya ao app": pedido de 14:26Z ("crie um mecanismo permanente para que toda nova funcionalidade seja avaliada quanto à cobertura MCP") e a escolha de 14:34Z'
+  texto: 'Toda funcionalidade do catálogo diz se o conector e a Mya a cobrem, no campo mcp (estado coberto, parcial, pendente ou fora; os blocos; o motivo quando não é coberto). O npm run docs:check trava funcionalidade sem o campo, com motivo faltando ou com bloco que não existe, e o docs:gerar escreve docs/product/mcp-cobertura.md. Tabela nova lida pelo app (PARTES) precisa de um bloco do conector que a leia ou estar na lista de fora, com o motivo (teste mcp-cobertura).'
+  modulos:
+  - assistente
+  - ferramentas
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o campo virar burocracia sem uso (ninguém olha a lista de pendentes).

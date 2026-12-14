@@ -3,6 +3,7 @@ verificado_em: seda-1
 modulo: design-system
 funcionalidades:
   - id: design-system.seda
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     nome: Identidade Homya Seda (cores, luz do fundo e peças)
     aliases: [seda, homya seda, identidade nova, vidro, cartão de vidro, luz do fundo, papel de parede, fundo vidro, papel de parede vidro, campo da ia, menu de vidro, cor da casa]
     descricao: 'A identidade visual nova (DEC-M-020): escuro por padrão, cartões de vidro sobre uma luz difusa que vaza sem querer, cor só em status, categoria e morador, e quatro cores da casa. As telas passam para elas uma a uma, com prints e ok: o Hoje e o menu de vidro (Pessoal · Casa · Hoje · Compras · Dinheiro) foram os primeiros (04/12); depois o Dinheiro e a janela Avisos do sino.'
@@ -70,6 +71,7 @@ funcionalidades:
     estado: parcial
     validacao: __tests__/seda.test.ts; prints v12 aprovados pelo Gus em 04/12/2026
   - id: design-system.computador
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     nome: O Homya no computador (menu na lateral, coluna no meio)
     aliases: [computador, desktop, notebook, tela larga, menu lateral, barra lateral, sidebar, atalhos do teclado, atalho, teclado, web larga]
     descricao: 'Na web, a partir de 1024 px de largura (DEC-M-077), o menu de baixo vira um menu na lateral esquerda (o "homya.", o Criar, o Falar com a Mya e as abas com o Hoje primeiro), o conteúdo fica numa coluna de 720 px no meio e as janelas abrem no meio da tela. O app instalado e a web do celular não mudam.'

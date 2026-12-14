@@ -46,7 +46,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 
 ## Testes
 
-`__tests__/projetos.test.ts`. Rodar: `npx jest __tests__/projetos.test.ts`.
+`__tests__/mcp-mais.test.ts`, `__tests__/projetos.test.ts`. Rodar: `npx jest __tests__/mcp-mais.test.ts __tests__/projetos.test.ts`.
 
 ## Problemas conhecidos (1, das auditorias de 24/11)
 

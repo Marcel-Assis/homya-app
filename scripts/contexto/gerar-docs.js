@@ -163,6 +163,22 @@ function escreve(rel, txt) {
   escreve('docs/product/mapa-modulos.md', `${M.join('\n')}\n`);
 }
 {
+  /* cobertura do conector e da Mya por funcionalidade (campo mcp do catálogo, DEC-M-204) */
+  const R = ['coberto', 'parcial', 'pendente', 'fora'];
+  const vivas = b.funcs.filter(f => f.estado !== 'removida');
+  const de = e => vivas.filter(f => f.mcp?.estado === e);
+  const C = ['# Cobertura do conector e da Mya', '', '> Gerado por `npm run docs:gerar` do campo `mcp` de cada funcionalidade (catalogos/funcionalidades). Toda funcionalidade nova diz se o conector cobre; o `docs:check` trava sem o campo (DEC-M-204). O que cada bloco faz: [mcp-conector.md](mcp-conector.md).', ''];
+  C.push(`| Estado | Quantas |`, `|---|---|`, ...R.map(e => `| ${e} | ${de(e).length} |`), `| sem o campo | ${vivas.filter(f => !R.includes(f.mcp?.estado)).length} |`, '');
+  for (const e of ['pendente', 'parcial']) {
+    C.push(`## ${e === 'pendente' ? 'Pendentes (a fazer)' : 'Parciais (o que falta)'}`, '', '| Funcionalidade | Motivo | Blocos |', '|---|---|---|');
+    for (const f of de(e).sort((x, y) => x.id.localeCompare(y.id))) C.push(`| \`${f.id}\` ${f.nome} | ${(f.mcp.motivo || '').replace(/\|/g, '/')} | ${(f.mcp.blocos || []).join(', ')} |`);
+    C.push('');
+  }
+  C.push('## Cobertas', '', ...de('coberto').sort((x, y) => x.id.localeCompare(y.id)).map(f => `- \`${f.id}\` ${f.nome}${f.mcp.blocos?.length ? `: ${f.mcp.blocos.join(', ')}` : ''}`), '');
+  C.push('## Fora do conector', '', ...de('fora').sort((x, y) => x.id.localeCompare(y.id)).map(f => `- \`${f.id}\` ${f.nome}: ${f.mcp.motivo}`), '');
+  escreve('docs/product/mcp-cobertura.md', `${C.join('\n')}\n`);
+}
+{
   /* inventário: rotas e janelas (Janela*, Pagina*, Form*, Escolher*, Montar*, Etapas) com a funcionalidade que as cita */
   const citadoPor = new Map();
   /* as personalizações também catalogam símbolos (as janelas de escolher); entram com o id P-… */

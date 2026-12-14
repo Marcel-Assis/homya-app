@@ -327,7 +327,7 @@ export const PARTES: Record<string, Parte> = {
      fica vazio em vez de falhar: uma parte que falha deixaria a casa "carregando" para sempre */
   cardapio: async () => {
     const [r, p] = await Promise.all([
-      Promise.resolve(supabase.from('recipes').select('id,title,items,servings,minutes,kcal,steps,private,created_by,created_at,updated_at').order('created_at').limit(500)),
+      Promise.resolve(supabase.from('recipes').select('id,title,items,servings,minutes,kcal,steps,private,created_by,created_at,updated_at,info').order('created_at').limit(500)),
       Promise.resolve(supabase.from('meals').select('id,day,meal,recipe_id,title,cook,eaten,private,created_by,created_at,updated_at').gte('day', somarDias(hojeStr(), -30)).order('day').limit(1000)),
     ]).then(
       x => x,
@@ -337,7 +337,7 @@ export const PARTES: Record<string, Parte> = {
     if (semTabela(r) || semTabela(p)) return { receitas: [], pratos: [] };
     if (!r || r.error || !p || p.error) return null;
     return {
-      receitas: (r.data ?? []).map(x => ({ ...x, items: x.items || [] })) as Receita[],
+      receitas: (r.data ?? []).map(x => ({ ...x, items: x.items || [], info: (x.info ?? {}) as Receita['info'] })) as Receita[],
       pratos: (p.data ?? []).map(x => ({ ...x, day: dia(x.day) })) as Prato[],
     };
   },

@@ -133,6 +133,27 @@ for (const f of grupos.funcionalidade) {
   if (!(f.simbolos || []).length && !(f.arquivos || []).length && f.estado !== 'proposta' && f.estado !== 'removida') aviso('sem-codigo', onde, 'funcionalidade sem símbolo nem arquivo');
   conferirRegras(f, onde);
 }
+/* cobertura pelo conector e pela Mya (Gus 14/12/2026, DEC-M-204): toda funcionalidade diz se o conector cobre (mcp.estado), com os
+   blocos que existem de verdade; parcial, pendente e fora dizem o motivo. Funcionalidade nova sem o campo trava o CI. */
+const BLOCOS_MCP = new Set();
+{
+  const dir = path.join(B.RAIZ, 'supabase', 'functions', 'homya-mcp');
+  if (fs.existsSync(dir))
+    for (const a of fs.readdirSync(dir).filter(x => x.endsWith('.ts')))
+      for (const m of fs.readFileSync(path.join(dir, a), 'utf8').matchAll(/\bname:\s*["']([a-z_]+)["']/g)) BLOCOS_MCP.add(m[1]);
+}
+const ESTADOS_MCP = ['coberto', 'parcial', 'pendente', 'fora'];
+for (const f of grupos.funcionalidade) {
+  if (f.estado === 'removida') continue;
+  const onde = `${f.__arquivo} ${f.id}`;
+  const m = f.mcp;
+  if (!m || typeof m !== 'object' || !ESTADOS_MCP.includes(m.estado)) {
+    erro('mcp', onde, `sem o campo mcp (estado: ${ESTADOS_MCP.join(' | ')}): diga se o conector e a Mya cobrem esta funcionalidade (docs/product/mcp-conector.md)`);
+    continue;
+  }
+  if (m.estado !== 'coberto' && !(typeof m.motivo === 'string' && m.motivo.trim())) erro('mcp', onde, `mcp ${m.estado} sem motivo`);
+  for (const b of m.blocos || []) if (BLOCOS_MCP.size && !BLOCOS_MCP.has(b)) erro('mcp', onde, `bloco do conector não existe: ${b}`);
+}
 for (const it of grupos.integracao) {
   const onde = `${it.__arquivo} ${it.id}`;
   for (const m of [it.origem, it.destino].flat()) if (m && !idsModulo.has(m)) erro('modulo', onde, `módulo desconhecido: ${m}`);

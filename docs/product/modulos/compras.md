@@ -10,7 +10,7 @@ Palavras que levam aqui: compras, compra, lista, mercado, supermercado, carrinho
 - Cardápio da semana (DEC-M-130 a DEC-M-133, v228): mora em Compras porque o que produz é a lista do mercado; nada de catálogo de receitas nem fotos. "Tem em casa" é um palpite (Em casa, compras dos últimos 10 dias, básicos): por isso a marca se troca com um toque na receita. O custo só aparece com preço de todo o que vai, para não enganar. "Comi isto" grava no "fora do plano" da dieta (sem tabela nova). A Mya mexe pelos blocos salvar_receita e por_no_cardapio (Plus). O prato de hoje também aparece no Hoje numa linha que abre a receita (DEC-M-169); o cardápio continua só em Compras.
 <!-- /manual -->
 
-## Funcionalidades (26)
+## Funcionalidades (27)
 
 Catálogo: [compras.yaml](../catalogos/funcionalidades/compras.yaml). Estado = o que existe no código; validação = o que comprova.
 
@@ -18,6 +18,7 @@ Catálogo: [compras.yaml](../catalogos/funcionalidades/compras.yaml). Estado = o
 |---|---|---|---|---|
 | `compras` | Compras | aba Compras (/compras) | implementada | todos · todas |
 | · `compras.cardapio` | Cardápio da semana | Compras › Mais do mercado › Cardápio da semana (/compras/cardapio) | implementada (__tests__/cardapio.test.ts; supabase/tests/49_cardapio.test.sql; prints em project-files/…) | todos (a Mya é do Plus) |
+| · · `compras.cardapio.detalhes` | Receita completa (favoritas, categorias, dicas e detalhe dos passos) | Cardápio da semana › receita; Editar › Mais detalhes; Cozinhar passo a passo | implementada (__tests__/mcp-mais.test.ts (paridade de infoCasada com o conector); prints em project-fil…) | todos |
 | · · `compras.cardapio.passos` | Cozinhar passo a passo | Receita › Cozinhar passo a passo (/compras/cardapio/passos/[id]) | implementada (__tests__/cardapio.test.ts) | todos |
 | · · `compras.cardapio.receita` | Receita | Cardápio da semana › uma receita (/compras/cardapio/[id]) | implementada (__tests__/cardapio.test.ts) | todos |
 | · `compras.codigodebarras` | Código de barras | — | implementada | todos |
@@ -47,6 +48,7 @@ Catálogo: [compras.yaml](../catalogos/funcionalidades/compras.yaml). Estado = o
 
 - **Compras** (`compras`): Lista do mercado da casa, outras listas, carrinho no mercado, histórico de compras e preços por produto e por mercado.
 - **Cardápio da semana** (`compras.cardapio`): O que a casa vai comer em cada dia (café, almoço, jantar, lanche), com as receitas da casa ou só suas. O cartão diz quantos dias já têm prato (a barra dos 7 dias) e põe na lista só o que falta em casa para a semana; o check do dia marca que comeram (Gus 13/12/2026, DEC-M-130). _Também: cardápio, receitas, receita, o que vamos comer, jantar da semana, plano de refeições._
+- **Receita completa (favoritas, categorias, dicas e detalhe dos passos)** (`compras.cardapio.detalhes`): O resto da receita (v234, recipes.info; Gus 14/12/2026, DEC-M-203): estrela de favorita (de cada pessoa), categorias, dificuldade, tempos de preparo e de fogo, utensílios, dicas, erros comuns, notas, links e a foto por link; cada ingrediente com nota, "se quiser" e a receita do molho ou da base que entra nele; cada passo com tempo, fogo, temperatura, utensílio, técnica, "está pronto quando" e dica. Na lista, pílulas filtram por Favoritas e pelas categorias. O conector e a Mya mudam tudo um a um (mudar_receita). _Também: favorita, receita favorita, categorias da receita, dificuldade, dicas, erros comuns, molho, base, temperatura, fogo, utensílio, link da receita, foto da receita._
 - **Cozinhar passo a passo** (`compras.cardapio.passos`): Um passo por tela, em letra grande, com Voltar e Próximo, a barra dos passos e o que vai recolhido embaixo; quando o passo diz um tempo ("por 20 minutos"), o botão marca o tempo e avisa quando acaba (Gus 13/12/2026, DEC-M-133). _Também: modo de preparo, como fazer, passo a passo, cozinhar._
 - **Receita** (`compras.cardapio.receita`): A receita mostra o que vai com "tem em casa", "falta" ou "na lista", quanto custa (só quando todo o que vai tem preço registrado), "Comi isto" (as kcal no Calorias de hoje), pôr no cardápio e pedir à Mya para trocar um ingrediente. Nova e Editar usam o mesmo formulário: Quem vê, nome e o que vai à vista; porções, tempo, kcal e o dia do cardápio em pílulas; o passo a passo em Mais detalhes (DEC-M-131, DEC-M-132). _Também: nova receita, editar receita, ingredientes, o que vai, quanto custa a receita._
 - **Código de barras** (`compras.codigodebarras`): Lê o EAN pela câmera e põe o produto com o nome que a casa já usou (shop_eans).
@@ -74,7 +76,7 @@ Catálogo: [compras.yaml](../catalogos/funcionalidades/compras.yaml). Estado = o
 
 ### Regras
 
-Estado das regras das 26 funcionalidades: 1 nos-filhos, 21 lido-no-codigo, 2 nao-verificado, 2 parcial (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+Estado das regras das 27 funcionalidades: 1 nos-filhos, 22 lido-no-codigo, 2 nao-verificado, 2 parcial (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
 - Mora em Compras porque o que produz é a lista do mercado; a linha de Mais do mercado mostra o prato de hoje e quantos itens faltam. (`compras.cardapio`; evidência: `src/components/compras/Cardapio.tsx#useResumoDoCardapio`)
 - O prato de hoje também aparece no Hoje, uma linha por refeição escolhida (na hora da refeição, 8h, 12h, 16h ou 20h; "Jantar" e, embaixo, o prato e quantos ingredientes faltam, numa linha só; quem faz vai no rosto), para todos da casa; com a refeição da dieta de mesmo nome, uma linha só, na hora da dieta, e o check marca as duas; o check marca que comeram (e a linha sai do Hoje) e o toque abre a receita; sem prato, nada aparece (DEC-M-169). (`compras.cardapio`; evidência: `src/components/compras/Cardapio.tsx#useCardapioDeHoje`)
@@ -82,6 +84,10 @@ Estado das regras das 26 funcionalidades: 1 nos-filhos, 21 lido-no-codigo, 2 nao
 - O que falta para a semana soma só os pratos com receita, de hoje até 6 dias, que ainda não comeram, sem repetir o produto; "Pôr na lista" não repete o que já está. (`compras.cardapio`; evidência: `src/dados/regras/cardapio.ts#faltaDaSemana`)
 - Escolher o prato de um dia troca o que já estava naquela refeição; quem cozinha começa em quem escolheu; tudo com Desfazer e sem internet (pela fila). (`compras.cardapio`; evidência: `src/dados/cardapio.ts#useCardapio.escolherPrato`)
 - A receita só sua (Só eu) não aparece para os outros; o banco não deixa o dia apontar para a receita só de outra pessoa nem de outra casa (meal_recipe_ok, v228). (`compras.cardapio`; evidência: `src/dados/cardapio.ts#useCardapio.salvarReceita`)
+- items e steps seguem sendo o que vai e o passo a passo; cada linha casa com o seu id e os seus detalhes pelo texto, e a linha mudada à mão ganha id novo, para o app e o conector não se pisarem. (`compras.cardapio.detalhes`; evidência: `src/dados/regras/receitaCompleta.ts#infoCasada`)
+- A favorita é de cada pessoa (info.fav guarda quem marcou); marcar ou tirar só mexe na da própria pessoa. (`compras.cardapio.detalhes`; evidência: `src/dados/regras/receitaCompleta.ts#comFavorita`)
+- A linha que é outra receita (um molho, uma base) abre a receita dela e não entra na lista nem no custo. (`compras.cardapio.detalhes`; evidência: `src/components/compras/Cardapio.tsx#PaginaReceita`)
+- Foto e links só por endereço https (o banco recusa outro); até 5 links e 8 categorias. (`compras.cardapio.detalhes`; evidência: `src/components/compras/Cardapio.tsx#JanelaReceita`)
 - O como fazer vira um passo por linha, sem o número que a pessoa ou a Mya escreveu na frente; até 40 passos. (`compras.cardapio.passos`; evidência: `src/dados/regras/cardapio.ts#passosDe`)
 - O tempo do passo (1 a 600 minutos) vira o botão "Marcar N min"; trocar de passo para o tempo. (`compras.cardapio.passos`; evidência: `src/dados/regras/cardapio.ts#minutosDoPasso`)
 - O que vai é uma linha por item, com a quantidade na frente; "1 vidro de champignon" é champignon e "2 dentes de alho" é alho (a medida de cozinha e a embalagem ficam na quantidade). (`compras.cardapio.receita`; evidência: `src/dados/regras/cardapio.ts#lerIngrediente`)
@@ -179,19 +185,19 @@ Estado das regras das 26 funcionalidades: 1 nos-filhos, 21 lido-no-codigo, 2 nao
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I41` | compras → operacao | existente | No celular, a página da nota é lida direto (notaPeloCelular); a função nfce do banco é o apoio. Na web, só o total. |
 
-## Código (43 arquivos, 8522 linhas)
+## Código (44 arquivos, 8755 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/dados/regras/compras.ts` | 1261 | Compras, sem tela e sem rede (testado em __tests__/compras.test.ts). | SECOES, secaoDe, emojiDe, porSecao, posicaoDaSecao, ultimosPrecos, precoNaQtd, previsao, totalCarrinho, periodo, sobraDaVerba, fraseVerba, jaNaLista, nomeDoFre… |
-| `src/components/compras/Cardapio.tsx` | 883 | Compras › Cardápio da semana (Gus 13/12/2026, prints aprovados em project-files/cardapio-semana, DEC-M-130 a … | PaginaCardapio, JanelaReceita, PaginaReceita, PaginaPassos, useResumoDoCardapio, useCardapioDeHoje |
+| `src/components/compras/Cardapio.tsx` | 1000 | Compras › Cardápio da semana (Gus 13/12/2026, prints aprovados em project-files/cardapio-semana, DEC-M-130 a … | PaginaCardapio, JanelaReceita, PaginaReceita, PaginaPassos, useResumoDoCardapio, useCardapioDeHoje |
 | `src/app/(abas)/compras.tsx` | 525 | Compras na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022). | Compras |
 | `src/dados/compras.ts` | 513 | As gravações de Compras, como no PWA (addShop, toggleShop, savePrice, deleteShop e finalizePurchase em js/sho… | useCompras |
 | `src/app/(abas)/mercado.tsx` | 417 | Modo mercado: | Mercado |
 | `src/components/compras/Ritmo.tsx` | 361 | Compras › De quanto em quanto tempo (Gus 11/12/2026, prints aprovados em project-files/ritmo-de-compra): | useRitmos, LinhaRitmo, PaginaRitmo, PaginaRitmoItem |
-| `src/dados/regras/cardapio.ts` | 348 | O cardápio da semana com receitas (Gus 13/12/2026, prints aprovados em project-files/cardapio-semana, DEC-M-1… | REFEICOES, NOME_REFEICAO, ITENS_MAX, DIAS_SEMANA, refeicaoDaHora, HORA_DA_REFEICAO, lugarNaLista, diasDaSemana, siglaDoDia, textoDaSemana, pratoDe, pratosDeHoj… |
+| `src/dados/regras/cardapio.ts` | 351 | O cardápio da semana com receitas (Gus 13/12/2026, prints aprovados em project-files/cardapio-semana, DEC-M-1… | REFEICOES, NOME_REFEICAO, ITENS_MAX, DIAS_SEMANA, refeicaoDaHora, HORA_DA_REFEICAO, lugarNaLista, diasDaSemana, siglaDoDia, textoDaSemana, pratoDe, pratosDeHoj… |
 | `src/components/compras/Outras.tsx` | 331 | Outras listas, fora do mercado (como no PWA, shop-outras.js): | ListaOutra, JanelaNovaLista |
 | `src/components/compras/Registrar.tsx` | 318 | Registrar compra (Gus 01/11): | JanelaRegistrar, PilulasDaCompra |
 | `src/components/compras/Mercado.tsx` | 295 | O mercado da casa (SHEETS.market, budget, tripbud e aisleord do PWA), numa janela com páginas: | JanelaMercado |
@@ -200,8 +206,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/compras/Item.tsx` | 232 | O item da lista (SHEETS.shopedit do PWA): | JanelaItem |
 | `src/components/compras/UmaCompra.tsx` | 229 | Uma compra do Histórico (SHEETS.purchase do PWA): | PaginaCompra |
 | `src/components/compras/Preco.tsx` | 216 | O preço no mercado (SHEETS.price do PWA): | JanelaPreco |
+| `src/dados/cardapio.ts` | 197 | As gravações do cardápio da semana (v228): | useSabeDaCasa, useCardapio |
 | `src/components/compras/CampoAnotar.tsx` | 191 | O campo "Anotar item" de Compras: | CampoAnotar |
-| `src/dados/cardapio.ts` | 174 | As gravações do cardápio da semana (v228): | useSabeDaCasa, useCardapio |
 | `src/dados/idas.ts` | 169 | Corrigir uma compra do Histórico e registrar pela nota fiscal, como no PWA (js/shop-history.js e js/shop-comp… | useIdas |
 | `src/components/compras/EmCasa.tsx` | 155 | Em casa (o estoque, viewShopBank do PWA): | JanelaEmCasa |
 | `src/components/compras/CameraLeitora.web.tsx` | 137 | A câmera que lê o QR da nota e o código de barras, na web (como o leitor do PWA, que lia bem no iPhone). | CameraLeitora |
@@ -212,6 +218,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/compras/Produto.tsx` | 109 | A página de um produto (priceDetail do PWA; Gus, 25/10: | PaginaProduto |
 | `src/dados/mercado.ts` | 107 | As gravações do mercado da casa, como no PWA (saveBudget, saveMarketDay, saveMarketRepeat e aisleOrdSave em j… | useMercado, mudarLimiteIda, useLimiteIda, escolherLojaDaCapa, lojaEscolhidaNaCapa |
 | `src/components/IconeProduto.tsx` | 104 | O ícone de um item de compra (no lugar do emoji, Gus 21/10): | iconeDoProduto, iconeDaSecao, IconeProduto |
+| `src/dados/regras/receitaCompleta.ts` | 90 | A receita completa (v234, Gus 14/12/2026, DEC-M-203): | DIFICULDADE, FOGO, CATEGORIAS_MAX, idCurto, casarLinhas, infoCasada, resumoDosDetalhes, detalheDoPasso, ehFavorita, comFavorita |
 | `src/dados/regras/comprasSeda.ts` | 76 | Compras na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022): | cartaoDoMercado, fraseDoLimite, numerosDoMercado, sugestoesDasCompras |
 | `src/components/compras/NotaNaPagina.tsx` | 65 | A página da nota aberta no app, escondida, como no Safari (Gus 12/11: | NotaNaPagina |
 | `src/components/compras/MercadoDaCasa.tsx` | 57 | Compras › Mercado da casa (curadoria de espaço, Gus 01/11: | PaginaMercadoDaCasa |
@@ -224,8 +231,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/app/(abas)/compras/ritmo/[k].tsx` | 13 | Compras › De quanto em quanto tempo › um produto, pela chave do produto (src/components/compras/Ritmo.tsx) |  |
 | `src/components/compras/CameraLeitora.tsx` | 10 | A câmera que lê o QR da nota e o código de barras. | CameraLeitora |
 | `src/components/compras/NotaNaPagina.web.tsx` | 7 | Na web o navegador não deixa o Homya abrir a página da Sefaz por dentro: | NotaNaPagina |
-| `src/app/(abas)/compras/cardapio/index.tsx` | 5 | Compras › Cardápio da semana (a página está em src/components/compras/Cardapio.tsx) |  |
-| … | | +3 arquivos | |
+| … | | +4 arquivos | |
 
 ## Banco (o que o código deste módulo lê e grava)
 
@@ -237,7 +243,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/cardapio.test.ts`, `__tests__/compras-registrar.test.ts`, `__tests__/compras-seda.test.ts`, `__tests__/compras.test.ts`, `__tests__/dieta-compra.test.ts`, `__tests__/item-compras.test.tsx`, `__tests__/ligacoes.test.tsx`, `__tests__/mascaras.test.ts`, `__tests__/mcp-casa.test.ts`, `__tests__/mcp-receitas.test.ts`, `__tests__/p1-somas.test.ts`, `__tests__/precos-perguntar.test.ts`, `__tests__/ritmo-compra.test.ts`. Rodar: `npx jest __tests__/cardapio.test.ts __tests__/compras-registrar.test.ts __tests__/compras-seda.test.ts __tests__/compras.test.ts __tests__/dieta-compra.test.ts __tests__/item-compras.test.tsx __tests__/ligacoes.test.tsx __tests__/mascaras.test.ts __tests__/mcp-casa.test.ts __tests__/mcp-receitas.test.ts __tests__/p1-somas.test.ts __tests__/precos-perguntar.test.ts __tests__/ritmo-compra.test.ts`.
+`__tests__/cardapio.test.ts`, `__tests__/compras-registrar.test.ts`, `__tests__/compras-seda.test.ts`, `__tests__/compras.test.ts`, `__tests__/dieta-compra.test.ts`, `__tests__/item-compras.test.tsx`, `__tests__/ligacoes.test.tsx`, `__tests__/mascaras.test.ts`, `__tests__/mcp-casa.test.ts`, `__tests__/mcp-mais.test.ts`, `__tests__/mcp-receitas.test.ts`, `__tests__/p1-somas.test.ts`, `__tests__/precos-perguntar.test.ts`, `__tests__/ritmo-compra.test.ts`. Rodar: `npx jest __tests__/cardapio.test.ts __tests__/compras-registrar.test.ts __tests__/compras-seda.test.ts __tests__/compras.test.ts __tests__/dieta-compra.test.ts __tests__/item-compras.test.tsx __tests__/ligacoes.test.tsx __tests__/mascaras.test.ts __tests__/mcp-casa.test.ts __tests__/mcp-mais.test.ts __tests__/mcp-receitas.test.ts __tests__/p1-somas.test.ts __tests__/precos-perguntar.test.ts __tests__/ritmo-compra.test.ts`.
 
 ## Problemas conhecidos (12, das auditorias de 24/11)
 
@@ -276,7 +282,7 @@ Estados: em análise 44, em implementação 2, planejada 3. Nada aqui está apro
 - `EVO-01COMPRASD-014` [em análise] - Ativação: oferecer importar planilha/lista, primeira compra conciliada, primeiro plano→lista, primeiro…
 - … +37 (veja o arquivo)
 
-## Decisões do proprietário (13)
+## Decisões do proprietário (14)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -293,3 +299,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-132` Gus, 13/12/2026: A receita se edita (o mesmo formulário da nova, com o que vai escrito) e mostra quanto custa pelo último preço de cada item nas compras registradas, só quando todo o que vai tem preço (o básico, como sal e óleo, e o que vai às colheres não… (thread "Criar o cardápio da semana com receitas" (projeto Homya): mensagens do Gus às 08:45Z ("a receita deve ter a possibilidade de alterar os ingredientes caso seja necessario") e 08:46Z ("e mostre quanto aquela receita irá custar (se houver registros de compra com preço de todos os ingredientes)"))
 - `DEC-M-133` Gus, 13/12/2026: A receita com como fazer abre o Cozinhar passo a passo: um passo por tela em letra grande, Voltar e Próximo, e o tempo do passo vira um botão que marca e avisa quando acaba. (thread "Criar o cardápio da semana com receitas" (projeto Homya): mensagem do Gus às 08:44Z ("que tenha um passo a passo pra eu seguir tambem"))
 - `DEC-M-180` Gus, 14/12/2026: Número e palavra batem em todo lugar. Compras: com limite e previsão, a linha do cartão diz o que já foi no período e o total com a lista ("Já foi R$ 700 · com a lista, R$ 845 de R$ 800"), e a sugestão da Mya usa a mesma palavra do cartão … (thread "Melhorar a coerência do app inteiro" (projeto Homya), pedido do Gus às 10:03Z ("pense fora da caixinha pra tudo no app e me traga sugestoes de melhoria e coerencia") e ok às 10:18Z ("começe pelo A"), sobre o print 1-numeros da avaliação (project-files/coerencia-app))
+- `DEC-M-203` Gus, 14/12/2026: A receita guarda o resto em recipes.info (v234): categorias, dificuldade, tempos de preparo e de fogo, utensílios, dicas, erros comuns, notas, até 5 links e a foto só por link https; a favorita é de cada pessoa (info.fav); cada ingrediente… (thread "Igualar o MCP do Homya ao app": a mesma escolha de 14:34Z ("Seguir os 4 lotes", com a foto da receita só por link e a tela da receita em prints antes); prints em project-files/mcp-paridade)

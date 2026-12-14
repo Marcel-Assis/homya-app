@@ -132,16 +132,25 @@ export const ehLeitura = (nome: string) => (PORNOME.get(nome)?.annotations as { 
 export const ehBloco = (nome: string) => PORNOME.has(nome);
 /** Os blocos de mudança que o servidor aplica (o criar_habito é aplicado no app). */
 /** Só o Desfazer usa (a IA não vê): volta a rotina inteira que montar_escala trocou. */
-export const SO_DO_DESFAZER = new Set(['restaurar_rotina']);
+export const SO_DO_DESFAZER = new Set(['restaurar_rotina', 'restaurar_linhas']);
 export const aplicavelNoServidor = (nome: string) => SO_DO_DESFAZER.has(nome) || (ehBloco(nome) && !ehLeitura(nome) && nome !== 'criar_habito');
 
-/** As ferramentas no formato da API da Anthropic (o "confirmado" das destrutivas some: quem confirma é o cartão no app). */
-export const ferramentasDaIa = () =>
+/* Os blocos sob demanda (Gus 14/12/2026, DEC-M-202, lote 4): a Mya vê de cara só os blocos do dia a dia; os outros vão na lista com
+   defer_loading e ela os acha pela busca de blocos da Anthropic (tool search, BM25), que só põe no contexto os que achou. Com mais de
+   130 blocos, isso corta a maior parte dos tokens de entrada de cada volta. SEMPRE_A_VISTA: os mais pedidos (sem busca antes). */
+export const BUSCA_DE_BLOCOS = { type: 'tool_search_tool_bm25_20251119', name: 'tool_search_tool_bm25' };
+export const SEMPRE_A_VISTA = new Set([
+  'ver_dia', 'ver_tarefas', 'criar_tarefa', 'concluir_tarefa', 'editar_tarefa', 'criar_compromisso', 'adicionar_compras', 'buscar', 'ver_detalhe',
+  'ver_contas', 'pagar_conta', 'anotar_gasto', 'ver_gastos', 'ver_habitos', 'anotar_habito', 'criar_habito',
+]);
+/** As ferramentas no formato da API da Anthropic (o "confirmado" das destrutivas some: quem confirma é o cartão no app).
+ *  sobDemanda: os que não estão em SEMPRE_A_VISTA vão com defer_loading (achados pela BUSCA_DE_BLOCOS). */
+export const ferramentasDaIa = (sobDemanda = false) =>
   BLOCOS.map(f => {
     const s = structuredClone(f.inputSchema) as { properties?: Record<string, unknown>; required?: string[] };
     if (s.properties) delete s.properties.confirmado;
     if (s.required) s.required = s.required.filter(r => r !== 'confirmado');
-    return { name: f.name, description: f.description, input_schema: s };
+    return { name: f.name, description: f.description, input_schema: s, ...(sobDemanda && !SEMPRE_A_VISTA.has(f.name) ? { defer_loading: true } : {}) };
   });
 
 /** As regras fixas (sem dado nenhum da pessoa, para o cache da API valer entre pessoas). */
@@ -154,7 +163,7 @@ Como pensar:
 - Cruze as informações: compare com o mês passado, veja quem está sobrecarregado, note o que está atrasado ou sem ninguém, lembre do
   que a pessoa contou antes. Uma boa resposta mostra algo que ela não tinha percebido.
 - Se o contexto avisar que linhas ficaram de fora, ou se faltar algo, leia com os blocos "ver_" antes de afirmar. Nunca diga que algo
-  não existe sem ter lido.
+  não existe sem ter lido; o bloco que não está à vista se acha com tool_search_tool_bm25.
 - Para mudar algo que já existe, pegue o id certo no contexto, na conversa ou num bloco "ver_"; nunca invente id, valor, data ou nome.
 - Pedido vago: faça a escolha mais provável pelo contexto e diga em poucas palavras qual foi. Quando houver caminhos bem diferentes e a
   escolha for da pessoa, pergunte uma vez, curto, com 2 a 4 opções para ela escolher.
@@ -485,6 +494,13 @@ export function resumoDaProposta(nome: string, a: Json, alvo?: string): string {
       case 'criar_remedio': return `Cadastrar o remédio ${q(a.nome)}${a.dose ? `, ${String(a.dose).slice(0, 30)}` : ''}, às ${Array.isArray(a.horarios) ? a.horarios.filter(x => typeof x === 'string').slice(0, 8).map(horaBr).join(', ') : ''}${a.ate ? `, até ${dm(a.ate)}` : ''}`;
       case 'retomar_remedio': return alvo ? `Voltar a tomar${o}` : 'Voltar a tomar um remédio';
       case 'restaurar_rotina': return 'Voltar a rotina como era';
+      case 'restaurar_linhas': return 'Voltar como estava';
+      case 'anotar_habito': return `Anotar${o ? ' em' + o : ' no hábito'}${a.jejum === 'comecar' ? ': começar o jejum' : a.jejum === 'terminar' ? ': terminar o jejum' : a.recaida === true ? ': uma recaída' : typeof a.quantidade === 'number' ? `: ${a.quantidade}` : a.deitou && a.acordou ? `: ${horaBr(a.deitou)} às ${horaBr(a.acordou)}` : ''}`;
+      case 'mudar_projeto': return a.acao === 'criar' ? `Criar o projeto ${q(a.titulo)}${Array.isArray(a.etapas) ? ` com ${a.etapas.length} etapas` : ''}` : a.acao === 'etapa_feita' ? `Marcar a etapa ${q(a.etapa)} feita${o ? ' em' + o : ''}` : `Mudar o projeto${o}`;
+      case 'adiar_tarefa': return `${a.pular === true ? 'Pular esta vez de' : 'Passar para amanhã'}${o || ' a tarefa'}`;
+      case 'tempo_da_tarefa': return `Anotar que${o || ' a tarefa'} levou ${a.minutos} min`;
+      case 'mudar_divida': return `Mudar${o ? ' a dívida' + o : ' a dívida'}${typeof a.juros === 'number' ? `: juros ${a.juros}% ao mês` : ''}${typeof a.minimo === 'number' ? `, mínima ${reais(a.minimo)}` : ''}`;
+      case 'fechar_o_dia': return a.mover === false ? 'Fechar o dia sem passar nada para amanhã' : 'Fechar o dia e passar o que sobrou para amanhã';
       case 'parar_remedio': return alvo ? `Parar o remédio${o} hoje` : 'Parar um remédio hoje';
       case 'apagar_remedio': return alvo ? `Excluir o remédio${o}` : 'Excluir um remédio';
       case 'abastecer': return `Anotar abastecimento de ${reais(a.valor)}${typeof a.carro === 'string' && a.carro.trim() ? ` em ${a.carro.trim().slice(0, 30)}` : ''}${a.preco_litro ? ` (${reais(a.preco_litro)} o litro)` : a.litros ? ` (${a.litros} litros)` : ''}${a.km ? `, ${a.km} km` : ''}`;
@@ -535,7 +551,7 @@ export type ChamarIa = (p: { system: unknown; messages: unknown[]; tools: unknow
 export type Executar = (bloco: string, args: Json) => Promise<{ text: string; isError: boolean }>;
 
 /** aoTexto recebe a volta e o pedaço: cada volta com a IA escreve do zero, e o app mostra a última que tem texto (a mesma regra do texto final). */
-export async function conversar(o: { ia: ChamarIa; executar: Executar; mensagens: Mensagem[]; contexto: string; buscar?: boolean; doPessoal?: boolean; jeito?: string | null; aoTexto?: (volta: number, pedaco: string) => void; parou?: () => boolean }): Promise<Resultado> {
+export async function conversar(o: { ia: ChamarIa; executar: Executar; mensagens: Mensagem[]; contexto: string; buscar?: boolean; sobDemanda?: boolean; doPessoal?: boolean; jeito?: string | null; aoTexto?: (volta: number, pedaco: string) => void; parou?: () => boolean }): Promise<Resultado> {
   const system = [
     { type: 'text', text: INSTRUCOES, cache_control: { type: 'ephemeral' } },
     /* de onde a pessoa abriu o chat vem do app, não do contexto: por isso é instrução, fora do <contexto> (que é só dado) */
@@ -545,7 +561,8 @@ export async function conversar(o: { ia: ChamarIa; executar: Executar; mensagens
     /* o contexto também fica no cache: as voltas seguintes do mesmo pedido o leem por 1/10 do preço */
     { type: 'text', text: o.contexto, cache_control: { type: 'ephemeral' } },
   ];
-  const tools = o.buscar === false ? ferramentasDaIa() : [...ferramentasDaIa(), BUSCA];
+  const sob = o.sobDemanda !== false;
+  const tools = [...(sob ? [BUSCA_DE_BLOCOS] : []), ...ferramentasDaIa(sob), ...(o.buscar === false ? [] : [BUSCA])];
   const messages: { role: 'user' | 'assistant'; content: unknown }[] = o.mensagens.map(m => ({ role: m.papel === 'pessoa' ? 'user' : 'assistant', content: m.texto }));
   const propostas: Proposta[] = [];
   let tin = 0, tcache = 0, tout = 0, texto = '', buscas = 0;

@@ -3,6 +3,7 @@ verificado_em: 35ebd24
 modulo: tarefas
 funcionalidades:
   - id: tarefas
+    mcp: {estado: coberto, blocos: [ver_tarefas, criar_tarefa, editar_tarefa, concluir_tarefa]}
     nome: Tarefas
     aliases: [afazeres, to-do, todo, lista de tarefas]
     descricao: As tarefas da pessoa e da casa nas abas Hoje · Todas · Semana · Mês (Homya Seda); morando junto, "de quem" à direita troca Só as suas › As da casa › De todos. Abre pela ficha Tarefas do Hoje.
@@ -13,6 +14,7 @@ funcionalidades:
     regras_estado: nos-filhos
     estado: implementada
   - id: tarefas.criar
+    mcp: {estado: coberto, blocos: [ver_tarefas, criar_tarefa, editar_tarefa, concluir_tarefa]}
     nome: Nova tarefa
     descricao: O quê, dia (nasce em Hoje; calendário) e hora (pílula Sem hora | Escolher hora, que abre ali o campo 00:00, DEC-M-193), quem vê (chave A casa | Só eu no alto, antes do nome, DEC-M-124; nasce Só eu quando criada a partir do Pessoal), quem faz (a vez entre moradores), repetição, aviso, cômodo, passos e pontos; dois níveis (Mais opções). Dia, hora, repetição e pessoa escritos no nome acendem as pílulas e valem ao salvar; o que a pessoa escolhe (nas pílulas ou no Mais) vale por cima (comEscolha).
     onde: + › Tarefa
@@ -20,6 +22,7 @@ funcionalidades:
     regras_estado: nao-verificado
     estado: implementada
   - id: tarefas.concluir
+    mcp: {estado: coberto, blocos: [ver_tarefas, criar_tarefa, editar_tarefa, concluir_tarefa]}
     nome: Concluir tarefa
     aliases: [marcar feito, feito]
     descricao: O círculo conclui com retorno (estouro e vibração), dá pontos e pode registrar o hábito ligado; Desfazer volta.
@@ -29,6 +32,7 @@ funcionalidades:
     regras_estado: nao-verificado
     estado: implementada
   - id: tarefas.repetir
+    mcp: {estado: coberto, blocos: [ver_tarefas, criar_tarefa, editar_tarefa, concluir_tarefa]}
     nome: Tarefa que se repete
     descricao: Diária, semanal (dias), a cada N dias, mensal; a vez gira entre moradores; o próximo dia sai da regra.
     simbolos: [src/dados/regras/tarefas.ts#regraDe, src/dados/regras/tarefas.ts#proximaData, src/dados/regras/tarefas.ts#proximoDaVez, src/dados/regras/tarefas.ts#rotuloRepetir, src/dados/regras/tarefas.ts#proximasVezes, src/dados/regras/tarefas.ts#optsAoAdiar, src/dados/regras/tarefas.ts#caiNoDia]
@@ -40,17 +44,20 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: tarefas.adiar
+    mcp: {estado: coberto, blocos: [adiar_tarefa]}
     nome: Pular, adiar e mover atrasadas
     simbolos: [src/dados/tarefas.ts#useTarefas.pular, src/dados/tarefas.ts#useTarefas.adiar, src/dados/tarefas.ts#useTarefas.moverAtrasadas, src/components/tarefas/LinhaAtrasadas.tsx#LinhaAtrasadas, src/dados/regras/tarefas.ts#atrasadasDe]
     regras_estado: nao-verificado
     estado: implementada
   - id: tarefas.passos
+    mcp: {estado: coberto, blocos: [marcar_passo, editar_tarefa]}
     nome: Passos e tarefas dentro de tarefas
     descricao: Subtarefas marcáveis; a tarefa mãe com horário e as de dentro nos dias delas.
     simbolos: [src/dados/tarefas.ts#useTarefas.marcarPasso, src/dados/tarefas.ts#useTarefas.porDentro, src/dados/tarefas.ts#useTarefas.tirarDeDentro, src/components/tarefas/LinhaBloco.tsx#PassosDaTarefa, src/dados/regras/hoje.ts#maesComDentro]
     regras_estado: nao-verificado
     estado: implementada
   - id: tarefas.tempo
+    mcp: {estado: coberto, blocos: [tempo_da_tarefa]}
     nome: Tempo gasto e cronômetro
     simbolos: [src/dados/cronometro.ts#useCronometro, src/dados/regras/tarefas.ts#tempoGasto, src/dados/regras/tarefas.ts#marcarComTempo]
     regras_estado: nao-verificado
@@ -61,17 +68,20 @@ funcionalidades:
     regras_estado: nao-verificado
     estado: removida
   - id: tarefas.amanha
+    mcp: {estado: parcial, blocos: [ver_dia, ver_tarefas], motivo: "Amanhã sai em ver_dia e ver_tarefas; a tela própria não."}
     nome: Amanhã (depois das 20h)
     simbolos: [src/dados/regras/amanha.ts#montarAmanha, src/dados/regras/amanha.ts#mostraAmanha]
     regras_estado: nao-verificado
     estado: implementada
   - id: tarefas.acompanhamento
+    mcp: {estado: coberto, blocos: [aprovar_tarefa, ver_detalhe]}
     nome: Acompanhamento das tarefas
     simbolos: [src/dados/regras/tarefas.ts#acompanhamentoDeTarefas, src/dados/regras/tarefas.ts#historicoDaTarefa]
     regras_estado: nao-verificado
     estado: implementada
 
   - id: agenda
+    mcp: {estado: coberto, blocos: [criar_compromisso, editar_compromisso, ver_dia]}
     modulo: agenda
     nome: Agenda (compromissos)
     aliases: [compromisso, evento, calendário, consulta]
@@ -83,6 +93,7 @@ funcionalidades:
     estado: implementada
 
   - id: projetos
+    mcp: {estado: coberto, blocos: [ver_projetos, mudar_projeto]}
     modulo: projetos
     nome: Projetos com etapas
     aliases: [projeto, etapas, quadro, kanban, meta grande]
@@ -95,6 +106,7 @@ funcionalidades:
     estado: implementada
 
   - id: remedios
+    mcp: {estado: coberto, blocos: [ver_remedios, criar_remedio, parar_remedio]}
     modulo: remedios
     nome: Remédio
     aliases: [medicamento, dose, remédios, tratamento]
@@ -106,6 +118,7 @@ funcionalidades:
     regras_estado: nao-verificado
     estado: implementada
   - id: remedios.parar
+    mcp: {estado: coberto, blocos: [ver_remedios, criar_remedio, parar_remedio]}
     modulo: remedios
     nome: Parar tratamento
     simbolos: [src/dados/remedios.ts#useRemedios.parar]

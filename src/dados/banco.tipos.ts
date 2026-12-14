@@ -3134,6 +3134,7 @@ export type Database = {
           created_by: string
           household_id: string
           id: string
+          info: Json
           items: string[]
           kcal: number | null
           minutes: number | null
@@ -3148,6 +3149,7 @@ export type Database = {
           created_by?: string
           household_id: string
           id?: string
+          info?: Json
           items?: string[]
           kcal?: number | null
           minutes?: number | null
@@ -3162,6 +3164,7 @@ export type Database = {
           created_by?: string
           household_id?: string
           id?: string
+          info?: Json
           items?: string[]
           kcal?: number | null
           minutes?: number | null
