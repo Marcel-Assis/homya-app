@@ -66,7 +66,7 @@ export function diasDe(g: Habito, c: Ctx, f: Fonte, n = DIAS_ANALISE): Dia[] {
   }
   return out;
 }
-/* os dias que valem para a média: no que é média (água, humor, sono), só os dias anotados; no que soma, todos */
+/* os dias que valem para a média: no que é média (água, sono), só os dias anotados; no que soma, todos */
 const validos = (ds: Dia[], f: Fonte) => (f.media ? ds.filter(d => d.tem) : ds);
 const media = (v: number[]) => (v.length ? v.reduce((s, x) => s + x, 0) / v.length : 0);
 const pct = (a: number, b: number) => (b > 0 ? Math.round(((a - b) / b) * 100) : 0);
@@ -76,8 +76,8 @@ const quanto = (d: number) => (d >= 100 ? 'mais que o dobro' : `${Math.abs(d)}% 
 const queA = (d: number) => (d >= 100 ? ' da sua média' : ' que a sua média');
 /* o ponto final sem dobrar quando o número já termina em ponto ("140 pág.") */
 const ponto = (t: string) => (t.endsWith('.') ? t : t + '.');
-/* a diferença que se nota muda com o assunto: 40 min de sono a menos já pesa (9%), meio ponto de humor também */
-const LIMIAR: Record<string, number> = { sleep: 0.35, mood: 0.5 };
+/* a diferença que se nota muda com o assunto: 40 min de sono a menos já pesa (9%) */
+const LIMIAR: Record<string, number> = { sleep: 0.35 };
 const limiar = (g: Habito, base: number) => Math.round(base * (LIMIAR[g.kind] ?? 1));
 
 /* ---------- Como você está ---------- */
@@ -222,11 +222,11 @@ function ligacoes(g: Habito, c: Ctx, f: Fonte, ds: Dia[]): Descoberta | null {
     if (Math.abs(d) < limiar(g, 20) || (melhor && melhor.peso >= Math.abs(d))) return;
     melhor = {
       id,
-      titulo: `${rotSim}, ${g.kind === 'mood' ? `o seu humor ${d > 0 ? 'melhora' : 'piora'}` : g.kind === 'sleep' ? `você dorme ${d > 0 ? 'mais' : 'menos'}` : `${g.title} ${d > 0 ? 'rende mais' : 'fica mais fraco'}`}`,
+      titulo: `${rotSim}, ${g.kind === 'sleep' ? `você dorme ${d > 0 ? 'mais' : 'menos'}` : `${g.title} ${d > 0 ? 'rende mais' : 'fica mais fraco'}`}`,
       detalhe: `${f.fmt(ma)} ${detSim}, contra ${f.fmt(mb)} ${rotNao}`,
       tom: d > 0 ? 'bom' : 'atencao',
       peso: Math.abs(d) * 0.9,
-      ideia: d > 0 ? (g.kind === 'mood' ? `Nos dias sem ${nome.toLowerCase()}, vale encaixar um pouco: anda junto com o seu humor melhor.` : `${nome} ajuda aqui. Nos dias sem ${nome.toLowerCase()}, capriche um pouco mais.`) : undefined,
+      ideia: d > 0 ? `${nome} ajuda aqui. Nos dias sem ${nome.toLowerCase()}, capriche um pouco mais.` : undefined,
     };
   };
   for (const h of meus) {
@@ -236,10 +236,10 @@ function ligacoes(g: Habito, c: Ctx, f: Fonte, ds: Dia[]): Descoberta | null {
       if (anotadas.size >= 10) testar('Dormir bem', boas, 'Depois de dormir 7h ou mais', 'depois de 7h ou mais de sono', 'depois de noites mais curtas', `sono:${h.id}`, anotadas);
       continue;
     }
-    /* humor, água e dieta são como o dia foi, não algo que se faz: "nos dias de humor" seria só o dia em que lembrou de anotar */
-    if (['mood', 'water', 'diet'].includes(h.kind)) continue;
+    /* água e dieta são como o dia foi, não algo que se faz: "nos dias de água" seria só o dia em que lembrou de anotar */
+    if (['water', 'diet'].includes(h.kind)) continue;
     const dias = new Set(entradasDe(h, c).filter(e => e.user_id === c.eu && num(e.amount) > 0).map(e => e.on_day));
-    /* o que se anota quase todo dia (água, humor) não separa os dias: "nos dias de humor" seria só o dia em que lembrou de anotar */
+    /* o que se anota quase todo dia (a água) não separa os dias: "nos dias de água" seria só o dia em que lembrou de anotar */
     const cobre = ds.filter(d => dias.has(d.dia)).length / Math.max(1, ds.length);
     if (dias.size < 5 || cobre > 0.5) continue;
     testar(h.title, dias, `Nos dias de ${h.title}`, `nos dias de ${h.title}`, `nos dias sem ${h.title}`, `com:${h.id}`);

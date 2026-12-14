@@ -99,7 +99,6 @@ describe('criar_habito: a mesma linha que o formulário do app monta (montarHabi
     ['respirar na semana', { titulo: 'Meditar', tipo: 'respirar', periodo: 'week' }, { kind: 'calm', title: 'Meditar', cmode: 'breathe', cmin: '5', cfreq: '5w', priv: true }],
     ['parar', { titulo: 'Parar de fumar', tipo: 'parar', alvo: 60 }, { kind: 'quit', title: 'Parar de fumar', qdays: '60', qcost: '', priv: true }],
     ['jejum', { titulo: 'Jejum', tipo: 'jejum', alvo: 16, vezes: 5 }, { kind: 'fast', title: 'Jejum', jh: '16', jd: '5', priv: true }],
-    ['humor', { titulo: 'Humor', tipo: 'humor' }, { kind: 'mood', title: 'Humor', priv: true }],
     ['ciclo', { titulo: 'Ciclo', tipo: 'ciclo', alvo: 30 }, { kind: 'cycle', title: 'Ciclo', clen: '30', cdur: '5', bct: '', priv: true }],
   ];
   test.each(casos)('%s', (_, pedido, form) => {
@@ -122,7 +121,7 @@ describe('criar_habito: a mesma linha que o formulário do app monta (montarHabi
     expect(h.row.private).toBe(true);
     const casa = lerNovoHabito({ titulo: 'Ler', vezes: 3, periodo: 'week', so_minha: false }, HOJE) as any;
     expect(casa.row.private).toBe(false);
-    for (const tipo of ['humor', 'ciclo', 'parar', 'jejum']) expect((lerNovoHabito({ titulo: 'X', tipo, so_minha: false }, HOJE) as any).row.private).toBe(true);
+    for (const tipo of ['ciclo', 'parar', 'jejum']) expect((lerNovoHabito({ titulo: 'X', tipo, so_minha: false }, HOJE) as any).row.private).toBe(true);
   });
   test('recusa o que o app recusa', () => {
     expect(lerNovoHabito({ titulo: '' }, HOJE)).toHaveProperty('erro');
@@ -134,6 +133,7 @@ describe('criar_habito: a mesma linha que o formulário do app monta (montarHabi
     expect(lerNovoHabito({ titulo: 'Estudo', tipo: 'estudo' }, HOJE)).toHaveProperty('erro');
     expect(lerNovoHabito({ titulo: 'Treino', tipo: 'treino' }, HOJE)).toHaveProperty('erro');
     expect(lerNovoHabito({ titulo: 'Ciclo', tipo: 'ciclo', alvo: 60 }, HOJE)).toHaveProperty('erro');
+    expect(lerNovoHabito({ titulo: 'Humor', tipo: 'humor' }, HOJE)).toHaveProperty('erro'); // o humor saiu do app (DEC-M-200)
   });
   test('a tarefa que nasce junto repete no ritmo do hábito e o nome casa como no app', () => {
     for (const [n, p] of [[1, 'day'], [3, 'week'], [2, 'month'], [7, 'week']] as [number, string][]) expect(cadaMcp(n, p)).toBe(cadaQuantosDias(n, p));
@@ -148,10 +148,10 @@ describe('criar_habito: a mesma linha que o formulário do app monta (montarHabi
 });
 
 describe('criar_habito no banco (falso)', () => {
-  test('sem o aceite de saúde, humor e ciclo param antes de gravar e não aceitam pela pessoa', async () => {
-    for (const tipo of ['humor', 'ciclo']) {
+  test('sem o aceite de saúde, o ciclo para antes de gravar e não aceita pela pessoa', async () => {
+    for (const tipo of ['ciclo']) {
       const b = bancoFalso({}, { aceite_saude: () => ({ data: { aceito: false, em: null }, error: null }) });
-      const r: any = await chamarPessoal(ctx(b.db), 'criar_habito', { titulo: 'X', tipo });
+      const r: any = await chamarPessoal(ctx(b.db), 'criar_habito', { titulo: 'X', tipo, alvo: 30 });
       expect(r.isError).toBe(true);
       expect(txt(r)).toBe(SEM_ACEITE);
       expect(gravadas(b.consultas, 'goals')).toHaveLength(0);
@@ -160,20 +160,20 @@ describe('criar_habito no banco (falso)', () => {
   });
   test('sem saber do aceite (erro), também não grava', async () => {
     const b = bancoFalso({}, { aceite_saude: () => ({ data: null, error: { message: 'x' } }) });
-    const r: any = await chamarPessoal(ctx(b.db), 'criar_habito', { titulo: 'Humor', tipo: 'humor' });
+    const r: any = await chamarPessoal(ctx(b.db), 'criar_habito', { titulo: 'Ciclo', tipo: 'ciclo', alvo: 30 });
     expect(r.isError).toBe(true);
     expect(gravadas(b.consultas, 'goals')).toHaveLength(0);
   });
   test('o gatilho do banco recusando (42501) responde o mesmo aviso do aceite', async () => {
     const b = bancoFalso({ goals: q => (q.op === 'insert' ? { data: null, error: { code: '42501' } } : { data: [], error: null }) }, { aceite_saude: () => ({ data: { aceito: true }, error: null }) });
-    const r: any = await chamarPessoal(ctx(b.db), 'criar_habito', { titulo: 'Humor', tipo: 'humor' });
+    const r: any = await chamarPessoal(ctx(b.db), 'criar_habito', { titulo: 'Ciclo', tipo: 'ciclo', alvo: 30 });
     expect(txt(r)).toBe(SEM_ACEITE);
   });
-  test('com o aceite, o humor nasce só da pessoa', async () => {
+  test('com o aceite, o ciclo nasce só da pessoa', async () => {
     const b = bancoFalso({ goals: q => (q.op === 'insert' ? { data: { id: 'g1' }, error: null } : { data: [], error: null }) }, { aceite_saude: () => ({ data: { aceito: true }, error: null }) });
-    const r: any = await chamarPessoal(ctx(b.db), 'criar_habito', { titulo: 'Humor', tipo: 'humor', so_minha: false });
+    const r: any = await chamarPessoal(ctx(b.db), 'criar_habito', { titulo: 'Ciclo', tipo: 'ciclo', alvo: 30, so_minha: false });
     expect(r.isError).toBe(false);
-    expect(gravadas(b.consultas, 'goals')[0].payload).toMatchObject({ kind: 'mood', private: true, created_by: EU, household_id: CASA });
+    expect(gravadas(b.consultas, 'goals')[0].payload).toMatchObject({ kind: 'cycle', private: true, created_by: EU, household_id: CASA });
   });
   test('hábito comum: a meta, a tarefa que repete e o registro, sem pedir aceite', async () => {
     const b = bancoFalso({
@@ -205,6 +205,12 @@ describe('criar_habito no banco (falso)', () => {
     const r: any = await chamarPessoal(ctx(b.db), 'criar_habito', { titulo: 'Ler', vezes: 3, periodo: 'week' });
     expect(r.isError).toBe(true);
     expect(gravadas(b.consultas, 'goals')).toHaveLength(0);
+  });
+  test('o humor antigo não ocupa vaga dos 10 (DEC-M-200)', async () => {
+    const nove = Array.from({ length: 9 }, (_, i) => ({ id: String(i), kind: 'habit' }));
+    const b = bancoFalso({ goals: q => (q.op === 'insert' ? { data: { id: 'g1' }, error: null } : { data: [...nove, { id: 'h', kind: 'mood' }], error: null }) });
+    const r: any = await chamarPessoal(ctx(b.db), 'criar_habito', { titulo: 'Ler', vezes: 3, periodo: 'week' });
+    expect(r.isError).toBe(false);
   });
 });
 

@@ -2,9 +2,8 @@
 import { nomesJuntos, rotuloDasFeitas, separarDoDia } from '@/dados/regras/hojeSeda';
 import { destaqueDoMes, dividasDoCartao, fraseDasPagas, paraOndeFoiDoMes, pilulaDoMes } from '@/dados/regras/dinheiroSeda';
 import { fraseDoEstado, quandoDaTarefa } from '@/dados/regras/casaSeda';
-import { detalheDaComida, detalheDoSono, naListaDoEspaco, paginaDepois, paginasDaFolha, toqueDoEspaco } from '@/dados/regras/pessoalSeda';
+import { detalheDaComida, detalheDoSono, paginaDepois, paginasDaFolha, toqueDoEspaco } from '@/dados/regras/pessoalSeda';
 import { tipoDaSugestao } from '@/dados/regras/sugestoesIA';
-import type { Habito } from '@/dados/regras/habitos';
 
 describe('Hoje', () => {
   it('junta os nomes da linha recolhida e conta as feitas', () => {
@@ -77,9 +76,6 @@ describe('Seu espaço', () => {
     expect(toqueDoEspaco('gym')).toBe('pagina');
     expect(toqueDoEspaco('sleep')).toBe('pagina');
   });
-  it('o humor sai da lista', () => {
-    expect(naListaDoEspaco([{ kind: 'mood' }, { kind: 'water' }] as Habito[]).map(g => g.kind)).toEqual(['water']);
-  });
   it('as linhas do sono e da comida', () => {
     expect(detalheDoSono(6.9, 8)).toBe('Ontem: 6h54 · alvo 8h');
     expect(detalheDoSono(null, 8)).toBe('Sem registro de ontem · alvo 8h');
@@ -113,5 +109,14 @@ describe('Divisão da semana', () => {
     const r = divisaoDaSemana(ctx as never);
     expect(r?.por).toBe('tarefas');
     expect(r?.linhas.find((l: { u: string }) => l.u === 'b')?.parte).toBe(0.75);
+  });
+});
+
+describe('o humor saiu do app (DEC-M-200)', () => {
+  const { semOQueSaiu, vaiEmHabitos } = require('@/dados/regras/habitos/base');
+  it('a cópia guardada no aparelho perde o humor e os registros dele', () => {
+    const d = { habitos: [{ id: 'h', kind: 'mood' }, { id: 'a', kind: 'water' }], entradas: [{ goal_id: 'h' }, { goal_id: 'a' }], outra: 1 };
+    expect(semOQueSaiu(d)).toEqual({ habitos: [{ id: 'a', kind: 'water' }], entradas: [{ goal_id: 'a' }], outra: 1 });
+    expect(vaiEmHabitos({ kind: 'mood' })).toBe(false);
   });
 });

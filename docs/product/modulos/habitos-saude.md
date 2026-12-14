@@ -1,4 +1,4 @@
-# Saúde (sono, água, humor, ciclo, jejum, parar de, respirar, peso) (`habitos.saude`)
+# Saúde (sono, água, ciclo, jejum, parar de, respirar, peso) (`habitos.saude`)
 
 > Gerado por `npm run docs:gerar` a partir de [modulos.yaml](../catalogos/modulos.yaml), dos catálogos e do índice do código (main conferida: 35ebd24). Só o trecho "Notas" é escrito à mão.
 
@@ -18,11 +18,15 @@ Catálogo: [habitos.yaml](../catalogos/funcionalidades/habitos.yaml). Estado = o
 |---|---|---|---|---|
 | · `habitos.saude.agua` | Beber água | — | implementada | todos |
 | · `habitos.saude.ciclo` | Ciclo menstrual | — | implementada | todos |
-| · `habitos.saude.humor` | Humor | — | implementada | todos |
+| · `habitos.saude.humor` | Humor | — | removida | todos |
 | · `habitos.saude.jejum` | Jejum intermitente | — | implementada | todos |
 | · `habitos.saude.parar` | Parar de… | — | implementada | todos |
 | · `habitos.saude.respirar` | Respirar | — | implementada | todos |
 | · `habitos.saude.sono` | Sono | — | implementada | todos |
+
+### O que cada uma faz
+
+- **Humor** (`habitos.saude.humor`): Saiu do app (Gus 14/12/2026, DEC-M-200): a linha "Como você está hoje?", as carinhas, a página do humor (Diário e Evolução), o tipo Humor ao criar hábito e o humor no conector da Mya. Os hábitos e registros de humor antigos ficam no banco, mas o app e a Mya não os leem mais (SAIU_DO_APP). O humor da Mya (Energia da Mya) é outra coisa e fica.
 
 ### Regras
 
@@ -33,7 +37,7 @@ Estado das regras das 7 funcionalidades: 7 lido-no-codigo (critérios em [cobert
 - "Outro" na meta e no copo abre um campo livre; a meta aceita litros (2,7) ou ml (2700): até 20 conta como litros. (`habitos.saude.agua`; evidência: `src/dados/regras/habitos/agua.ts#mlDoTexto`)
 - O dia é a soma dos copos num registro por pessoa por dia. (`habitos.saude.agua`; evidência: `src/dados/regras/habitos/agua.ts#aguaDoDia`)
 - A previsão do ciclo sempre vem com o aviso de que é estimativa e não é método para evitar gravidez. (`habitos.saude.ciclo`; evidência: `src/dados/regras/habitos/ciclo.ts#AVISO_CICLO`)
-- O humor do dia é um registro por dia, numa escala de 1 (muito mal) a 5 (muito bem). (`habitos.saude.humor`; evidência: `src/dados/regras/habitos/humor.ts#humorDoDia`)
+- O app não lê os hábitos de humor (kind mood) nem os registros deles: somem das listas, das análises, do Resumo, do Hoje, dos widgets e do limite do Grátis. Nada é apagado no banco. (`habitos.saude.humor`; evidência: `src/dados/regras/habitos/base.ts#vaiEmHabitos`)
 - As horas de jejum contam desde o começo marcado; antes do começo, não está em jejum. A meta vale de 8 a 72 horas (fora disso, 16). (`habitos.saude.jejum`; evidência: `src/dados/regras/habitos/jejum.ts#emJejum`)
 - Dias sem conta desde o começo ou desde a última recaída; o dia da recaída não conta. (`habitos.saude.parar`; evidência: `src/dados/regras/habitos/parar.ts#diasSem`)
 - A economia é o custo por dia vezes os dias sem desde o começo (sem os dias de recaída), menos o que já foi para o objetivo. (`habitos.saude.parar`; evidência: `src/dados/regras/habitos/parar.ts#economia`)
@@ -45,10 +49,10 @@ Estado das regras das 7 funcionalidades: 7 lido-no-codigo (critérios em [cobert
 
 | ID | De → para | Estado | Como |
 |---|---|---|---|
-| `I15` | habitos.saude → habitos.saude | existente | O diário de humor mostra o que pesou no dia (pesouEm, oQuePesa), com sono e água da própria pessoa. |
+| `I15` | habitos.saude → habitos.saude | removida | Saiu com o humor (DEC-M-200). Era: o diário de humor mostrava o que pesou no dia, com sono e água da própria pessoa. |
 | `I23` | habitos.saude → dinheiro | existente | O hábito "Parar de…" calcula a economia potencial (economia) só na tela do hábito; não lança nada em Dinheiro. |
 
-## Código (10 arquivos, 1056 linhas)
+## Código (9 arquivos, 945 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -58,7 +62,6 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/eu/Respirar.tsx` | 142 | Respirar agora (js/calma.js do PWA): | Respirar |
 | `src/dados/regras/habitos/sono.ts` | 130 | Sono (js/goals-sleep.js): | PEGAR_NO_SONO, ACORDOU, DIAS_SONO, horasDeSono, planoSono, sonoDe, noite, atraso, noHorario, noiteDeHoje, sonoPendente, progressoSono, dicaSono, AJUDAS_SONO, n… |
 | `src/dados/regras/habitos/jejum.ts` | 129 | Jejum intermitente (Gus, 25/10; como o Zero e o Fastic): | JEJUM, JANELAS, cfgJejum, emJejum, horasTexto, terminaAs, jejumEncerrado, diasBatidos, ultimosJejuns, ETAPAS_JEJUM, etapaDoJejum, horaDaEtapa, evolucaoJejum |
-| `src/dados/regras/habitos/humor.ts` | 111 | Humor (js/goals-kits.js): | HUMORES, PESOU, humorDoDia, pesouNoDia, leituraHumor, pesouEm, oQuePesa |
 | `src/dados/regras/habitos/respirar.ts` | 73 |  | PASSOS, ATERRAR, fase, relogio, CALMA, MODOS_CALMA, sessoesHoje, frequencia, sessoes, nomeCalma, cfgCalma |
 | `src/components/eu/PaginaSono.tsx` | 72 | O sono na página do hábito (Sleep Cycle, Rise, o Saúde do iPhone): | SemanaDeSono, EvolucaoSono |
 | `src/dados/regras/habitos/agua.ts` | 71 | Água (js/goals-kits.js): | AGUA, ml, aguaDoDia, seguidosAgua, lembreteAgua, sugestaoAgua, litros, mlDoTexto, pesoConhecido, comHora |
@@ -67,7 +70,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 
 ## Testes
 
-`__tests__/agua-peso.test.ts`, `__tests__/analise-detalhes.test.ts`, `__tests__/humor-pagina.test.ts`, `__tests__/jejum.test.ts`, `__tests__/metricas-do-assunto.test.ts`, `__tests__/parar.test.ts`, `__tests__/sono-pagina.test.ts`. Rodar: `npx jest __tests__/agua-peso.test.ts __tests__/analise-detalhes.test.ts __tests__/humor-pagina.test.ts __tests__/jejum.test.ts __tests__/metricas-do-assunto.test.ts __tests__/parar.test.ts __tests__/sono-pagina.test.ts`.
+`__tests__/agua-peso.test.ts`, `__tests__/analise-detalhes.test.ts`, `__tests__/jejum.test.ts`, `__tests__/metricas-do-assunto.test.ts`, `__tests__/parar.test.ts`, `__tests__/sono-pagina.test.ts`. Rodar: `npx jest __tests__/agua-peso.test.ts __tests__/analise-detalhes.test.ts __tests__/jejum.test.ts __tests__/metricas-do-assunto.test.ts __tests__/parar.test.ts __tests__/sono-pagina.test.ts`.
 
 ## Problemas conhecidos (6, das auditorias de 24/11)
 
@@ -75,7 +78,7 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 
 | ID | Prioridade | Estado | Validação | Resumo |
 |---|---|---|---|---|
-| `IA-052` | P1 | aberto | Pendente | IA-052 — P1, alta — humor.ts 24–49 agrupa ausência de sono anotado como fora do horário; água ausente vira 0 via agua.ts 9. Comparação com só 2 observações por… |
+| `IA-052` | P1 | obsoleto | Pendente | IA-052 — P1, alta — humor.ts 24–49 agrupa ausência de sono anotado como fora do horário; água ausente vira 0 via agua.ts 9. Comparação com só 2 observações por… |
 | `IA-053` | P1 | aberto | Pendente | IA-053 — P1, alta — sono.ts 41–55 limita pedido de registro no Hoje a 04h–14h independente do horário planejado; usa entradasDe sem filtro de usuário e noHorar… |
 | `IA-056` | P1 | aberto | Pendente | IA-056 — P1, risco de produto — ciclo.ts 110–158 estima ovulação 14 dias antes da próxima previsão e janela fixa, calcula com poucos ciclos e exclui gaps fora … |
 | `IA-046` | P2 | aberto | Pendente | IA-046 P2 (qualidade da informação): sono.ts 8/17–29 assume latência fixa de 15 min ao calcular sono de horários. Estimativa válida como default, mas não equiv… |
@@ -84,7 +87,7 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 
 ## Oportunidades de evolução (20)
 
-Estados: em análise 20. Nada aqui está aprovado só por estar listado. Arquivo: [habitos.saude.yaml](../../evolution/oportunidades/habitos.saude.yaml).
+Estados: em análise 19, rejeitada 1. Nada aqui está aprovado só por estar listado. Arquivo: [habitos.saude.yaml](../../evolution/oportunidades/habitos.saude.yaml).
 
 - `EVO-03AHABITOS-005` [em análise] Saúde
 - `EVO-03AHABITOS-010` [em análise] Testes sintéticos: biblioteca >60, dois livros/dia, duas corridas com tempo parcial, duas sessões mesmo…
@@ -97,7 +100,7 @@ Estados: em análise 20. Nada aqui está aprovado só por estar listado. Arquivo
 - `EVO-03BSAUDESO-007` [em análise; P0] P1 IA-048/049/051/052/053/056, P0 condicional IA-050. Testar tratamento sem ocorrência, alteração de horário…
 - `EVO-CFINDINGS-001` [em análise; P0] **Prioridades**: P0 impede o lançamento · P1 resolver antes de lançar · P2 logo depois (primeiras semanas) ·…
 - `EVO-IA-046` [em análise; P2] Resolver IA-046: IA-046 P2 (qualidade da informação): sono.ts 8/17–29 assume latência fixa de 15 min ao calcular sono de horários.…
-- `EVO-IA-052` [em análise; P1] Resolver IA-052: humor.ts 24–49 agrupa ausência de sono anotado como fora do horário; água ausente vira 0 via agua.ts 9. Comparação com…
+- `EVO-IA-052` [rejeitada; P1] Resolver IA-052: humor.ts 24–49 agrupa ausência de sono anotado como fora do horário; água ausente vira 0 via agua.ts 9. Comparação com…
 - … +8 (veja o arquivo)
 
 ## Decisões do proprietário (1)

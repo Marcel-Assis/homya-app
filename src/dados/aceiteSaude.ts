@@ -1,15 +1,15 @@
 /* Aceite de dados de saúde (LGPD art. 11; Gus 12/12/2026, P0 da avaliação, F-011, print s1, DEC-M-104, v220): antes de anotar
-   o ciclo, o humor ou um remédio pela primeira vez, a janela JanelaAceiteSaude explica que são dados de saúde e pede o aceite.
-   O aceite fica no banco com a data (set_aceite_saude, pela fila; o banco recusa criar ciclo, humor ou remédio sem ele) e guardado
+   o ciclo ou um remédio pela primeira vez, a janela JanelaAceiteSaude explica que são dados de saúde e pede o aceite.
+   O aceite fica no banco com a data (set_aceite_saude, pela fila; o banco recusa criar ciclo, humor ou remédio sem ele; o humor saiu do app, DEC-M-200) e guardado
    neste aparelho para funcionar sem internet.
-   Tirar o aceite (Ajustes › Sua conta) apaga os hábitos de ciclo e humor e os remédios da pessoa, no banco. */
+   Tirar o aceite (Ajustes › Sua conta) apaga os hábitos de ciclo e humor (o antigo, de antes da DEC-M-200) e os remédios da pessoa, no banco. */
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { gravar, ler } from '@/lib/guardado';
 import { chamarFuncao } from './fila';
 import { supabase } from './supabase';
 
-export type AssuntoSaude = 'ciclo' | 'humor' | 'remedios';
+export type AssuntoSaude = 'ciclo' | 'remedios';
 const chave = (u: string) => `homya-aceite-saude-${u}`;
 let ouvir: ((p: { assunto: AssuntoSaude; responder: (ok: boolean) => void }) => void) | null = null;
 
@@ -36,7 +36,7 @@ export async function lerAceiteSaude(): Promise<boolean | null> {
   return ok;
 }
 
-/** Antes de abrir o ciclo, o humor ou um remédio novo: true = pode seguir (já aceitou ou aceitou agora). */
+/** Antes de abrir o ciclo ou um remédio novo: true = pode seguir (já aceitou ou aceitou agora). */
 export async function comAceiteSaude(assunto: AssuntoSaude): Promise<boolean> {
   if (await lerAceiteSaude()) return true;
   const o = ouvir;
@@ -87,7 +87,7 @@ export function useAceiteSaude() {
   return { aceito, tirar };
 }
 
-/** Nas janelas de criar (ciclo, humor, remédio novo): pergunta uma vez ao abrir. assunto null = não precisa. true = pode mostrar. */
+/** Nas janelas de criar (ciclo, remédio novo): pergunta uma vez ao abrir. assunto null = não precisa. true = pode mostrar. */
 export function useLiberadoSaude(assunto: AssuntoSaude | null, aoNegar: () => void) {
   const [liberado, setLiberado] = useState(assunto === null);
   const negar = useRef(aoNegar);

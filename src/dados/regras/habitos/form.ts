@@ -102,7 +102,7 @@ export const PADRAO_FORM: Record<string, Partial<FormHabito>> = {
 
 /* privacidade dos hábitos de saúde (IA-050, R1): estes são sempre "Só eu"; peso e medidas e sono começam "Só eu" e a pessoa
    pode mostrar à casa se quiser */
-export const SO_EU_SEMPRE: readonly string[] = ['mood', 'cycle', 'quit', 'fast', 'diet'];
+export const SO_EU_SEMPRE: readonly string[] = ['cycle', 'quit', 'fast', 'diet'];
 export const SO_EU_PADRAO: readonly string[] = [...SO_EU_SEMPRE, 'number', 'sleep'];
 export const soEuPadrao = (kind: string) => SO_EU_PADRAO.includes(kind);
 
@@ -172,8 +172,6 @@ export function montarHabito(f: FormHabito, g0: Habito | null, sozinho: boolean,
       to = f.to || '22:00';
     if (every && to <= from) return erro('to', 'O fim dos lembretes precisa ser depois do começo.');
     row = { ...base, target: ml, unit: 'ml', period: 'day', cfg: { ...cfg0, cup, every, from, to } };
-  } else if (K === 'mood') {
-    row = { ...base, target: 7, period: 'week', private: true, cfg: { ...cfg0 } };
   } else if (K === 'run') {
     const mode = f.rmode === 'days' ? 'days' : 'km',
       wd = dias(f.rwd),

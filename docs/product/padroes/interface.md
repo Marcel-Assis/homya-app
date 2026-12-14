@@ -81,7 +81,7 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
   atenção" só quando há (`LinhaAtencao`, com a ação na linha), a lista e "Mais de <aba>". O feito recolhe numa `LinhaRecolhida`; as contas pagas de Finanças recolhem em "N pagas" no fim de "Contas a pagar" (DEC-M-120). A ação da
   linha é uma pílula (`BotaoPilula`, ou `LinhaAgenda` com `acao`). O + é o botão redondo flutuante; nas cinco abas, de vidro, embaixo à direita, e a Mya fica no alto, com o campo dela abaixo do título (DEC-M-171); o ? e o calendário saem do alto (o guia abre sozinho na 1ª vez); o aviso de notificações vira o ponto do sino e
   o pedido fica na janela Avisos. A marca da IA é sempre a `MarcaIA` (a Mya entra no lugar dela, por dentro). As frases do campo trocam a cada 3 s.
-  Pessoal = "Seu espaço" (registro rápido na linha: `LinhaDoEspaco`, folhas `JanelaComida`, `JanelaLeitura`, `JanelaHumor`); Compras abre o modo
+  Pessoal = "Seu espaço" (registro rápido na linha: `LinhaDoEspaco`, folhas `JanelaComida`, `JanelaLeitura`); Compras abre o modo
   mercado em "Começar compra"; Finanças põe "Falta pagar" em destaque; Casa põe o estado e a liga no cartão do alto e o mural logo abaixo.
 - **A luz do fundo fica parada** atrás da rolagem, como papel de parede (Gus 04/12).
 - **Ícones do menu** (Gus 04/12): pessoa (Pessoal), poltrona (Casa), linha do tempo parada (Hoje; Gus 04/12 15:41Z, no lugar da órbita que girava), cesta (Compras)

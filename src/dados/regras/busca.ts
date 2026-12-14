@@ -25,7 +25,7 @@ export const FUNCOES: Funcao[] = [
   { id: 'analises', titulo: 'Análises do dinheiro', onde: 'Finanças', palavras: 'analises graficos categorias categoria quanto gastei gasto por tipo para onde foi ano anual acerto quem deve', ir: { rota: '/analises' }, parte: 'bills' },
   { id: 'carro', titulo: 'Carro', onde: 'Finanças', palavras: 'carro moto gasolina combustivel etanol alcool posto km litro oleo veiculo', ir: { rota: '/carro' }, parte: 'bills' },
   { id: 'abastecer', titulo: 'Abastecer o carro', onde: 'Finanças › Carro', palavras: 'abastecer abasteci gasolina etanol posto recarga', ir: { janela: 'abastecer' }, parte: 'carro' },
-  { id: 'habito', titulo: 'Novo hábito', onde: 'Pessoal', palavras: 'habito objetivo agua corrida treino leitura sono dieta estudo meditar humor parar fumar cigarro beber vicio largar', ir: { janela: 'habito' }, parte: 'goals' },
+  { id: 'habito', titulo: 'Novo hábito', onde: 'Pessoal', palavras: 'habito objetivo agua corrida treino leitura sono dieta estudo meditar parar fumar cigarro beber vicio largar', ir: { janela: 'habito' }, parte: 'goals' },
   { id: 'treino', titulo: 'Treino', onde: 'Pessoal', palavras: 'treino academia musculacao serie series peso repeticoes descanso recorde evolucao carga', ir: { rota: '/eu' }, parte: 'goals' },
   { id: 'jejum', titulo: 'Jejum intermitente', onde: 'Pessoal', palavras: 'jejum intermitente 16:8 janela fome fasting relogio', ir: { janela: 'habito' }, parte: 'goals' },
   { id: 'foradoplano', titulo: 'Comi fora do plano', onde: 'Pessoal › Dieta', palavras: 'fora do plano lanche barra whey extra comi besteira proteina carboidrato gordura macros', ir: { rota: '/eu' }, parte: 'goals' },

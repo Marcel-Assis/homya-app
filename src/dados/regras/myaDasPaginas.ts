@@ -60,14 +60,13 @@ const PAGINAS: Pagina[] = [
   { caminho: /^\/eu\/rotina$/, exemplos: ['monta minha rotina de dia de folga', 'muda a hora de dormir para 23h'] },
 ];
 
-/* os exemplos de um hábito pelo tipo dele (DEC-M-180): "anota que eu fiz hoje" não serve para o humor, a dieta ou o sono */
+/* os exemplos de um hábito pelo tipo dele (DEC-M-180): "anota que eu fiz hoje" não serve para a dieta ou o sono */
 const DO_HABITO: Record<string, string[]> = {
   water: ['bebi 2 copos agora', 'quanta água eu bebi esta semana?'],
   read: ['li 20 páginas hoje', 'quanto falta para acabar o livro?'],
   run: ['corri 5 km hoje', 'como foi minha semana de corrida?'],
   gym: ['fiz o treino de hoje', 'qual é o próximo treino?'],
   sleep: ['dormi das 23h às 7h', 'como eu dormi esta semana?'],
-  mood: ['hoje estou bem', 'como foi meu humor este mês?'],
   diet: ['almocei arroz, feijão e frango', 'quantas calorias ainda cabem hoje?'],
   calm: ['fiz a respiração agora', 'em que dias eu respirei esta semana?'],
 };

@@ -34,8 +34,8 @@ describe('dados de saúde nascem "Só eu"', () => {
     expect('row' in r2 && r2.row.private).toBe(true);
   });
 
-  test('humor, ciclo, parar de, jejum e dieta são sempre particulares, mesmo pedindo "a casa vê" (IA-050)', () => {
-    for (const kind of ['mood', 'cycle', 'quit', 'fast']) {
+  test('ciclo, parar de, jejum e dieta são sempre particulares, mesmo pedindo "a casa vê" (IA-050)', () => {
+    for (const kind of ['cycle', 'quit', 'fast']) {
       const f = { kind, priv: false, why: '', ...PADRAO_FORM[kind], title: 'Meu hábito' } as FormHabito;
       const r = montarHabito(f, null, false);
       expect([kind, 'erro' in r ? r.erro.campo : r.row.private]).toEqual([kind, true]);

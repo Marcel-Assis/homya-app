@@ -11,7 +11,7 @@ import { GuiaDaAba, useGuiaDaAba } from '@/components/previas/GuiasSeda';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Archive, CalendarDays, ListChecks, ListTodo, NotebookPen, Plus, Smile, Sprout, Wind } from 'lucide-react-native';
+import { Archive, CalendarDays, ListChecks, ListTodo, NotebookPen, Plus, Sprout, Wind } from 'lucide-react-native';
 
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { AlvoPasseio, CartaoVidro, DivisorSeda, JanelaSeda, LinhaRecolhida, LinhaSeda, SecaoSeda, VazioSeda } from '@/components/ui';
@@ -19,7 +19,7 @@ import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
-import { CartaoHabitosHoje, JanelaComida, JanelaHumor, JanelaLeitura, LinhaDoEspaco } from '@/components/eu/EspacoSeda';
+import { CartaoHabitosHoje, JanelaComida, JanelaLeitura, LinhaDoEspaco } from '@/components/eu/EspacoSeda';
 import { SuaEvolucao, useEvolucao } from '@/components/eu/SuaEvolucao';
 import { ConvitesDaDupla } from '@/components/eu/Dupla';
 import { iconeDo } from '@/components/eu/IconeHabito';
@@ -35,7 +35,7 @@ import { inicio } from '@/dados/regras/habitos';
 import { NOTAS_SEMANA, notaDa } from '@/dados/regras/habitos/mes';
 import { ehMinha, tarefasDeHoje } from '@/dados/regras/hoje';
 import { notasDoHoje, tituloDa } from '@/dados/regras/notas';
-import { naListaDoEspaco, sugestoesDoPessoal } from '@/dados/regras/pessoalSeda';
+import { sugestoesDoPessoal } from '@/dados/regras/pessoalSeda';
 import { secaoDaAba } from '@/dados/regras/busca';
 import { useSessao } from '@/dados/sessao';
 import { usePerfil } from '@/dados/perfil';
@@ -60,7 +60,6 @@ export default function Eu() {
   const [janela, setJanela] = useState<'' | 'respirar' | 'editar'>('');
   const [comida, setComida] = useState<Habito | null>(null);
   const [leitura, setLeitura] = useState<Habito | null>(null);
-  const [humor, setHumor] = useState<Habito | null>(null);
   const [verFeitos, setVerFeitos] = useState(false);
   const [planos, setPlanos] = useState<string | null>(null);
   const [habito, setHabito] = useState<AlvoHabito>(null);
@@ -111,9 +110,8 @@ export default function Eu() {
     ...(A && !temCalma ? [{ k: 'respirar', icone: Wind, titulo: 'Respirar', detalhe: 'um minuto para acalmar', aoTocar: () => respirar(null) }] : []),
   ];
 
-  /* a linha do humor ("Como você está hoje?") abre as carinhas; sem o humor, cria o hábito do humor */
-  const humorAtivo = A?.aneis.find(g => g.kind === 'mood') ?? null;
-  const lista = A ? naListaDoEspaco(A.aneis) : [];
+  /* o humor ("Como você está hoje?") saiu do app (Gus 14/12/2026, DEC-M-200) */
+  const lista = A ? A.aneis : [];
   /* recolhe só o que bateu a meta; o que está no ritmo mas não acabou segue à vista, com o registro rápido (DEC-M-120) */
   const emDiaHoje = ctx ? lista.filter(g => noAlvo(g, ctx)) : [];
   const faltam = ctx ? lista.filter(g => !noAlvo(g, ctx)) : lista;
@@ -215,7 +213,6 @@ export default function Eu() {
           {linhas([
             ...(A
               ? [
-                  { k: 'humor', icone: Smile, titulo: 'Como você está hoje?', aoTocar: () => (humorAtivo ? setHumor(humorAtivo) : novo({ novo: true, kind: 'mood' })) },
                   { k: 'semana', icone: CalendarDays, titulo: 'Resumo da semana e do mês', valor: nota ? NOTAS_SEMANA[nota.rating]?.[1] : undefined, aoTocar: () => router.navigate({ pathname: '/resumo', params: { parte: 'pessoal' } }) },
                 ]
               : []),
@@ -248,7 +245,6 @@ export default function Eu() {
 
       {ctx ? <JanelaComida g={comida} c={ctx} aoFechar={() => setComida(null)} aoAbrirPagina={() => comida && abrir(comida.id)} /> : null}
       {ctx ? <JanelaLeitura g={leitura} c={ctx} aoFechar={() => setLeitura(null)} /> : null}
-      {ctx ? <JanelaHumor g={humor} c={ctx} aoFechar={() => setHumor(null)} /> : null}
       <JanelaHabito alvo={habito} aoFechar={() => setHabito(null)} aoCriado={abrir} aoRespirar={g => (setHabito(null), respirar(g))} aoLutar={g => (setHabito(null), setLuta(g))} />
       <Respirar aberta={janela === 'respirar'} g={calma} aoFechar={() => (setJanela(''), setCalma(null))} />
       <Luta g={luta} aoFechar={() => setLuta(null)} />

@@ -10,7 +10,7 @@ import type { Acerto, Aporte, BolsoCfg, Extra, Gasto, ParteConta, Renda } from '
 import type { Lancamento, Objetivo } from './regras/guardar';
 import type { PlanoDinheiro } from './regras/plano';
 import type { Conclusao, Conta, Dados, Pagamento, Tarefa } from './regras/hoje';
-import { vaiEmHabitos, type Entrada, type Habito } from './regras/habitos/base';
+import { SAIU_DO_APP, vaiEmHabitos, type Entrada, type Habito } from './regras/habitos/base';
 import type { NotaSemana } from './regras/habitos/mes';
 import type { Presente, Stats } from './regras/perfil';
 import { infoDe, type Recado, type Voto } from './regras/casa';
@@ -66,12 +66,13 @@ async function lerMetas(): Promise<Pedaco | null> {
   const metas = ((g.data ?? []) as Habito[]).map(x => ({ ...x, target: num(x.target), start_value: num(x.start_value), due: x.due ? dia(x.due) : null }));
   const objetivos: Objetivo[] = metas.filter(x => x.kind === 'save' || x.kind === 'debt');
   const deGuardar = new Set(objetivos.map(x => x.id));
+  const sairam = new Set(metas.filter(x => SAIU_DO_APP.includes(x.kind)).map(x => x.id)); // os registros do humor (DEC-M-200) ficam no banco
   const entradas = ((e.data ?? []) as Entrada[]).map(x => ({ ...x, amount: Number(x.amount), on_day: dia(x.on_day) }));
   return {
     objetivos,
     lancamentos: entradas.filter(x => deGuardar.has(x.goal_id)).map(({ info: _, ...x }) => x as Lancamento),
     habitos: metas.filter(vaiEmHabitos), // os projetos (steps) e as metas vêm junto: moram em Tarefas › Projetos e em Metas; o Ctx dos hábitos tira
-    entradas: entradas.filter(x => !deGuardar.has(x.goal_id)),
+    entradas: entradas.filter(x => !deGuardar.has(x.goal_id) && !sairam.has(x.goal_id)),
   };
 }
 

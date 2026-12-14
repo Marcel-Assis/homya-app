@@ -13,7 +13,6 @@ export const TIPOS: Record<string, Tipo> = {
   diet: { e: '🥗', l: 'Dieta', frase: 'As refeições, a compra e o gasto', pronto: true },
   study: { e: '🎓', l: 'Estudo', frase: 'Matérias e pomodoro', pronto: true },
   quit: { e: '🚭', l: 'Parar de…', frase: 'Os dias sem e o que sobra no bolso', pronto: true },
-  mood: { e: '🙂', l: 'Humor', frase: 'Um toque por dia e o que pesou', pronto: true },
   read: { e: '📚', l: 'Leitura', frase: 'Páginas por dia e o livro', pronto: true },
   fight: { e: '🥊', l: 'Luta (rounds)', frase: 'Rounds e descanso com aviso', pronto: true },
   sleep: { e: '😴', l: 'Sono', frase: 'Horário de deitar e acordar', pronto: true },
@@ -21,7 +20,7 @@ export const TIPOS: Record<string, Tipo> = {
   fast: { e: '⏳', l: 'Jejum intermitente', frase: 'A janela 16:8 com o relógio do jejum', pronto: true },
 };
 /* o Novo hábito (Gus 14/12/2026, DEC-M-201): os 8 mais comuns em quadrados, com o nome do jeito que se fala e um exemplo; os outros em
-   pílulas, e "Outro" é o hábito simples. O humor fica de fora: ele nasce na linha "Como você está hoje?" do Pessoal. */
+   pílulas, e "Outro" é o hábito simples. O humor saiu do app (DEC-M-200). */
 export const MAIS_COMUNS: [string, string, string][] = [
   ['water', 'Beber água', 'copo a copo'],
   ['gym', 'Treinar', 'academia, séries'],

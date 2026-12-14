@@ -2,7 +2,6 @@
 export * from './base';
 export * from './progresso';
 import './agua';
-import './humor';
 import './sono';
 import './corrida';
 import './treino';

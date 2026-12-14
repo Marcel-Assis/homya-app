@@ -11,7 +11,7 @@ flowchart LR
   habitos_dieta["Dieta"]
   habitos_treino["Treino e luta"]
   habitos_estudo["Estudo e pomodoro"]
-  habitos_saude["Saúde (sono, água, humor, ciclo, jejum, parar de, respirar, peso)"]
+  habitos_saude["Saúde (sono, água, ciclo, jejum, parar de, respirar, peso)"]
   habitos["Hábitos (Pessoal)"]
   remedios["Remédios"]
   agenda["Agenda e compromissos"]

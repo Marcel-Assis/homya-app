@@ -62,8 +62,8 @@ export type RascunhoHabito = { aoPronto: (f: Form, agenda: boolean) => void; age
 type Props = { g: Habito | null; kind: string; inicial?: Partial<Form>; aoFim: (id: string | null) => void; rascunho?: RascunhoHabito };
 
 export function FormHabito(p: Props) {
-  /* ciclo ou humor novo: antes, o aceite de dados de saúde (print s1, DEC-M-104); "Agora não" volta */
-  const liberado = useLiberadoSaude(!p.g && (p.kind === 'cycle' || p.kind === 'mood') ? (p.kind === 'cycle' ? 'ciclo' : 'humor') : null, () => p.aoFim(null));
+  /* ciclo novo: antes, o aceite de dados de saúde (print s1, DEC-M-104); "Agora não" volta */
+  const liberado = useLiberadoSaude(!p.g && p.kind === 'cycle' ? 'ciclo' : null, () => p.aoFim(null));
   if (!liberado) return null;
   if (p.kind === 'diet') return <FormDieta g={p.g} aoFim={p.aoFim} rascunho={p.rascunho?.dieta} />;
   return <FormComum {...p} />;
@@ -206,8 +206,8 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
     />
   );
 
-  /* Quem vê no alto, logo depois de escolher o tipo (DEC-M-124); humor, ciclo, parar de e jejum são sempre só seus */
-  const temQuemVe = !(sozinho || kind === 'mood' || kind === 'cycle' || kind === 'quit' || kind === 'fast');
+  /* Quem vê no alto, logo depois de escolher o tipo (DEC-M-124); ciclo, parar de e jejum são sempre só seus */
+  const temQuemVe = !(sozinho || kind === 'cycle' || kind === 'quit' || kind === 'fast');
   return (
     <View>
       {temQuemVe ? <ChaveQuemVe soEu={!!f.priv} aoMudar={v => mudar('priv', v)} notaCasa="A casa vê o seu progresso." notaEu="Só você vê o seu progresso." /> : null}
@@ -309,8 +309,6 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
           )}
         </>
       ) : null}
-
-      {kind === 'mood' ? <Nota>Um toque por dia: como você está e o que pesou. Só você vê.</Nota> : null}
 
       {kind === 'run' ? (
         <>

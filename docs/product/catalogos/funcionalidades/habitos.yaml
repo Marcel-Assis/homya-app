@@ -1,5 +1,5 @@
 # Funcionalidades de Hábitos (a aba Pessoal e as páginas /habito/[id]) e dos hábitos prontos. Formato: veja compras.yaml.
-# kind no banco (goals.kind): habit, count, number, tasks, water, calm, cycle, run, diet, study, quit, mood, read, fight, sleep, gym, fast (TIPOS).
+# kind no banco (goals.kind): habit, count, number, tasks, water, calm, cycle, run, diet, study, quit, read, fight, sleep, gym, fast (TIPOS). mood (humor) ficou só no banco (DEC-M-200).
 verificado_em: 35ebd24
 modulo: habitos
 funcionalidades:
@@ -16,16 +16,16 @@ funcionalidades:
   - id: habitos.seda
     nome: Seu espaço (Pessoal na Homya Seda)
     aliases: [seu espaço, pessoal seda, o que você acompanha, explorar ferramentas, você hoje, também seu]
-    descricao: 'A aba Pessoal no redesenho aprovado pelo Gus em 10/12/2026 (DEC-M-066, prints 5-pessoal-v2 e 5b-pessoal-registrar): o título Seu espaço, o cartão Seus hábitos hoje (só a barra do dia), a ideia da IA numa linha, O que você acompanha (cada coisa com ícone, como está agora e o registro rápido à direita) (com a linha Novo hábito no fim, DEC-M-201) e as linhas Como você está hoje?, Sua semana e seu mês e Explorar ferramentas (anotações, tarefas só suas, minhas listas, respirar, pausados e conquistados).'
+    descricao: 'A aba Pessoal no redesenho aprovado pelo Gus em 10/12/2026 (DEC-M-066, prints 5-pessoal-v2 e 5b-pessoal-registrar): o título Seu espaço, o cartão Seus hábitos hoje (só a barra do dia), a ideia da IA numa linha, O que você acompanha (cada coisa com ícone, como está agora e o registro rápido à direita) (com a linha Novo hábito no fim, DEC-M-201) e as linhas Sua semana e seu mês e Explorar ferramentas (anotações, tarefas só suas, minhas listas, respirar, pausados e conquistados).'
     onde: aba Pessoal (/eu)
-    simbolos: ["src/app/(abas)/eu.tsx#Eu", src/components/eu/EspacoSeda.tsx#CartaoHabitosHoje, src/components/eu/EspacoSeda.tsx#LinhaDoEspaco, src/components/eu/EspacoSeda.tsx#JanelaComida, src/components/eu/EspacoSeda.tsx#JanelaLeitura, src/components/eu/EspacoSeda.tsx#JanelaHumor, src/dados/regras/pessoalSeda.ts#toqueDoEspaco, src/dados/regras/pessoalSeda.ts#voceHoje, src/dados/regras/pessoalSeda.ts#fraseDosHabitos, src/dados/regras/pessoalSeda.ts#sugestoesDoPessoal]
+    simbolos: ["src/app/(abas)/eu.tsx#Eu", src/components/eu/EspacoSeda.tsx#CartaoHabitosHoje, src/components/eu/EspacoSeda.tsx#LinhaDoEspaco, src/components/eu/EspacoSeda.tsx#JanelaComida, src/components/eu/EspacoSeda.tsx#JanelaLeitura, src/dados/regras/pessoalSeda.ts#toqueDoEspaco, src/dados/regras/pessoalSeda.ts#voceHoje, src/dados/regras/pessoalSeda.ts#fraseDosHabitos, src/dados/regras/pessoalSeda.ts#sugestoesDoPessoal]
     regras:
     - regra: 'O cartão Seus hábitos hoje segue o molde das 5 abas (DEC-M-186): o número grande "2 de 10 no alvo", a barra e uma linha sobre os hábitos ("Beber água e Meditar já foram"; "Nenhum ainda hoje"; "Todos em dia hoje").'
       evidencia: src/dados/regras/pessoalSeda.ts#fraseDosHabitos
     - regra: 'O toque da direita registra sem abrir a página. A água soma um copo na hora, com Desfazer; a comida abre a folha "O que você comeu?" (refeições de hoje e o que comeu fora do plano); a leitura abre "Quantas páginas hoje?" (− e +, 5, 10, 20 e Terminei o livro); o hábito simples marca o dia; o contador soma 1; respirar e luta começam; treino, sono e o resto abrem a página.'
       evidencia: src/dados/regras/pessoalSeda.ts#toqueDoEspaco
-    - regra: 'O humor sai da lista e vira a linha "Como você está hoje?", que abre as cinco carinhas; sem o hábito do humor, ela cria um.'
-      evidencia: src/dados/regras/pessoalSeda.ts#naListaDoEspaco
+    - regra: 'A linha "Como você está hoje?" saiu, com o humor (DEC-M-200).'
+      evidencia: "src/app/(abas)/eu.tsx#Eu"
     - regra: 'Editar abre a lista do que a pessoa acompanha; cada coisa abre a página dela, onde ficam Editar, Pausar e Apagar. Nada saiu do app: o que era Também seu está em Explorar ferramentas.'
       evidencia: "src/app/(abas)/eu.tsx#Eu"
     - regra: 'Toda linha de "O que você acompanha" tem o mesmo botão redondo à direita: + registra o de hoje (copo, comida, páginas, respirar, rounds) ou abre a página onde se registra (corrida, treino, sono), e ✓ cheio mostra que já fez; a seta e o ▷ saíram (DEC-M-079).'
@@ -54,7 +54,7 @@ funcionalidades:
     onde: Pessoal › O que você acompanha › Novo hábito; + › Hábito
     simbolos: [src/components/eu/FormHabito.tsx#FormHabito, src/components/eu/JanelaHabito.tsx#JanelaHabito, src/components/eu/JanelaHabito.tsx#EscolherTipo, src/dados/regras/habitos/form.ts#montarHabito, src/dados/regras/habitos/tipos.ts#TIPOS, src/dados/regras/habitos/tipos.ts#tipoDoTexto, src/dados/regras/busca.ts#principaisDoCriar, src/components/ui/Ladrilho.tsx#Ladrilho, src/dados/habitos.ts#useHabitos.criar]
     regras:
-    - regra: 'O Novo hábito mostra os 8 mais comuns em quadrados, iguais aos do + (Beber água, Treinar, Ler, Correr, Dormir melhor, Respirar, Estudar, Parar de…), e os outros numa fileira de pílulas (Peso e medidas, Dieta, Jejum, Ciclo, Luta, Contar vezes, Tarefas da casa, Outro). O humor fica de fora: nasce na linha Como você está hoje?.'
+    - regra: 'O Novo hábito mostra os 8 mais comuns em quadrados, iguais aos do + (Beber água, Treinar, Ler, Correr, Dormir melhor, Respirar, Estudar, Parar de…), e os outros numa fileira de pílulas (Peso e medidas, Dieta, Jejum, Ciclo, Luta, Contar vezes, Tarefas da casa, Outro). O humor saiu do app (DEC-M-200).'
       evidencia: src/dados/regras/habitos/tipos.ts#MAIS_COMUNS
     - regra: 'O campo O que você quer fazer? acende o quadrado do tipo que o texto diz ("beber água") e Continuar abre esse tipo; texto que não bate com nenhum vira um hábito simples com esse nome ("alongar"), que já é o título da janela e fica em Mais detalhes. No Parar de, o texto vira o nome ("Parar de fumar").'
       evidencia: src/dados/regras/habitos/tipos.ts#tipoDoTexto
@@ -307,13 +307,13 @@ funcionalidades:
   - id: habitos.saude.humor
     modulo: habitos.saude
     nome: Humor
-    simbolos: [src/components/eu/PaginaOutros.tsx#DiarioDeHumor, src/components/eu/PaginaOutros.tsx#EvolucaoHumor, src/dados/regras/habitos/humor.ts#humorDoDia]
-    integracoes: [I15]
+    descricao: 'Saiu do app (Gus 14/12/2026, DEC-M-200): a linha "Como você está hoje?", as carinhas, a página do humor (Diário e Evolução), o tipo Humor ao criar hábito e o humor no conector da Mya. Os hábitos e registros de humor antigos ficam no banco, mas o app e a Mya não os leem mais (SAIU_DO_APP). O humor da Mya (Energia da Mya) é outra coisa e fica.'
+    simbolos: [src/dados/regras/habitos/base.ts#SAIU_DO_APP]
     regras:
-    - regra: O humor do dia é um registro por dia, numa escala de 1 (muito mal) a 5 (muito bem).
-      evidencia: src/dados/regras/habitos/humor.ts#humorDoDia
+    - regra: 'O app não lê os hábitos de humor (kind mood) nem os registros deles: somem das listas, das análises, do Resumo, do Hoje, dos widgets e do limite do Grátis. Nada é apagado no banco.'
+      evidencia: src/dados/regras/habitos/base.ts#vaiEmHabitos
     regras_estado: lido-no-codigo
-    estado: implementada
+    estado: removida
   - id: habitos.saude.ciclo
     modulo: habitos.saude
     nome: Ciclo menstrual

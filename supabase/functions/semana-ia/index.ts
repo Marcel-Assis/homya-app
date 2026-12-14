@@ -3,7 +3,7 @@
 // e o texto volta para public.semanas_ia (só a pessoa lê). Não gasta os pedidos do plano; tem um teto do mês próprio.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import Anthropic from "npm:@anthropic-ai/sdk";
-import { custoMicro, detalheDosHabitos, lerSemana, MAX_SAIDA, MODELO, paraOPlano, pedidoDaSemana, segundaDaSemana, SISTEMA, SO_PLUS_PADRAO, TETO_PADRAO_MICRO, type Meta, type Registro, type Resumo } from "./regras.ts";
+import { custoMicro, detalheDosHabitos, lerSemana, MAX_SAIDA, MODELO, paraOPlano, pedidoDaSemana, segundaDaSemana, semHumor, SISTEMA, SO_PLUS_PADRAO, TETO_PADRAO_MICRO, type Meta, type Registro, type Resumo } from "./regras.ts";
 
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { "Content-Type": "application/json" } });
 function igual(a: string, b: string) {
@@ -48,9 +48,12 @@ Deno.serve(async (req) => {
             : { data: [] };
           habitos = detalheDosHabitos((metas ?? []) as Meta[], ((regs ?? []) as Registro[]).map(r => ({ ...r, amount: Number(r.amount) })), semana);
         }
+        /* o humor saiu do app (DEC-M-200): o resumo do banco ainda traz os hábitos de humor pelo nome */
+        const { data: humores } = await sb.from("goals").select("title").eq("created_by", a.user_id).eq("kind", "mood");
+        const resumo = semHumor(a.resumo, ((humores ?? []) as { title: string }[]).map(h => h.title));
         const r = await ia.messages.create({
           model: MODELO, max_tokens: MAX_SAIDA, output_config: { effort: "low" }, system: SISTEMA,
-          messages: [{ role: "user", content: pedidoDaSemana(a.resumo, a.objetivos ?? [], habitos) }],
+          messages: [{ role: "user", content: pedidoDaSemana(resumo, a.objetivos ?? [], habitos) }],
         } as Anthropic.MessageCreateParamsNonStreaming);
         const custo = custoMicro(r.usage.input_tokens, r.usage.output_tokens);
         gasto += custo;
