@@ -35,7 +35,7 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
   5 abas, a `TelaSeda` (`ia`) põe a Mya pequena num botão redondo no alto, ao lado do troféu e do sino (`MyaDoAlto`); ela mostra o humor do
   momento sozinha (a peça `Mya`), fica apagada no Grátis e abre Sua Mya (`/eu/mya`: o estado e a aparência). Logo abaixo do título fica o
   **campo da Mya** (`CampoMya`): uma linha fina de 48 px, de pílula, com a estrelinha da IA à esquerda (`Sparkle` do Lucide, traço 2, no
-  `texto-suave`; a Mya não se repete dentro do campo), o convite "Em que a Mya ajuda hoje?" e depois os exemplos da aba, um de cada vez
+  `texto-suave`; a Mya não se repete dentro do campo), sem convite fixo, só as sugestões da aba montadas com o que a casa já tem (DEC-M-177), uma de cada vez
   (`TROCA_DA_SUGESTAO_MS`; parados com "reduzir movimento"), e o microfone à direita quando o aparelho transcreve a fala. O campo rola junto
   com a tela. O toque abre o chat já pronto para escrever (`pedirFocoNoChat`); o microfone abre o chat já ouvindo (`pedirFalaNoChat`); a
   última conversa continua se foi há menos de 1 hora, senão começa uma nova. Não há botão de IA no menu. O `CampoIA` segue como peça
