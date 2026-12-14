@@ -29,7 +29,7 @@ import type { CampoRef } from './Campo';
 export const ALTURA_DO_CAMPO_MYA = 48;
 
 /* o que a aba passa para o campo anotar (useCampoDoAlto) */
-export type AnotarNoCampo = { exemplo: string; ler: (t: string) => LeituraDoCampo; enviar: (t: string) => void };
+export type AnotarNoCampo = { exemplo: string | null; ler: (t: string) => LeituraDoCampo; enviar: (t: string) => void };
 
 export function CampoMya({ sugestoes, aoTocar, aoFalar, anotar }: { sugestoes: string[]; aoTocar: () => void; aoFalar?: () => void; anotar?: AnotarNoCampo }) {
   const { cores } = useSeda();
@@ -41,7 +41,7 @@ export function CampoMya({ sugestoes, aoTocar, aoFalar, anotar }: { sugestoes: s
   const campo = useRef<CampoRef>(null);
   const daMya = sugestoes.length ? sugestoes.map(chamandoAMya) : ['Mya, o que eu faço agora?'];
   /* o exemplo de anotar vem primeiro: é o que diz que o campo também é de escrever */
-  const frases = anotar ? [anotar.exemplo, ...daMya] : daMya;
+  const frases = anotar?.exemplo ? [anotar.exemplo, ...daMya] : daMya;
   const n = frases.length;
   const escrevendo = foco || !!texto;
   useEffect(() => {
@@ -52,7 +52,7 @@ export function CampoMya({ sugestoes, aoTocar, aoFalar, anotar }: { sugestoes: s
   /* saiu da tela com o foco no campo: o + e o menu voltam */
   useEffect(() => () => aoDigitar(false), []);
   const atual = frases[i % n];
-  const ehAnotar = !!anotar && atual === anotar.exemplo;
+  const ehAnotar = !!anotar?.exemplo && atual === anotar.exemplo;
   const tamIcone = tam(20);
   const Esquerda = ehAnotar && !escrevendo ? Plus : Sparkle;
 

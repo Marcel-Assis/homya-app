@@ -54,5 +54,6 @@ test('tipos misturados e os exemplos', () => {
   const r = lerNoCampo('leite, dentista sexta 15h', 'hoje', ctx, H);
   expect(r.tipo === 'anotar' && r.frase).toBe('Anota 2 coisas');
   expect(fraseDoEnter([])).toBe('Isso já está anotado');
-  expect(Object.values(EXEMPLO_DE_ANOTAR).every(e => e.startsWith('Anotar: '))).toBe(true);
+  expect(Object.values(EXEMPLO_DE_ANOTAR).every(e => e === null || e.startsWith('Anotar: '))).toBe(true);
+  expect(EXEMPLO_DE_ANOTAR.compras).toBeNull(); // o Anotar item fino fica logo abaixo
 });

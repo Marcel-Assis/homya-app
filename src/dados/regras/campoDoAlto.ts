@@ -9,11 +9,12 @@ import { brl, hojeStr } from '@/lib/datas';
 
 export type AbaDoCampo = 'hoje' | 'casa' | 'compras' | 'financas' | 'pessoal';
 
-/* o exemplo de anotar de cada aba, a primeira frase do campo parado (Gus 14/12/2026: "está intuitivo pro usuário adicionar item?") */
-export const EXEMPLO_DE_ANOTAR: Record<AbaDoCampo, string> = {
+/* o exemplo de anotar de cada aba, a primeira frase do campo parado (Gus 14/12/2026: "está intuitivo pro usuário adicionar item?").
+   Compras fica sem: o "Anotar item" fino está logo abaixo (Gus 14/12/2026) e dois campos iguais um em cima do outro confundiriam */
+export const EXEMPLO_DE_ANOTAR: Record<AbaDoCampo, string | null> = {
   hoje: 'Anotar: dentista amanhã 15h',
   casa: 'Anotar: lavar o box sábado',
-  compras: 'Anotar: leite, arroz…',
+  compras: null,
   financas: 'Anotar: 45 farmácia',
   pessoal: 'Anotar: 2 copos de água',
 };

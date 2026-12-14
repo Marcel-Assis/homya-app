@@ -18,7 +18,7 @@ import { limite, usado } from '@/dados/regras/planos';
 import { hojeStr } from '@/lib/datas';
 
 export type Anotar = {
-  exemplo: string;
+  exemplo: string | null;
   ler: (t: string) => LeituraDoCampo;
   enviar: (t: string) => void;
 };
