@@ -2579,3 +2579,14 @@ decisoes:
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Se o Gus preferir as imagens claras sem clarear, ou se algum texto ficar difícil de ler sobre a luz de baixo.
+- id: DEC-M-193
+  quem: Gus
+  datas:
+  - 14/12/2026
+  fonte: 'thread "Simplificar o horário ao criar tarefa" (projeto Homya): o Gus pediu às 10:43Z ("o horario que nao gostei que ficou sem horario / manha / tarde / noite / outro horario, deveria ser sem horario / escolher horas") e aprovou o print às 10:55Z ("ok"); print em project-files/hora-tarefa'
+  texto: 'Na nova tarefa (e ao mudar uma), a pílula Hora abre só duas escolhas: Sem hora e Escolher hora. Escolher hora abre ali mesmo o campo "Que horas?", no formato 00:00 como todo campo de hora do app (digita 1830 e vira 18:30; só "18" vira 18:00 ao sair do campo), e a pílula de cima passa a dizer "Às 18:30". Saem Manhã, Tarde, Noite e Outra hora, que levava ao Mais detalhes. Manhã, Tarde e Noite só gravavam 08:00, 14:00 e 20:00: as tarefas salvas não mudam. A tarefa nova segue nascendo em Hoje; um dia escrito no nome vale enquanto a pessoa não toca no Quando, e a escolha dela vence (PR #492).'
+  modulos:
+  - tarefas
+  - design-system
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas reclamarem de digitar a hora ou pedirem de volta os atalhos.
