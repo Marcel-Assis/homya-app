@@ -120,7 +120,6 @@ const SEM_MAIS = new Set([
   'compras/cardapio/index',
   'compras/cardapio/[id]',
   'compras/cardapio/passos/[id]',
-  'casa/atividade',
   'casa/morador/[id]',
   'financas/gastos',
   'historico',

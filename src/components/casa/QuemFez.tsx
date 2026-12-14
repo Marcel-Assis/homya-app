@@ -11,7 +11,10 @@ import { Avatar } from '@/components/Avatar';
 import { PreviaPlus, SetaMesAnterior, useTravas } from '@/components/eu/Plus';
 import { Anel, Barra, Barras, Bloco, Blocos, CaixaDoIcone, corDaFatia, Grupo, Icone, Janela, Linha, Rosca, AbasSeda, Texto, Vazio, Divisoria } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
-import { useCtxCasa } from '@/dados/casa';
+import { useCasa, useCtxCasa } from '@/dados/casa';
+import { JanelaVoto } from '@/components/casa/Janelas';
+import { LinhaEvento, useEventosDaCasa } from '@/components/casa/NaCasa';
+import type { Voto } from '@/dados/regras/casa';
 import { cartaoDaSemana } from '@/dados/regras/casaSeda';
 import { useDados } from '@/dados/dados';
 import { useJogo, useSemanas } from '@/dados/pontos';
@@ -123,6 +126,9 @@ function Inicio({ aoTempo }: { aoTempo: () => void }) {
       </Grupo>
 
       {varias ? <SemanaDeCada p={p} faixa={P} /> : null}
+      {/* o que aconteceu na casa, do mais novo ao mais antigo, com a votação aberta (a página "Na casa" juntou-se a esta: Gus
+          14/12/2026, coerência: três lugares mostravam quem fez o quê) */}
+      <UltimasNaCasa />
 
       <Divisoria titulo="Acompanhamento" />
       <PreviaPlus titulo="Tarefas por dia, divisão e semanas da casa" motivo="Quem fez o quê e os gráficos da casa são do Homya Plus." altura={460}>
@@ -216,6 +222,24 @@ function Inicio({ aoTempo }: { aoTempo: () => void }) {
     </>
   );
 }
+/* as últimas da casa (o antigo "Na casa"): quem, o quê, há quanto tempo e onde; a votação com o botão Votar */
+function UltimasNaCasa() {
+  const { ctx } = useCasa();
+  const eventos = useEventosDaCasa();
+  const [voto, setVoto] = useState<Voto | null>(null);
+  if (!ctx || !eventos.length) return null;
+  return (
+    <>
+      <Grupo rotulo="Na casa">
+        {eventos.map(e => (
+          <LinhaEvento key={e.id} e={e} ctx={ctx} aoVotar={setVoto} />
+        ))}
+      </Grupo>
+      <JanelaVoto voto={voto} aoFechar={() => setVoto(null)} />
+    </>
+  );
+}
+
 /* livre: a semana ou o mês escolhido de cada um; tocar abre a página da pessoa */
 function SemanaDeCada({ p, faixa }: { p: 'semana' | 'mes'; faixa: { de: string; ate: string } }) {
   const ctx = useCtxCasa();

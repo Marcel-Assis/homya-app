@@ -20,7 +20,7 @@ import { TelaSeda } from '@/components/ui/TelaSeda';
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
 import { CartaoHabitosHoje, JanelaComida, JanelaHumor, JanelaLeitura, LinhaDoEspaco } from '@/components/eu/EspacoSeda';
-import { FraseDaEvolucao, SuaEvolucao, useEvolucao } from '@/components/eu/SuaEvolucao';
+import { SuaEvolucao, useEvolucao } from '@/components/eu/SuaEvolucao';
 import { ConvitesDaDupla } from '@/components/eu/Dupla';
 import { iconeDo } from '@/components/eu/IconeHabito';
 import { Luta } from '@/components/eu/Luta';
@@ -106,7 +106,9 @@ export default function Eu() {
     { k: 'notas', icone: NotebookPen, titulo: 'Anotações', detalhe: notaPrimeira ? tituloDa(notaPrimeira) : 'Ideias, senhas, presentes', valor: minhasNotas.length ? String(minhasNotas.length) : undefined, aoTocar: () => router.push({ pathname: '/notas', params: { v: 'mine', de: 'eu' } }) },
     { k: 'tarefas', icone: ListChecks, titulo: 'Tarefas só suas', detalhe: tarefasDetalhe, valor: T.total ? `${T.feitas} de ${T.total}` : undefined, aoTocar: () => router.push({ pathname: '/tarefas', params: { de: 'eu', ver: String(Date.now()) } }) },
     { k: 'listas', icone: ListTodo, titulo: 'Minhas listas', valor: faltaListas ? `${faltaListas} para comprar` : undefined, aoTocar: () => router.navigate('/eu/listas') },
-    ...(temCalma || A ? [{ k: 'respirar', icone: Wind, titulo: 'Respirar', detalhe: 'um minuto para acalmar', aoTocar: () => respirar(null) }] : []),
+    /* Respirar só aqui quando não há o hábito de respirar: com ele, a linha dele em "O que você acompanha" já abre (Gus 14/12/2026,
+       coerência: Respirar aparecia 2 vezes) */
+    ...(A && !temCalma ? [{ k: 'respirar', icone: Wind, titulo: 'Respirar', detalhe: 'um minuto para acalmar', aoTocar: () => respirar(null) }] : []),
   ];
 
   /* a linha do humor ("Como você está hoje?") abre as carinhas; sem o humor, cria o hábito do humor */
@@ -146,7 +148,7 @@ export default function Eu() {
             passeio ("Aqui nasce só seu") aponta para o cartão principal */}
         <AlvoPasseio nome="eu.sovoce">
         {A && ctx && A.aneis.length ? (
-          <CartaoHabitosHoje ativos={A.aneis} c={ctx} frase={evo[0] ? <FraseDaEvolucao frase={evo[0].frase} /> : undefined} />
+          <CartaoHabitosHoje ativos={A.aneis} c={ctx} />
         ) : A ? (
           /* nada acompanhado: o primeiro passo com um botão só (prints ambientar-abas); some ao criar o primeiro hábito */
           <CartaoVidro>

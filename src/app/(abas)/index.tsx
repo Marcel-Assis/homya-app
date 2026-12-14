@@ -20,7 +20,7 @@ import { JanelaCarroFeito, JanelaPagar } from '@/components/dinheiro/Janelas';
 import { ResultadoDaLiga } from '@/components/casa/ResultadoDaLiga';
 import { FimDoPresente } from '@/components/eu/FimDoPresente';
 import { AvisoDoPresente } from '@/components/eu/AvisoDoPresente';
-import { CartaoDoResumo } from '@/components/hoje/Resumo';
+import { useLinhaDoResumo } from '@/components/hoje/Resumo';
 import { useCardapioDeHoje } from '@/components/compras/Cardapio';
 import { HORA_DA_REFEICAO, juntarComADieta, lugarNaLista, type Prato } from '@/dados/regras/cardapio';
 import { FolhaFecharODia, LinhaDaCasa } from '@/components/hoje/VoltarTodoDia';
@@ -36,7 +36,7 @@ import { useSino } from '@/components/Sino';
 import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
 import { concluirBloco } from '@/components/tarefas/LinhaBloco';
-import { AlvoPasseio, BotaoPilula, CarregandoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaAtencao, LinhaRecolhida, VazioSeda, useAviso, useComemorar } from '@/components/ui';
+import { AlvoPasseio, BotaoPilula, CarregandoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaRecolhida, NumeroDoCartao, VazioSeda, useAviso, useComemorar } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { AvisoInstalar } from '@/components/hoje/Instalar';
@@ -103,9 +103,9 @@ export default function Hoje() {
   const [comp, setComp] = useState<AlvoCompromisso>(null);
   const [carroItem, setCarroItem] = useState<ItemCarro | null>(null);
   const [verMais, setVerMais] = useState(false);
-  const [verFeitas, setVerFeitas] = useState(false);
+  /* o pé do cartão Seu dia: as feitas e o amanhã, recolhidos numa linha só */
+  const [verPe, setVerPe] = useState(false);
   const cardapio = useCardapioDeHoje();
-  const [verAmanha, setVerAmanha] = useState(false);
   /* fechar o dia (DEC-M-128): a folha abre pelo botão do cartão (depois das 20h) ou pelo aviso da noite (?fechar=1) */
   const params = useLocalSearchParams<{ fechar?: string }>();
   const [fecharAberta, setFecharAberta] = useState(false);
@@ -220,6 +220,11 @@ export default function Hoje() {
   /* amanhã segue o Hoje: sem Finanças liberada (Grátis), as contas ficam de fora, como no dia de hoje (pente fino, 13/12/2026) */
   const comContas = useFinancas();
   const amanha = useMemo(() => (eu ? montarAmanha(comContas ? dados : { ...dados, contas: [] }, eu, hojeStr()) : null), [dados, eu, comContas]);
+  /* "1 feita · Amanhã: regar as plantas"; sem nenhum dos dois, o pé leva à agenda */
+  const pe =
+    [dia_.feitos.length ? rotuloDasFeitas(dia_.feitos.length) : null, amanha?.itens.length ? `Amanhã: ${nomesJuntos(amanha.itens.map(a => a.titulo))}` : null].filter(Boolean).join(' · ') ||
+    'A semana e o mês';
+  const resumo = useLinhaDoResumo();
   const cartao = cartaoSeuDia(itens, R?.feitas ?? 0, R?.total ?? 0);
   const sobrou = sobrouDoDia(itens);
   const fechado = diaFechado(dados.perfil.fechados, hojeStr());
@@ -263,12 +268,12 @@ export default function Hoje() {
     );
   };
 
-  /* a linha de "Precisa da sua atenção": a tarefa vencida (Feito, Amanhã), a conta (Já paguei, Ver conta), as atrasadas de outros
-     meses (Ver contas), o gasto do carro e a etapa (Feito, Abrir). "Amanhã" adia só aquela vez (a repetição fica) */
+  /* a linha do que precisa da sua atenção, dentro do cartão Seu dia (Gus 14/12/2026, print 2 da coerência aprovado): a mesma linha
+     da lista, com o check à direita (conclui a tarefa, paga a conta) e, na tarefa, "Amanhã" numa pílula (adia só aquela vez; a
+     repetição fica). Saíram o botão preto "Feito" e o "Já paguei": o check faz o mesmo, como em toda lista */
   const linhaAtencao = (i: ItemHoje) => {
     const venceuEm = i.tipo === 'tarefa' || i.tipo === 'bloco' ? i.t.due_date : i.tipo === 'conta' ? vencimento(i.c, i.mes) : null;
     const col = venceuEm ? colunaDaHora(null, venceuEm) : colunaDaHora(null, hojeStr());
-    const tom = i.estado === 'atrasado' || i.tipo === 'atrasadas' ? 'erro' : 'alerta';
     const minha = (i.tipo === 'tarefa' || i.tipo === 'bloco') && i.t.assigned_to === eu;
     const detalhe = [
       i.tipo === 'conta' ? (i.estado === 'atrasado' ? 'venceu' : 'vence hoje') : null,
@@ -279,37 +284,28 @@ export default function Hoje() {
       .slice(0, 3)
       .join(' · ');
     const nome = i.tipo === 'conta' && i.valor != null ? `${i.titulo} · ${valorDaConta(i)}` : i.titulo;
-    const acoes =
-      i.tipo === 'tarefa' || i.tipo === 'bloco'
-        ? [
-            { titulo: 'Feito', principal: true, aoTocar: () => resolver(i), rotulo: `Feito: ${i.titulo}` },
-            ...(i.tipo === 'tarefa' ? [{ titulo: 'Amanhã', aoTocar: () => aviso(`${i.titulo}: fica para amanhã`, { desfazer: adiar(i.t) }), rotulo: `Passar ${i.titulo} para amanhã` }] : []),
-          ]
-        : i.tipo === 'conta'
-          ? [
-              { titulo: 'Já paguei', principal: true, aoTocar: () => resolver(i), rotulo: `Já paguei ${i.titulo}` },
-              /* a conta sem dono numa casa que ainda só tem você: chamar quem mora junto, com o motivo (Gus 12/12/2026, print c1) */
-              comCasa && dados.membros.length < 2 && !i.c.assigned_to && !i.c.split
-                ? { titulo: 'Chamar alguém', aoTocar: () => abrirConvite(comArtigo(i.titulo)), rotulo: `Chamar quem mora com você para dividir ${i.titulo}` }
-                : { titulo: 'Ver conta', aoTocar: () => abrirConta(i.c, i.mes), rotulo: `Ver a conta ${i.titulo}` },
-            ]
-          : i.tipo === 'atrasadas'
-            ? [{ titulo: 'Ver contas', principal: true, aoTocar: () => router.navigate('/financas') }]
-            : temCheck(i)
-              ? [{ titulo: 'Feito', principal: true, aoTocar: () => resolver(i), rotulo: `Feito: ${i.titulo}` }, ...(abrir(i) ? [{ titulo: 'Abrir', aoTocar: abrir(i)! }] : [])]
-              : abrir(i)
-                ? [{ titulo: 'Abrir', principal: true, aoTocar: abrir(i)! }]
-                : [];
+    const pilula =
+      i.tipo === 'tarefa'
+        ? { titulo: 'Amanhã', aoTocar: () => aviso(`${i.titulo}: fica para amanhã`, { desfazer: adiar(i.t) }), rotulo: `Passar ${i.titulo} para amanhã` }
+        : /* a conta sem dono numa casa que ainda só tem você: chamar quem mora junto, com o motivo (Gus 12/12/2026, print c1) */
+          i.tipo === 'conta' && comCasa && dados.membros.length < 2 && !i.c.assigned_to && !i.c.split
+          ? { titulo: 'Chamar alguém', aoTocar: () => abrirConvite(comArtigo(i.titulo)), rotulo: `Chamar quem mora com você para dividir ${i.titulo}` }
+          : undefined;
     return (
-      <LinhaAtencao
+      <LinhaAgenda
+        key={i.id}
         semana={col.semana}
         dia={col.dia}
-        faixa={tom === 'erro' ? 'erro' : 'alerta'}
+        categoria={categoriaDoItem(i)}
         nome={nome}
         detalhe={detalhe || undefined}
-        tom={tom}
+        morador={minha && comCasa ? eu1 : undefined}
+        feito={false}
+        atrasado={i.estado === 'atrasado' || i.tipo === 'atrasadas'}
+        pilula={pilula}
+        aoMarcar={temCheck(i) ? () => resolver(i) : undefined}
         aoTocar={abrir(i)}
-        acoes={acoes}
+        rotuloTocar={i.tipo === 'conta' ? `Abrir ${i.titulo}` : undefined}
       />
     );
   };
@@ -331,13 +327,24 @@ export default function Hoje() {
       {/* a janela da IA espera o guia fechar, para não abrir uma por cima da outra */}
       {guia.aberta ? null : <PecaAoHomya comIA={comIA} />}
 
-      {/* Seu dia (Gus 04/12): o progresso em barras alternadas e, dentro do cartão, o que venceu, com a ação na linha (DEC-M-120,
-          Gus 12/12/2026: o cartão principal reúne o que importa; saíram a frase do dia e o título "Precisa da sua atenção") */}
+      {/* Seu dia (Gus 04/12): o progresso em barras alternadas e, dentro do cartão, o dia inteiro (Gus 14/12/2026, print 2 da coerência,
+          "tarefas agrupadas"): o que venceu primeiro, com o check e o "Amanhã" na linha, depois as coisas de hoje na ordem do relógio e,
+          no pé, uma linha só com as feitas e o amanhã, que abre. Saiu a seção "Hoje" logo abaixo, que repetia o mesmo dia */}
+      <AlvoPasseio nome="hoje.lista">
       <CartaoVidro>
         <View style={s.linhaTopo}>
           <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>{fechado ? 'Dia fechado' : 'Seu dia'}</Text>
-          <Text style={[s.contagem, { color: cores['texto-suave'] }]}>{fechado ? rotuloDoFechado(fechado[1], fechado[2]) : carregando && !cartao.total ? 'Abrindo…' : cartao.rotulo}</Text>
         </View>
+        {/* o número grande, no molde dos cartões das 5 abas (DEC-M-186): "3 de 6 feitas"; sem nada no dia, a frase no lugar */}
+        {fechado ? (
+          <NumeroDoCartao valor={String(fechado[1])} unidade={rotuloDoFechado(fechado[1], fechado[2]).replace(/^\d+ /, '')} />
+        ) : (
+          <NumeroDoCartao
+            valor={cartao.total ? `${cartao.feitas} de ${cartao.total}` : null}
+            unidade={cartao.total === 1 ? 'feita' : 'feitas'}
+            frase={carregando ? 'Abrindo…' : cartao.rotulo}
+          />
+        )}
         {fechado ? (
           /* o dia fechado: as barras completas (o que foi para amanhã sai das de hoje) e a frase da evolução */
           <>
@@ -365,12 +372,94 @@ export default function Hoje() {
             ))}
           </View>
         ) : null}
+        {agenda.length || soltos.length ? (
+          <View style={dia_.atencao.length ? undefined : s.lista}>
+            {(agenda.length ? comPratos : soltos).map(x => (
+              <View key={'meal' in x ? `p:${x.id}` : x.id}>
+                <DivisorSeda />
+                {'meal' in x ? cardapio.linha(x) : linhaDoDia(x)}
+              </View>
+            ))}
+          </View>
+        ) : casaNova ? (
+          /* casa nova: o primeiro passo com um botão só (Gus 12/12/2026, prints ambientar-abas); some ao criar a primeira coisa */
+          <VazioSeda
+            icone={Sun}
+            titulo="Seu dia está livre"
+            texto="Aqui aparecem as tarefas e as contas de hoje e de amanhã, na ordem do relógio."
+            botao={{ titulo: 'Criar a primeira tarefa', aoTocar: () => criarDireto('tarefa') }}
+            pedido="tirar o lixo toda terça"
+          />
+        ) : dia_.atencao.length ? null : (
+          <Text style={[s.vazio, { color: cores['texto-suave'] }]}>
+            {carregando ? 'Abrindo o seu dia…' : dia_.feitos.length ? 'Nada mais para hoje.' : 'Nada marcado para hoje.'}
+          </Text>
+        )}
+        {agenda.length > ATE ? (
+          <Pressable accessibilityRole="button" accessibilityState={{ expanded: verMais }} onPress={() => setVerMais(v => !v)} style={s.link}>
+            <Text style={[s.linkTexto, { color: cores['texto-suave'] }]}>{verMais ? 'Ver menos' : `Ver mais ${agenda.length - ATE}`}</Text>
+          </Pressable>
+        ) : null}
+        {/* o pé do cartão: as feitas de hoje e o amanhã numa linha só, que abre (as feitas riscadas, com o check para desfazer; o que é
+            de amanhã só abre, Gus 12/12/2026), e a agenda da semana e do mês no fim */}
+        <DivisorSeda />
+        <LinhaRecolhida
+          titulo={pe}
+          aberta={verPe}
+          aoTocar={() => setVerPe(v => !v)}
+          rotulo={`${pe}. ${verPe ? 'Esconder' : 'Mostrar'}`}
+        />
+        {verPe ? (
+          <>
+            {dia_.feitos.length ? <Text style={[s.rotuloPe, { color: cores['texto-suave'] }]}>{rotuloDasFeitas(dia_.feitos.length)}</Text> : null}
+            {dia_.feitos.map(linha)}
+            {amanha?.itens.length ? <Text style={[s.rotuloPe, { color: cores['texto-suave'] }]}>Amanhã</Text> : null}
+          {amanha?.itens.length
+          ? amanha.itens.map(a => {
+            const col = colunaDaHora(a.hora);
+            const t = a.tipo === 'tarefa' && !a.repete ? dados.tarefas.find(x => `t:${x.id}` === a.id) : undefined;
+            const c = a.tipo === 'conta' ? dados.contas.find(x => `c:${x.id}` === a.id) : undefined;
+            const e = a.tipo === 'compromisso' ? dados.compromissos.find(x => `e:${x.id}` === a.id) : undefined;
+            const minha = !!t && t.assigned_to === eu;
+            return (
+              <LinhaAgenda
+                key={a.id}
+                semana={col.semana}
+                dia={col.dia}
+                categoria={a.tipo === 'conta' ? corDoTipo(c?.category) : a.tipo === 'tarefa' ? 'cat-limpeza' : 'cat-servicos'}
+                nome={a.titulo}
+                detalhe={[minha && comCasa ? 'sua vez' : null, a.tipo === 'conta' ? a.detalhe : a.repete ? 'repete' : null].filter(Boolean).join(' · ') || undefined}
+                morador={minha && comCasa ? eu1 : undefined}
+                feito={false}
+                /* o que é de amanhã não se marca no Hoje (Gus 12/12/2026: "estar disponível para marcar mesmo sendo de amanhã
+                   me confunde"): só abre */
+                aoTocar={t ? () => setAlvo({ t }) : c ? () => abrirConta(c) : e ? () => setComp({ e }) : () => router.navigate('/tarefas')}
+              />
+            );
+            })
+          : null}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Abrir a agenda: a semana e o mês"
+              onPress={() => router.navigate({ pathname: '/tarefas', params: { como: 'mes', t: String(Date.now()) } })}
+              style={s.agendaLink}>
+              <Text style={[s.linkTexto, { color: cores.texto }]}>Abrir a agenda</Text>
+              <ChevronRight color={cores.texto} size={tam(18)} strokeWidth={2} />
+            </Pressable>
+          </>
+        ) : null}
         {mostrarFechar(agora, sobrou.length, !!fechado) ? (
           <View style={s.fechar}>
             <BotaoPilula titulo="Fechar o dia" principal aoTocar={() => setFecharAberta(true)} rotulo={`Fechar o dia: faltam ${sobrou.length}`} />
           </View>
         ) : null}
       </CartaoVidro>
+      </AlvoPasseio>
+
+      {/* a Mya logo abaixo do cartão, uma linha por vez (Gus 14/12/2026, print 2 da coerência): o resumo pronto da semana ou do mês
+          quando é dia dele (a mesma peça das outras sugestões, no lugar do cartão grande com botão preto) e, fora isso, a ideia da Mya
+          sobre o dia (DEC-M-140) */}
+      {resumo.linha ?? (comIA ? <CartaoSugestaoIA tela="hoje" jeito="pergunta" todos /> : null)}
 
       {/* os primeiros passos vêm depois do cartão principal, como em toda aba (ordem da DEC-M-066; pente fino de UX, Gus 13/12/2026) */}
       {passos ? <PrimeirosPassos p={passos} /> : null}
@@ -380,18 +469,11 @@ export default function Hoje() {
       {/* de manhã, como a Mya foi dormir ontem (a energia da Mya, DEC-M-172); some ao tocar ou ao meio-dia */}
       <LinhaOntemDaMya />
 
-      {/* depois do Seu dia (Gus 05/12/2026: nada antes do cartão principal), na web do celular, instalar. O cartão "A IA pode resolver"
-          saiu (Gus 10/12/2026): a sugestão da IA fica logo abaixo (CartaoSugestaoIA) */}
+      {/* depois do Seu dia (Gus 05/12/2026: nada antes do cartão principal), na web do celular, instalar */}
       <AvisoInstalar />
 
       {/* os 2 últimos dias do presente do Plus: a data, nada é cobrado e o que para (DEC-M-082) */}
       <AvisoDoPresente />
-
-      {/* o resumo da semana (domingo e segunda) e do mês (dia 1 ao 3), por regra fixa (C-06; P2 da avaliação, 12/12/2026) */}
-      <CartaoDoResumo />
-
-      {/* a sugestão da IA logo abaixo do cartão principal (Gus 10/12/2026, EST-31: escolheu "cartão inteiro abaixo do topo") */}
-      {comIA ? <CartaoSugestaoIA tela="hoje" jeito="pergunta" /> : null}
 
       {/* o pedido que vence hoje (votação que fecha, surpresa), com a resposta na linha */}
       {P.alto ? (
@@ -399,97 +481,6 @@ export default function Hoje() {
           <LinhaPedido p={P.alto} />
         </CartaoVidro>
       ) : null}
-
-      {/* a agenda de hoje (o último ponto do passeio do Hoje) */}
-      <AlvoPasseio nome="hoje.lista">
-      <View>
-        <View style={s.cabecalho}>
-          <Text style={[s.secao, { color: cores.texto }]} accessibilityRole="header">
-            Hoje
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Abrir a agenda: a semana e o mês"
-            hitSlop={8}
-            onPress={() => router.navigate({ pathname: '/tarefas', params: { como: 'mes', t: String(Date.now()) } })}
-            style={s.agendaLink}>
-            <Text style={[s.linkTexto, { color: cores.texto }]}>Agenda</Text>
-            <ChevronRight color={cores.texto} size={tam(18)} strokeWidth={2} />
-          </Pressable>
-        </View>
-        {agenda.length ? (
-          comPratos.map(x => ('meal' in x ? cardapio.linha(x) : linhaDoDia(x)))
-        ) : casaNova ? (
-          /* casa nova: o primeiro passo com um botão só (Gus 12/12/2026, prints ambientar-abas); some ao criar a primeira coisa */
-          <CartaoVidro>
-            <VazioSeda
-              icone={Sun}
-              titulo="Seu dia está livre"
-              texto="Aqui aparecem as tarefas e as contas de hoje e de amanhã, na ordem do relógio."
-              botao={{ titulo: 'Criar a primeira tarefa', aoTocar: () => criarDireto('tarefa') }}
-              pedido="tirar o lixo toda terça"
-            />
-          </CartaoVidro>
-        ) : soltos.length ? null : (
-          <Text style={[s.vazio, { color: cores['texto-suave'] }]}>
-            {carregando ? 'Abrindo o seu dia…' : dia_.atencao.length || dia_.feitos.length ? 'Nada mais para hoje.' : 'Nada marcado para hoje.'}
-          </Text>
-        )}
-        {/* o prato de hoje do cardápio (DEC-M-169): uma linha por refeição escolhida, que abre a receita; o cardápio segue em Compras */}
-        {agenda.length ? null : soltos.map(p => cardapio.linha(p))}
-        {agenda.length > ATE ? (
-          <Pressable accessibilityRole="button" accessibilityState={{ expanded: verMais }} onPress={() => setVerMais(v => !v)} style={s.link}>
-            <Text style={[s.linkTexto, { color: cores['texto-suave'] }]}>{verMais ? 'Ver menos' : `Ver mais ${agenda.length - ATE}`}</Text>
-          </Pressable>
-        ) : null}
-        {/* o que já foi feito hoje, recolhido numa linha que abre (riscado, com o check para desfazer) */}
-        {dia_.feitos.length ? (
-          <>
-            <LinhaRecolhida titulo={rotuloDasFeitas(dia_.feitos.length)} aberta={verFeitas} aoTocar={() => setVerFeitas(v => !v)} rotulo={`${rotuloDasFeitas(dia_.feitos.length)} hoje. ${verFeitas ? 'Esconder' : 'Mostrar'}`} />
-            {verFeitas ? dia_.feitos.map(linha) : null}
-          </>
-        ) : null}
-      </View>
-      </AlvoPasseio>
-
-      {/* amanhã: uma linha só, "Amanhã: os nomes", que abre (DEC-M-120) */}
-      {amanha?.itens.length ? (
-        <View>
-          {/* a linha fica no alto também aberta, como a das feitas: sem ela, o que é de amanhã parecia ser de hoje (pente fino, 13/12/2026) */}
-          <LinhaRecolhida
-            titulo={verAmanha ? 'Amanhã' : `Amanhã: ${nomesJuntos(amanha.itens.map(a => a.titulo))}`}
-            aberta={verAmanha}
-            aoTocar={() => setVerAmanha(v => !v)}
-            rotulo={`Amanhã: ${nomesJuntos(amanha.itens.map(a => a.titulo))}. ${verAmanha ? 'Esconder' : 'Mostrar'}`}
-          />
-          {verAmanha
-            ? amanha.itens.map(a => {
-                const col = colunaDaHora(a.hora);
-                const t = a.tipo === 'tarefa' && !a.repete ? dados.tarefas.find(x => `t:${x.id}` === a.id) : undefined;
-                const c = a.tipo === 'conta' ? dados.contas.find(x => `c:${x.id}` === a.id) : undefined;
-                const e = a.tipo === 'compromisso' ? dados.compromissos.find(x => `e:${x.id}` === a.id) : undefined;
-                const minha = !!t && t.assigned_to === eu;
-                return (
-                  <LinhaAgenda
-                    key={a.id}
-                    semana={col.semana}
-                    dia={col.dia}
-                    categoria={a.tipo === 'conta' ? corDoTipo(c?.category) : a.tipo === 'tarefa' ? 'cat-limpeza' : 'cat-servicos'}
-                    nome={a.titulo}
-                    detalhe={[minha && comCasa ? 'sua vez' : null, a.tipo === 'conta' ? a.detalhe : a.repete ? 'repete' : null].filter(Boolean).join(' · ') || undefined}
-                    morador={minha && comCasa ? eu1 : undefined}
-                    feito={false}
-                    /* o que é de amanhã não se marca no Hoje (Gus 12/12/2026: "estar disponível para marcar mesmo sendo de amanhã
-                       me confunde"): só abre */
-                    aoTocar={t ? () => setAlvo({ t }) : c ? () => abrirConta(c) : e ? () => setComp({ e }) : () => router.navigate('/tarefas')}
-                  />
-                );
-              })
-            : null}
-        </View>
-      ) : null}
-      {/* a Mya logo abaixo da lista do dia, com a ideia sobre ela (DEC-M-140) */}
-      {comIA ? <CartaoSugestaoIA tela="hoje" jeito="pergunta" bloco="hoje-lista" /> : null}
       </>
       )}
 
@@ -524,7 +515,6 @@ export default function Hoje() {
 const s = StyleSheet.create({
   linhaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   rotulo: ROTULO_DO_CARTAO,
-  contagem: { fontSize: tam(14), fontFamily: FONTE.regular, fontVariant: ['tabular-nums'] },
   barra: { flexDirection: 'row', gap: tam(3), marginTop: ESPACO_SEDA[4] },
   segmento: { flex: 1, height: tam(6), borderRadius: tam(3) },
   cabecalho: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: ESPACO_SEDA.toque },
@@ -532,7 +522,9 @@ const s = StyleSheet.create({
   link: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center' },
   linkTexto: { fontSize: tam(15), fontFamily: FONTE.regular },
   agendaLink: { flexDirection: 'row', alignItems: 'center', gap: tam(2), minHeight: ESPACO_SEDA.toque },
-  atencao: { marginTop: ESPACO_SEDA[3], marginBottom: -ESPACO_SEDA[2] },
+  atencao: { marginTop: ESPACO_SEDA[3] },
+  lista: { marginTop: ESPACO_SEDA[3] },
+  rotuloPe: { ...ROTULO_DO_CARTAO, marginTop: ESPACO_SEDA[3], marginBottom: ESPACO_SEDA[1] },
   vazio: { fontSize: tam(15), fontFamily: FONTE.regular, paddingVertical: ESPACO_SEDA[3] },
   frase: { fontSize: tam(15), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[3] },
   fechar: { marginTop: ESPACO_SEDA[3], alignItems: 'flex-start' },

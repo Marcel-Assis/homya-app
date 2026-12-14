@@ -22,11 +22,6 @@
     "casa.seda"
    ]
   },
-  "/casa/atividade": {
-   "funcionalidades": [
-    "casa.nacasa"
-   ]
-  },
   "/casa/filme/[id]": {
    "funcionalidades": [
     "filmes"
@@ -58,11 +53,6 @@
    ]
   },
   "/casa/nota/[id]": {
-   "funcionalidades": [
-    "notas"
-   ]
-  },
-  "/casa/notas": {
    "funcionalidades": [
     "notas"
    ]
@@ -256,11 +246,6 @@
     "plus"
    ]
   },
-  "/eu/rotina": {
-   "funcionalidades": [
-    "rotina"
-   ]
-  },
   "/eu/semana": {
    "funcionalidades": [
     "habitos.semana"
@@ -388,11 +373,6 @@
     "compras.finalizar",
     "compras.mercado",
     "design-system.computador"
-   ]
-  },
-  "/metas": {
-   "funcionalidades": [
-    "rotina"
    ]
   },
   "/nota/[id]": {
@@ -1034,11 +1014,6 @@
   "src/components/casa/Mural.tsx#PaginaMural": {
    "funcionalidades": [
     "casa.mural"
-   ]
-  },
-  "src/components/casa/NaCasa.tsx#PaginaNaCasa": {
-   "funcionalidades": [
-    "casa.nacasa"
    ]
   },
   "src/app/(abas)/financas/negociar.tsx#PaginaNegociar": {
@@ -3422,6 +3397,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/pecas-iguais.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/pedidos.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3764,12 +3743,6 @@
     "casa.seda"
    ]
   },
-  "src/app/(abas)/casa/atividade.tsx": {
-   "modulo": "casa",
-   "funcionalidades": [
-    "casa.nacasa"
-   ]
-  },
   "src/app/(abas)/casa/filme/[id].tsx": {
    "modulo": "filmes",
    "funcionalidades": [
@@ -3807,12 +3780,6 @@
    ]
   },
   "src/app/(abas)/casa/nota/[id].tsx": {
-   "modulo": "notas",
-   "funcionalidades": [
-    "notas"
-   ]
-  },
-  "src/app/(abas)/casa/notas.tsx": {
    "modulo": "notas",
    "funcionalidades": [
     "notas"
@@ -4032,12 +3999,6 @@
     "plus"
    ]
   },
-  "src/app/(abas)/eu/rotina/index.tsx": {
-   "modulo": "rotina",
-   "funcionalidades": [
-    "rotina"
-   ]
-  },
   "src/app/(abas)/eu/semana.tsx": {
    "modulo": "habitos",
    "funcionalidades": [
@@ -4196,12 +4157,6 @@
     "compras.finalizar",
     "compras.mercado",
     "design-system.computador"
-   ]
-  },
-  "src/app/(abas)/metas.tsx": {
-   "modulo": "habitos",
-   "funcionalidades": [
-    "rotina"
    ]
   },
   "src/app/(abas)/nota/[id].tsx": {
@@ -4486,7 +4441,7 @@
   "src/components/casa/NaCasa.tsx": {
    "modulo": "casa",
    "funcionalidades": [
-    "casa.nacasa"
+    "casa.quemfez"
    ]
   },
   "src/components/casa/Notas.tsx": {
@@ -5527,6 +5482,12 @@
    "modulo": "design-system",
    "funcionalidades": [
     "design-system.computador"
+   ]
+  },
+  "src/components/ui/NumeroDoCartao.tsx": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "design-system.seda"
    ]
   },
   "src/components/ui/Ordenar.tsx": {
@@ -7256,15 +7217,15 @@
  },
  "totais": {
   "rotas": {
-   "total": 87,
-   "ligados": 87,
+   "total": 83,
+   "ligados": 83,
    "justificados": 0,
    "soPeloModulo": 0,
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 135,
-   "ligados": 117,
+   "total": 134,
+   "ligados": 116,
    "justificados": 18,
    "soPeloModulo": 0,
    "semClassificacao": 0
@@ -7284,9 +7245,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 785,
-   "ligados": 500,
-   "justificados": 214,
+   "total": 783,
+   "ligados": 497,
+   "justificados": 215,
    "soPeloModulo": 71,
    "semClassificacao": 0
   }

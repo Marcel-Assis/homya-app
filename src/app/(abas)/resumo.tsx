@@ -18,7 +18,7 @@ import { Mes, Semana } from '@/components/eu/SuaSemana';
 import { previaDoGratis, useResumoDo } from '@/components/hoje/Resumo';
 import { useHabitos } from '@/dados/habitos';
 import { useSemanaParaMarcar } from '@/dados/pedidos';
-import { periodoAnterior, periodoDoResumo, proximoPeriodo, textoDoMercado, type Periodo, type TipoResumo } from '@/dados/regras/resumo';
+import { periodoAnterior, periodoDoResumo, proximoPeriodo, textoDoMercado, textoParaCompartilhar, type Periodo, type TipoResumo } from '@/dados/regras/resumo';
 import { brl, hojeStr, mesChave, nomeMes } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
@@ -109,7 +109,7 @@ export default function PaginaResumo() {
   const casa = r ? (
     <View>
       <View ref={alvo('casa')}>
-        {rotuloDaParte('Casa', `${quando} no Homya: ${r.resumo.emDia.pct != null ? `${r.resumo.emDia.pct}% em dia.` : 'Uma casa em ordem.'} ${r.resumo.quem.frase} homya.app`)}
+        {rotuloDaParte('Casa', textoParaCompartilhar(r.resumo, 'em-dia', r.liga))}
         <CartaoVidro>
           <View style={s.numeroLinha}>
             <Text style={[s.numero, { color: cores.texto }]}>{r.resumo.emDia.pct != null ? `${r.resumo.emDia.pct}%` : '—'}</Text>
@@ -134,7 +134,7 @@ export default function PaginaResumo() {
         </CartaoVidro>
       </View>
       <View ref={alvo('financas')}>
-        {rotuloDaParte('Finanças', r.resumo.contas.total ? `${quando} no Homya: ${r.resumo.contas.noPrazo} de ${r.resumo.contas.total} ${r.resumo.contas.frase} homya.app` : undefined)}
+        {rotuloDaParte('Finanças', r.resumo.contas.total ? textoParaCompartilhar(r.resumo, 'contas', r.liga) : undefined)}
         <CartaoVidro>
           {r.resumo.contas.total ? (
             <LinhaSeda

@@ -5,7 +5,7 @@ funcionalidades:
   - id: casa
     nome: Casa
     aliases: [lar, família, moradores, república]
-    descricao: A semana da casa (cartão A casa na semana, agenda até domingo), cômodos, Na casa e as páginas da Casa; até 6 pessoas; morando sozinho(a) continua com liga.
+    descricao: A semana da casa (cartão A casa na semana, agenda até domingo), cômodos e as páginas da Casa; até 6 pessoas; morando sozinho(a) continua com liga.
     onde: aba Casa (/casa)
     arquivos: ["src/app/(abas)/casa.tsx"]
     simbolos: ["src/app/(abas)/casa.tsx#Casa", src/components/casa/Mais.tsx#MaisDaCasa, src/dados/casa.ts#useCasa]
@@ -91,12 +91,6 @@ funcionalidades:
     simbolos: [src/components/casa/Janelas.tsx#JanelaFaxina, src/dados/casa.ts#useCasa.marcarFaxina, src/dados/regras/casa.ts#horariosDaFaxina]
     regras_estado: nao-verificado
     estado: implementada
-  - id: casa.nacasa
-    nome: Na casa (atividade)
-    arquivos: ["src/app/(abas)/casa/atividade.tsx"]
-    simbolos: [src/components/casa/NaCasa.tsx#PaginaNaCasa, src/components/casa/NaCasa.tsx#useEventosDaCasa]
-    regras_estado: nao-verificado
-    estado: implementada
   - id: casa.mural
     nome: Mural e regras da casa
     descricao: Recados da casa (30 dias) e regras, só com quem mora junto. Abre pela linha "Mural" de Mais da casa (com quantos recados novos); /casa/mural?abrir=escrever abre já na janela de escrever (DEC-M-099).
@@ -106,8 +100,10 @@ funcionalidades:
     estado: implementada
   - id: casa.quemfez
     nome: Quem fez o quê
+    aliases: [na casa, atividade, o que aconteceu]
+    descricao: 'A semana ou o mês de cada um, o tempo gasto, o bloco "Na casa" (o que aconteceu, do mais novo ao mais antigo, com a votação aberta; era a página /casa/atividade, que se juntou a esta: DEC-M-185) e o acompanhamento do Plus. "Tudo o que aconteceu na casa" do sino abre aqui.'
     arquivos: ["src/app/(abas)/casa/quem-fez.tsx"]
-    simbolos: [src/components/casa/QuemFez.tsx#PaginaQuemFez, src/dados/regras/pontos.ts#quemFez, src/dados/regras/casa.ts#equilibrio]
+    simbolos: [src/components/casa/QuemFez.tsx#PaginaQuemFez, src/components/casa/NaCasa.tsx#useEventosDaCasa, src/components/casa/NaCasa.tsx#LinhaEvento, src/dados/regras/pontos.ts#quemFez, src/dados/regras/casa.ts#equilibrio]
     regras_estado: nao-verificado
     estado: implementada
   - id: casa.votos
@@ -219,7 +215,7 @@ funcionalidades:
     aliases: [nota, anotação, lembrete, bloco de notas]
     descricao: Anotações da casa e só suas, com pasta, vence em, lembrete, itens e transformar em tarefa.
     onde: + › Anotação; Pessoal › Anotações (/notas, /nota/[id])
-    arquivos: ["src/app/(abas)/notas.tsx", "src/app/(abas)/nota/[id].tsx", "src/app/(abas)/casa/notas.tsx", "src/app/(abas)/casa/nota/[id].tsx"]
+    arquivos: ["src/app/(abas)/notas.tsx", "src/app/(abas)/nota/[id].tsx", "src/app/(abas)/casa/nota/[id].tsx"]
     simbolos: [src/components/casa/Notas.tsx#PaginaNotas, src/components/casa/Notas.tsx#PaginaDaNota, src/dados/notas.ts#useNotas, src/dados/regras/notas.ts#notasVisiveis, src/dados/regras/notas.ts#notasDoHoje]
     integracoes: [I20]
     regras_estado: nao-verificado

@@ -51,7 +51,7 @@ Estado das regras das 7 funcionalidades: 7 nao-verificado (critérios em [cobert
 | `I10` | rotina → casa | proposta | sugerir, confirmar e compartilhar só as janelas autorizadas |
 | `I37` | rotina → transversal | existente | Um bloco da rotina pode mostrar tarefas, hábito, refeições ou estudo (conteudoDaLiga). |
 
-## Código (20 arquivos, 3322 linhas)
+## Código (19 arquivos, 3317 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -67,7 +67,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/rotina/FazerBloco.tsx` | 154 | Fazer o bloco um passo por vez (TDAH, Gus 12/11): | FazerBloco |
 | `src/components/rotina/JanelaMudarDia.tsx` | 154 | Mudar o dia de hoje (Gus, 12/11: | JanelaMudarDia |
 | `src/components/tarefas/LinhaBloco.tsx` | 140 | A tarefa com tarefas dentro no Hoje (e, no fim, a tarefa com passos) (blockRowHtml do PWA, js/dentro.js): | LinhaBloco, concluirBloco, useConcluirTarefa, PassosDaTarefa, LinhaComPassos |
-| `src/app/(abas)/rotina/[tipo].tsx` | 123 | O modelo de um tipo de dia (Gus, 12/11): |  |
+| `src/app/(abas)/rotina/[tipo].tsx` | 125 | O modelo de um tipo de dia (Gus, 12/11): |  |
 | `src/components/rotina/LinhaDoTempo.tsx` | 122 | A linha do tempo de um dia da rotina (a hora, o ponto e o bloco), do acordar ao dormir: | LinhaDoTempo |
 | `src/dados/regras/modelosProgramas.ts` | 77 | Modelos públicos, sem dados pessoais, sem gravação ou notificações automáticas. | MODELOS_PROGRAMAS, criarRascunhoPrograma, copiarEscalaPrograma, atualizarEscalaPrograma |
 | `src/components/rotina/PersonalizarRotina.tsx` | 71 | Personalizar › Rotina (Gus 13/11, a porta única do projeto de UX): | detalheDoTipo, EscolherRotina |
@@ -76,7 +76,6 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/rotina.ts` | 54 | Rotina: | ehRotina, useRotina, useGravarRotina |
 | `src/dados/tempoPrograma.ts` | 50 | Um cronômetro por conta neste aparelho. | alterarTempoPrograma, limparTempoPrograma, useTempoPrograma |
 | `src/components/rotina/icones.ts` | 29 | os ícones dos tipos de dia e dos blocos da Rotina (Lucide, traço 2) | ICONE_DO_DIA, NOME_DO_ICONE, iconeDoDia, iconeDoBloco |
-| `src/app/(abas)/eu/rotina/index.tsx` | 7 | o endereço antigo da Rotina (quando ela morava em Pessoal): | RotinaAntiga |
 
 ## Banco (o que o código deste módulo lê e grava)
 

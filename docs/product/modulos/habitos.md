@@ -73,6 +73,7 @@ Estado das regras das 15 funcionalidades: 1 nos-filhos, 9 nao-verificado, 5 lido
 - Grátis: 1 dupla (PLAN_LIMITS duplas); Plus sem limite. "Como vocês estão" (a pessoa contra ela mesma antes da dupla, só com 2 semanas) é análise, do Plus; no Grátis aparece apagado com a perda. Dar força: uma vez por dia por pessoa (o banco confere); recusar o convite não avisa ninguém. (`habitos.dupla`; evidência: `src/dados/regras/habitos/dupla.ts#desdeADupla`)
 - Só entra o que melhorou ou ficou igual; o que piorou não aparece. Água: % a mais que a semana passada até o mesmo dia (5% ou mais). Corrida, leitura, estudo e contador: o que cresceu da semana passada. Contas: meses seguidos, para trás a partir do mês passado, com tudo o que a pessoa pagou até o vencimento (2 ou mais). Tarefas da semana contra a passada. Dias fechados no mês. (`habitos.evolucao`; evidência: `src/dados/regras/voltar.ts#evolucao`)
 - Ninguém da casa vê a evolução de outra pessoa; na dupla de hábitos, os dois veem a de cada um (thread "Fazer hábitos junto com alguém da casa"). (`habitos.evolucao`; evidência: `src/components/eu/SuaEvolucao.tsx#SuaEvolucao`)
+- O cartão Seus hábitos hoje segue o molde das 5 abas (DEC-M-186): o número grande "2 de 10 no alvo", a barra e uma linha sobre os hábitos ("Beber água e Meditar já foram"; "Nenhum ainda hoje"; "Todos em dia hoje"). (`habitos.seda`; evidência: `src/dados/regras/pessoalSeda.ts#fraseDosHabitos`)
 - O toque da direita registra sem abrir a página. A água soma um copo na hora, com Desfazer; a comida abre a folha "O que você comeu?" (refeições de hoje e o que comeu fora do plano); a leitura abre "Quantas páginas hoje?" (− e +, 5, 10, 20 e Terminei o livro); o hábito simples marca o dia; o contador soma 1; respirar e luta começam; treino, sono e o resto abrem a página. (`habitos.seda`; evidência: `src/dados/regras/pessoalSeda.ts#toqueDoEspaco`)
 - O humor sai da lista e vira a linha "Como você está hoje?", que abre as cinco carinhas; sem o hábito do humor, ela cria um. (`habitos.seda`; evidência: `src/dados/regras/pessoalSeda.ts#naListaDoEspaco`)
 - Editar abre a lista do que a pessoa acompanha; cada coisa abre a página dela, onde ficam Editar, Pausar e Apagar. Nada saiu do app: o que era Também seu está em Explorar ferramentas. (`habitos.seda`; evidência: `src/app/(abas)/eu.tsx#Eu`)
@@ -96,7 +97,7 @@ Estado das regras das 15 funcionalidades: 1 nos-filhos, 9 nao-verificado, 5 lido
 | `I16` | plataforma → habitos | proposta | autorização por tipo, origem, sem duplicar, revogável |
 | `I24` | habitos → transversal | proposta | métricas separadas, sem porcentagem arbitrária |
 
-## Código (43 arquivos, 8825 linhas)
+## Código (42 arquivos, 8833 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -104,7 +105,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 |---|---|---|---|
 | `src/components/eu/Registrar.tsx` | 1549 | O toque do dia de cada hábito, dentro da janela dele (o detail de cada pronto no PWA): | Registrar, SeriesDoExercicio, ForaDoPlano |
 | `src/components/eu/FormHabito.tsx` | 966 | O formulário do hábito (objSheet e o form de cada pronto no PWA): | FormHabito |
-| `src/app/(abas)/habito/[id]/index.tsx` | 424 | A página do hábito (no lugar da janela longa, Gus 25/10; o padrão no documento "Páginas dedicadas"): |  |
+| `src/app/(abas)/habito/[id]/index.tsx` | 425 | A página do hábito (no lugar da janela longa, Gus 25/10; o padrão no documento "Páginas dedicadas"): |  |
 | `src/components/eu/Dupla.tsx` | 421 | Fazer um hábito junto com alguém da casa (Gus 12/12/2026, prints aprovados em project-files/habitos-juntos, D… | Rosto, RostosDaDupla, CartaoDupla, DiaADia, ComoVocesEstao, SairDaDupla, LinhaFazerJunto, ConvitesDaDupla |
 | `src/components/eu/JanelaHabito.tsx` | 375 | A janela do hábito (objDetailHtml e o objSheet do PWA). | JanelaHabito, VerHabito |
 | `src/dados/habitos.ts` | 372 | As gravações dos Hábitos, como no PWA (addGoalEntry, kitSetDay, saveGoal_, goalPauseSet e objAct em js/goals.… | ctxDe, useCtxHabitos, useHabitos |
@@ -114,7 +115,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/habitos/base.ts` | 275 | Hábitos, sem tela e sem rede (js/goals.js do PWA): | FORA, ehHabito, vaiEmHabitos, GPER, GPLU, MERCADO, MAX_ATIVOS, fmt, lerNumero, num, chaveTarefa, mesmaTarefa, inicio, proximo, anterior, quemPode, podeMarcar, … |
 | `src/dados/regras/habitos/analise.ts` | 263 | A análise de cada hábito (Gus, 10/12/2026, DEC-M-063): | fonteDe, SEM_PADRAO, DIAS_ANALISE, MINIMO_DE_DIAS, diasDe, comoEsta, diasDeRegistro, descobertas, ideiaDaSemana, fraseDaPerda, diasAteDescobrir |
 | `src/components/eu/PainelEu.tsx` | 261 | O painel de Eu (o desenho aprovado do app novo, com a identidade Ticto): | PainelEu |
-| `src/app/(abas)/eu.tsx` | 256 | Pessoal na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022): | Eu |
+| `src/app/(abas)/eu.tsx` | 258 | Pessoal na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022): | Eu |
 | `src/components/eu/SuaSemana.tsx` | 255 | Sua semana e Seu mês (js/mes.js do PWA), as partes da página /eu/semana: | Semana, Mes |
 | `src/dados/regras/habitos/dupla.ts` | 222 | Fazer um hábito junto com alguém da casa (Gus 12/12/2026, prints em project-files/habitos-juntos, DEC-M-121 e… | FORA_DA_DUPLA, podeFazerJunto, viva, naDupla, duplaDoHabito, contarDuplas, convitesParaMim, lados, evolucao, diasDaSemana, resumoParaDupla, mesmoResumo, partes… |
 | `src/dados/regras/habitos/detalhes.ts` | 205 | O lote 2 das análises (Gus, 10/12/2026, DEC-M-065): | minutoDoRegistro, PERIODOS, periodoDe, MIN_COPOS, MIN_NOITES, MIN_ESFORCOS, MIN_MARCADOS, descobertasDosDetalhes |
@@ -123,10 +124,10 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/eu/Calendario.tsx` | 143 | O calendário do hábito, como no Loop e no Streaks: | diasFeitos, CalendarioHabito |
 | `src/dados/regras/habitos/produtividade.ts` | 143 | A produtividade da semana (Gus, 10/12/2026, DEC-M-063): | habitoNaSemana, semanaEmDia, semanasEmDia, seuRitmo, ligacoesDaSemana, semanaAtual |
 | `src/components/eu/Constancia.tsx` | 126 | A Constância do Pessoal (Gus 02/11), numa linha dentro da capa dos anéis: | ConstanciaNaCapa |
+| `src/dados/regras/pessoalSeda.ts` | 98 | Pessoal na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022): | horas, voceHoje, fraseDosHabitos, sugestoesDoPessoal, toqueDoEspaco, naListaDoEspaco, detalheDoSono, detalheDaComida, paginasDaFolha, paginaDepois |
 | `src/dados/duplas.ts` | 94 | Fazer um hábito junto (v224, DEC-M-121): | useDuplas, useResumosDaDupla |
 | `src/components/eu/LinhaHabito.tsx` | 88 | A linha de um hábito (goalRow do PWA): | LinhaHabito |
 | `src/dados/regras/habitos/tarefas.ts` | 88 | A ligação entre Hábitos e Tarefas (kitTaskDone, kitTaskUndo e goalTasksDone em js/goals-kits.js do PWA), sem … | marcasDaTarefa, marcaDoTreinoDeHoje, tarefasDoRegistro, tarefasParaConcluir, textoDasTarefas |
-| `src/dados/regras/pessoalSeda.ts` | 86 | Pessoal na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022): | horas, voceHoje, sugestoesDoPessoal, toqueDoEspaco, naListaDoEspaco, detalheDoSono, detalheDaComida, paginasDaFolha, paginaDepois |
 | `src/components/eu/PaginaNumero.tsx` | 79 | As seções próprias de dois hábitos que caíam na Evolução comum (dias na semana e sequência, sem as métricas d… | EvolucaoNumero, EvolucaoJejum |
 | `src/components/eu/Desempenho.tsx` | 77 | O bloco Desempenho do hábito (perfHtml do PWA): | Desempenho |
 | `src/dados/anotarHabitos.ts` | 71 | A gravação do que o Anotar entendeu como registro de hábito (regras/habitos/anotar.ts), pelas mesmas gravaçõe… | useAnotarHabitos |
@@ -142,7 +143,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/eu/CartaoNotas.tsx` | 35 | As suas anotações no Eu (Gus 31/10): | CartaoNotas |
 | `src/dados/regras/habitos/constancia.ts` | 31 | A Constância do Pessoal (Constancia.tsx): | dadosDaConstancia |
 | `src/dados/regras/habitos/tipos.ts` | 29 | Os tipos de hábito (GKINDS do PWA): | TIPOS, PRONTOS, DO_SEU_JEITO, emojiDe |
-| … | | +3 arquivos | |
+| … | | +2 arquivos | |
 
 ## Banco (o que o código deste módulo lê e grava)
 
@@ -154,7 +155,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/agenda-habito.test.ts`, `__tests__/analise-detalhes.test.ts`, `__tests__/analise-habito.test.ts`, `__tests__/anotar-habitos.test.ts`, `__tests__/constancia.test.ts`, `__tests__/cor-do-habito.test.ts`, `__tests__/dieta-compra.test.ts`, `__tests__/dieta-medida.test.ts`, `__tests__/dupla.test.ts`, `__tests__/em-dia.test.ts`, `__tests__/energia.test.ts`, `__tests__/estante.test.ts`, `__tests__/estudo-pagina.test.ts`, `__tests__/habitos-pwa.test.ts`, `__tests__/hoje.test.ts`, `__tests__/homya2-blocos.test.ts`, `__tests__/humor-pagina.test.ts`, `__tests__/jejum.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/mascaras.test.ts`, `__tests__/mcp-casa.test.ts`, `__tests__/mcp-pessoal.test.ts`, `__tests__/metricas-do-assunto.test.ts`, `__tests__/parar.test.ts`, `__tests__/pessoal-pente-fino.test.ts`, `__tests__/pessoal-seda.test.ts`, `__tests__/projetos.test.ts`, `__tests__/r1-privacidade.test.ts`, `__tests__/redesenho-etapa1.test.ts`, `__tests__/semana-pedido.test.ts`, `__tests__/sono-pagina.test.ts`, `__tests__/tarefaHabito.test.ts`, `__tests__/treino-tarefas.test.ts`, `__tests__/treino.test.ts`. Rodar: `npx jest __tests__/agenda-habito.test.ts __tests__/analise-detalhes.test.ts __tests__/analise-habito.test.ts __tests__/anotar-habitos.test.ts __tests__/constancia.test.ts __tests__/cor-do-habito.test.ts __tests__/dieta-compra.test.ts __tests__/dieta-medida.test.ts __tests__/dupla.test.ts __tests__/em-dia.test.ts __tests__/energia.test.ts __tests__/estante.test.ts __tests__/estudo-pagina.test.ts __tests__/habitos-pwa.test.ts __tests__/hoje.test.ts __tests__/homya2-blocos.test.ts __tests__/humor-pagina.test.ts __tests__/jejum.test.ts __tests__/ligacoes.test.tsx __tests__/mascaras.test.ts __tests__/mcp-casa.test.ts __tests__/mcp-pessoal.test.ts __tests__/metricas-do-assunto.test.ts __tests__/parar.test.ts __tests__/pessoal-pente-fino.test.ts __tests__/pessoal-seda.test.ts __tests__/projetos.test.ts __tests__/r1-privacidade.test.ts __tests__/redesenho-etapa1.test.ts __tests__/semana-pedido.test.ts __tests__/sono-pagina.test.ts __tests__/tarefaHabito.test.ts __tests__/treino-tarefas.test.ts __tests__/treino.test.ts`.
+`__tests__/agenda-habito.test.ts`, `__tests__/analise-detalhes.test.ts`, `__tests__/analise-habito.test.ts`, `__tests__/anotar-habitos.test.ts`, `__tests__/constancia.test.ts`, `__tests__/cor-do-habito.test.ts`, `__tests__/dieta-compra.test.ts`, `__tests__/dieta-medida.test.ts`, `__tests__/dupla.test.ts`, `__tests__/em-dia.test.ts`, `__tests__/energia.test.ts`, `__tests__/estante.test.ts`, `__tests__/estudo-pagina.test.ts`, `__tests__/habitos-pwa.test.ts`, `__tests__/hoje.test.ts`, `__tests__/homya2-blocos.test.ts`, `__tests__/humor-pagina.test.ts`, `__tests__/jejum.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/mascaras.test.ts`, `__tests__/mcp-casa.test.ts`, `__tests__/mcp-pessoal.test.ts`, `__tests__/metricas-do-assunto.test.ts`, `__tests__/parar.test.ts`, `__tests__/pecas-iguais.test.ts`, `__tests__/pessoal-pente-fino.test.ts`, `__tests__/pessoal-seda.test.ts`, `__tests__/projetos.test.ts`, `__tests__/r1-privacidade.test.ts`, `__tests__/redesenho-etapa1.test.ts`, `__tests__/semana-pedido.test.ts`, `__tests__/sono-pagina.test.ts`, `__tests__/tarefaHabito.test.ts`, `__tests__/treino-tarefas.test.ts`, `__tests__/treino.test.ts`. Rodar: `npx jest __tests__/agenda-habito.test.ts __tests__/analise-detalhes.test.ts __tests__/analise-habito.test.ts __tests__/anotar-habitos.test.ts __tests__/constancia.test.ts __tests__/cor-do-habito.test.ts __tests__/dieta-compra.test.ts __tests__/dieta-medida.test.ts __tests__/dupla.test.ts __tests__/em-dia.test.ts __tests__/energia.test.ts __tests__/estante.test.ts __tests__/estudo-pagina.test.ts __tests__/habitos-pwa.test.ts __tests__/hoje.test.ts __tests__/homya2-blocos.test.ts __tests__/humor-pagina.test.ts __tests__/jejum.test.ts __tests__/ligacoes.test.tsx __tests__/mascaras.test.ts __tests__/mcp-casa.test.ts __tests__/mcp-pessoal.test.ts __tests__/metricas-do-assunto.test.ts __tests__/parar.test.ts __tests__/pecas-iguais.test.ts __tests__/pessoal-pente-fino.test.ts __tests__/pessoal-seda.test.ts __tests__/projetos.test.ts __tests__/r1-privacidade.test.ts __tests__/redesenho-etapa1.test.ts __tests__/semana-pedido.test.ts __tests__/sono-pagina.test.ts __tests__/tarefaHabito.test.ts __tests__/treino-tarefas.test.ts __tests__/treino.test.ts`.
 
 ## Problemas conhecidos (12, das auditorias de 24/11)
 
@@ -193,7 +194,7 @@ Estados: em análise 30, rejeitada 1. Nada aqui está aprovado só por estar lis
 - `EVO-CREADME-001` [em análise; P0] `PRE-LAUNCH.md`
 - … +19 (veja o arquivo)
 
-## Decisões do proprietário (12)
+## Decisões do proprietário (13)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -209,3 +210,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-126` Gus, 12/12/2026: Sua evolução: cada pessoa comparada só com ela mesma, uma frase por vez no cartão principal (Pessoal e Dia fechado do Hoje) e a lista "Sua evolução" abaixo do cartão do Pessoal. Só aparece o que melhorou ou ficou igual; ninguém da casa vê.… (thread "Dar vontade de voltar ao app todo dia" (projeto Homya): Gus escolheu as ideias 1, 2, 3 e 4 às 19:34Z; prints em project-files/voltar-todo-dia aprovados às 19:39Z ("de resto ok"), com o pedido de não deixar marcar o que é de amanhã)
 - `DEC-M-121` Gus, 12/12/2026: Fazer um hábito junto com alguém da casa: na página do hábito, "Fazer junto" escolhe a pessoa; o convite chega numa linha no Pessoal dela, que escolhe o próprio alvo ou usa o hábito que já tem. Cada um continua dono do próprio hábito (Só e… (thread "Fazer hábitos junto com alguém da casa" (projeto Homya): pedido do Gus às 18:59Z ("alguém da casa vai correr junto, aí cada um tem sua parte interligada, ou academia, ou dieta juntos") e prints em project-files/habitos-juntos aprovados às 19:08Z ("legal gostei"))
 - `DEC-M-122` Gus, 12/12/2026: Sem competição entre moradores: na dupla, cada pessoa é comparada só consigo mesma ("12% mais que na semana passada", "mais hidratado que ontem"); os dois veem juntos, no mesmo cartão, a evolução pessoal de cada um. Nunca "quem fez mais". (thread "Fazer hábitos junto com alguém da casa" (projeto Homya), 19:10Z: "os dados comparativos entre os usuarios devem ser apenas comparados a eles mesmo, sem uma competicao, ate pq cada pessoa eh uma"; 19:11Z: "mas a dupla ve em conjunto")
+- `DEC-M-184` Gus, 14/12/2026: No Pessoal, cada coisa aparece uma vez só: "Só você vê" fica só no alto da aba (saiu do lado de Sua evolução) e Respirar fica só na linha do hábito de respirar quando ele existe (a linha de Mais do Pessoal aparece só sem o hábito). O "mesm… (thread "Melhorar a coerência do app inteiro" (projeto Homya), mesmo ok das 10:18Z, sobre o print 2-hoje ("Mesma ideia no Pessoal": "Fica uma de cada"))

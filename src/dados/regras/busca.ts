@@ -41,7 +41,7 @@ export const FUNCOES: Funcao[] = [
   { id: 'notas', titulo: 'Anotações', onde: 'Pessoal e Casa', palavras: 'anotacoes notas ideias bloco diario lembrete pasta', ir: { rota: '/notas?v=mine' } },
   { id: 'mural', titulo: 'Mural', onde: 'Casa', palavras: 'mural recado comunicado regras combinados', ir: { rota: '/casa/mural' }, parte: 'casa' },
   { id: 'filmes', titulo: 'Para assistir', onde: 'Casa', palavras: 'filme filmes sessao cinema assistir nota estrelas serie series anime animes teatro peca novela documentario streaming', ir: { rota: '/casa/filmes' } },
-  { id: 'quemfez', titulo: 'Quem fez o quê', onde: 'Casa', palavras: 'quem fez divisao tarefas tempo gasto em dia', ir: { rota: '/casa/quem-fez' }, parte: 'casa' },
+  { id: 'quemfez', titulo: 'Quem fez o quê', onde: 'Casa', palavras: 'quem fez divisao tarefas tempo gasto em dia atividade o que aconteceu feito por quem votacao historico da casa na casa', ir: { rota: '/casa/quem-fez' }, parte: 'casa' },
   { id: 'casa', titulo: 'Casa', onde: 'Menu', palavras: 'liga ranking mural regras filmes assistir comodos faxina convidar convite', ir: { rota: '/casa' }, parte: 'casa' },
   /* o resto do BUSCA_FN do PWA, agora que o app novo já tem (Gus, 26/10) */
   { id: 'colar', titulo: 'Colar uma lista do WhatsApp', onde: 'Compras › Anotar item', palavras: 'colar lista whatsapp receber mandaram compartilhar receita', ir: { rota: '/compras' } },
@@ -73,7 +73,6 @@ export const FUNCOES: Funcao[] = [
   { id: 'liga', titulo: 'Liga e ranking', onde: 'Casa', palavras: 'liga ranking subir divisao elo temporada mes lenda bronze competir outras casas', ir: { rota: '/casa/liga' }, parte: 'casa' },
   { id: 'convite', titulo: 'Convidar para a casa', onde: 'Casa', palavras: 'convidar convite chamar morar junto entrar codigo link', ir: { rota: '/casa?abrir=convite' }, parte: 'casa' },
   { id: 'moradores', titulo: 'Quem mora', onde: 'Casa', palavras: 'moradores pessoas membros quem mora responsavel dependente codigo da casa', ir: { rota: '/casa/moradores' }, parte: 'casa' },
-  { id: 'nacasa', titulo: 'Na casa', onde: 'Casa', palavras: 'atividade o que aconteceu feito por quem votacao historico da casa', ir: { rota: '/casa/atividade' }, parte: 'casa' },
   { id: 'cardapio', titulo: 'Cardápio da semana', onde: 'Compras', palavras: 'cardapio receita receitas jantar almoco comida cozinhar ingredientes passo a passo semana refeicao', ir: { rota: '/compras/cardapio' } },
   { id: 'pets', titulo: 'Pets', onde: 'Casa', palavras: 'pet pets cachorro cao gato passaro vacina vermifugo banho racao veterinario antipulgas carteirinha bicho', ir: { rota: '/casa/pets' } },
   { id: 'ritmo', titulo: 'De quanto em quanto tempo', onde: 'Compras', palavras: 'frequencia ritmo quanto tempo compro cada coisa acabar acabando dias desodorante intervalo', ir: { rota: '/compras/ritmo' } },
