@@ -1,5 +1,5 @@
-/* A cor do cartão do hábito (Gus 01/11): a pessoa escolhe entre as CORES_DO_HABITO, fica em cfg.cor, volta no formulário,
-   e uma cor fora da lista (ou vazio) volta para a automática. Toda cor da lista passa 3:1 sobre o cartão e sobre o fundo suave do + */
+/* As cores do hábito (CORES_DO_HABITO): a escolha da cor saiu do formulário (DEC-M-201), mas as cores seguem nos desenhos do hábito.
+   Toda cor da lista passa 3:1 sobre o cartão e sobre o fundo suave do + */
 import { formDe, montarHabito } from '../src/dados/regras/habitos/form';
 import type { Habito } from '../src/dados/regras/habitos';
 import { CORES_DO_HABITO, coresDe, corDoHabito, type Modo } from '../src/tema/tokens';
@@ -15,20 +15,17 @@ const contraste = (a: string, b: string) => {
 const mistura = (x: string, f: string, t: number) =>
   '#' + [1, 3, 5].map(i => Math.round(parseInt(x.slice(i, i + 2), 16) * t + parseInt(f.slice(i, i + 2), 16) * (1 - t)).toString(16).padStart(2, '0')).join('');
 
-test('a cor escolhida fica em cfg.cor e volta no formulário', () => {
-  const r = montarHabito({ kind: 'read', title: 'Leitura', pages: '20', cor: 'grafico-2' }, null, false, '2026-11-01');
+/* a cor do cartão e o porquê saíram do formulário (Gus 14/12/2026, DEC-M-201): ao salvar, os antigos saem da configuração */
+test('o hábito salvo não guarda mais a cor nem o porquê', () => {
+  const g = { id: 'h1', kind: 'read', title: 'Leitura', target: 20, unit: 'páginas', period: 'day', cfg: { cor: 'grafico-2', why: 'Para dormir melhor' } } as unknown as Habito;
+  const f = formDe(g);
+  expect(f).not.toHaveProperty('cor');
+  expect(f).not.toHaveProperty('why');
+  const r = montarHabito({ ...f, pages: '20' }, g, false, '2026-11-01');
   if ('erro' in r) throw new Error(String(r.erro));
-  expect(r.row.cfg).toMatchObject({ cor: 'grafico-2' });
-  const g = { id: 'h1', kind: 'read', title: 'Leitura', target: 20, unit: 'páginas', period: 'day', cfg: r.row.cfg } as unknown as Habito;
-  expect(formDe(g).cor).toBe('grafico-2');
-});
-
-test('vazio ou cor fora da lista volta para a automática', () => {
-  for (const cor of ['', 'destructive', '#FF0000']) {
-    const r = montarHabito({ kind: 'read', title: 'Leitura', pages: '20', cor }, null, false, '2026-11-01');
-    if ('erro' in r) throw new Error(String(r.erro));
-    expect((r.row.cfg as Record<string, unknown> | undefined)?.cor).toBeUndefined();
-  }
+  const cfg = (r.row.cfg ?? {}) as Record<string, unknown>;
+  expect(cfg.cor).toBeUndefined();
+  expect(cfg.why).toBeUndefined();
   expect(corDoHabito('destructive')).toBeNull();
 });
 

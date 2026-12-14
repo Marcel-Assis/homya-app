@@ -205,7 +205,6 @@ export function VerHabito({
   const todosRegs = P.log.filter(r => r.entrada || r.tarefa),
     regs = desde === undefined ? todosRegs.slice(0, 8) : todosRegs.filter(r => !desde || String(r.dia).slice(0, 10) >= desde).slice(0, 200),
     antigos = desde ? todosRegs.length - regs.length : 0;
-  const porque = g.cfg?.why as string | undefined;
 
   /* excluir (Gus, 31/10): com tarefas que ele pôs em Tarefas, pergunta antes no próprio lugar do botão; sem nada
      ligado, exclui direto, com Desfazer */
@@ -235,11 +234,6 @@ export function VerHabito({
         <Texto estilo="detalhe" tom={g.status === 'done' || P.pct >= 1 ? 'feito' : 'suave'}>
           {frase}
         </Texto>
-        {porque ? (
-          <Texto estilo="detalhe" tom="suave" className="mt-2">
-            {`Por quê: ${porque}`}
-          </Texto>
-        ) : null}
         {g.task_title ? (
           <Texto estilo="detalhe" tom="suave" className="mt-2">
             {`Conta quando ${g.private || g.contrib === 'me' ? 'você conclui' : 'alguém conclui'} “${g.task_title}” em Tarefas.`}

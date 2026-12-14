@@ -1,6 +1,5 @@
 /* O formulário do hábito (saveGoal_ e o save de cada pronto no PWA), sem tela: confere os campos e monta a linha de goals.
    O erro volta com o campo, para a frase ficar embaixo dele. A dieta tem o seu (montarDieta, em dieta.ts). */
-import { corDoHabito } from '@/tema/tokens';
 import { hojeStr, somarDias } from '@/lib/datas';
 import { lerNumero, nasceu, num, type Habito } from './base';
 import { CICLO as CFG_CICLO, CONTRACEPTIVOS } from './ciclo';
@@ -11,11 +10,8 @@ import { MODELOS as MODELOS_TREINO } from './treino';
 export type FormHabito = {
   kind: string;
   title: string;
-  /* a cor do cartão que a pessoa escolheu (CORES_DO_HABITO); vazio = a da sequência */
-  cor?: string;
   emoji?: string;
   priv?: boolean;
-  why?: string;
   /* do seu jeito */
   target?: string;
   period?: string;
@@ -309,17 +305,10 @@ export function montarHabito(f: FormHabito, g0: Habito | null, sozinho: boolean,
     row = { ...base, target: p.hours, unit: 'h', period: 'week', sleep: { mode: f.smodeSono === 'times' ? 'times' : 'hours', bed: p.bed, wake: p.wake, days: d } };
   } else return erro('kind', 'Escolha o tipo do hábito.');
 
-  /* o porquê fica junto da configuração */
-  const why = String(f.why ?? '')
-    .trim()
-    .replace(/\s+/g, ' ')
-    .slice(0, 140);
+  /* o porquê e a cor do cartão saíram do formulário (Gus 14/12/2026, DEC-M-201): ao salvar, os antigos saem da configuração */
   const c = { ...(row.cfg || (g0 ? cfg0 : {})) };
-  if (why) c.why = why;
-  else delete c.why;
-  const cor = corDoHabito(f.cor);
-  if (cor) c.cor = cor;
-  else delete c.cor;
+  delete c.why;
+  delete c.cor;
   if (Object.keys(c).length) row.cfg = c;
   return { row, tarefa };
 }
@@ -328,7 +317,7 @@ export function montarHabito(f: FormHabito, g0: Habito | null, sozinho: boolean,
 export function formDe(g: Habito): FormHabito {
   const c = g.cfg || {},
     s = (v: unknown) => (v == null ? '' : String(v).replace('.', ','));
-  const f: FormHabito = { kind: g.kind, title: g.title, emoji: g.emoji || undefined, priv: !!g.private, why: c.why || '', cor: corDoHabito(c.cor) ?? '', target: s(g.target), period: g.period || 'week', unit: g.unit || '', start: s(g.start_value), taskTitle: g.task_title };
+  const f: FormHabito = { kind: g.kind, title: g.title, emoji: g.emoji || undefined, priv: !!g.private, target: s(g.target), period: g.period || 'week', unit: g.unit || '', start: s(g.start_value), taskTitle: g.task_title };
   if (g.kind === 'water') Object.assign(f, { ml: s(g.target), cup: s(c.cup ?? 250), every: s(c.every ?? 120), from: c.from || '08:00', to: c.to || '22:00' });
   if (g.kind === 'run') Object.assign(f, { rmode: c.mode === 'days' ? 'days' : 'km', rt: s(g.target), rwd: c.wd || [] });
   if (g.kind === 'gym') Object.assign(f, { gt: s(g.target), plan: ((c.plan as { id: string; n: string; wd: number[]; at?: string; ex: string[] }[]) || []).map(p => ({ ...p, ex: p.ex.map(id => ((c.ex as { id: string; n: string }[]) || []).find(x => x.id === id)?.n || id) })) });
