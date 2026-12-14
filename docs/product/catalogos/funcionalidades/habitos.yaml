@@ -89,8 +89,8 @@ funcionalidades:
     estado: removida
   - id: habitos.semana
     nome: Sua semana e Seu mês
-    descricao: A semana escrita pela IA (DEC-M-054), o resumo das tarefas e dos hábitos da semana e do mês.
-    onde: Pessoal › Sua semana (/eu/semana)
+    descricao: 'A semana escrita pela IA (DEC-M-054), o resumo das tarefas e dos hábitos da semana e do mês. Desde 14/12/2026 (DEC-M-190) é a parte Pessoal do Resumo só (/resumo); a página /eu/semana leva para lá.'
+    onde: Resumo › Pessoal (/resumo?parte=pessoal); Pessoal › Resumo da semana e do mês
     arquivos: ["src/app/(abas)/eu/semana.tsx", supabase/functions/semana-ia/index.ts, supabase/migrations/20261207090000_v203_semana_com_ia.sql]
     simbolos: ["src/app/(abas)/eu/semana.tsx#PaginaSemana", src/components/eu/SuaSemana.tsx#Semana, src/components/eu/SuaSemana.tsx#Mes, src/dados/regras/habitos/mes.ts#suaSemana, src/components/eu/SemanaComIA.tsx#SemanaComIA, supabase/functions/semana-ia/regras.ts#lerSemana, supabase/functions/semana-ia/regras.ts#paraOPlano]
     regras:
@@ -125,7 +125,7 @@ funcionalidades:
     nome: Análise de cada hábito e painel da semana
     aliases: [como você está, o que a gente percebeu, descobertas, semana em dia, seu ritmo, o que se liga com o quê, produtividade]
     descricao: 'A Evolução de cada hábito responde em linguagem simples a "como você está" (a frase com a comparação e o gráfico), "o que a gente percebeu" (padrões dos registros) e "uma ideia para esta semana" (ou a sugestão da IA de domingo). A Sua semana vira o painel de produtividade (a semana em dia, o seu ritmo e o que se liga com o quê) e o Seu mês ganha o mês em dia.'
-    onde: 'Pessoal › hábito › Evolução (/habito/[id]); Pessoal › Sua semana (/eu/semana)'
+    onde: 'Pessoal › hábito › Evolução (/habito/[id]); Resumo › Pessoal (/resumo)'
     arquivos: [src/dados/regras/habitos/analise.ts, src/dados/regras/habitos/detalhes.ts, src/dados/regras/habitos/produtividade.ts, src/components/eu/AnaliseHabito.tsx]
     simbolos: [src/dados/regras/habitos/analise.ts#comoEsta, src/dados/regras/habitos/analise.ts#descobertas, src/dados/regras/habitos/analise.ts#fraseDaPerda, src/dados/regras/habitos/produtividade.ts#semanaEmDia, src/dados/regras/habitos/produtividade.ts#seuRitmo, src/dados/regras/habitos/produtividade.ts#ligacoesDaSemana, src/components/eu/AnaliseHabito.tsx#AnaliseHabito, supabase/functions/semana-ia/regras.ts#detalheDosHabitos, src/dados/regras/habitos/detalhes.ts#descobertasDosDetalhes, src/dados/regras/habitos/agua.ts#comHora]
     regras:

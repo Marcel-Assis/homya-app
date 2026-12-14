@@ -2500,3 +2500,28 @@ decisoes:
   - shell
   estado: aprovada pelo proprietário
   revisar_quando: Se algum aviso ou link guardado ainda apontar para um endereço que saiu.
+- id: DEC-M-189
+  quem: Gus
+  datas:
+  - 14/12/2026
+  fonte: 'thread "Um campo só para anotar e um Resumo só" (projeto Homya): ok do Gus às 10:23Z aos prints 1-campo e 2-compras de project-files/campo-e-resumo; às 10:24Z "melhor deixar um campo fino na compras mesmo" (print 2b-compras-fino); às 10:26Z "quero o botao de ler nota fiscal" no lugar do código de barras'
+  texto: 'O campo do alto das 5 abas é de escrever ali mesmo. O que é simples entra na hora, sem a Mya e sem gastar pedido, no Grátis e no Plus (a leitura do Anotar): Compras põe itens na lista, Finanças anota o gasto ("45 farmácia"), Casa cria a tarefa ("lavar o box sábado"), Pessoal registra no hábito ("2 copos de água") e nasce só seu, Hoje adivinha o tipo. Escrevendo, a linha de baixo diz o que o Enter faz ("Põe 3 itens na lista · sem a Mya") e o que falta fica embaixo, no tom do erro; o aviso tem Desfazer e o limite do Grátis vale como no Anotar. Pergunta, "monta", "organiza" ou frase comprida vão para a conversa com a Mya já escrita (no Grátis, a prévia do Plus). Parado, o campo começa pelo exemplo de anotar da aba ("Anotar: leite, arroz…", com o +) e depois as sugestões da Mya. Em Compras o "Anotar item" fica, fino como o campo do alto (pílula de 48 px, + à esquerda, o botão de pôr só com texto), com o botão de ler a nota fiscal dentro; a leitura por código de barras saiu. O ícone de recibo fica só para a nota fiscal.'
+  modulos:
+  - assistente
+  - compras
+  - shell
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a leitura errar o tipo com frequência numa aba, ou se o campo do alto e o Anotar item de Compras confundirem.
+- id: DEC-M-190
+  quem: Gus
+  datas:
+  - 14/12/2026
+  fonte: 'thread "Um campo só para anotar e um Resumo só" (projeto Homya): ok do Gus às 10:23Z ao print 3-resumo de project-files/campo-e-resumo'
+  texto: 'Um Resumo só (/resumo) no lugar das 4 portas que contavam a semana e o mês cada uma do seu jeito: Semana | Mês no alto, as setas do período na linha da data e uma parte por aba, na ordem do menu (Casa com em dia, quem fez o quê e a liga; Compras com o mercado; Finanças com as contas e, no mês que fechou, "Preparar <mês>"; Pessoal, só você vê, com o que era a Sua semana e o Seu mês) e a ideia da Mya. Cada parte da casa tem o seu Compartilhar. As portas continuam onde estavam e abrem o Resumo já na parte da aba: a linha da Mya do Hoje (no período que fechou), "Resumo da semana" na Casa (era "Quem fez o quê"), "Resumo da semana e do mês" no Pessoal (a página Sua semana saiu; o endereço antigo leva ao Resumo) e "Ver o resumo do mês" no cartão do mês que fechou em Finanças. As telas uma por vez do resumo do Hoje saíram. É análise: no Grátis, a casa fica na prévia do Plus com os números dela; a semana do Pessoal continua livre.'
+  modulos:
+  - hoje
+  - casa
+  - dinheiro
+  - habitos
+  estado: aprovada pelo proprietário
+  revisar_quando: Se alguém sentir falta de compartilhar o resumo como imagem, ou se o Pessoal ficar comprido demais dentro do Resumo.

@@ -30,7 +30,7 @@ Catálogo: [habitos.yaml](../catalogos/funcionalidades/habitos.yaml). Estado = o
 |---|---|---|---|---|
 | `habitos` | Hábitos (aba Pessoal) | aba Pessoal (/eu) | implementada | Grátis: 3 hábitos ativos (PLAN_LIMITS) |
 | · `habitos.agenda` | Hábito com agenda em Tarefas | — | implementada | todos |
-| · `habitos.analise` | Análise de cada hábito e painel da semana | Pessoal › hábito › Evolução (/habito/[id]); Pessoal › Sua semana (/eu/semana) | implementada (__tests__/analise-habito.test.ts; __tests__/analise-detalhes.test.ts; supabase/tests/41_a…) | todos |
+| · `habitos.analise` | Análise de cada hábito e painel da semana | Pessoal › hábito › Evolução (/habito/[id]); Resumo › Pessoal (/resumo) | implementada (__tests__/analise-habito.test.ts; __tests__/analise-detalhes.test.ts; supabase/tests/41_a…) | todos |
 | · `habitos.anotar` | Anotar hábitos pelo texto | — | implementada | todos |
 | · `habitos.criar` | Novo hábito | + › Hábito | implementada | todos |
 | · `habitos.dupla` | Fazer um hábito junto com alguém da casa | Pessoal › hábito › Fazer junto com alguém da casa (/habito/[id]); o convite no Pessoal (/eu) | implementada (__tests__/dupla.test.ts,supabase/tests/47_habitos_em_dupla.test.sql) | todos |
@@ -41,7 +41,7 @@ Catálogo: [habitos.yaml](../catalogos/funcionalidades/habitos.yaml). Estado = o
 | · `habitos.pausar` | Pausar e protetores da sequência | — | implementada | todos |
 | · `habitos.registrar` | Registrar o dia do hábito | — | implementada | todos |
 | · `habitos.seda` | Seu espaço (Pessoal na Homya Seda) | aba Pessoal (/eu) | implementada (__tests__/pessoal-seda.test.ts; prints 5-pessoal-v2 e 5b-pessoal-registrar (aprovados pel…) | todos |
-| · `habitos.semana` | Sua semana e Seu mês | Pessoal › Sua semana (/eu/semana) | implementada | todos |
+| · `habitos.semana` | Sua semana e Seu mês | Resumo › Pessoal (/resumo?parte=pessoal); Pessoal › Resumo da semana e do mês | implementada | todos |
 | · `habitos.tarefasdacasa` | Fazer tarefas da casa (hábito) | — | implementada | todos |
 
 ### O que cada uma faz
@@ -54,7 +54,7 @@ Catálogo: [habitos.yaml](../catalogos/funcionalidades/habitos.yaml). Estado = o
 - **Página do hábito** (`habitos.pagina`): Capa com o progresso, constância, calendário, desempenho (gráfico com meta e média) e o histórico.
 - **Registrar o dia do hábito** (`habitos.registrar`): O toque do dia (+1, + copo) na linha ou o registro completo (série, corrida, refeição, noite…); um registro de goal_entries por dia. _Também: marcar hábito, + copo, registro._
 - **Seu espaço (Pessoal na Homya Seda)** (`habitos.seda`): A aba Pessoal no redesenho aprovado pelo Gus em 10/12/2026 (DEC-M-066, prints 5-pessoal-v2 e 5b-pessoal-registrar): o título Seu espaço, o cartão Seus hábitos hoje (só a barra do dia), a ideia da IA numa linha, O que você acompanha (cada coisa com ícone, como está agora e o registro rápido à direita) e as linhas Acompanhar outra coisa, Como você está hoje?, Sua semana e seu mês e Explorar ferramentas (anotações, tarefas só suas, minhas listas, respirar, pausados e conquistados). _Também: seu espaço, pessoal seda, o que você acompanha, explorar ferramentas, você hoje, também seu._
-- **Sua semana e Seu mês** (`habitos.semana`): A semana escrita pela IA (DEC-M-054), o resumo das tarefas e dos hábitos da semana e do mês.
+- **Sua semana e Seu mês** (`habitos.semana`): A semana escrita pela IA (DEC-M-054), o resumo das tarefas e dos hábitos da semana e do mês. Desde 14/12/2026 (DEC-M-190) é a parte Pessoal do Resumo só (/resumo); a página /eu/semana leva para lá.
 
 ### Regras
 
@@ -97,7 +97,7 @@ Estado das regras das 15 funcionalidades: 1 nos-filhos, 9 nao-verificado, 5 lido
 | `I16` | plataforma → habitos | proposta | autorização por tipo, origem, sem duplicar, revogável |
 | `I24` | habitos → transversal | proposta | métricas separadas, sem porcentagem arbitrária |
 
-## Código (42 arquivos, 8833 linhas)
+## Código (42 arquivos, 8792 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -114,9 +114,9 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/habitos/progresso.ts` | 284 | O progresso de cada hábito (goalProgress) e o bloco Desempenho (perfHtml): | KIT, ehKit, progresso, pedeHoje, noAlvo, emDia, ordemDeHoje, FAIXAS, desempenho, perfDe, perfComum, vistos, meusAtivos, aba, rotuloDoAnel |
 | `src/dados/regras/habitos/base.ts` | 275 | Hábitos, sem tela e sem rede (js/goals.js do PWA): | FORA, ehHabito, vaiEmHabitos, GPER, GPLU, MERCADO, MAX_ATIVOS, fmt, lerNumero, num, chaveTarefa, mesmaTarefa, inicio, proximo, anterior, quemPode, podeMarcar, … |
 | `src/dados/regras/habitos/analise.ts` | 263 | A análise de cada hábito (Gus, 10/12/2026, DEC-M-063): | fonteDe, SEM_PADRAO, DIAS_ANALISE, MINIMO_DE_DIAS, diasDe, comoEsta, diasDeRegistro, descobertas, ideiaDaSemana, fraseDaPerda, diasAteDescobrir |
+| `src/app/(abas)/eu.tsx` | 261 | Pessoal na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022): | Eu |
 | `src/components/eu/PainelEu.tsx` | 261 | O painel de Eu (o desenho aprovado do app novo, com a identidade Ticto): | PainelEu |
-| `src/app/(abas)/eu.tsx` | 258 | Pessoal na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022): | Eu |
-| `src/components/eu/SuaSemana.tsx` | 255 | Sua semana e Seu mês (js/mes.js do PWA), as partes da página /eu/semana: | Semana, Mes |
+| `src/components/eu/SuaSemana.tsx` | 256 | Sua semana e Seu mês (js/mes.js do PWA), as partes da página /eu/semana: | Semana, Mes |
 | `src/dados/regras/habitos/dupla.ts` | 222 | Fazer um hábito junto com alguém da casa (Gus 12/12/2026, prints em project-files/habitos-juntos, DEC-M-121 e… | FORA_DA_DUPLA, podeFazerJunto, viva, naDupla, duplaDoHabito, contarDuplas, convitesParaMim, lados, evolucao, diasDaSemana, resumoParaDupla, mesmoResumo, partes… |
 | `src/dados/regras/habitos/detalhes.ts` | 205 | O lote 2 das análises (Gus, 10/12/2026, DEC-M-065): | minutoDoRegistro, PERIODOS, periodoDe, MIN_COPOS, MIN_NOITES, MIN_ESFORCOS, MIN_MARCADOS, descobertasDosDetalhes |
 | `src/dados/regras/habitos/mes.ts` | 201 | Sua semana e Seu mês (js/mes.js): | NOTAS_SEMANA, ATRAPALHOU, DIAS_DE_MARCAR, faixaDoMes, feitasEntre, variacao, variacaoTexto, linhasDosHabitos, destaque, seuMes, resumoDoMes, diaDeMarcar, comDi… |
@@ -135,7 +135,6 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/habitos/numero.ts` | 64 | A Evolução do peso e medidas (kind 'number'; como o Saúde, o Libra e o Happy Scale): | pontosDoNumero, evolucaoNumero, variacao |
 | `src/app/(abas)/eu/listas.tsx` | 58 | Minhas listas (Gus 31/10): | MinhasListas |
 | `src/components/eu/IconeHabito.tsx` | 58 | O ícone de cada tipo de hábito (no lugar do emoji, Gus 21/10): | ICONE_DO_TIPO, iconeDo, ICONE_HUMOR, IconeHabito |
-| `src/app/(abas)/eu/semana.tsx` | 54 | Sua semana e Seu mês como página (no lugar da janela, Gus 25/10): | PaginaSemana |
 | `src/components/tarefas/DoHabito.tsx` | 49 | Na janela da tarefa que um hábito pôs em Tarefas (kitTaskHtml do PWA): | DoHabito |
 | `src/components/eu/CartaoTarefas.tsx` | 44 | As suas tarefas de hoje no Eu (Gus 01/11): | CartaoTarefas |
 | `src/dados/agendaHabito.ts` | 40 | Pôr a agenda do hábito em Tarefas (kitAgenda do PWA): | useAgendaDoHabito |
@@ -143,6 +142,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/eu/CartaoNotas.tsx` | 35 | As suas anotações no Eu (Gus 31/10): | CartaoNotas |
 | `src/dados/regras/habitos/constancia.ts` | 31 | A Constância do Pessoal (Constancia.tsx): | dadosDaConstancia |
 | `src/dados/regras/habitos/tipos.ts` | 29 | Os tipos de hábito (GKINDS do PWA): | TIPOS, PRONTOS, DO_SEU_JEITO, emojiDe |
+| `src/components/eu/campos.tsx` | 23 | Pedaços dos formulários de Eu: | DIAS_FICHAS, alternar, Rotulo, Erro |
 | … | | +2 arquivos | |
 
 ## Banco (o que o código deste módulo lê e grava)

@@ -39,10 +39,10 @@ funcionalidades:
   - id: hoje.resumodasemana
     nome: Resumo da semana e do mês
     aliases: [recap, retrospectiva, resumo do mês, resumo semanal]
-    descricao: 'O desenho aprovado pelo Gus na estratégia comercial (C-06, 11/12/2026: telas tipo story, cada uma compartilhável, a Mya da pessoa narrando, a Liga e a ideia da Mya só para a pessoa), montado por regra fixa, sem pedido de IA (P2 da avaliação crítica, 12/12/2026). Mais dados da casa em cada tela (Gus, 12/12/2026 07:34: "tem muito espaço vazio, quero trazer mais dados"). Aparece no Hoje como linha da Mya logo abaixo do cartão Seu dia ("O resumo da semana está pronto. Quer ver?", DEC-M-183, no lugar do cartão com botão), no domingo e na segunda (semana) e do dia 1 ao 3 (mês); some depois de visto ou dispensado. É análise: do Plus; no Grátis, a linha mostra os números da casa e leva ao Plus.'
-    onde: linha da Mya no Hoje (/), abre as telas por cima
-    arquivos: [src/components/hoje/Resumo.tsx, src/dados/regras/resumo.ts]
-    simbolos: [src/components/hoje/Resumo.tsx#useLinhaDoResumo, src/components/hoje/Resumo.tsx#TelasDoResumo, src/components/hoje/Resumo.tsx#useResumo, src/components/hoje/Resumo.tsx#previaDoGratis, src/dados/regras/resumo.ts#montarResumo, src/dados/regras/resumo.ts#resumoDeHoje, src/dados/regras/resumo.ts#periodoDoResumo, src/dados/regras/resumo.ts#ideiaDoResumo, src/dados/regras/resumo.ts#ligaNoResumo, src/dados/regras/resumo.ts#textoParaCompartilhar]
+    descricao: 'O desenho aprovado pelo Gus na estratégia comercial (C-06, 11/12/2026: telas tipo story, cada uma compartilhável, a Mya da pessoa narrando, a Liga e a ideia da Mya só para a pessoa), montado por regra fixa, sem pedido de IA (P2 da avaliação crítica, 12/12/2026). Mais dados da casa em cada tela (Gus, 12/12/2026 07:34: "tem muito espaço vazio, quero trazer mais dados"). Aparece no Hoje como linha da Mya logo abaixo do cartão Seu dia ("O resumo da semana está pronto. Quer ver?", DEC-M-183, no lugar do cartão com botão), no domingo e na segunda (semana) e do dia 1 ao 3 (mês); some depois de visto ou dispensado. É análise: do Plus; no Grátis, a linha mostra os números da casa e leva ao Plus. Desde 14/12/2026 (DEC-M-190) é um Resumo só, uma página (/resumo) com Semana | Mês, as setas do período e uma parte por aba (Casa, Compras, Finanças e Pessoal, só você vê) e a ideia da Mya; as telas uma por vez saíram. As portas abrem a página já na parte da aba: a linha do Hoje (no período que fechou), "Resumo da semana" na Casa, "Resumo da semana e do mês" no Pessoal e "Ver o resumo do mês" no cartão do mês que fechou em Finanças.'
+    onde: página Resumo (/resumo); portas no Hoje, na Casa, no Pessoal e em Finanças
+    arquivos: ["src/app/(abas)/resumo.tsx", src/components/hoje/Resumo.tsx, src/dados/regras/resumo.ts]
+    simbolos: ["src/app/(abas)/resumo.tsx#PaginaResumo", src/components/hoje/Resumo.tsx#useResumoDo, src/dados/regras/resumo.ts#proximoPeriodo, src/dados/regras/resumo.ts#textoDoMercado, src/components/hoje/Resumo.tsx#useLinhaDoResumo, src/components/hoje/Resumo.tsx#useResumo, src/components/hoje/Resumo.tsx#previaDoGratis, src/dados/regras/resumo.ts#montarResumo, src/dados/regras/resumo.ts#resumoDeHoje, src/dados/regras/resumo.ts#periodoDoResumo, src/dados/regras/resumo.ts#ideiaDoResumo, src/dados/regras/resumo.ts#ligaNoResumo, src/dados/regras/resumo.ts#textoParaCompartilhar]
     testes: [__tests__/resumo.test.ts]
     regras:
     - regra: 'A semana vai de segunda a domingo: no domingo, a que termina hoje; na segunda, a que fechou. O mês é o que passou.'
@@ -55,8 +55,10 @@ funcionalidades:
       evidencia: src/dados/regras/resumo.ts#contasNoPeriodo
     - regra: 'A ideia (só a pessoa vê): a tarefa semanal que atrasou 2 vezes passa para o dia seguinte da semana (Aplicar, com Desfazer); senão a conta sem dono; senão a tarefa sempre com a mesma pessoa. Na mesma tela, quanto saiu em contas e no mercado, em reais.'
       evidencia: src/dados/regras/resumo.ts#ideiaDoResumo
-    - regra: 'Compartilhar esta tela: a imagem da tela no celular (react-native-view-shot e expo-sharing); sem a imagem, vai o texto.'
-      evidencia: src/components/hoje/Resumo.tsx#TelasDoResumo
+    - regra: 'Cada parte da casa tem o seu Compartilhar (o texto da parte, com homya.app); o Pessoal não se compartilha. As setas vão do período que está correndo para trás; a porta abre a página descendo até a parte da aba de onde a pessoa veio.'
+      evidencia: "src/app/(abas)/resumo.tsx#PaginaResumo"
+    - regra: 'No Grátis, a casa fica na prévia do Plus com os números dela (previaDoGratis); a semana do Pessoal continua livre e o mês do Pessoal é do Plus, como era na Sua semana.'
+      evidencia: "src/app/(abas)/resumo.tsx#PaginaResumo"
     regras_estado: lido-no-codigo
     estado: implementada
   - id: hoje.proxima

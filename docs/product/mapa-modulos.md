@@ -84,16 +84,16 @@ Quantos imports de arquivos de um módulo (linha) apontam para arquivos de outro
 
 | de \ para | design-system | dinheiro | sync | habitos | perfil | casa | compras | plus | hoje | assistente | tarefas | onboarding |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **design-system** | · |  | 4 |  | 3 |  |  |  | 1 | 7 | 1 | 3 |
+| **design-system** | · |  | 4 |  | 3 |  |  |  | 1 | 9 | 1 | 3 |
 | **dinheiro** | 188 | · | 59 |  | 10 | 1 | 19 | 24 | 15 | 7 | 1 | 1 |
 | **sync** | 5 | 8 | · | 7 | 3 | 5 | 4 |  | 3 |  | 2 |  |
-| **habitos** | 83 | 2 | 14 | · | 9 | 2 | 7 | 21 | 9 | 4 |  | 1 |
+| **habitos** | 81 | 2 | 14 | · | 9 | 1 | 7 | 20 | 9 | 4 |  | 1 |
 | **perfil** | 119 | 4 | 30 | 14 | · | 7 | 3 | 16 | 3 | 5 |  | 3 |
 | **casa** | 74 | 6 | 41 | 3 | 15 | · | 3 | 8 | 12 | 4 | 7 | 2 |
 | **compras** | 82 | 4 | 30 | 3 | 2 | 6 | · | 12 | 2 | 3 |  | 1 |
 | **plus** | 64 | 6 | 10 |  | 5 |  | 1 | · | 1 | 1 |  | 1 |
-| **hoje** | 37 | 3 | 15 | 8 | 4 | 6 | 6 | 2 | · | 6 | 4 | 9 |
-| **assistente** | 63 | 4 | 17 | 2 | 4 | 2 | 2 | 9 | 5 | · |  |  |
+| **hoje** | 38 | 3 | 15 | 10 | 4 | 7 | 6 | 3 | · | 6 | 3 | 9 |
+| **assistente** | 66 | 4 | 18 | 4 | 5 | 2 | 3 | 12 | 5 | · |  |  |
 | **tarefas** | 17 |  | 6 | 4 | 3 | 5 | 2 | 4 | 7 | 1 | · |  |
 | **onboarding** | 27 | 3 | 12 |  | 2 | 3 |  | 1 | 2 |  | 1 | · |
 

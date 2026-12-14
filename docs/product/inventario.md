@@ -2,7 +2,7 @@
 
 > Gerado por `npm run docs:gerar` a partir do código (rotas do Expo Router e componentes Janela*, Pagina*, Form*, Escolher*, Montar*). Cada linha diz a funcionalidade do catálogo que a cita; "—" é lacuna de catalogação. O inventário com a árvore de navegação e as condições de exibição, feito à mão na auditoria, está em [docs/audit/INVENTORY.md](../audit/INVENTORY.md).
 
-## Rotas (83)
+## Rotas (84)
 
 | Rota | Arquivo | Módulo | Funcionalidades |
 |---|---|---|---|
@@ -85,17 +85,18 @@
 | `/pedir` | `src/app/(abas)/pedir.tsx` | assistente | `assistente.chat-h2`, `design-system.computador` |
 | `/plano` | `src/app/(abas)/plano.tsx` | dinheiro | `dinheiro.plano` |
 | `/projeto/[id]` | `src/app/(abas)/projeto/[id].tsx` | projetos | `projetos` |
+| `/resumo` | `src/app/(abas)/resumo.tsx` | hoje | `hoje.resumodasemana` |
 | `/rotina` | `src/app/(abas)/rotina.tsx` | rotina | `rotina` |
 | `/rotina/[tipo]` | `src/app/(abas)/rotina/[tipo].tsx` | rotina | `rotina` |
 | `/tarefas` | `src/app/(abas)/tarefas.tsx` | tarefas | `tarefas` |
 | `/voce` | `src/app/(abas)/voce.tsx` | perfil | `perfil`, `perfil.ajustes` |
 
-## Janelas, páginas montadas e formulários (134)
+## Janelas, páginas montadas e formulários (135)
 
 | Componente | Onde | Funcionalidades |
 |---|---|---|
 | `EscolherAtalhosDaSecao` | `src/components/comum/AtalhosEditaveis.tsx:39` | `P-ATALHOS-PESSOAL`, `personalizacao.atalhos` |
-| `EscolherCasa` | `src/components/casa/Mais.tsx:109` | `P-ATALHOS-CASA` |
+| `EscolherCasa` | `src/components/casa/Mais.tsx:110` | `P-ATALHOS-CASA` |
 | `EscolherCompras` | `src/components/comum/Personalizar.tsx:24` | `P-COMPRAS-BLOCOS`, `personalizacao.blocos` |
 | `EscolherFundo` | `src/components/eu/EscolherFundo.tsx:13` | `P-APARENCIA-FUNDO`, `design-system.seda` |
 | `EscolherRotina` | `src/components/rotina/PersonalizarRotina.tsx:28` | `P-ROTINA`, `rotina.personalizar` |
@@ -222,9 +223,10 @@
 | `PaginaQuitei` | `src/app/(abas)/financas/quitei.tsx:22` | `dinheiro.checkup` |
 | `PaginaReceita` | `src/components/compras/Cardapio.tsx:481` | `compras.cardapio.receita` |
 | `PaginaRenda` | `src/app/(abas)/financas/renda.tsx:34` | `dinheiro.renda-fontes` |
+| `PaginaResumo` | `src/app/(abas)/resumo.tsx:42` | `hoje.resumodasemana` |
 | `PaginaRitmo` | `src/components/compras/Ritmo.tsx:133` | `compras.ritmo` |
 | `PaginaRitmoItem` | `src/components/compras/Ritmo.tsx:244` | `compras.ritmo` |
 | `PaginaRotina` | `src/app/(abas)/rotina.tsx:40` | `rotina` |
-| `PaginaSemana` | `src/app/(abas)/eu/semana.tsx:15` | `habitos.semana` |
+| `PaginaSemana` | `src/app/(abas)/eu/semana.tsx:5` | `habitos.semana` |
 | `PaginaTitulo` | `src/components/eu/Perfil.tsx:263` | `gamificacao.bordas` |
 | `PaginaVirada` | `src/app/(abas)/financas/virada.tsx:28` | `dinheiro.mes-flexivel` |
