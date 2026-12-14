@@ -42,7 +42,7 @@ import {
   candidatoRepetir, chaveDoMercado, chaveLoja, lojasParaComparar, precoDoItemNaLoja, precosPorLoja, previsaoNaLoja, costumaAcabar, podeAcabar, porSecao, somarQuantidade, sugestoesAoDigitar, emCasa, fraseVerba, listasOutras, posicaoDaSecao, previsao, proximaIda, quandoMercado, secaoDe,
   sequenciaDasSecoes, sobraDaIda, sobraDaVerba, textoDaLista, totalCarrinho, ultimosPrecos, produtos, variacoesDePreco, type ItemLista,
 } from '@/dados/regras/compras';
-import { cartaoDoMercado, sugestoesDasCompras } from '@/dados/regras/comprasSeda';
+import { cartaoDoMercado, fraseDoLimite, sugestoesDasCompras } from '@/dados/regras/comprasSeda';
 import { secaoDaAba } from '@/dados/regras/busca';
 import { brl, hojeStr, mesChave, nomeMes } from '@/lib/datas';
 import { chaveProduto, lerQtd } from '@/dados/regras/anotar';
@@ -249,8 +249,8 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
     abrindo: carregando && !dados.compras.length,
   });
   const frase = [
-    /* com a previsão, a pílula já diz se passa e quanto; o quanto sobra no mês é de Finanças, e a barra mostra que cabe (DEC-M-120) */
-    verba && lista.length && prev.conhecidos ? '' : (fraseVerba(verba) ?? ''),
+    /* com a previsão, a linha diz de onde vem o "passa"/"cabe" da pílula: o que já foi e o total com a lista (DEC-M-180) */
+    verba && lista.length && prev.conhecidos ? fraseDoLimite({ usado: verba.usado, total: prev.total, verba: verba.verba }) : (fraseVerba(verba) ?? ''),
     ida ? `mercado ${quandoMercado(ida, dados.mercado.hora, hojeStr()).toLowerCase()}` : '',
   ]
     .filter(Boolean)

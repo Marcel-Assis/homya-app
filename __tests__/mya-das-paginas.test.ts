@@ -30,3 +30,19 @@ describe('chamando a Mya', () => {
     expect(chamandoAMya('  ')).toBe('Mya');
   });
 });
+
+describe('o exemplo combina com a página (DEC-M-180)', () => {
+  const { exemplosDoHabito, exemplosDoTipoDeDia } = require('../src/dados/regras/myaDasPaginas');
+  it('o Histórico é das compras', () => {
+    expect(exemplosDaPagina('/historico')?.[0]).toMatch(/mercado/);
+  });
+  it('as páginas do caminho das dívidas não repetem o mesmo pedido', () => {
+    const primeiros = ['checkup', 'coach', 'negociar', 'imprevisto', 'quitei', 'virada'].map(p => exemplosDaPagina(`/financas/${p}`)?.[0]);
+    expect(new Set(primeiros).size).toBe(6);
+  });
+  it('o hábito pelo tipo; o comum fica com os da página', () => {
+    expect(exemplosDoHabito('mood')[0]).toBe('hoje estou bem');
+    expect(exemplosDoHabito('habit')).toBeUndefined();
+    expect(exemplosDoTipoDeDia('Folga')[0]).toContain('dia de Folga');
+  });
+});

@@ -1,7 +1,7 @@
 /* A Casa na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022; mockup v19 aprovado): a aba mostra só a semana da casa, de segunda a
    domingo. Sem tela e sem rede: o cartão "A casa na semana", a agenda da semana (filtrada por morador nas abas sublinhadas), a linha de
    cada cômodo e as sugestões do campo da IA. Testado em __tests__/casa-seda.test.ts. */
-import { diaLocal, somarDias } from '@/lib/datas';
+import { brl, diaLocal, somarDias } from '@/lib/datas';
 import { comodosDaFeita, comodosDaTarefa, ehBloco, inicioDaSemana, resumoDoComodo, type CtxCasa, type TarefaCasa } from './casa';
 import type { TomSeda } from './hojeSeda';
 
@@ -171,6 +171,10 @@ export function tempoDaTarefa(c: CtxCasa, titulo: string): number | null {
 const MAX_TIPOS = 4;
 
 /* os maiores tipos do mês, do maior ao menor; o resto junta em "Outros" */
+/* as duas partes do custo do mês (DEC-M-180, Gus 14/12/2026): o que já saiu (o "Para onde foi" de Finanças) e o que ainda vai sair */
+export const partesDoCusto = (saiu: number, total: number) =>
+  `${brl(Math.round(saiu)).replace(/,00$/, '')} já saiu · ${brl(Math.round(total - saiu)).replace(/,00$/, '')} ainda vai sair`;
+
 export function custosDaCasa(tipos: Record<string, number>, max = MAX_TIPOS) {
   const l = Object.entries(tipos)
     .filter(([, v]) => v > 0.004)

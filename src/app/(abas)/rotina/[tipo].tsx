@@ -1,6 +1,7 @@
 /* O modelo de um tipo de dia (Gus, 12/11): a linha do tempo do acordar ao dormir, com as coisas de cada bloco e o que ele mostra do
    app. Tocar num bloco abre a janela dele; "Adicionar ao dia" põe um bloco novo. Mudar aqui vale para os próximos dias deste tipo;
    o que já foi marcado nos dias de antes continua como estava. Editar (no alto) muda o nome e o ícone, ou exclui o tipo. */
+import { exemplosDoTipoDeDia } from '@/dados/regras/myaDasPaginas';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -66,6 +67,7 @@ function PaginaTipo() {
       titulo={t.nome}
       voltar={voltar}
       aba="index"
+      mya={exemplosDoTipoDeDia(t.nome)}
       direita={
         <Pressable accessibilityRole="button" onPress={() => (setNome(t.nome), setIcone(t.icone), setEditar(true))} className="min-h-toque justify-center px-2">
           <Texto estilo="botao" tom="destaque">
