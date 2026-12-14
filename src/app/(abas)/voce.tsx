@@ -241,13 +241,13 @@ export default function SeuPerfil() {
             <DivisorSeda />
           </>
         ) : null}
-        {/* o aceite de dados de saúde (print s1): só aparece para quem aceitou; desligar tira o aceite e apaga ciclo, humor e remédios */}
+        {/* o aceite de dados de saúde (print s1): só aparece para quem aceitou; desligar tira o aceite e apaga ciclo e remédios (e o humor de antes da DEC-M-200, se houver) */}
         {saude.aceito ? (
           <>
             <LinhaSeda
               icone={HeartPulse}
               titulo="Dados de saúde"
-              detalhe="Ciclo, humor e remédios"
+              detalhe="Ciclo e remédios"
               fim={<ChaveSeda ligado aoMudar={() => setJanela('saude')} rotulo="Dados de saúde" />}
             />
             <DivisorSeda />
@@ -288,7 +288,7 @@ export default function SeuPerfil() {
       <JanelaExcluir aberta={janela === 'excluir'} aoFechar={() => setJanela('')} />
       {/* apagar não tem volta: por isso aqui pergunta antes (o resto do app desfaz) */}
       <JanelaSeda aberta={janela === 'saude'} titulo="Tirar o aceite dos dados de saúde?" aoFechar={() => setJanela('')}>
-        <Texto tom="suave">O Homya apaga o ciclo, o humor e os remédios que você anotou, em todos os aparelhos. Não dá para desfazer.</Texto>
+        <Texto tom="suave">O Homya apaga o ciclo e os remédios que você anotou (e o humor de antes, se houver), em todos os aparelhos. Não dá para desfazer.</Texto>
         <BotaoSeda titulo="Tirar o aceite e apagar" onPress={() => void saude.tirar().then(() => (setJanela(''), aviso('Dados de saúde apagados')))} />
         <BotaoSeda titulo="Manter como está" contorno onPress={() => setJanela('')} />
       </JanelaSeda>

@@ -2546,3 +2546,14 @@ decisoes:
   - habitos
   estado: aprovada pelo proprietário
   revisar_quando: Se alguém sentir falta de compartilhar o resumo como imagem, ou se o Pessoal ficar comprido demais dentro do Resumo.
+- id: DEC-M-200
+  quem: Gus
+  datas:
+  - 14/12/2026
+  fonte: 'thread "Tirar o humor do app" (projeto Homya): pedido do Gus às 11:29Z ("retire o como voce esta hoje/humor do app") e, às 11:29-11:30Z, que o humor pedia nome e cor de um cartão que não existe mais'
+  texto: 'O humor sai do app como recurso: a linha "Como você está hoje?" do Pessoal, as carinhas, a página do humor (Diário e Evolução, com o que pesou), o tipo Humor ao criar hábito (e o passo Nome e cor dele), o humor nas descobertas, no Resumo e na Sua semana da Mya, os exemplos do campo da Mya e o tipo humor no conector (criar_habito). Os hábitos e registros de humor que já existem ficam no banco, sem migração, mas o app e a Mya não os leem mais. O aceite de dados de saúde passa a falar só de ciclo e remédios. O humor da Mya (Energia da Mya) não depende do humor da pessoa e fica.'
+  modulos:
+  - habitos
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o Gus ou o Marcel quiserem o humor de volta, ou decidirem apagar do banco os registros antigos.

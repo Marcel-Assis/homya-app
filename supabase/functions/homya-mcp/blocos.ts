@@ -884,12 +884,13 @@ export function lerTirar(a: Json, naLista: { id: string; title: string }[]): { i
 /* ---------- rodada 2: hábitos, metas, rotina e renda (as mesmas regras do app) ---------- */
 
 /** O que é hábito (FORA e vaiEmHabitos em src/dados/regras/habitos/base.ts). */
-export const FORA_DOS_HABITOS = ['save', 'debt', 'steps', 'meta', 'rotina'];
+/* o humor (mood) saiu do app (Gus 14/12/2026, DEC-M-200): os registros antigos ficam no banco, mas a Mya não os mostra nem mexe */
+export const FORA_DOS_HABITOS = ['save', 'debt', 'steps', 'meta', 'rotina', 'mood'];
 export const ehHabitoDoApp = (g: { kind: string }) => !FORA_DOS_HABITOS.includes(g.kind);
 export const ehMeta = (g: { kind: string }) => ['meta', 'save', 'debt', 'steps'].includes(g.kind);
 const TIPOS: Record<string, string> = {
   habit: 'hábito', count: 'contar vezes', number: 'peso e medidas', tasks: 'tarefas da casa', water: 'beber água', calm: 'respirar',
-  cycle: 'ciclo menstrual', run: 'corrida', diet: 'dieta', study: 'estudo', quit: 'parar de…', mood: 'humor', read: 'leitura',
+  cycle: 'ciclo menstrual', run: 'corrida', diet: 'dieta', study: 'estudo', quit: 'parar de…', read: 'leitura',
   fight: 'luta', sleep: 'sono', gym: 'treino', fast: 'jejum intermitente',
   meta: 'meta', save: 'guardar dinheiro', debt: 'quitar dívida', steps: 'projeto',
 };
@@ -3698,7 +3699,7 @@ FERRAMENTAS.push(
     title: 'Fazer hábito junto',
     description:
       'O hábito feito junto com alguém da casa (Pessoal › o hábito › Fazer junto): cada um segue com o próprio hábito e vê só se o outro fez, nunca os registros. ' +
-      'convidar (habito_id da pessoa + com = o nome de quem mora na casa; não vale para ciclo nem humor), aceitar (dupla_id e o habito_id do próprio hábito do mesmo tipo; ' +
+      'convidar (habito_id da pessoa + com = o nome de quem mora na casa; não vale para o ciclo), aceitar (dupla_id e o habito_id do próprio hábito do mesmo tipo; ' +
       'sem ele, o Homya usa o único que houver), recusar, sair (qualquer um dos dois; nada é apagado) ou dar_forca (uma vez por dia). As duplas e os convites estão em ver_habitos. ' +
       'Recusar e sair: confirme com a pessoa antes e mande confirmado=true.',
     inputSchema: {

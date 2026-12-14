@@ -2,9 +2,8 @@
 import { nomesJuntos, rotuloDasFeitas, separarDoDia } from '@/dados/regras/hojeSeda';
 import { destaqueDoMes, dividasDoCartao, fraseDasPagas, paraOndeFoiDoMes, pilulaDoMes } from '@/dados/regras/dinheiroSeda';
 import { fraseDoEstado, quandoDaTarefa } from '@/dados/regras/casaSeda';
-import { detalheDaComida, detalheDoSono, naListaDoEspaco, paginaDepois, paginasDaFolha, toqueDoEspaco } from '@/dados/regras/pessoalSeda';
+import { detalheDaComida, detalheDoSono, paginaDepois, paginasDaFolha, toqueDoEspaco } from '@/dados/regras/pessoalSeda';
 import { tipoDaSugestao } from '@/dados/regras/sugestoesIA';
-import type { Habito } from '@/dados/regras/habitos';
 
 describe('Hoje', () => {
   it('junta os nomes da linha recolhida e conta as feitas', () => {
@@ -76,9 +75,6 @@ describe('Seu espaço', () => {
     expect(toqueDoEspaco('habit')).toBe('marcar');
     expect(toqueDoEspaco('gym')).toBe('pagina');
     expect(toqueDoEspaco('sleep')).toBe('pagina');
-  });
-  it('o humor sai da lista', () => {
-    expect(naListaDoEspaco([{ kind: 'mood' }, { kind: 'water' }] as Habito[]).map(g => g.kind)).toEqual(['water']);
   });
   it('as linhas do sono e da comida', () => {
     expect(detalheDoSono(6.9, 8)).toBe('Ontem: 6h54 · alvo 8h');

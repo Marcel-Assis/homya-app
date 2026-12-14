@@ -26,7 +26,7 @@ import { EvolucaoLeitura, Livros } from '@/components/eu/PaginaLeitura';
 import { EvolucaoEstudo, Materias } from '@/components/eu/PaginaEstudo';
 import { EvolucaoSono, SemanaDeSono } from '@/components/eu/PaginaSono';
 import { EvolucaoJejum, EvolucaoNumero } from '@/components/eu/PaginaNumero';
-import { Ciclos, DiarioDeHumor, EvolucaoAgua, EvolucaoCiclo, EvolucaoHumor, EvolucaoParar } from '@/components/eu/PaginaOutros';
+import { Ciclos, EvolucaoAgua, EvolucaoCiclo, EvolucaoParar } from '@/components/eu/PaginaOutros';
 import { useHabitos } from '@/dados/habitos';
 import { useDuplas, useResumosDaDupla } from '@/dados/duplas';
 import { duplaDoHabito, lados } from '@/dados/regras/habitos/dupla';
@@ -86,7 +86,7 @@ function PaginaHabito() {
       </Pressable>
     );
   const abrirEx = (ex: string) => router.navigate({ pathname: '/habito/[id]/[ex]', params: { id: g.id, ex } });
-  const meio = g.kind === 'diet' ? 'Plano' : g.kind === 'run' ? 'Corridas' : g.kind === 'read' ? 'Livros' : g.kind === 'study' ? 'Matérias' : g.kind === 'sleep' ? 'Semana' : g.kind === 'mood' ? 'Diário' : g.kind === 'cycle' ? 'Ciclos' : g.kind === 'quit' ? 'Recaídas' : 'Histórico';
+  const meio = g.kind === 'diet' ? 'Plano' : g.kind === 'run' ? 'Corridas' : g.kind === 'read' ? 'Livros' : g.kind === 'study' ? 'Matérias' : g.kind === 'sleep' ? 'Semana' : g.kind === 'cycle' ? 'Ciclos' : g.kind === 'quit' ? 'Recaídas' : 'Histórico';
   const sair = () => (router.canGoBack() ? router.back() : router.navigate(voltar[1]));
   const ver = (so: Parameters<typeof VerHabito>[0]['so'], extra?: Partial<Parameters<typeof VerHabito>[0]>) => (
     <VerHabito
@@ -179,8 +179,6 @@ function PaginaHabito() {
           <Materias g={g} c={ctx} />
         ) : g.kind === 'sleep' ? (
           <SemanaDeSono g={g} c={ctx} />
-        ) : g.kind === 'mood' ? (
-          <DiarioDeHumor g={g} c={ctx} desde={travas.histDesde} />
         ) : g.kind === 'cycle' ? (
           <Ciclos g={g} c={ctx} desde={travas.histDesde} />
         ) : g.kind === 'run' ? (
@@ -215,7 +213,7 @@ function Evolucao({ g, c, ver, abrirEx }: { g: Habito; c: Ctx; ver: (so: ['calen
     <PreviaPlus titulo={`A análise de ${g.title.toLowerCase()}`} motivo="As análises dos hábitos (como você está, o que ajuda e o que atrapalha) são do Homya Plus." perda={fraseDaPerda(g, c, !!ia)} altura={travas.graficos ? 520 : undefined}>
       <View>
         <AnaliseHabito g={g} c={c} />
-        {g.kind === 'gym' ? <EvolucaoTreino g={g} c={ctx} aoEx={abrirEx} /> : g.kind === 'diet' ? <EvolucaoDieta g={g} c={ctx} desde={travas.histDesde} /> : g.kind === 'run' ? <EvolucaoCorrida g={g} c={ctx} /> : g.kind === 'read' ? <EvolucaoLeitura g={g} c={ctx} /> : g.kind === 'study' ? <EvolucaoEstudo g={g} c={ctx} /> : g.kind === 'sleep' ? <EvolucaoSono g={g} c={ctx} /> : g.kind === 'mood' ? <EvolucaoHumor g={g} c={ctx} /> : g.kind === 'water' ? <EvolucaoAgua g={g} c={ctx} /> : g.kind === 'quit' ? <EvolucaoParar g={g} c={ctx} /> : g.kind === 'cycle' ? <EvolucaoCiclo g={g} c={ctx} /> : g.kind === 'number' ? <EvolucaoNumero g={g} c={ctx} /> : g.kind === 'fast' ? <EvolucaoJejum g={g} c={ctx} /> : <NumerosDaSemana g={g} c={ctx} />}
+        {g.kind === 'gym' ? <EvolucaoTreino g={g} c={ctx} aoEx={abrirEx} /> : g.kind === 'diet' ? <EvolucaoDieta g={g} c={ctx} desde={travas.histDesde} /> : g.kind === 'run' ? <EvolucaoCorrida g={g} c={ctx} /> : g.kind === 'read' ? <EvolucaoLeitura g={g} c={ctx} /> : g.kind === 'study' ? <EvolucaoEstudo g={g} c={ctx} /> : g.kind === 'sleep' ? <EvolucaoSono g={g} c={ctx} /> : g.kind === 'water' ? <EvolucaoAgua g={g} c={ctx} /> : g.kind === 'quit' ? <EvolucaoParar g={g} c={ctx} /> : g.kind === 'cycle' ? <EvolucaoCiclo g={g} c={ctx} /> : g.kind === 'number' ? <EvolucaoNumero g={g} c={ctx} /> : g.kind === 'fast' ? <EvolucaoJejum g={g} c={ctx} /> : <NumerosDaSemana g={g} c={ctx} />}
       </View>
     </PreviaPlus>
   );

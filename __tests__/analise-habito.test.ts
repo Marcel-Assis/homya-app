@@ -9,7 +9,8 @@ import { deYmd, somarDias } from '../src/lib/datas';
 const HOJE = '2026-12-09'; // quarta
 const agua = { id: 'a', title: 'Beber água', kind: 'water', target: 2000, unit: 'ml', period: 'day', cfg: {}, status: 'active', created_by: 'eu', created_at: '2026-09-01', private: true } as unknown as Habito;
 const treino = { id: 't', title: 'Treino', kind: 'habit', target: 3, period: 'week', cfg: {}, status: 'active', created_by: 'eu', created_at: '2026-09-01', private: true } as unknown as Habito;
-const humor = { id: 'h', title: 'Humor', kind: 'mood', target: 7, period: 'week', cfg: {}, status: 'active', created_by: 'eu', created_at: '2026-09-01', private: true } as unknown as Habito;
+/* o humor saiu do app (DEC-M-200): as ligações com o sono usam a água, que também é uma média do dia */
+const copos = { id: 'h', title: 'Beber água', kind: 'water', target: 2000, unit: 'ml', period: 'day', cfg: {}, status: 'active', created_by: 'eu', created_at: '2026-09-01', private: true } as unknown as Habito;
 const sono = { id: 's', title: 'Sono', kind: 'sleep', target: 8, period: 'week', cfg: {}, status: 'active', created_by: 'eu', created_at: '2026-09-01', private: true, sleep: { mode: 'hours', bed: '23:00', wake: '07:00', days: [0, 1, 2, 3, 4, 5, 6] } } as unknown as Habito;
 
 type E = [string, string, number, string?];
@@ -64,15 +65,15 @@ test('o que soma compara a semana passada inteira e diz o alvo', () => {
   expect(t).toBe('Na semana passada: 3, igual à sua média (3 por semana). Bateu o alvo. Nesta semana, até agora: 0.');
 });
 
-test('dormir 7h ou mais anda junto com o humor melhor', () => {
+test('dormir 7h ou mais anda junto com mais água', () => {
   const es: E[] = [];
   dias(40).forEach((d, i) => {
     const bom = i % 2 === 0;
-    es.push(['s', d, bom ? 7.5 : 6, bom ? '23:00|07:30' : '01:00|07:00'], ['h', d, bom ? 4 : 2]);
+    es.push(['s', d, bom ? 7.5 : 6, bom ? '23:00|07:30' : '01:00|07:00'], ['h', d, bom ? 2000 : 1000]);
   });
-  const c = ctx([humor, sono], es);
-  const l = descobertas(humor, c).find(d => d.id.startsWith('sono:'));
-  expect(l?.titulo).toBe('Depois de dormir 7h ou mais, o seu humor melhora');
+  const c = ctx([copos, sono], es);
+  const l = descobertas(copos, c).find(d => d.id.startsWith('sono:'));
+  expect(l?.titulo).toBe('Depois de dormir 7h ou mais, Beber água rende mais');
   expect(ligacoesDaSemana(c, '2026-12-07').some(x => x.id.startsWith('sono:'))).toBe(true);
 });
 
@@ -106,10 +107,10 @@ test('a noite sem anotação não conta como noite curta (Codex no #422)', () =>
   const es: E[] = [];
   dias(40).forEach((d, i) => {
     if (i < 12) es.push(['s', d, 8, '23:00|07:15']); // só noites boas anotadas
-    es.push(['h', d, i < 12 ? 4 : 2]);
+    es.push(['h', d, i < 12 ? 2000 : 1000]);
   });
-  const c = ctx([humor, sono], es);
-  expect(descobertas(humor, c).some(d => d.id.startsWith('sono:'))).toBe(false);
+  const c = ctx([copos, sono], es);
+  expect(descobertas(copos, c).some(d => d.id.startsWith('sono:'))).toBe(false);
 });
 
 test('o hábito criado agora não conta nas semanas de antes (Codex no #422)', () => {

@@ -56,8 +56,10 @@ export type Progresso = {
 export const FORA = ['save', 'debt', 'steps', 'meta', 'rotina'];
 export const ehHabito = (g: { kind: string }) => !FORA.includes(g.kind);
 /* o que a leitura do banco põe em `dados.habitos`: tudo de `goals` menos os objetivos de Finanças (que vão para `objetivos`); os
-   projetos (steps) e as metas vêm junto, e cada tela tira o que não é dela. Sem a meta aqui, ela sumia na primeira releitura. */
-export const vaiEmHabitos = (g: { kind: string }) => g.kind !== 'save' && g.kind !== 'debt';
+   projetos (steps) e as metas vêm junto, e cada tela tira o que não é dela. Sem a meta aqui, ela sumia na primeira releitura.
+   O humor (kind 'mood') saiu do app (Gus 14/12/2026, DEC-M-200): os registros antigos ficam no banco, mas o app não os lê mais. */
+export const SAIU_DO_APP = ['mood'];
+export const vaiEmHabitos = (g: { kind: string }) => g.kind !== 'save' && g.kind !== 'debt' && !SAIU_DO_APP.includes(g.kind);
 export const GPER: Record<string, [string, string, string]> = {
   day: ['Dia', 'hoje', 'por dia'],
   week: ['Semana', 'nesta semana', 'por semana'],

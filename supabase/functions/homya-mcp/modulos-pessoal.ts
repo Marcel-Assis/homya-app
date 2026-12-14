@@ -28,7 +28,7 @@ const LEITURA = { readOnlyHint: true, destructiveHint: false, openWorldHint: fal
 /* ======================================================================================================================
    O catálogo (descrições curtas: cada token da lista de ferramentas custa em toda conversa)
    ====================================================================================================================== */
-export const TIPOS_DE_HABITO = ["habito", "contar", "peso", "agua", "leitura", "sono", "estudo", "respirar", "parar", "jejum", "humor", "ciclo"] as const;
+export const TIPOS_DE_HABITO = ["habito", "contar", "peso", "agua", "leitura", "sono", "estudo", "respirar", "parar", "jejum", "ciclo"] as const; // o humor saiu do app (DEC-M-200)
 const ACOES_DO_PLANO = ["marcar", "desmarcar", "registrar", "apagar_registro", "pular", "desfazer_pular"] as const;
 const CATEGORIAS = ["tarefas", "compras", "contas", "metas", "mya", "lembretes"] as const;
 
@@ -39,7 +39,7 @@ export const FERRAMENTAS_PESSOAL: Ferramenta[] = [
     description:
       "Cria um hábito no Pessoal, só da pessoa por padrão. tipo habito (padrão): vezes por periodo e uma tarefa que repete, na hora. " +
       "Outros tipos usam alvo: agua ml/dia, leitura páginas/dia, sono horas (hora = acordar), estudo horas/dia (com materias), " +
-      "respirar (minutos), contar, peso (com inicio), parar dias, jejum horas (vezes = dias/semana). humor e ciclo pedem o aceite de saúde no app. " +
+      "respirar (minutos), contar, peso (com inicio), parar dias, jejum horas (vezes = dias/semana). ciclo pede o aceite de saúde no app. " +
       "Treino e dieta: montar_treino e montar_dieta.",
     inputSchema: {
       type: "object",
@@ -173,12 +173,12 @@ export const FERRAMENTAS_PESSOAL: Ferramenta[] = [
    ====================================================================================================================== */
 const KIND: Record<(typeof TIPOS_DE_HABITO)[number], string> = {
   habito: "habit", contar: "count", peso: "number", agua: "water", leitura: "read", sono: "sleep", estudo: "study",
-  respirar: "calm", parar: "quit", jejum: "fast", humor: "mood", ciclo: "cycle",
+  respirar: "calm", parar: "quit", jejum: "fast", ciclo: "cycle",
 };
 /** Os dados de saúde (DEC-M-104, v220): o banco recusa criar sem o aceite (gatilho aceite_saude_goals). Remédio: tasks com opts.rem. */
-export const KINDS_DE_SAUDE = ["cycle", "mood"];
+export const KINDS_DE_SAUDE = ["cycle"];
 /* SO_EU_SEMPRE de form.ts: estes são sempre "Só eu" */
-const SO_EU_SEMPRE = ["mood", "cycle", "quit", "fast", "diet"];
+const SO_EU_SEMPRE = ["cycle", "quit", "fast", "diet"];
 /* MAX_ATIVOS e FORA de regras/habitos/base.ts */
 export const MAX_ATIVOS = 10;
 const FORA_DOS_HABITOS = ["save", "debt", "steps", "meta", "rotina"];
@@ -236,8 +236,6 @@ export function lerNovoHabito(a: Json, hoje: string): HabitoLido | Erro {
     const ml = Math.round(A ?? 2000);
     if (!(ml >= 500 && ml <= 6000)) return { erro: "alvo: quanto beber por dia, de 500 a 6000 ml." };
     row = { ...base, target: ml, unit: "ml", period: "day", cfg: { cup: 250, every: 120, from: "08:00", to: "22:00" } };
-  } else if (K === "mood") {
-    row = { ...base, target: 7, period: "week", private: true, cfg: {} };
   } else if (K === "calm") {
     const min = a.minutos === undefined || a.minutos === null ? 5 : Number(a.minutos);
     if (!(Number.isInteger(min) && min >= 1 && min <= 60)) return { erro: "minutos: de 1 a 60." };
@@ -303,7 +301,7 @@ export async function temAceiteSaude(c: Ctx): Promise<boolean | null> {
   return !!(data as { aceito?: boolean } | null)?.aceito;
 }
 export const SEM_ACEITE =
-  "Ciclo, humor e remédios são dados de saúde: antes do primeiro, a pessoa precisa aceitar no app (ao abrir o ciclo, o humor ou um remédio novo, o Homya pede o aceite). " +
+  "Ciclo e remédios são dados de saúde: antes do primeiro, a pessoa precisa aceitar no app (ao abrir o ciclo ou um remédio novo, o Homya pede o aceite). " +
   "Não dá para aceitar por aqui. Depois do aceite, peça de novo.";
 
 async function criarHabito(c: Ctx, a: Json) {

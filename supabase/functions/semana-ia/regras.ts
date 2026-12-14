@@ -47,9 +47,10 @@ export type DetalheDoHabito = {
   nome: string; tipo: string; alvo: number | null; unidade: string | null; periodo: string;
   semana: number; media_4_semanas: number; media_fim_de_semana: number | null; media_dias_uteis: number | null; dias_anotados_na_semana: number;
 };
-const MEDIA_POR_DIA = ['water', 'mood', 'sleep'];
+const MEDIA_POR_DIA = ['water', 'sleep'];
 const PELOS_DIAS = ['gym', 'fight'];
-const SEM_DETALHE = ['number', 'cycle', 'quit', 'fast', 'meta', 'rotina', 'save', 'debt', 'steps', 'diet'];
+/* o humor (mood) saiu do app (DEC-M-200): não entra na semana */
+const SEM_DETALHE = ['mood', 'number', 'cycle', 'quit', 'fast', 'meta', 'rotina', 'save', 'debt', 'steps', 'diet'];
 const r1 = (n: number) => Math.round(n * 10) / 10;
 const mediaDe = (v: number[]) => (v.length ? v.reduce((a, x) => a + x, 0) / v.length : 0);
 const somar = (d: string, n: number) => new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10) + n)).toISOString().slice(0, 10);
