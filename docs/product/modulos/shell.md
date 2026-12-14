@@ -26,13 +26,13 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 
 Estado das regras das 1 funcionalidades: 1 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
-## Código (8 arquivos, 747 linhas)
+## Código (8 arquivos, 750 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/MenuBrilho.tsx` | 284 | O menu de baixo. | ALTURA_MENU, MenuBrilho |
+| `src/components/MenuBrilho.tsx` | 287 | O menu de baixo. | ALTURA_MENU, MenuBrilho |
 | `src/app/(abas)/_layout.tsx` | 154 | O menu de baixo (MenuBrilho): | ErrorBoundary, Abas |
 | `src/components/MenuLateral.tsx` | 119 | O menu da lateral, no computador (Gus 10/12/2026: | MenuLateral |
 | `src/app/_layout.tsx` | 110 | A raiz: | Raiz |
@@ -71,9 +71,10 @@ Estados: em análise 8, planejada 1. Nada aqui está aprovado só por estar list
 - `EVO-IA-089` [em análise; P1] Resolver IA-089: MenuBrilho.tsx 115–127 oculta FAB por opacidade/transform e pointerEvents none; não define…
 - `EVO-ROAD-R13` [planejada] Pacote R13 (evolução): navegação personalizável, catálogo, captura universal, painéis e gamificação opcional (T11/T12)
 
-## Decisões do proprietário (2)
+## Decisões do proprietário (3)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
 - `DEC-053` Gus, 02/11/2026: Página nova = uma linha `Tabs.Screen` em `src/app/(abas)/_layout.tsx` (sem ela, o endereço aberto na web cai no Hoje); com item (`/habito/[id]`), `export default porItem(Pagina, 'id')` (`src/lib/porItem.tsx`), para o estado não passar de u… (main:CLAUDE.md#L167)
 - `DEC-M-161` Gus, 13/12/2026: O título de cada aba é o nome do menu (Casa, Compras, Finanças, Pessoal); o Hoje fica com a saudação. A linha pequena de cima diz de quem é: o nome da casa; no Pessoal, "Só você vê"; em Finanças, o mês. O fim de toda aba se chama "Mais de … (thread "Revisar a UX do app por heurísticas" (projeto Homya): print 6 e print 8 (decisão C), Gus às 11:47Z ("ok aprovado"; "decido tudo o que voce recomendou"))
+- `DEC-M-179` Gus, 14/12/2026: O menu de baixo fica na ordem Casa · Compras · Hoje · Finanças · Pessoal, com o Hoje no meio. A casa, que é o foco do produto, abre o menu; o que é da pessoa fica à direita, embaixo da foto do alto. O Pessoal troca o ícone da pessoa pelo b… (thread "Repensar o menu inferior do app" (projeto Homya): o Gus pediu uma avaliação do menu de baixo às 09:46Z e escolheu no cartão o caminho 2, "Ícones + nova ordem", às 09:54Z (prints em project-files/menu-inferior))
