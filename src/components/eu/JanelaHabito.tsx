@@ -3,10 +3,10 @@
    Nova: primeiro o tipo (os prontos do Homya e os do seu jeito), depois o formulário. As páginas abrem dentro da janela. */
 import { BotaoLevarParaCasa } from '@/components/casa/LevarParaCasa';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { CircleCheck, CirclePause, CirclePlay, Pencil, Target, Trash2, Trophy, Undo2 } from 'lucide-react-native';
 
-import { Barra, Botao, EscolhaExcluir, FioDoAlto, Grupo, Icone, Janela, Linha, Texto, Vazio, useAviso } from '@/components/ui';
+import { Barra, Botao, BotaoPilula, Campo, EscolhaExcluir, FioDoAlto, GradeLadrilhos, Grupo, Icone, Janela, Ladrilho, Linha, Texto, Vazio, useAviso } from '@/components/ui';
 import { CalendarioHabito } from '@/components/eu/Calendario';
 import { useDados } from '@/dados/dados';
 import { usePerfil } from '@/dados/perfil';
@@ -14,8 +14,8 @@ import { useHabitos } from '@/dados/habitos';
 import { dono, GPER, GPLU, pausaAte, pausadoAgora, podeMarcar, sequencia, type Ctx, type Habito } from '@/dados/regras/habitos';
 import { tarefasDoHabito } from '@/dados/regras/habitos/base';
 import { perfDe, progresso } from '@/dados/regras/habitos/progresso';
-import { DO_SEU_JEITO, PRONTOS, TIPOS } from '@/dados/regras/habitos/tipos';
-import { IconeHabito } from './IconeHabito';
+import { MAIS_COMUNS, OUTROS_TIPOS, TIPOS, tipoDoTexto } from '@/dados/regras/habitos/tipos';
+import { iconeDo } from './IconeHabito';
 import type { FormHabito as Form } from '@/dados/regras/habitos/form';
 import { horasTexto } from '@/dados/regras/habitos/jejum';
 import { curto, semEmojis } from '@/lib/datas';
@@ -29,7 +29,7 @@ import { FRASE_HISTORICO } from '@/dados/regras/planos';
 
 /* treino: o id do treino que abre já escolhido (o "Registrar treino" da tarefa "Treino de superiores", em qualquer dia) */
 export type AlvoHabito = { id: string; treino?: string } | { novo: true; kind?: string; inicial?: Partial<Form> } | null;
-type Pagina = { p: 'ver' } | { p: 'editar' } | { p: 'pausar' } | { p: 'tipo' } | { p: 'form'; kind: string };
+type Pagina = { p: 'ver' } | { p: 'editar' } | { p: 'pausar' } | { p: 'tipo' } | { p: 'form'; kind: string; titulo?: string };
 
 const SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const diaDaSemana = (d: string) => `${SEMANA[new Date(d + 'T12:00:00').getDay()]}, ${curto(d)}`;
@@ -65,9 +65,7 @@ export function JanelaHabito({
   const setPag = (x: Pagina | null): void => (inicio && x?.p === 'ver' && !novo ? fechar() : setPag0(x));
   const titulo = novo
     ? P.p === 'form'
-      ? TIPOS[P.kind]?.pronto
-        ? TIPOS[P.kind].l
-        : 'Novo hábito'
+      ? P.titulo || (TIPOS[P.kind]?.pronto ? TIPOS[P.kind].l : 'Novo hábito')
       : 'Novo hábito'
     : !g
       ? ''
@@ -93,11 +91,11 @@ export function JanelaHabito({
             key={`n${P.kind}`}
             g={null}
             kind={P.kind}
-            inicial={alvo && 'inicial' in alvo ? alvo.inicial : undefined}
+            inicial={P.titulo ? { ...(alvo && 'inicial' in alvo ? alvo.inicial : {}), title: P.titulo } : alvo && 'inicial' in alvo ? alvo.inicial : undefined}
             aoFim={x => (x ? (aoCriado ? (fechar(), aoCriado(x)) : (setCriado(x), setPag({ p: 'ver' }))) : fechar())}
           />
         ) : (
-          <EscolherTipo aoEscolher={kind => setPag({ p: 'form', kind })} />
+          <EscolherTipo aoEscolher={(kind, titulo) => setPag({ p: 'form', kind, titulo })} />
         )
       ) : g && ctx ? (
         P.p === 'editar' ? (
@@ -123,32 +121,42 @@ export function JanelaHabito({
   );
 }
 
-/* o tipo: os prontos do Homya (já sabem registrar e mostrar o desempenho) e os do seu jeito */
-function EscolherTipo({ aoEscolher }: { aoEscolher: (k: string) => void }) {
-  const linha = (k: string) => (
-    <Pressable
-      key={k}
-      accessibilityRole="button"
-      accessibilityLabel={`${TIPOS[k].l}: ${TIPOS[k].frase}`}
-      onPress={() => aoEscolher(k)}
-      className="min-h-[56px] flex-row items-center gap-3 px-4 py-2 active:bg-accent">
-      <View className="w-8 items-center">
-        <IconeHabito kind={k} tamanho={22} cor="destaque" />
-      </View>
-      <View className="flex-1">
-        <Texto>{TIPOS[k].l}</Texto>
-        <Texto estilo="detalhe" tom="suave">
-          {TIPOS[k].frase}
-        </Texto>
-      </View>
-    </Pressable>
-  );
+/* o tipo (Gus 14/12/2026, DEC-M-201): os 8 mais comuns em quadrados, iguais aos do +, os outros numa fileira de pílulas, e no alto um
+   campo: o que se escreve acende o quadrado do tipo ("beber água") ou vira um hábito simples com esse nome ("alongar") */
+const Maiusc = (t: string) => (t ? t[0].toUpperCase() + t.slice(1) : t);
+function EscolherTipo({ aoEscolher }: { aoEscolher: (k: string, titulo?: string) => void }) {
+  const [texto, setTexto] = useState('');
+  const t = texto.trim().replace(/\s+/g, ' ');
+  const tipo = tipoDoTexto(t);
+  /* o nome escrito vale para o hábito simples e para o Parar de ("Parar de fumar"); nos outros prontos fica o nome do tipo */
+  const seguir = () => (t ? aoEscolher(tipo ?? 'habit', !tipo || tipo === 'quit' ? Maiusc(t).slice(0, 60) : undefined) : undefined);
   return (
     <View>
-      <Grupo rotulo="Prontos do Homya" nota="Já sabem registrar e mostram o seu desempenho.">
-        {PRONTOS.map(linha)}
-      </Grupo>
-      <Grupo rotulo="Do seu jeito">{DO_SEU_JEITO.map(linha)}</Grupo>
+      <Campo
+        rotulo="O que você quer fazer?"
+        value={texto}
+        onChangeText={setTexto}
+        placeholder="Ex.: alongar"
+        maxLength={60}
+        returnKeyType="go"
+        onSubmitEditing={seguir}
+        dica={t ? (tipo ? `Abre ${MAIS_COMUNS.find(x => x[0] === tipo)?.[1] ?? TIPOS[tipo].l}.` : `Vira um hábito simples: ${Maiusc(t)}.`) : 'Escreveu algo que não está aqui? Vira um hábito simples.'}
+      />
+      {t ? (
+        <View className="mb-5 flex-row">
+          <BotaoPilula principal titulo="Continuar" rotulo={`Continuar com ${t}`} aoTocar={seguir} />
+        </View>
+      ) : null}
+      <GradeLadrilhos>
+        {MAIS_COMUNS.map(([k, titulo, exemplo]) => (
+          <Ladrilho key={k} icone={iconeDo(k)} titulo={titulo} exemplo={exemplo} aceso={tipo === k} rotulo={`${titulo}: ${exemplo}`} aoTocar={() => aoEscolher(k)} />
+        ))}
+      </GradeLadrilhos>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 8 }} keyboardShouldPersistTaps="handled">
+        {OUTROS_TIPOS.map(([k, titulo]) => (
+          <BotaoPilula key={k} titulo={titulo} rotulo={k === 'habit' ? 'Outro hábito' : titulo} aoTocar={() => aoEscolher(k)} />
+        ))}
+      </ScrollView>
     </View>
   );
 }

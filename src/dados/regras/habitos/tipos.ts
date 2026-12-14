@@ -20,9 +20,51 @@ export const TIPOS: Record<string, Tipo> = {
   gym: { e: '🏋️', l: 'Treino', frase: 'Séries, repetições e carga', pronto: true },
   fast: { e: '⏳', l: 'Jejum intermitente', frase: 'A janela 16:8 com o relógio do jejum', pronto: true },
 };
-export const PRONTOS = Object.entries(TIPOS)
-  .filter(([, t]) => t.pronto)
-  .sort((a, b) => a[1].l.localeCompare(b[1].l, 'pt-BR'))
-  .map(([k]) => k);
-export const DO_SEU_JEITO = ['habit', 'count', 'number', 'tasks'];
+/* o Novo hábito (Gus 14/12/2026, DEC-M-201): os 8 mais comuns em quadrados, com o nome do jeito que se fala e um exemplo; os outros em
+   pílulas, e "Outro" é o hábito simples. O humor fica de fora: ele nasce na linha "Como você está hoje?" do Pessoal. */
+export const MAIS_COMUNS: [string, string, string][] = [
+  ['water', 'Beber água', 'copo a copo'],
+  ['gym', 'Treinar', 'academia, séries'],
+  ['read', 'Ler', 'páginas por dia'],
+  ['run', 'Correr', 'km ou dias'],
+  ['sleep', 'Dormir melhor', 'deitar e acordar'],
+  ['calm', 'Respirar', 'um minuto de calma'],
+  ['study', 'Estudar', 'matérias e foco'],
+  ['quit', 'Parar de…', 'fumar, doce'],
+];
+export const OUTROS_TIPOS: [string, string][] = [
+  ['number', 'Peso e medidas'],
+  ['diet', 'Dieta'],
+  ['fast', 'Jejum'],
+  ['cycle', 'Ciclo'],
+  ['fight', 'Luta'],
+  ['count', 'Contar vezes'],
+  ['tasks', 'Tarefas da casa'],
+  ['habit', 'Outro'],
+];
+/* o tipo pelo que a pessoa escreveu ("quero beber água" → água); nada bate → null, e vira um hábito simples com esse nome */
+const PALAVRAS: [string, RegExp][] = [
+  ['water', /\b(agua|hidrat)/],
+  ['gym', /\b(trein|academia|muscula|malhar)/],
+  ['read', /\b(ler|leitura|livro)/],
+  ['run', /\b(corr(er|ida|o)\b)/],
+  ['sleep', /\b(dorm|sono)/],
+  ['calm', /\b(respir|medit)/],
+  ['study', /\b(estud|prova\b|vestibular|concurso)/],
+  ['quit', /\b(parar de|largar|deixar de)\b/],
+  ['fast', /\bjejum/],
+  ['diet', /\b(dieta|caloria)/],
+  ['number', /\b(peso|emagrec|medidas)\b/],
+  ['cycle', /\b(ciclo|menstrua)/],
+  ['fight', /\b(luta|boxe|muay|jiu)/],
+];
+export function tipoDoTexto(t: string): string | null {
+  const x = t
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
+  if (!x) return null;
+  return PALAVRAS.find(([, r]) => r.test(x))?.[0] ?? null;
+}
 export const emojiDe = (g: { emoji?: string | null; kind: string }) => g.emoji || TIPOS[g.kind]?.e || '🎯';

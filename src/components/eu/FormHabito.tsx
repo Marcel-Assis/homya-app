@@ -40,6 +40,14 @@ function dataFutura(t: string, hoje: string) {
   return s;
 }
 
+/* as frequências prontas do hábito simples: "vezes|período" */
+const FREQ_HABITO: [string, string][] = [
+  ['1|day', 'Todo dia'],
+  ['5|week', '5x na semana'],
+  ['3|week', '3x na semana'],
+  ['1|week', '1x na semana'],
+];
+
 function Nota({ children }: { children: string }) {
   return (
     <Texto estilo="detalhe" tom="suave" className="-mt-2 mb-5 ml-2">
@@ -160,8 +168,12 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
 
   /* o que fica em Mais detalhes (DEC-M-116): o nome dos prontos e os ajustes de cada tipo */
   const pronto = !!TIPOS[kind]?.pronto;
+  /* o hábito simples que veio com o nome escrito (Novo hábito, DEC-M-201): o nome já é o título da janela e fica em Mais detalhes */
+  const nomeDentro = kind === 'habit' && !g && !!inicial?.title;
+  const freq = `${String(f.target ?? '').trim()}|${f.period || 'week'}`;
+  const freqPronta = FREQ_HABITO.some(([v]) => v === freq);
   const CAMPOS_DETALHE: Record<string, string[]> = {
-    habit: ['newTask'],
+    habit: ['newTask', 'target', 'period', ...(nomeDentro ? ['title'] : [])],
     count: ['start'],
     water: ['cup', 'from', 'to', 'every'],
     study: ['focus', 'pause', 'exam'],
@@ -172,7 +184,7 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
   const erroOculto = !!erro && ((pronto && erro.campo === 'title') || (CAMPOS_DETALHE[kind] ?? []).includes(erro.campo));
   const resumoDetalhes =
     ({
-      habit: g ? null : 'Tarefa ligada',
+      habit: `${nomeDentro ? 'Nome, outra' : 'Outra'} frequência${g ? '' : ' e tarefa ligada'}`,
       count: 'Unidade e quanto já tem',
       water: 'Nome, peso, copo e lembrete',
       study: 'Nome, foco, pausa e prova',
@@ -199,26 +211,13 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
   return (
     <View>
       {temQuemVe ? <ChaveQuemVe soEu={!!f.priv} aoMudar={v => mudar('priv', v)} notaCasa="A casa vê o seu progresso." notaEu="Só você vê o seu progresso." /> : null}
-      {pronto ? null : nomeCampo}
+      {pronto || nomeDentro ? null : nomeCampo}
 
       {kind === 'habit' ? (
         <>
-          {num('target', 'Quantas vezes', { placeholder: '3', keyboardType: 'number-pad' })}
-          <Grupo>
-            <Escolha
-              titulo="Período"
-              icone={CalendarRange}
-              opcoes={[
-                ['day', 'Por dia'],
-                ['week', 'Por semana'],
-                ['month', 'Por mês'],
-              ]}
-              valor={(f.period as 'day' | 'week' | 'month') || 'week'}
-              aoEscolher={v => (mudar('period', v), lin.fechar())}
-              aberta={lin.aberta === 's1'}
-              aoAbrir={() => lin.abrir('s1')}
-            />
-          </Grupo>
+          {/* quantas vezes em pílulas prontas (DEC-M-201); o número livre e o por mês ficam em Mais detalhes */}
+          <Rotulo>Quantas vezes</Rotulo>
+          <Fichas rotulo="Quantas vezes" className="mb-5" opcoes={FREQ_HABITO} valor={freq} aoTocar={v => (mudar('target', v.split('|')[0]), mudar('period', v.split('|')[1]))} />
         </>
       ) : null}
 
@@ -609,10 +608,27 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
           ficam em Mais detalhes (abre sozinho quando o erro é de um campo dali); o Quem vê mora na chave do alto (DEC-M-124). O porquê e
           a cor do cartão saíram (Gus 14/12/2026, DEC-M-201): sem nada para ajustar, o Mais detalhes não aparece */}
       {resumoDetalhes ? (
-      <MaisOpcoes resumo={resumoDetalhes} aberta={erroOculto}>
-      {pronto ? nomeCampo : null}
+      <MaisOpcoes resumo={resumoDetalhes} aberta={erroOculto || (kind === 'habit' && !freqPronta)}>
+      {pronto || nomeDentro ? nomeCampo : null}
       {kind === 'habit' ? (
         <>
+          {/* outra frequência: o número livre e o período (o "por mês" só aqui) */}
+          {num('target', 'Quantas vezes (outro número)', { placeholder: '3', keyboardType: 'number-pad' })}
+          <Grupo>
+            <Escolha
+              titulo="Período"
+              icone={CalendarRange}
+              opcoes={[
+                ['day', 'Por dia'],
+                ['week', 'Por semana'],
+                ['month', 'Por mês'],
+              ]}
+              valor={(f.period as 'day' | 'week' | 'month') || 'week'}
+              aoEscolher={v => (mudar('period', v), lin.fechar())}
+              aberta={lin.aberta === 's1'}
+              aoAbrir={() => lin.abrir('s1')}
+            />
+          </Grupo>
           {g ? null : (
             <>
               <Grupo nota="Com uma tarefa ligada, concluir em Tarefas já marca o hábito.">

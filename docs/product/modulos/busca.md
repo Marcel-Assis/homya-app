@@ -33,20 +33,20 @@ Estado das regras das 2 funcionalidades: 1 nos-filhos, 1 nao-verificado (critér
 |---|---|---|---|
 | `I33` | busca → transversal | existente | O texto é separado e classificado (adivinhar) em compra, conta, gasto, compromisso, abastecimento, tarefa ou anotação, e cada parte grava no módulo dela, com Desfazer. |
 
-## Código (4 arquivos, 865 linhas)
+## Código (4 arquivos, 849 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/dados/regras/anotar.ts` | 370 | O Anotar (o + do menu), sem tela e sem rede (testado em __tests__/anotar.test.ts). | TIPOS, tiposDe, MAX_PARTES, dobrar, chaveProduto, PREFIXO_NOTA, ehNota, separar, lerQuando, lerConta, lerQtd, lerGasto, lerAbastecer, adivinhar, parte, faltaNa… |
-| `src/components/CriarJanela.tsx` | 205 | Criar (o + do menu, em qualquer tela). | useAbrirCriar, useCriarDireto, PRINCIPAIS_DO_CRIAR, CriarProvider |
-| `src/dados/regras/busca.ts` | 205 | Buscar no Homya, dentro do Anotar (escolha do Gus, 21/10: | FUNCOES, buscar, GRUPOS_CRIAR, PRIMEIRO_DA_SECAO, gruposDaSecao, ORDEM_SUGERIDAS, sugeridas, secaoDaAba, ATALHOS |
+| `src/dados/regras/busca.ts` | 218 | Buscar no Homya, dentro do Anotar (escolha do Gus, 21/10: | FUNCOES, buscar, GRUPOS_CRIAR, PRIMEIRO_DA_SECAO, gruposDaSecao, ORDEM_SUGERIDAS, sugeridas, secaoDaAba, ATALHOS, PRINCIPAIS_DO_CRIAR, principaisDoCriar |
+| `src/components/CriarJanela.tsx` | 176 | Criar (o + do menu, em qualquer tela). | useAbrirCriar, useCriarDireto, CriarProvider |
 | `src/components/Criar.tsx` | 85 | O que o Anotar abre por cima (escolha do Gus, 21/10): | useMostrar, useIrPara, JanelasDoCriar |
 
 ## Testes
 
-`__tests__/anotar-habitos.test.ts`, `__tests__/anotar.test.ts`, `__tests__/busca.test.ts`, `__tests__/criar-secao.test.ts`, `__tests__/icone.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/mcp-receitas.test.ts`, `__tests__/paginas-casa.test.ts`. Rodar: `npx jest __tests__/anotar-habitos.test.ts __tests__/anotar.test.ts __tests__/busca.test.ts __tests__/criar-secao.test.ts __tests__/icone.test.ts __tests__/ligacoes.test.tsx __tests__/mcp-receitas.test.ts __tests__/paginas-casa.test.ts`.
+`__tests__/anotar-habitos.test.ts`, `__tests__/anotar.test.ts`, `__tests__/busca.test.ts`, `__tests__/criar-secao.test.ts`, `__tests__/icone.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/mcp-receitas.test.ts`, `__tests__/novo-habito.test.ts`, `__tests__/paginas-casa.test.ts`. Rodar: `npx jest __tests__/anotar-habitos.test.ts __tests__/anotar.test.ts __tests__/busca.test.ts __tests__/criar-secao.test.ts __tests__/icone.test.ts __tests__/ligacoes.test.tsx __tests__/mcp-receitas.test.ts __tests__/novo-habito.test.ts __tests__/paginas-casa.test.ts`.
 
 ## Problemas conhecidos (1, das auditorias de 24/11)
 

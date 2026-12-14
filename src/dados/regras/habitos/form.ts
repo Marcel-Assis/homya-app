@@ -83,7 +83,7 @@ export type FormHabito = {
 };
 /* o que cada pronto já vem preenchido (o PWA abre com os valores mais comuns) */
 export const PADRAO_FORM: Record<string, Partial<FormHabito>> = {
-  habit: { target: '3', period: 'week', taskTitle: null },
+  habit: { target: '1', period: 'day', taskTitle: null }, // Todo dia já marcado (DEC-M-201)
   count: { target: '' },
   number: { unit: 'kg' },
   tasks: { target: '10', period: 'week' },

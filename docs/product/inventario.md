@@ -102,7 +102,7 @@
 | `EscolherRotina` | `src/components/rotina/PersonalizarRotina.tsx:28` | `P-ROTINA`, `rotina.personalizar` |
 | `Etapas` | `src/components/ui/Etapas.tsx:35` | sem uso (possível código morto) |
 | `FormDieta` | `src/components/eu/FormDieta.tsx:66` | `habitos.dieta` |
-| `FormHabito` | `src/components/eu/FormHabito.tsx:58` | `P-HABITO-COR`, `habitos.criar` |
+| `FormHabito` | `src/components/eu/FormHabito.tsx:64` | `P-HABITO-COR`, `habitos.criar` |
 | `FormObjetivo` | `src/components/dinheiro/Guardar.tsx:324` | `dinheiro.guardar` |
 | `FormTarefaDaMeta` | `src/components/tarefas/JanelaTarefa.tsx:120` | sem uso (possível código morto) |
 | `Janela` | `src/components/ui/Janela.tsx:29` | peça do design system |

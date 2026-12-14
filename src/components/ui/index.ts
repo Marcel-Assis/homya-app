@@ -40,6 +40,7 @@ export * from './Passeio';
 export * from './VazioSeda';
 export * from './PilulasEscolha';
 export * from './PilulasProntas';
+export * from './Ladrilho';
 export * from './ChaveQuemVe';
 export * from './CarregandoSeda';
 export * from './PortasSeda';
