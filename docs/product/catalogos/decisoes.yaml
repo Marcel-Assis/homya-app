@@ -1250,7 +1250,7 @@ decisoes:
   modulos:
   - personalizacao
   - design-system
-  estado: aprovada pelo proprietário
+  estado: substituída pela DEC-M-176 (Gus, 13/12/2026)
   revisar_quando: Se o Gus quiser os papéis também no tema claro, ou se algum texto ficar difícil de ler sobre a borda acesa.
 - id: DEC-M-045
   quem: Gus
@@ -2385,3 +2385,14 @@ decisoes:
   - perfil
   estado: aprovada pelo proprietário
   revisar_quando: Se a Play passar a oferecer a atualização dentro do app (in-app updates) ou o app ganhar atualização pelo ar (expo-updates).
+- id: DEC-M-176
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Trocar os papéis de parede pelos novos" (projeto Homya), mensagem do Gus às 22:19Z ("substitua os papeis de parede atuais por esse"), com 4 imagens anexadas: "Arcos de vidro fumê em ametista", "Curvas de vidro e reflexo esmeralda", "Planos de vidro grafite e âmbar" e "Planos de vidro azul no escuro"'
+  texto: 'No tema escuro, o fundo padrão passa a ser o papel de parede Vidro, um por cor da casa (ametista: arcos de vidro fumê; verde: curvas com reflexo esmeralda; âmbar: planos grafite e âmbar; azul: planos azuis), no lugar da Curva e da Dobra (DEC-M-044), que saem. A imagem cobre a tela sem distorcer e, quando precisa cortar, corta o alto, que é quase preto, deixando a luz de baixo à vista. As imagens vão mais escuras que as originais (Gus 23:02Z, "deixa mais escuro": 45% do brilho e a luz forte com teto; o desenho igual), e o texto suave das linhas soltas fica 6,5:1 em cima da luz. Em Aparência › Fundo ficam Vidro e Luz; quem estava na Curva, na Dobra ou na Luz passa uma vez para o Vidro e pode voltar à Luz. No claro fica a Luz.'
+  modulos:
+  - personalizacao
+  - design-system
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o Gus quiser versões claras do Vidro, ou se algum texto ficar difícil de ler sobre a luz de baixo.

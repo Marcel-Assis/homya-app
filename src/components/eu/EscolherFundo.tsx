@@ -1,6 +1,6 @@
-/* O desenho do fundo (Homya Seda, Gus 06/12/2026): a Luz de sempre ou um dos papéis de parede "dobras", Curva e Dobra, bem escuros e na
-   cor da casa. Cada opção mostra a prévia do fundo inteiro num retângulo de celular, com o nome embaixo; a escolhida ganha o anel e o nome
-   em negrito (a cor nunca é a única pista). Curva e Dobra valem no tema escuro; no claro fica a Luz (a nota do grupo diz isso). */
+/* O desenho do fundo (Homya Seda): o papel de parede Vidro na cor da casa (Gus 13/12/2026, DEC-M-176) ou a Luz de sempre. Cada opção
+   mostra a prévia do fundo inteiro num retângulo de celular, com o nome embaixo; a escolhida ganha o anel e o nome em negrito (a cor
+   nunca é a única pista). O Vidro vale no tema escuro; no claro fica a Luz (a nota do grupo diz isso). */
 import { Image, Pressable, View } from 'react-native';
 
 import { FundoLuz } from '@/components/ui/FundoLuz';
@@ -24,13 +24,13 @@ export function EscolherFundo() {
             accessibilityState={{ selected: sel }}
             accessibilityLabel={f.nome}
             onPress={() => setFundo(f.id)}
-            className="w-1/3 items-center gap-1.5 py-1">
+            className="w-1/2 items-center gap-1.5 py-1">
             <View className={cn('rounded-[20px] border-2 p-[3px]', sel ? 'border-foreground' : 'border-transparent')}>
               <View className="h-[136px] w-[63px] overflow-hidden rounded-2xl border" style={{ borderColor: borda }}>
                 {f.id === 'luz' ? (
                   <FundoLuz modo={modo} cor={corDaCasa} desenho="luz" />
                 ) : (
-                  <Image source={PAPEIS[f.id][corDaCasa]} style={{ width: '100%', height: '100%', borderRadius: 14 }} resizeMode="cover" accessibilityIgnoresInvertColors />
+                  <Image source={PAPEIS[corDaCasa]} style={{ width: '100%', height: '100%', borderRadius: 14 }} resizeMode="cover" accessibilityIgnoresInvertColors />
                 )}
               </View>
             </View>
