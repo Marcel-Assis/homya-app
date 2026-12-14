@@ -1771,12 +1771,12 @@ problemas:
   frente: T08
   arquivos:
   - src/dados/regras/habitos/agua.ts
-  - src/dados/regras/habitos/humor.ts
   modulos:
   - habitos.saude
   validacao_codex: Pendente
   validacao_evidencia: Validação por domínio, histórico, UX e revisão especializada pendentes.
-  estado_na_main: aberto
+  nota: '14/12/2026 (DEC-M-200): o humor saiu do app e humor.ts foi apagado; a leitura que comparava humor com sono e água não existe mais.'
+  estado_na_main: obsoleto
   revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-052

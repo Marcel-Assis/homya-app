@@ -163,10 +163,10 @@ integracoes:
     nome: Sono e água ao lado do humor
     origem: habitos.saude
     destino: habitos.saude
-    estado: existente
-    como: O diário de humor mostra o que pesou no dia (pesouEm, oQuePesa), com sono e água da própria pessoa.
+    estado: removida
+    como: 'Saiu com o humor (DEC-M-200). Era: o diário de humor mostrava o que pesou no dia, com sono e água da própria pessoa.'
     verificacao: {como: lido, gatilho: nao-verificado, falha: nao-verificado, offline: nao-verificado, desfazer: nao-verificado}
-    simbolos: [src/dados/regras/habitos/humor.ts#pesouEm, src/dados/regras/habitos/humor.ts#oQuePesa, src/components/eu/PaginaOutros.tsx#DiarioDeHumor]
+    simbolos: []
     invariante: pares do titular; falta de dado não é falha; não é causa
     problemas: [IA-052, IA-053]
   - id: I16

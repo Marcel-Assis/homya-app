@@ -12,7 +12,6 @@ import { cfgDe, doDia, fmt, num, podeMarcar, type Ctx, type Habito } from '@/dad
 import { AGUA, aguaDoDia } from '@/dados/regras/habitos/agua';
 import { cfgDieta, diaDeDieta, extras, feitas, infoDoDia } from '@/dados/regras/habitos/dieta';
 import { balancoDoDia } from '@/dados/regras/habitos/energia';
-import { HUMORES } from '@/dados/regras/habitos/humor';
 import { cfgDosLivros, erroDoRegistro, livroAtual, livrosDepois, paginas } from '@/dados/regras/habitos/leitura';
 import { economia } from '@/dados/regras/habitos/parar';
 import { progresso } from '@/dados/regras/habitos/progresso';
@@ -25,7 +24,7 @@ import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
 import { FONTE, ROTULO_DO_CARTAO } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
-import { ICONE_HUMOR, iconeDo } from './IconeHabito';
+import { iconeDo } from './IconeHabito';
 import { ForaDoPlano } from './Registrar';
 import { RostosDaDupla } from './Dupla';
 import { useDuplas } from '@/dados/duplas';
@@ -248,38 +247,6 @@ export function JanelaLeitura({ g, c, aoFechar }: { g: Habito | null; c: Ctx; ao
   );
 }
 
-/* "Como você está hoje?": as cinco carinhas do humor, numa folha */
-export function JanelaHumor({ g, c, aoFechar }: { g: Habito | null; c: Ctx; aoFechar: () => void }) {
-  const { cores } = useSeda();
-  const { definirDia } = useHabitos();
-  const aviso = useAviso();
-  const humor = g ? (doDia(g, c)?.amount ?? null) : null;
-  return (
-    <JanelaSeda aberta={!!g} titulo="Como você está hoje?" aoFechar={aoFechar}>
-      <View style={e.humores} accessibilityRole="radiogroup" accessibilityLabel="Como você está hoje">
-        {HUMORES.map(([v, , nome]) => {
-          const H = ICONE_HUMOR[v]!;
-          const sel = humor === v;
-          return (
-            <Pressable
-              key={v}
-              accessibilityRole="radio"
-              accessibilityState={{ selected: sel }}
-              accessibilityLabel={nome}
-              onPress={() => g && (aoFechar(), aviso(`Humor de hoje: ${nome.toLowerCase()}`, { desfazer: definirDia(g, v) }))}
-              style={[e.humor, { borderColor: cores.borda }, sel && { backgroundColor: cores.acao, borderColor: cores.acao }]}>
-              <H color={sel ? cores['acao-texto'] : cores.texto} size={tam(24)} strokeWidth={traco(tam(24))} />
-              <Text style={[e.humorNome, { color: sel ? cores['acao-texto'] : cores['texto-suave'] }]} numberOfLines={1}>
-                {nome}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
-    </JanelaSeda>
-  );
-}
-
 const e = StyleSheet.create({
   /* a barra e a linha no molde dos cartões das abas (as mesmas medidas do Hoje e da Casa, DEC-M-186) */
   barra: { flexDirection: 'row', gap: tam(3), marginTop: ESPACO_SEDA[4] },
@@ -302,7 +269,4 @@ const e = StyleSheet.create({
   passoNumero: { fontSize: tam(48), lineHeight: tam(56), minWidth: tam(80), textAlign: 'center', fontFamily: FONTE.leve, fontVariant: ['tabular-nums'] },
   vai: { fontSize: tam(15), fontFamily: FONTE.regular, textAlign: 'center', marginTop: ESPACO_SEDA[2] },
   atalhos: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: ESPACO_SEDA[2], marginVertical: ESPACO_SEDA[5] },
-  humores: { flexDirection: 'row', justifyContent: 'space-between', gap: ESPACO_SEDA[2] },
-  humor: { flex: 1, minHeight: 72, borderRadius: tam(16), borderWidth: 1, alignItems: 'center', justifyContent: 'center', gap: tam(4) },
-  humorNome: { fontSize: tam(12), fontFamily: FONTE.regular },
 });

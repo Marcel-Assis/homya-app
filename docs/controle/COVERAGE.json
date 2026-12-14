@@ -627,11 +627,6 @@
     "habitos.criar"
    ]
   },
-  "src/components/eu/EspacoSeda.tsx#JanelaHumor": {
-   "funcionalidades": [
-    "habitos.seda"
-   ]
-  },
   "src/components/hoje/Instalar.tsx#JanelaInstalar": {
    "funcionalidades": [
     "hoje.instalar"
@@ -3235,10 +3230,6 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
-  "__tests__/humor-pagina.test.ts": {
-   "modulo": "testes",
-   "justificativa": "Teste"
-  },
   "__tests__/icone.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -5066,7 +5057,6 @@
    "funcionalidades": [
     "habitos.saude.agua",
     "habitos.saude.ciclo",
-    "habitos.saude.humor",
     "habitos.saude.parar"
    ]
   },
@@ -6512,7 +6502,8 @@
   "src/dados/regras/habitos/base.ts": {
    "modulo": "habitos",
    "funcionalidades": [
-    "habitos.pausar"
+    "habitos.pausar",
+    "habitos.saude.humor"
    ]
   },
   "src/dados/regras/habitos/ciclo.ts": {
@@ -6578,12 +6569,6 @@
    "modulo": "habitos",
    "funcionalidades": [
     "habitos.criar"
-   ]
-  },
-  "src/dados/regras/habitos/humor.ts": {
-   "modulo": "habitos.saude",
-   "funcionalidades": [
-    "habitos.saude.humor"
    ]
   },
   "src/dados/regras/habitos/index.ts": {
@@ -7259,8 +7244,8 @@
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 135,
-   "ligados": 117,
+   "total": 134,
+   "ligados": 116,
    "justificados": 18,
    "soPeloModulo": 0,
    "semClassificacao": 0
@@ -7280,9 +7265,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 787,
-   "ligados": 500,
-   "justificados": 216,
+   "total": 785,
+   "ligados": 499,
+   "justificados": 215,
    "soPeloModulo": 71,
    "semClassificacao": 0
   }

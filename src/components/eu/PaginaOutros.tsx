@@ -1,72 +1,21 @@
 /* As seções próprias dos outros prontos na página do hábito:
-   - Humor (Daylio): o Diário, dia a dia com o que pesou; na Evolução, a média e os dias da semana (livres) e o que mais pesa (Plus).
    - Água (WaterMinder): a média e os dias no alvo da semana (livres); a média do mês e o melhor dia (Plus).
    - Parar de (QuitNow): os dias sem e as recaídas da semana (livres); o recorde e as recaídas do mês (Plus).
    - Ciclo (Clue, Flo): os Ciclos, cada um com a duração, a menstruação e os sintomas (o mês atual no Grátis); na Evolução, a
      próxima menstruação e o dia de agora (livres) e as médias e os sintomas mais comuns (Plus). */
 import { View } from 'react-native';
-import { CalendarDays, Smile } from 'lucide-react-native';
+import { CalendarDays } from 'lucide-react-native';
 
 import { Bloco, Blocos, Grupo, Linha, Vazio } from '@/components/ui';
-import { fmt, inicio, num, proximo, type Ctx, type Habito } from '@/dados/regras/habitos';
+import { fmt, inicio, num, type Ctx, type Habito } from '@/dados/regras/habitos';
 import { aguaDoDia, ml } from '@/dados/regras/habitos/agua';
 import { historicoCiclo, infoCiclo, nomeDoSintoma } from '@/dados/regras/habitos/ciclo';
-import { HUMORES, leituraHumor, oQuePesa, pesouEm } from '@/dados/regras/habitos/humor';
 import { diasSem, recaidas, recorde } from '@/dados/regras/habitos/parar';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
 import { curto, diasEntre, somarDias } from '@/lib/datas';
-import { diaCurto } from './PaginaCorrida';
 import { LinhaPlus, PreviaPlus } from './Plus';
 
-const meus = (g: Habito, c: Ctx) => c.entradas.filter(e => e.goal_id === g.id && e.user_id === c.eu);
-const daSemana = (g: Habito, c: Ctx) => {
-  const s0 = inicio('week', c.hoje),
-    s1 = proximo('week', s0);
-  return meus(g, c).filter(e => e.on_day >= s0 && e.on_day < s1);
-};
-const nomeDoHumor = (v: number) => HUMORES.find(h => h[0] === Math.round(v))?.[2] ?? '—';
 const dias = (n: number) => `${fmt(n)} ${n === 1 ? 'dia' : 'dias'}`;
-
-/* Humor */
-export function DiarioDeHumor({ g, c, desde }: { g: Habito; c: Ctx; desde: string | null }) {
-  const T = meus(g, c).sort((a, b) => b.on_day.localeCompare(a.on_day)),
-    L = desde ? T.filter(e => e.on_day >= desde) : T;
-  if (!T.length) return <Vazio icone={Smile} titulo="Nenhum dia anotado" texto="Em Hoje, toque em como foi o seu dia: cada dia entra aqui, com o que pesou." />;
-  return (
-    <View>
-      {L.length ? (
-        <Grupo rotulo={desde ? 'Este mês' : 'Diário'}>
-          {L.map(e => (
-            <Linha key={e.id} titulo={diaCurto(e.on_day)} detalhe={pesouEm(e.note).join(', ') || undefined} valor={nomeDoHumor(num(e.amount))} />
-          ))}
-        </Grupo>
-      ) : null}
-      {T.length > L.length ? <LinhaPlus titulo={`Mais ${T.length - L.length} dias antigos com o Plus`} motivo={FRASE_HISTORICO} /> : null}
-    </View>
-  );
-}
-export function EvolucaoHumor({ g, c }: { g: Habito; c: Ctx }) {
-  const S = daSemana(g, c),
-    m = S.length ? S.reduce((a, e) => a + num(e.amount), 0) / S.length : 0,
-    P = oQuePesa(g, c);
-  return (
-    <View>
-      <View>
-        <Blocos>
-          <Bloco className="w-[48.25%]" rotulo="Na semana" valor={S.length ? nomeDoHumor(m) : '—'} detalhe={S.length ? `média ${fmt(Math.round(m * 10) / 10)} de 5` : 'nada anotado'} />
-          <Bloco className="w-[48.25%]" rotulo="Dias anotados" valor={String(S.length)} detalhe="nesta semana" quente />
-        </Blocos>
-      </View>
-      {P.length ? (<PreviaPlus titulo="O que mais pesa no seu humor" motivo="O que mais pesa no seu humor é do Homya Plus.">
-        <Grupo rotulo="O que mais pesou" nota={leituraHumor(g, c)}>
-          {P.map(x => (
-            <Linha key={x.k} titulo={x.k} detalhe={`${dias(x.n)} nos últimos 30`} valor={`humor ${fmt(Math.round(x.m * 10) / 10)}`} />
-          ))}
-        </Grupo>
-      </PreviaPlus>) : null}
-    </View>
-  );
-}
 
 /* Água */
 export function EvolucaoAgua({ g, c }: { g: Habito; c: Ctx }) {

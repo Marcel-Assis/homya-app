@@ -41,7 +41,8 @@ describe('o exemplo combina com a página (DEC-M-180)', () => {
     expect(new Set(primeiros).size).toBe(6);
   });
   it('o hábito pelo tipo; o comum fica com os da página', () => {
-    expect(exemplosDoHabito('mood')[0]).toBe('hoje estou bem');
+    expect(exemplosDoHabito('sleep')[0]).toBe('dormi das 23h às 7h');
+    expect(exemplosDoHabito('mood')).toBeUndefined(); // o humor saiu do app (DEC-M-200)
     expect(exemplosDoHabito('habit')).toBeUndefined();
     expect(exemplosDoTipoDeDia('Folga')[0]).toContain('dia de Folga');
   });

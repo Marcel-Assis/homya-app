@@ -127,7 +127,7 @@ export function ligacoesDaSemana(c: Ctx, w: string): Achado[] {
     melhor = { id: `tarefas:${g.id}`, titulo: `Semana com ${g.title} no alvo, mais tarefas feitas`, detalhe: `em média ${um(a)} tarefas, contra ${um(b)} nas outras semanas`, tom: 'bom', peso };
   }
   if (melhor) out.push({ id: melhor.id, titulo: melhor.titulo, detalhe: melhor.detalhe, tom: melhor.tom });
-  /* as ligações entre hábitos que cada página já achou (o sono e o humor, o treino e a água…) */
+  /* as ligações entre hábitos que cada página já achou (o sono e o treino, o treino e a água…) */
   const vistas = new Set<string>();
   meusAtivos(c)
     .flatMap(g => descobertas(g, c).filter(d => /^(sono|com):/.test(d.id)))

@@ -276,7 +276,7 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
         ...(e.data ?? []).map(x => ({ tipo: "compromisso", id: x.id, titulo: x.title, dia: String(x.on_day).slice(0, 10) })),
         ...(n.data ?? []).map(x => ({ tipo: "anotação", id: x.id, titulo: String(x.body ?? "").replace(/\s+/g, " ").slice(0, 80), dia: null })),
         ...(s.data ?? []).map(x => ({ tipo: "compra", id: x.id, titulo: x.title, dia: null })),
-        ...(g.data ?? []).filter(x => x.kind !== "rotina").map(x => ({ tipo: ehMeta(x) ? tipoDoObjetivo(x.kind) : "hábito", id: x.id, titulo: x.title, dia: (x.due as string | null) ?? null })),
+        ...(g.data ?? []).filter(x => x.kind !== "rotina" && x.kind !== "mood").map(x => ({ tipo: ehMeta(x) ? tipoDoObjetivo(x.kind) : "hábito", id: x.id, titulo: x.title, dia: (x.due as string | null) ?? null })),
       ];
       return dados(
         achados.length ? `Achei ${achados.length} com "${b}":\n${achados.map(x => `- [${x.tipo}] ${x.titulo}${x.dia ? ` (${dm(x.dia)})` : ""} · id ${x.id}`).join("\n")}` : `Nada com "${b}".`,
@@ -1460,7 +1460,7 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
         const { data: g } = await c.db.from("goals").select("id,title,kind,created_by,status").eq("id", r.habito!).eq("household_id", c.casa).maybeSingle();
         if (!g || !ehHabitoDoApp(g as { kind: string })) return texto("Hábito não encontrado: pegue o id em ver_habitos.", true);
         if (g.created_by !== c.eu) return texto("Só quem criou o hábito convida alguém para fazer junto.", true);
-        if (g.kind === "cycle" || g.kind === "mood") return texto("Ciclo e humor são só da pessoa: não dá para fazer junto.", true);
+        if (g.kind === "cycle") return texto("O ciclo é só da pessoa: não dá para fazer junto.", true);
         const q = await quemDaCasa(c);
         const alvo = q.moradores.find(x => x.user_id !== c.eu && normalizar(x.nome) === normalizar(r.com!)) ??
           q.moradores.find(x => x.user_id !== c.eu && normalizar(x.nome).split(" ")[0] === normalizar(r.com!).split(" ")[0]);

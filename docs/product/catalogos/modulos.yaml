@@ -35,10 +35,10 @@ modulos:
     termos: [estudo, estudar, matéria, matérias, pomodoro, foco, study]
     padroes: [src/dados/regras/habitos/estudo.ts, src/components/eu/PaginaEstudo.tsx, src/dados/pomodoro.ts, src/dados/cronometro.ts, "src/app/(abas)/habito/[id]/materia/**"]
   - id: habitos.saude
-    nome: Saúde (sono, água, humor, ciclo, jejum, parar de, respirar, peso)
+    nome: Saúde (sono, água, ciclo, jejum, parar de, respirar, peso)
     doc: docs/product/modulos/habitos-saude.md
     termos: [sono, dormir, água, copo, hidratação, humor, ciclo, menstruação, menstrual, período fértil, jejum, parar de fumar, parar de, cigarro, respirar, meditação, respiração, peso, medidas, corpo, sleep, water, mood, cycle, fast, quit, calm]
-    padroes: [src/dados/regras/habitos/sono.ts, src/dados/regras/habitos/agua.ts, src/dados/regras/habitos/humor.ts, src/dados/regras/habitos/ciclo.ts, src/dados/regras/habitos/jejum.ts, src/dados/regras/habitos/parar.ts, src/dados/regras/habitos/respirar.ts, src/dados/regras/habitos/corpo.ts, src/components/eu/PaginaSono.tsx, src/components/eu/Respirar.tsx]
+    padroes: [src/dados/regras/habitos/sono.ts, src/dados/regras/habitos/agua.ts, src/dados/regras/habitos/ciclo.ts, src/dados/regras/habitos/jejum.ts, src/dados/regras/habitos/parar.ts, src/dados/regras/habitos/respirar.ts, src/dados/regras/habitos/corpo.ts, src/components/eu/PaginaSono.tsx, src/components/eu/Respirar.tsx]
   - id: habitos
     nome: Hábitos (Pessoal)
     doc: docs/product/modulos/habitos.md
