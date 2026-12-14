@@ -3,7 +3,7 @@
 > Regras vigentes em [padroes/interface.md](padroes/interface.md) (menu de baixo, página ou janela) e em [modulos/perfil.md](modulos/perfil.md) (Seu perfil pela foto); rotas e janelas no [inventario.md](inventario.md) (gerado).
 
 ## Estrutura
-- **Menu de baixo** (`src/components/MenuBrilho.tsx`, `ORDEM`): Pessoal · Casa · Hoje · Compras · Finanças (Homya Seda, Gus 04/12/2026; Finanças desde 06/12). O Hoje fica no meio e é sempre a página inicial; a rota `/eu` é a aba Pessoal e `/financas` é Finanças (o `/dinheiro` antigo leva para lá).
+- **Menu de baixo** (`src/components/MenuBrilho.tsx`, `ORDEM`): Casa · Compras · Hoje · Finanças · Pessoal (Homya Seda, Gus 04/12/2026; Finanças desde 06/12; esta ordem e os ícones broto e carteira desde 14/12, DEC-M-179). O Hoje fica no meio e é sempre a página inicial; a rota `/eu` é a aba Pessoal e `/financas` é Finanças (o `/dinheiro` antigo leva para lá).
 - **Seu perfil** abre pela foto no alto de toda aba, não pelo menu: Sua Mya, Sua casa, Você (Aparência, Avisos), Ajuda, Privacidade e conta, Plus (DEC-M-067).
 - **O +** flutua logo acima do menu e abre o Criar: o campo da Mya e 6 quadradinhos (Tarefa, Conta, Gasto, Compra, Anotação, Agenda), o resto em pílulas (DEC-M-068).
 - **A Mya** fica no alto das 5 abas, ao lado do troféu, e abre Sua Mya (`/eu/mya`); o campo da Mya, abaixo do título, abre o chat (`/pedir`) pronto para escrever (o microfone, já ouvindo); o + fica embaixo à direita (DEC-M-171); a conversa continua se a última foi há menos de 1 hora. Não há botão de IA no menu.

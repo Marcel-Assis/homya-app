@@ -146,7 +146,7 @@ export const FAQ: Assunto[] = [
       ['Dá para trocar o fundo do app?', 'Dá. Em Ajustes › Aparência › Fundo, escolha Vidro ou Luz. O Vidro são planos de vidro com luz embaixo, na cor da casa, e aparece só no tema escuro; no claro, o fundo é sempre a Luz. Vale só neste celular.'],
       ['Funciona sem internet?', 'Sim. O que você faz aparece na hora e fica guardado no celular; no alto aparece "Sem internet" com quantas mudanças estão esperando. Quando a internet volta, tudo vai sozinho para a casa.'],
       ['Mudou tudo de lugar. Onde ficou cada coisa?', 'Tarefas: no Hoje e na Casa, em Próximas. Compras: na aba Compras, no menu (o Hoje também tem a linha). Hábitos: em Pessoal. Criar: o botão +. Perfil, ajustes e ajuda: na sua foto, no alto. Tudo o que você tinha no site continua aqui.'],
-      ['Onde estão as Compras?', 'Na aba Compras, no menu de baixo, entre o Hoje e Finanças.'],
+      ['Onde estão as Compras?', 'Na aba Compras, no menu de baixo, entre a Casa e o Hoje.'],
       ['Anotei um item que já estava na lista. E agora?', 'O app não repete o item: o aviso mostra a quantidade que já está na lista e oferece Somar (2 kg + 1 kg vira 3 kg). Unidades diferentes, como kg e g, não somam.'],
       ['Já comprei e sei quanto foi. Preciso passar pelo Começar compra?', 'Não. Em Compras, desça até Mais do mercado, toque em Registrar compra e escreva quanto foi. O dia, o mercado e o bolso já vêm escolhidos: toque numa pílula para mudar. Se quiser, toque em Marcar o que comprou da lista. Para anotar o preço de cada item, toque em Anotar o preço de cada item. O aviso tem Desfazer.'],
       ['Compro em dois mercados. Dá para saber onde cada item sai mais barato?', 'Dá, pelo que vocês já compraram. Com dois mercados ou mais com preços, toque no valor previsto do cartão Para comprar: aparece quanto a lista sai em cada mercado, e o toque escolhe um. A linha do item diz o preço no mercado escolhido; a janela do item mostra o último preço em cada mercado. Em Começar compra, escolha o mercado no alto: os preços seguem ele. A comparação é pela mesma medida (o litro, o kg).'],
@@ -261,6 +261,7 @@ export const NOVIDADES: Versao[] = [
     dia: '2026-12-04',
     titulo: 'Dezembro de 2026',
     itens: [
+      'Menu de baixo na ordem nova: Casa, Compras, Hoje, Finanças e Pessoal. Finanças ganhou o ícone da carteira, e Pessoal, o do broto.',
       'Fundo novo no tema escuro: planos de vidro com luz embaixo, na cor da casa. Se preferir o de antes, escolha Luz em Ajustes › Aparência › Fundo.',
       'Energia da Mya: tudo o que você faz no dia dá energia à sua Mya. Ela acorda, se anima e fica radiante, e a cada 5 dias cheios ganha uma parte nova. Veja como ela está em Ajustes › Sua Mya.',
       'O jantar de hoje no Hoje: o prato que vocês escolheram no Cardápio da semana (em Compras) aparece no Hoje, com quem faz e o que falta. Toque para abrir a receita.',

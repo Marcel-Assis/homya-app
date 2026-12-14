@@ -62,7 +62,7 @@
   "src/app/oauth/consent.tsx": [[53,"Conectar ao Homya"],[55,"Este pedido venceu"],[55,"Volte para a sua IA e comece a conexão de novo."],[58,"Ainda não liberado"],[58,"Conectar a sua IA ao Homya está em testes com poucas contas, e esta ainda não é uma delas."],[59,"Voltar para a IA"],[63,"quer usar o seu Homya"],[65,"Ela vai poder ler e mudar o que você vê no app, só com os blocos abaixo. Você desconecta quando quiser em Ajustes › Conectar a sua IA."],[67,"O que ela poderá fazer"],[70,"Depois de responder, você volta para"],[72,"Permitir"],[73,"Agora não"]],
   "src/components/CriarJanela.tsx": [[113,"Mais"],[139,"Fechar o Criar"],[149,"Criar"],[151,"Fechar"]],
   "src/components/Logo.tsx": [[27,"Homya"],[29,"homya"]],
-  "src/components/MenuBrilho.tsx": [[162,"plus"]],
+  "src/components/MenuBrilho.tsx": [[165,"plus"]],
   "src/components/MenuLateral.tsx": [[56,"Homya"],[57,"homya"],[64,"Criar (atalho N)"],[67,"Criar"],[95,"Atalhos:"],[95,"cria ·"],[95,"fala com a Mya"]],
   "src/components/RecuperarSenha.tsx": [[44,"Entre de novo com sua nova senha."],[45,"Verificando seu link de recuperação…"],[46,"O link não está válido. Solicite outro e abra no mesmo aparelho e navegador em que pediu a recuperação."],[48,"Nova senha"],[49,"Repita a nova senha"],[50,"Salvar nova senha"]],
   "src/components/Sino.tsx": [[74,"Avisos"],[76,"Para você responder"],[86,"Nada esperando a sua resposta."],[91,"Novo no Homya"],[95,"Novidades"],[112,"Tudo o que aconteceu na casa"]],

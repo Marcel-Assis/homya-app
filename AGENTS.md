@@ -31,7 +31,7 @@
   Nas 5 abas a Mya fica no alto, ao lado do troféu, e abre Sua Mya; o campo fino abaixo do título abre o chat pronto para escrever; o + fica embaixo à direita (DEC-M-171). Em todo texto que a pessoa lê, a IA do Homya
   se chama **Mya** (DEC-M-071); "IA" só para outras IAs (Conectar a sua IA) e nos nomes do código. A Mya e toda análise são só do Plus (DEC-M-062, DEC-M-064).
 - **Ordem de toda aba** (Gus, 10/12/2026, DEC-M-066): título, o cartão principal que responde uma pergunta, a ideia da Mya numa linha, "Precisa de atenção"
-  só quando há, a lista e "Mais de <aba>"; a ação fica na linha e o que já foi feito fica recolhido. Menu: Pessoal · Casa · Hoje (meio) · Compras · Finanças.
+  só quando há, a lista e "Mais de <aba>"; a ação fica na linha e o que já foi feito fica recolhido. Menu: Casa · Compras · Hoje (meio) · Finanças · Pessoal (DEC-M-179).
 - **Contraste AA sempre** (texto 4,5:1; texto grande e o que se toca 3:1), conferido em `__tests__/seda.test.ts` (Seda) e `__tests__/tokens.test.ts` (Suave); cor nova entra lá. Detalhe em padroes/interface.md.
 - **Use as peças de `src/components/ui`** antes de criar outra; peça nova entra lá e no `index.ts`.
 - Ícones só do Lucide (`Icone`), traço 2. Toque com pelo menos 44 px. Campo com letra de 17 px. Erro de campo embaixo do campo, nunca em aviso.
