@@ -174,7 +174,12 @@ export default function Eu() {
         {A && ctx && lista.length ? (
           <AlvoPasseio nome="eu.outra">
           <SecaoSeda titulo="O que você acompanha" acao={{ titulo: 'Editar ›', aoTocar: () => setJanela('editar'), rotulo: 'Editar o que você acompanha' }}>
-            <CartaoVidro>{(faltam.length ? faltam : lista).map(linhaDoEspaco)}</CartaoVidro>
+            {/* criar outro fica na última linha, onde a pessoa olha (Gus 14/12/2026, DEC-M-201: antes só em Editar › Acompanhar outra coisa) */}
+            <CartaoVidro>
+              {(faltam.length ? faltam : lista).map(linhaDoEspaco)}
+              <DivisorSeda />
+              <LinhaSeda icone={Plus} titulo="Novo hábito" aoTocar={() => novo()} />
+            </CartaoVidro>
             {faltam.length && emDiaHoje.length ? (
               <>
                 <LinhaRecolhida
@@ -233,7 +238,7 @@ export default function Eu() {
         <Text style={[s.detalhe, s.notaJanela, { color: cores['texto-suave'] }]}>Toque numa coisa para mudar, pausar ou excluir.</Text>
         {linhas([
           ...(A?.aneis ?? []).map(g => ({ k: g.id, icone: iconeDo(g.kind), titulo: g.title, aoTocar: () => abrir(g.id) })),
-          { k: 'novo', icone: Plus, titulo: 'Acompanhar outra coisa', aoTocar: () => novo() },
+          { k: 'novo', icone: Plus, titulo: 'Novo hábito', aoTocar: () => novo() },
           ...(passados ? [{ k: 'passados', icone: Archive, titulo: 'Pausados e conquistados', valor: String(passados), aoTocar: () => setPassado(!passado) }] : []),
         ])}
       </JanelaSeda>

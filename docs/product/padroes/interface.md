@@ -203,7 +203,10 @@ Regra do Gus: "tudo precisa estar conciso, nada pode estar diferente de outra co
   O Criar na Seda: título à esquerda, as 4 da seção em ladrilhos de vidro e as outras todas à vista numa grade de duas colunas.
 - **Título de seção à esquerda** (Gus, 04/12, DEC-M-030): o `Divisoria` (e o rótulo do `Grupo`) segue o título das telas Seda, à esquerda e sem os fios; a ação fica à direita em texto suave.
 - **Sem espaço sobrando** (Gus, 04/12, DEC-M-030): cartão do tamanho do conteúdo (nada de altura mínima que abre vão), sem texto que repete o número ou o rótulo; cartão largo com pouca informação ganha o anel ou a barra à direita em vez de ficar vazio. A linha "Novo X" só
-  aparece com a lista vazia, e o vazio não repete o que a capa já diz.
+  aparece com a lista vazia, e o vazio não repete o que a capa já diz. Exceção (Gus 14/12/2026, DEC-M-201): em O que você acompanha, do Pessoal,
+  a última linha é sempre Novo hábito, porque ali criar outro é a ação da lista e ela não tinha outro caminho à vista.
+- **Ladrilhos de criar** (`Ladrilho` e `GradeLadrilhos`, `ui/Ladrilho.tsx`, DEC-M-201): o quadradinho com ícone, nome e exemplo, de dois em dois.
+  É o mesmo no + (Criar) e no Novo hábito; `aceso` dá o contorno da cor da casa quando o que a pessoa escreveu bate com ele. No Pessoal, o + troca a Conta pelo Hábito no 1º quadrado (`principaisDoCriar`).
 - **Atalhos** (`Atalhos`, `ui/Fichas.tsx`): o que se abre de vez em quando numa seção (Análises, Extrato, Plano no Dinheiro) vira uma
   fileira de fichas com ícone logo abaixo do resumo, no lugar de linhas de menu no fim. Ficha dentro de uma pílula do `Grupo`: `Fichas sobreCartao`.
   A fileira é editável (Gus 02/11, como a da Casa): `AtalhosEditaveis` (`components/comum`) com a ficha "Editar" no fim, que abre Personalizar da seção; quais aparecem e a ordem

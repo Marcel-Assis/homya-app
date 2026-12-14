@@ -9,9 +9,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CalendarClock, CalendarDays, CircleCheck, ClipboardList, Dumbbell, FileText, Fuel, GraduationCap, Pill, PiggyBank, Plus, Receipt, Repeat, Salad, ShoppingCart, StickyNote, X, type LucideIcon } from 'lucide-react-native';
 
 import { JanelasDoCriar, useIrPara, useMostrar } from '@/components/Criar';
-import { Apertavel, MOV } from '@/components/ui';
+import { GradeLadrilhos, Ladrilho, MOV } from '@/components/ui';
 import { BotaoPilula } from '@/components/ui/SedaLista';
-import { GRUPOS_CRIAR, type Destino, type OpcaoCriar, type SecaoCriar } from '@/dados/regras/busca';
+import { GRUPOS_CRIAR, principaisDoCriar, type Destino, type OpcaoCriar, type SecaoCriar } from '@/dados/regras/busca';
 import { gravar, ler } from '@/lib/guardado';
 import { useSeda, useTema } from '@/tema/TemaProvider';
 import { tam } from '@/tema/escala';
@@ -53,38 +53,13 @@ function IconeSeda({ icone: I, tamanho, cor }: { icone: LucideIcon; tamanho: num
   return <I color={cor} size={tamanho} strokeWidth={(2 * 24) / tamanho} />;
 }
 
-/* os 6 quadradinhos, na ordem do print, com o exemplo de cada um */
-export const PRINCIPAIS_DO_CRIAR: [string, string][] = [
-  ['tarefa', 'Lavar a louça, faxina'],
-  ['conta', 'Luz, aluguel, internet'],
-  ['gasto', 'Padaria, Uber'],
-  ['compra', 'Leite, pão, sabão'],
-  ['notas', 'Wi-Fi, recado'],
-  ['compromisso', 'Consulta, aniversário'],
-];
-
 function Quadrado({ o, exemplo, aoIr }: { o: OpcaoCriar; exemplo: string; aoIr: (d: Destino) => void }) {
-  const { cores } = useSeda();
-  return (
-    <Apertavel quanto={0.97} accessibilityRole="button" accessibilityLabel={`Criar: ${o.titulo}. ${exemplo}`} onPress={() => aoIr(o.ir)} style={s.ladrilho}>
-      <View style={[s.ladrilhoDentro, { backgroundColor: cores.superficie, borderColor: cores.borda }]}>
-        <IconeSeda icone={ICONES_CRIAR[o.id] ?? Plus} tamanho={tam(20)} cor={cores.texto} />
-        <View>
-          <Text style={[s.ladrilhoNome, { color: cores.texto }]} numberOfLines={1}>
-            {o.titulo}
-          </Text>
-          <Text style={[s.ladrilhoExemplo, { color: cores['texto-suave'] }]} numberOfLines={1}>
-            {exemplo}
-          </Text>
-        </View>
-      </View>
-    </Apertavel>
-  );
+  return <Ladrilho icone={ICONES_CRIAR[o.id] ?? Plus} titulo={o.titulo} exemplo={exemplo} rotulo={`Criar: ${o.titulo}. ${exemplo}`} aoTocar={() => aoIr(o.ir)} />;
 }
 
 /* quantas vezes cada opção foi aberta pelo + neste aparelho: é o que põe as pílulas do "Mais" na ordem */
 const USOS = 'homya-criar-usos';
-function JanelaCriar({ aoIr }: { aoIr: (d: Destino) => void }) {
+function JanelaCriar({ aoIr, secao }: { aoIr: (d: Destino) => void; secao?: SecaoCriar }) {
   const mostrar = useMostrar();
   const { cores } = useSeda();
   const [usos, setUsos] = useState<Record<string, number>>({});
@@ -92,7 +67,7 @@ function JanelaCriar({ aoIr }: { aoIr: (d: Destino) => void }) {
     void ler<Record<string, number>>(USOS, {}).then(setUsos);
   }, []);
   const todas = GRUPOS_CRIAR.flatMap(g => g.opcoes).filter(mostrar);
-  const principais = PRINCIPAIS_DO_CRIAR.map(([id, ex]) => [todas.find(o => o.id === id), ex] as const).filter((x): x is readonly [OpcaoCriar, string] => !!x[0]);
+  const principais = principaisDoCriar(secao).map(([id, ex]) => [todas.find(o => o.id === id), ex] as const).filter((x): x is readonly [OpcaoCriar, string] => !!x[0]);
   const vistas = new Set(principais.map(([o]) => o.id));
   const mais = todas.filter(o => !vistas.has(o.id)).sort((a, b) => (usos[b.id] ?? 0) - (usos[a.id] ?? 0));
   const abrir = (d: Destino) => {
@@ -102,11 +77,11 @@ function JanelaCriar({ aoIr }: { aoIr: (d: Destino) => void }) {
   };
   return (
     <>
-      <View style={s.grade}>
+      <GradeLadrilhos>
         {principais.map(([o, ex]) => (
           <Quadrado key={o.id} o={o} exemplo={ex} aoIr={abrir} />
         ))}
-      </View>
+      </GradeLadrilhos>
       {mais.length ? (
         <>
           <Text style={[s.rotulo, { color: cores['texto-suave'] }]} accessibilityRole="header">
@@ -169,19 +144,15 @@ const s = StyleSheet.create({
   titulo: { flex: 1, fontFamily: FONTE.regular, fontSize: tam(26), letterSpacing: -0.4 },
   fechar: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   rolagem: { paddingHorizontal: tam(16), paddingBottom: tam(8) },
-  grade: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: tam(12), marginBottom: tam(24) },
-  ladrilho: { width: '48.4%' },
-  ladrilhoDentro: { height: tam(104), padding: tam(14), justifyContent: 'space-between', borderWidth: 1, borderRadius: RAIO_SEDA.cartao },
-  ladrilhoNome: { fontFamily: FONTE.media, fontSize: tam(17) },
-  ladrilhoExemplo: { fontFamily: FONTE.regular, fontSize: tam(13), marginTop: 2 },
   rotulo: { fontFamily: FONTE.media, fontSize: tam(15), marginBottom: tam(8), marginLeft: tam(4) },
   pilulas: { gap: tam(8), paddingRight: tam(16) },
 });
 
 export function CriarProvider({ children }: { children: ReactNode }) {
   const [aberta, setAberta] = useState(false);
-  /* a seção que as abas mandam ficou sem uso desde que o campo da Mya saiu (DEC-M-123): o Criar é o mesmo em todas as abas */
-  const abrir = useCallback((_secao?: SecaoCriar) => setAberta(true), []);
+  /* o Criar é o mesmo em todas as abas (DEC-M-123); só no Pessoal o hábito vem no 1º quadrado (DEC-M-201) */
+  const [secao, setSecao] = useState<SecaoCriar | undefined>();
+  const abrir = useCallback((x?: SecaoCriar) => (setSecao(x), setAberta(true)), []);
   const fechar = useCallback(() => setAberta(false), []);
   const { ir, janela, fechar: fecharJanela } = useIrPara(fechar);
   const criar = useCallback(
@@ -196,7 +167,7 @@ export function CriarProvider({ children }: { children: ReactNode }) {
     <Ctx.Provider value={valor}>
       {children}
       <FolhaCurta aberta={aberta} aoFechar={fechar}>
-        {aberta ? <JanelaCriar aoIr={ir} /> : null}
+        {aberta ? <JanelaCriar aoIr={ir} secao={secao} /> : null}
       </FolhaCurta>
       <JanelasDoCriar janela={janela} aoFechar={fecharJanela} />
     </Ctx.Provider>

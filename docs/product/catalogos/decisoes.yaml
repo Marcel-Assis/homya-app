@@ -2590,3 +2590,14 @@ decisoes:
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Se as pessoas reclamarem de digitar a hora ou pedirem de volta os atalhos.
+- id: DEC-M-201
+  quem: Gus
+  datas:
+  - 14/12/2026
+  fonte: 'thread "Facilitar criar um hábito novo" (projeto Homya): às 11:31Z "está um pouco difícil pro usuário adicionar um novo hábito"; às 11:31Z e 11:32Z pediu tirar a cor do cartão e o "por que isso importa"; ok às 11:40Z aos prints 1-achar, 2-escolher e 3-quantas de project-files/habito-facil'
+  texto: 'Criar um hábito fica em 3 toques. No Pessoal, a última linha de O que você acompanha é Novo hábito (antes, só em Editar › Acompanhar outra coisa), e o + aberto no Pessoal mostra o Hábito no 1º quadrado, no lugar da Conta. O Novo hábito mostra os 8 mais comuns em quadrados com um exemplo, iguais aos do + (peça Ladrilho), os outros numa fileira de pílulas e, no alto, o campo O que você quer fazer?: o texto acende o quadrado do tipo ou vira um hábito simples com esse nome. Saem "Prontos do Homya", "Do seu jeito" e "Hábito" como tipo. No hábito simples, quantas vezes vira pílulas prontas (Todo dia, 5x, 3x e 1x na semana); o número livre e o por mês ficam em Mais detalhes. A cor do cartão e o Por que isso importa saem de todos os formulários de hábito.'
+  modulos:
+  - habitos
+  - shell
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas criarem muitos hábitos do tipo Outro com nomes que caberiam num pronto, ou se faltar um tipo comum entre os 8 quadrados.

@@ -4,13 +4,11 @@
 import { useLiberadoSaude } from '@/dados/aceiteSaude';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Bell, CalendarDays, CalendarRange, Check, Hash, Link2, ListOrdered, Moon, Pill, Plus, Repeat, Ruler, Target, Timer, Trash2, Wind } from 'lucide-react-native';
+import { Bell, CalendarDays, CalendarRange, Hash, Link2, ListOrdered, Moon, Pill, Plus, Repeat, Ruler, Target, Timer, Trash2, Wind } from 'lucide-react-native';
 
 import { Botao, Campo, Fichas, Grupo, Icone, LinhaChave, MaisOpcoes, ChaveQuemVe, Escolha, Texto, useAberta, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import { useNasceSoMeu } from '@/dados/origem';
-import { useTema } from '@/tema/TemaProvider';
-import { CORES_DO_HABITO, NOMES_DO_HABITO } from '@/tema/tokens';
 import { useHabitos } from '@/dados/habitos';
 import { formDe, montarHabito, PADRAO_FORM, soEuPadrao, type ErroForm, type FormHabito as Form } from '@/dados/regras/habitos/form';
 import { MAX_ATIVOS, type Habito } from '@/dados/regras/habitos';
@@ -42,6 +40,14 @@ function dataFutura(t: string, hoje: string) {
   return s;
 }
 
+/* as frequências prontas do hábito simples: "vezes|período" */
+const FREQ_HABITO: [string, string][] = [
+  ['1|day', 'Todo dia'],
+  ['5|week', '5x na semana'],
+  ['3|week', '3x na semana'],
+  ['1|week', '1x na semana'],
+];
+
 function Nota({ children }: { children: string }) {
   return (
     <Texto estilo="detalhe" tom="suave" className="-mt-2 mb-5 ml-2">
@@ -69,7 +75,6 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
   const aviso = useAviso();
   const hoje = hojeStr();
   const sozinho = dados.membros.length <= 1;
-  const { cores, paleta } = useTema();
   const soMeu = useNasceSoMeu(); // criado a partir do Pessoal nasce "Só eu" (Gus, 06/12/2026)
   /* água nova: com o peso da dieta, a meta já nasce pela conta (o que veio escrito em `inicial` vale mais) */
   const metaPeloPeso = kind === 'water' && !g ? sugestaoAgua(pesoConhecido(dados.habitos, eu)) : 0;
@@ -163,8 +168,12 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
 
   /* o que fica em Mais detalhes (DEC-M-116): o nome dos prontos e os ajustes de cada tipo */
   const pronto = !!TIPOS[kind]?.pronto;
+  /* o hábito simples que veio com o nome escrito (Novo hábito, DEC-M-201): o nome já é o título da janela e fica em Mais detalhes */
+  const nomeDentro = kind === 'habit' && !g && !!inicial?.title;
+  const freq = `${String(f.target ?? '').trim()}|${f.period || 'week'}`;
+  const freqPronta = FREQ_HABITO.some(([v]) => v === freq);
   const CAMPOS_DETALHE: Record<string, string[]> = {
-    habit: ['newTask'],
+    habit: ['newTask', 'target', 'period', ...(nomeDentro ? ['title'] : [])],
     count: ['start'],
     water: ['cup', 'from', 'to', 'every'],
     study: ['focus', 'pause', 'exam'],
@@ -175,16 +184,16 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
   const erroOculto = !!erro && ((pronto && erro.campo === 'title') || (CAMPOS_DETALHE[kind] ?? []).includes(erro.campo));
   const resumoDetalhes =
     ({
-      habit: 'Tarefa ligada, por que importa e cor',
-      count: 'Unidade, quanto já tem e cor',
-      water: 'Peso, copo, lembrete e cor',
-      study: 'Foco, pausa, prova e cor',
-      calm: 'Quantas vezes e cor',
-      fight: 'Descanso, aviso de som e cor',
-      read: 'Livro, por que importa e cor',
-      quit: 'Quanto gastava, por que importa e cor',
-      cycle: 'Último ciclo, anticoncepcional e cor',
-    } as Record<string, string>)[kind] ?? (pronto ? 'Nome, por que importa e cor' : 'Por que importa e cor');
+      habit: `${nomeDentro ? 'Nome, outra' : 'Outra'} frequência${g ? '' : ' e tarefa ligada'}`,
+      count: 'Unidade e quanto já tem',
+      water: 'Nome, peso, copo e lembrete',
+      study: 'Nome, foco, pausa e prova',
+      calm: 'Nome e quantas vezes',
+      fight: 'Nome, descanso e aviso de som',
+      read: 'Nome e livro',
+      quit: 'Nome e quanto gastava',
+      cycle: 'Nome, último ciclo e anticoncepcional',
+    } as Record<string, string | null>)[kind] ?? (pronto ? 'Nome' : null);
 
   const nomeCampo = (
     <Campo
@@ -202,26 +211,13 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
   return (
     <View>
       {temQuemVe ? <ChaveQuemVe soEu={!!f.priv} aoMudar={v => mudar('priv', v)} notaCasa="A casa vê o seu progresso." notaEu="Só você vê o seu progresso." /> : null}
-      {pronto ? null : nomeCampo}
+      {pronto || nomeDentro ? null : nomeCampo}
 
       {kind === 'habit' ? (
         <>
-          {num('target', 'Quantas vezes', { placeholder: '3', keyboardType: 'number-pad' })}
-          <Grupo>
-            <Escolha
-              titulo="Período"
-              icone={CalendarRange}
-              opcoes={[
-                ['day', 'Por dia'],
-                ['week', 'Por semana'],
-                ['month', 'Por mês'],
-              ]}
-              valor={(f.period as 'day' | 'week' | 'month') || 'week'}
-              aoEscolher={v => (mudar('period', v), lin.fechar())}
-              aberta={lin.aberta === 's1'}
-              aoAbrir={() => lin.abrir('s1')}
-            />
-          </Grupo>
+          {/* quantas vezes em pílulas prontas (DEC-M-201); o número livre e o por mês ficam em Mais detalhes */}
+          <Rotulo>Quantas vezes</Rotulo>
+          <Fichas rotulo="Quantas vezes" className="mb-5" opcoes={FREQ_HABITO} valor={freq} aoTocar={v => (mudar('target', v.split('|')[0]), mudar('period', v.split('|')[1]))} />
         </>
       ) : null}
 
@@ -606,12 +602,31 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
         </>
       ) : null}
 
-      {/* formulários simples (Gus 12/12/2026, DEC-M-116): à vista só o essencial do tipo; o nome pronto, os ajustes do tipo, o porquê,
-          e a cor ficam em Mais detalhes (o Quem vê mora na chave do alto, DEC-M-124) (abre sozinho quando o erro é de um campo dali) */}
-      <MaisOpcoes resumo={resumoDetalhes} aberta={erroOculto}>
-      {pronto ? nomeCampo : null}
+      {/* formulários simples (Gus 12/12/2026, DEC-M-116): à vista só o essencial do tipo; o nome pronto e os ajustes do tipo
+          ficam em Mais detalhes (abre sozinho quando o erro é de um campo dali); o Quem vê mora na chave do alto (DEC-M-124). O porquê e
+          a cor do cartão saíram (Gus 14/12/2026, DEC-M-201): sem nada para ajustar, o Mais detalhes não aparece */}
+      {resumoDetalhes ? (
+      <MaisOpcoes resumo={resumoDetalhes} aberta={erroOculto || (kind === 'habit' && !freqPronta)}>
+      {pronto || nomeDentro ? nomeCampo : null}
       {kind === 'habit' ? (
         <>
+          {/* outra frequência: o número livre e o período (o "por mês" só aqui) */}
+          {num('target', 'Quantas vezes (outro número)', { placeholder: '3', keyboardType: 'number-pad' })}
+          <Grupo>
+            <Escolha
+              titulo="Período"
+              icone={CalendarRange}
+              opcoes={[
+                ['day', 'Por dia'],
+                ['week', 'Por semana'],
+                ['month', 'Por mês'],
+              ]}
+              valor={(f.period as 'day' | 'week' | 'month') || 'week'}
+              aoEscolher={v => (mudar('period', v), lin.fechar())}
+              aberta={lin.aberta === 's1'}
+              aoAbrir={() => lin.abrir('s1')}
+            />
+          </Grupo>
           {g ? null : (
             <>
               <Grupo nota="Com uma tarefa ligada, concluir em Tarefas já marca o hábito.">
@@ -816,34 +831,8 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
           {f.bct === 'pill' ? num('bch', 'Horário da pílula', { mascara: 'hora' }) : null}
         </>
       ) : null}
-      {kind === 'cycle' ? null : (
-        <Campo rotulo="Por que isso importa (opcional)" value={f.why ?? ''} onChangeText={t => mudar('why', t)} maxLength={140} placeholder="Para ter mais energia" />
-      )}
-
-      {/* a cor do cartão em Pessoal (Gus 01/11), como as cores das listas no Lembretes: tocar de novo volta para a automática */}
-      <Rotulo>Cor do cartão</Rotulo>
-      <View className="mb-6 flex-row gap-1" accessibilityRole="radiogroup">
-        {CORES_DO_HABITO.map(c => {
-          const sel = f.cor === c.id;
-          return (
-            <Pressable
-              key={c.id}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: sel }}
-              accessibilityLabel={NOMES_DO_HABITO[paleta][c.id] ?? c.nome}
-              onPress={() => mudar('cor', sel ? '' : c.id)}
-              className="h-11 w-11 items-center justify-center">
-              <View className={sel ? 'h-9 w-9 items-center justify-center rounded-full border-2' : 'h-9 w-9 items-center justify-center'} style={sel ? { borderColor: cores[c.id] } : undefined}>
-                <View className="h-7 w-7 items-center justify-center rounded-full" style={{ backgroundColor: cores[c.id] }}>
-                  {sel ? <Icone icone={Check} tamanho={14} cor="background" /> : null}
-                </View>
-              </View>
-            </Pressable>
-          );
-        })}
-      </View>
-
       </MaisOpcoes>
+      ) : null}
 
       <Erro
         frase={

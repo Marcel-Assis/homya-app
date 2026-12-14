@@ -16,7 +16,7 @@ funcionalidades:
   - id: habitos.seda
     nome: Seu espaço (Pessoal na Homya Seda)
     aliases: [seu espaço, pessoal seda, o que você acompanha, explorar ferramentas, você hoje, também seu]
-    descricao: 'A aba Pessoal no redesenho aprovado pelo Gus em 10/12/2026 (DEC-M-066, prints 5-pessoal-v2 e 5b-pessoal-registrar): o título Seu espaço, o cartão Seus hábitos hoje (só a barra do dia), a ideia da IA numa linha, O que você acompanha (cada coisa com ícone, como está agora e o registro rápido à direita) e as linhas Acompanhar outra coisa, Sua semana e seu mês e Explorar ferramentas (anotações, tarefas só suas, minhas listas, respirar, pausados e conquistados).'
+    descricao: 'A aba Pessoal no redesenho aprovado pelo Gus em 10/12/2026 (DEC-M-066, prints 5-pessoal-v2 e 5b-pessoal-registrar): o título Seu espaço, o cartão Seus hábitos hoje (só a barra do dia), a ideia da IA numa linha, O que você acompanha (cada coisa com ícone, como está agora e o registro rápido à direita) (com a linha Novo hábito no fim, DEC-M-201) e as linhas Sua semana e seu mês e Explorar ferramentas (anotações, tarefas só suas, minhas listas, respirar, pausados e conquistados).'
     onde: aba Pessoal (/eu)
     simbolos: ["src/app/(abas)/eu.tsx#Eu", src/components/eu/EspacoSeda.tsx#CartaoHabitosHoje, src/components/eu/EspacoSeda.tsx#LinhaDoEspaco, src/components/eu/EspacoSeda.tsx#JanelaComida, src/components/eu/EspacoSeda.tsx#JanelaLeitura, src/dados/regras/pessoalSeda.ts#toqueDoEspaco, src/dados/regras/pessoalSeda.ts#voceHoje, src/dados/regras/pessoalSeda.ts#fraseDosHabitos, src/dados/regras/pessoalSeda.ts#sugestoesDoPessoal]
     regras:
@@ -50,10 +50,21 @@ funcionalidades:
     estado: implementada
   - id: habitos.criar
     nome: Novo hábito
-    descricao: Escolhe um tipo pronto ou do seu jeito (vezes por dia, semana ou mês; contar vezes; peso e medidas; fazer tarefas da casa) e o alvo.
-    onde: + › Hábito
-    simbolos: [src/components/eu/FormHabito.tsx#FormHabito, src/components/eu/JanelaHabito.tsx#JanelaHabito, src/dados/regras/habitos/form.ts#montarHabito, src/dados/regras/habitos/tipos.ts#TIPOS, src/dados/habitos.ts#useHabitos.criar]
-    regras_estado: nao-verificado
+    descricao: 'Criar um hábito em 3 toques (Gus 14/12/2026, DEC-M-201, prints em project-files/habito-facil): a linha Novo hábito no fim de O que você acompanha (ou o 1º quadrado do + no Pessoal) abre o Novo hábito com os 8 mais comuns em quadrados, os outros em pílulas e um campo para escrever; o hábito simples escolhe quantas vezes em pílulas prontas.'
+    onde: Pessoal › O que você acompanha › Novo hábito; + › Hábito
+    simbolos: [src/components/eu/FormHabito.tsx#FormHabito, src/components/eu/JanelaHabito.tsx#JanelaHabito, src/components/eu/JanelaHabito.tsx#EscolherTipo, src/dados/regras/habitos/form.ts#montarHabito, src/dados/regras/habitos/tipos.ts#TIPOS, src/dados/regras/habitos/tipos.ts#tipoDoTexto, src/dados/regras/busca.ts#principaisDoCriar, src/components/ui/Ladrilho.tsx#Ladrilho, src/dados/habitos.ts#useHabitos.criar]
+    regras:
+    - regra: 'O Novo hábito mostra os 8 mais comuns em quadrados, iguais aos do + (Beber água, Treinar, Ler, Correr, Dormir melhor, Respirar, Estudar, Parar de…), e os outros numa fileira de pílulas (Peso e medidas, Dieta, Jejum, Ciclo, Luta, Contar vezes, Tarefas da casa, Outro). O humor saiu do app (DEC-M-200).'
+      evidencia: src/dados/regras/habitos/tipos.ts#MAIS_COMUNS
+    - regra: 'O campo O que você quer fazer? acende o quadrado do tipo que o texto diz ("beber água") e Continuar abre esse tipo; texto que não bate com nenhum vira um hábito simples com esse nome ("alongar"), que já é o título da janela e fica em Mais detalhes. No Parar de, o texto vira o nome ("Parar de fumar").'
+      evidencia: src/dados/regras/habitos/tipos.ts#tipoDoTexto
+    - regra: 'O hábito simples escolhe quantas vezes em pílulas: Todo dia (já marcado), 5x, 3x ou 1x na semana. O número livre e o por mês ficam em Mais detalhes, que abre sozinho quando o hábito tem outra frequência.'
+      evidencia: src/components/eu/FormHabito.tsx#FormHabito
+    - regra: 'O formulário não pede mais a cor do cartão nem Por que isso importa (Gus 14/12/2026): ao salvar, a cor e o porquê antigos saem da configuração, e a página do hábito não mostra mais o Por quê.'
+      evidencia: src/dados/regras/habitos/form.ts#montarHabito
+    - regra: 'No Pessoal, o + mostra o Hábito no 1º quadrado, no lugar da Conta; nas outras abas o + fica igual.'
+      evidencia: src/dados/regras/busca.ts#principaisDoCriar
+    regras_estado: lido-no-codigo
     estado: implementada
   - id: habitos.registrar
     nome: Registrar o dia do hábito

@@ -202,3 +202,16 @@ export const ATALHOS: { id: string; titulo: string; ir: Destino; parte?: Funcao[
   { id: 'conta', titulo: 'Conta', ir: { janela: 'conta' }, parte: 'bills' },
   { id: 'abastecer', titulo: 'Abastecer', ir: { janela: 'abastecer' }, parte: 'carro' },
 ];
+
+/* os 6 quadradinhos do + (CriarJanela), na ordem do print, com o exemplo de cada um */
+export const PRINCIPAIS_DO_CRIAR: [string, string][] = [
+  ['tarefa', 'Lavar a louça, faxina'],
+  ['conta', 'Luz, aluguel, internet'],
+  ['gasto', 'Padaria, Uber'],
+  ['compra', 'Leite, pão, sabão'],
+  ['notas', 'Wi-Fi, recado'],
+  ['compromisso', 'Consulta, aniversário'],
+];
+/* no Pessoal o hábito é o que mais se cria: ele entra no 1º quadrado, no lugar da conta (Gus 14/12/2026, DEC-M-201) */
+export const principaisDoCriar = (secao?: SecaoCriar): [string, string][] =>
+  secao === 'eu' ? [['habito', 'Água, ler, treinar'], ...PRINCIPAIS_DO_CRIAR.filter(([id]) => id !== 'conta')] : PRINCIPAIS_DO_CRIAR;
