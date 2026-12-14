@@ -8,8 +8,11 @@ type Pagina = { caminho: RegExp; exemplos: string[] };
 const PAGINAS: Pagina[] = [
   /* Hoje e rotina */
   { caminho: /^\/tarefas$/, exemplos: ['divide as tarefas da semana entre a gente', 'o que está atrasado?', 'passa a faxina para sábado'] },
-  { caminho: /^\/historico$/, exemplos: ['quem fez mais coisas esta semana?', 'o que eu terminei ontem?'] },
-  { caminho: /^\/rotina(\/[^/]+)?$/, exemplos: ['monta minha rotina de dia de trabalho', 'muda a hora de acordar para 6h30'] },
+  /* o Histórico é das compras (Compras › Histórico e Preços), não das tarefas */
+  { caminho: /^\/historico$/, exemplos: ['quanto a gente gastou no mercado este mês?', 'o que ficou mais caro?'] },
+  { caminho: /^\/rotina$/, exemplos: ['monta minha rotina de dia de trabalho', 'muda a hora de acordar para 6h30'] },
+  /* um tipo de dia (Trabalho, Folga…): a página passa os exemplos com o nome dele (exemplosDoTipoDeDia) */
+  { caminho: /^\/rotina\/[^/]+$/, exemplos: ['muda a hora de acordar neste dia para 6h30', 'põe academia às 7h neste dia'] },
   { caminho: /^\/notas$/, exemplos: ['anota a senha do wi-fi da casa', 'o que eu anotei sobre a reforma?'] },
   /* Casa */
   { caminho: /^\/casa\/(atividade|quem-fez)$/, exemplos: ['quem fez mais na casa este mês?', 'o que a casa fez hoje?'] },
@@ -39,16 +42,43 @@ const PAGINAS: Pagina[] = [
   { caminho: /^\/financas\/renda$/, exemplos: ['minha renda é R$ 4.500 por mês', 'quanto sobra depois das contas?'] },
   { caminho: /^\/financas\/bolsos$/, exemplos: ['separa as contas da casa das minhas', 'quanto tem em cada bolso?'] },
   { caminho: /^\/financas\/calendario$/, exemplos: ['o que vence esta semana?', 'muda a internet para o dia 15'] },
-  { caminho: /^\/financas\/(checkup|coach|negociar|imprevisto|quitei|virada)$/, exemplos: ['por onde eu começo a arrumar as contas?', 'como eu sobro mais no mês?'] },
+  /* cada página do caminho das dívidas com o pedido dela (DEC-M-180: a mesma frase nas seis não dizia nada da página) */
+  { caminho: /^\/financas\/checkup$/, exemplos: ['por onde eu começo a arrumar as contas?', 'como eu sobro mais no mês?'] },
+  { caminho: /^\/financas\/coach$/, exemplos: ['monta minha rota para sair das dívidas', 'qual dívida eu pago primeiro?'] },
+  { caminho: /^\/financas\/negociar$/, exemplos: ['como eu peço desconto nesta dívida?', 'quanto eu posso oferecer por mês?'] },
+  { caminho: /^\/financas\/imprevisto$/, exemplos: ['onde eu corto para cobrir este gasto?', 'quanto isso mexe no meu mês?'] },
+  { caminho: /^\/financas\/quitei$/, exemplos: ['o que eu faço com o que sobrou da parcela?', 'qual dívida vem agora?'] },
+  { caminho: /^\/financas\/virada$/, exemplos: ['como foi o mês que passou?', 'o que eu mudo neste mês?'] },
   { caminho: /^\/conta\/[^/]+$/, exemplos: ['divide esta conta por dois', 'quem pagou esta conta no mês passado?'] },
   { caminho: /^\/(analises|plano|metas)$/, exemplos: ['onde a gente mais gastou este mês?', 'quanto sobra até o fim do mês?'] },
   { caminho: /^\/carro$/, exemplos: ['anota R$ 200 de gasolina', 'quando é a próxima troca de óleo?'] },
   /* Pessoal */
   { caminho: /^\/habito\/[^/]+(\/.*)?$/, exemplos: ['anota que eu fiz hoje', 'como estou esta semana?', 'muda a meta para 4 vezes por semana'] },
   { caminho: /^\/eu\/semana$/, exemplos: ['como foi minha semana?', 'o que eu posso melhorar?'] },
+  { caminho: /^\/resumo$/, exemplos: ['como foi a semana da casa?', 'o que eu posso melhorar?'] },
   { caminho: /^\/eu\/listas$/, exemplos: ['cria uma lista de presentes', 'põe um livro na minha lista'] },
   { caminho: /^\/eu\/rotina$/, exemplos: ['monta minha rotina de dia de folga', 'muda a hora de dormir para 23h'] },
 ];
+
+/* os exemplos de um hábito pelo tipo dele (DEC-M-180): "anota que eu fiz hoje" não serve para o humor, a dieta ou o sono */
+const DO_HABITO: Record<string, string[]> = {
+  water: ['bebi 2 copos agora', 'quanta água eu bebi esta semana?'],
+  read: ['li 20 páginas hoje', 'quanto falta para acabar o livro?'],
+  run: ['corri 5 km hoje', 'como foi minha semana de corrida?'],
+  gym: ['fiz o treino de hoje', 'qual é o próximo treino?'],
+  sleep: ['dormi das 23h às 7h', 'como eu dormi esta semana?'],
+  mood: ['hoje estou bem', 'como foi meu humor este mês?'],
+  diet: ['almocei arroz, feijão e frango', 'quantas calorias ainda cabem hoje?'],
+  calm: ['fiz a respiração agora', 'em que dias eu respirei esta semana?'],
+};
+/** Os exemplos da Mya na página de um hábito, pelo tipo; o hábito comum fica com os da página. */
+export function exemplosDoHabito(tipo: string | null | undefined): string[] | undefined {
+  return (tipo && DO_HABITO[tipo]) || undefined;
+}
+/** Os exemplos da Mya num tipo de dia da rotina, com o nome dele ("no dia de Folga"). */
+export function exemplosDoTipoDeDia(nome: string): string[] {
+  return [`muda a hora de acordar no dia de ${nome} para 6h30`, `põe academia às 7h no dia de ${nome}`];
+}
 
 /** Os exemplos da Mya para a página aberta, ou null quando a página fica sem o campo. */
 export function exemplosDaPagina(caminho: string): string[] | null {

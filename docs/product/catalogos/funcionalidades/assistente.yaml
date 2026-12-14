@@ -217,3 +217,22 @@ funcionalidades:
         evidencia: src/dados/regras/sugestoesIA.ts#sugestoesDoChat
     regras_estado: lido-no-codigo
     estado: escondida
+  - id: assistente.campo-que-anota
+    nome: Campo do alto que anota
+    aliases: [campo da mya, anotar sem a mya, escrever no alto, um lugar só para escrever]
+    descricao: 'O campo da Mya das 5 abas é de escrever ali mesmo (DEC-M-189): o simples entra na hora, sem a Mya e sem gastar pedido, no Grátis e no Plus, pela leitura do Anotar; pergunta ou pedido vai para a conversa com a Mya já escrito. Parado, começa pelo exemplo de anotar da aba e depois as sugestões da Mya.'
+    onde: campo no alto do Hoje, da Casa, de Compras, de Finanças e do Pessoal
+    arquivos: [src/components/ui/CampoMya.tsx, src/components/CampoDoAlto.tsx, src/dados/regras/campoDoAlto.ts]
+    simbolos: [src/components/ui/CampoMya.tsx#CampoMya, src/components/CampoDoAlto.tsx#useCampoDoAlto, src/dados/regras/campoDoAlto.ts#lerNoCampo, src/dados/regras/campoDoAlto.ts#fraseDoEnter, src/dados/regras/campoDoAlto.ts#avisoDoAnotado, src/dados/regras/myaBasica.ts#pedeOPlus]
+    testes: [__tests__/campo-do-alto.test.ts]
+    regras:
+      - regra: 'Cada aba entende o simples dela: em Compras o que não tem dia vira item da lista (com o nome do frequente e a lista colada do WhatsApp); em Finanças o número solto vira gasto; no Pessoal o registro entra no hábito e o resto nasce só seu; Casa e Hoje usam a leitura geral do Anotar.'
+        evidencia: src/dados/regras/campoDoAlto.ts#lerNoCampo
+      - regra: 'Escrevendo, a linha de baixo diz o que o Enter faz ("Põe 3 itens na lista · sem a Mya", "Pergunta à Mya"); o que falta para gravar fica embaixo, no tom do erro, e o Enter não grava.'
+        evidencia: src/components/ui/CampoMya.tsx#CampoMya
+      - regra: 'Anotar nunca gasta pedido. O limite do Grátis vale como no Anotar (o que passa fica de fora e o aviso diz); o aviso tem Desfazer de tudo o que entrou.'
+        evidencia: src/components/CampoDoAlto.tsx#useCampoDoAlto
+      - regra: 'Pergunta, "monta", "organiza" ou frase comprida (pedeOPlus) abrem a conversa com o pedido já enviado; no Grátis, a conversa mostra a prévia do Plus.'
+        evidencia: src/dados/regras/myaBasica.ts#pedeOPlus
+    regras_estado: lido-no-codigo
+    estado: implementada

@@ -1,13 +1,10 @@
-/* O "Na casa": a linha de cada evento (quem, o quê, há quanto tempo e onde; a votação com o botão Votar) e a página com todos
-   (curadoria de espaço, 01/11: na Casa ficam a votação e os 2 últimos, o resto em Casa › Na casa) */
-import { useState } from 'react';
+/* O "Na casa": a linha de cada evento (quem, o quê, há quanto tempo e onde; a votação com o botão Votar). A página própria saiu
+   (Gus 14/12/2026, coerência): a lista mora em Casa › Quem fez o quê, e /casa/atividade leva para lá */
 import { View } from 'react-native';
 import { Vote } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { JanelaVoto } from '@/components/casa/Janelas';
-import { Botao, CaixaDoIcone, Grupo, Icone, Texto, Vazio } from '@/components/ui';
-import { Tela } from '@/components/ui/Tela';
+import { Botao, CaixaDoIcone, Icone, Texto } from '@/components/ui';
 import { useCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
 import { haQuanto, naCasa, type CtxCasa, type Evento, type Voto } from '@/dados/regras/casa';
@@ -20,28 +17,6 @@ export function useEventosDaCasa() {
   /* os pontos e a votação do desafio só com o placar na tela (DEC-M-035), como no sino (regras/pedidos.ts) */
   const jogo = placarNaTela(!(dados.perfil.ocultos || []).includes('game'));
   return ctx ? naCasa(ctx, { compras: dados.compras, pagamentos: dados.pagamentos, contas: dados.contas, recados: dados.recados }, jogo) : [];
-}
-
-export function PaginaNaCasa() {
-  const { ctx } = useCasa();
-  const eventos = useEventosDaCasa();
-  const [voto, setVoto] = useState<Voto | null>(null);
-  return (
-    <Tela titulo="Na casa" voltar={['Casa', '/casa']} aba="casa">
-      {ctx && eventos.length ? (
-        <Grupo>
-          {eventos.map(e => (
-            <LinhaEvento key={e.id} e={e} ctx={ctx} aoVotar={setVoto} />
-          ))}
-        </Grupo>
-      ) : (
-        <Grupo>
-          <Vazio icone={Vote} titulo="Nada novo na casa" texto="O que os outros fazem aparece aqui: tarefas feitas, itens na lista, contas pagas." />
-        </Grupo>
-      )}
-      <JanelaVoto voto={voto} aoFechar={() => setVoto(null)} />
-    </Tela>
-  );
 }
 
 /* uma linha do "Na casa": quem, o quê, há quanto tempo e onde; a votação com o botão Votar */

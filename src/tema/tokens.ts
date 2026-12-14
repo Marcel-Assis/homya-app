@@ -263,6 +263,9 @@ export const FONTE = {
 /* o rótulo de todo cartão principal: maiúsculas pequenas, cinza (pente fino de UX, Gus 13/12/2026: "FALTA PAGAR EM DEZEMBRO").
    Só no cartão; título de seção fica em letra normal. */
 export const ROTULO_DO_CARTAO = { fontSize: tam(12), lineHeight: tam(16), letterSpacing: tam(1.4), fontFamily: FONTE.media, textTransform: 'uppercase' } as const;
+/* o número grande de todo cartão principal das 5 abas (peças iguais, Gus 14/12/2026, DEC-M-186): um molde só, rótulo, número grande,
+   barra e uma linha. A peça NumeroDoCartao (components/ui) junta o número e a palavra pequena ao lado ("3 de 6 feitas"). */
+export const NUMERO_DO_CARTAO = { fontSize: tam(38), lineHeight: tam(46), letterSpacing: -tam(1), fontFamily: FONTE.leve, fontVariant: ['tabular-nums'] } as const;
 export const TIPO = {
   tituloGrande: { fontSize: tam(34), lineHeight: tam(40), fontFamily: FONTE.leve, letterSpacing: -tam(1.4) },
   chamada: { fontSize: tam(30), lineHeight: tam(34), fontFamily: FONTE.leve, letterSpacing: -tam(1) },

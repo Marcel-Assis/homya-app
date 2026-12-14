@@ -43,5 +43,6 @@ export * from './PilulasProntas';
 export * from './ChaveQuemVe';
 export * from './CarregandoSeda';
 export * from './PortasSeda';
+export * from './NumeroDoCartao';
 /* a Mya, a cara da IA (Gus, 10/12/2026): docs/product/padroes/mya.md */
 export * from './mya';

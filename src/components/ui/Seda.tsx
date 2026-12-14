@@ -286,13 +286,15 @@ type LinhaAgendaProps = {
   grande?: boolean;
   /* no lugar do check, a ação escrita numa pílula ("Paguei" em Finanças, redesenho de 10/12/2026) */
   acao?: { titulo: string; aoTocar: () => void; rotulo?: string };
+  /* uma ação a mais numa pílula, antes do check (o "Amanhã" da tarefa atrasada no Hoje: Gus 14/12/2026, print 2 da coerência) */
+  pilula?: { titulo: string; aoTocar: () => void; rotulo?: string };
   /* atrasado: a faixa e o detalhe na cor de erro, igual em toda lista (pente fino de UX, Gus 13/12/2026) */
   atrasado?: boolean;
   /* o detalhe numa linha só, cortado com reticências na tela estreita (o prato de hoje no Hoje: Gus 13/12/2026, "desproporcional") */
   detalheCurto?: boolean;
 };
 
-export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, feito, aoMarcar, aoTocar, rotuloTocar, figura, acao, semData, grande, atrasado, detalheCurto }: LinhaAgendaProps) {
+export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, feito, aoMarcar, aoTocar, rotuloTocar, figura, acao, pilula, semData, grande, atrasado, detalheCurto }: LinhaAgendaProps) {
   const { cores } = useSeda();
   const fundoMorador = morador ? cores[morador.n === 1 ? 'morador-1' : 'morador-2'] : undefined;
   const letraMorador = morador ? cores[morador.n === 1 ? 'morador-1-texto' : 'morador-2-texto'] : undefined;
@@ -327,6 +329,16 @@ export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, fe
           ) : null}
         </View>
       </Pressable>
+      {pilula && !acao ? (
+        <Pressable
+          onPress={pilula.aoTocar}
+          accessibilityRole="button"
+          accessibilityLabel={pilula.rotulo ?? `${pilula.titulo}: ${nome}`}
+          hitSlop={4}
+          style={({ pressed }) => [s.acaoLinha, { backgroundColor: cores.superficie, borderColor: cores.borda }, pressed && { opacity: 0.7 }]}>
+          <Text style={[s.acaoLinhaTexto, { color: cores.texto }]}>{pilula.titulo}</Text>
+        </Pressable>
+      ) : null}
       {acao ? (
         <Pressable
           onPress={acao.aoTocar}

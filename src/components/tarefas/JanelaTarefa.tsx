@@ -785,7 +785,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
           <View className="flex-1 pt-1.5">
             <Texto estilo="titulo">{t.title}</Texto>
             <Texto estilo="detalhe" tom={venceu(t, hoje) ? 'atrasado' : 'suave'} className="mt-1">
-              {venceu(t, hoje) ? textoVenceu(t.due_date, hoje).replace(/^v/, 'V') : `Para ${diaFalado(t.due_date, hoje)}${t.due_time ? ` às ${hora(t.due_time.slice(0, 5))}` : ''}`}
+              {venceu(t, hoje) ? textoVenceu(t.due_date, hoje).replace(/^a/, 'A') : `Para ${diaFalado(t.due_date, hoje)}${t.due_time ? ` às ${hora(t.due_time.slice(0, 5))}` : ''}`}
             </Texto>
             <Texto estilo="detalhe" tom="suave">
               {[rotuloRepetir(t.recurrence_days, regraDe(t)), quem ? `com ${quem}` : 'qualquer pessoa'].join(' · ')}

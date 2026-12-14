@@ -2,7 +2,7 @@
    tocar num item corrige o nome, a quantidade, o preço e a marca (ou tira da compra); "Incluir item esquecido"; Data e mercado
    e Desconto em Mais opções; Excluir compra com Desfazer. O total se ajusta sozinho. É uma página (/compras/compra/[id]). */
 import { useState } from 'react';
-import { Calendar, Plus, Receipt } from 'lucide-react-native';
+import { Calendar, Percent, Plus } from 'lucide-react-native';
 
 import { Botao, Campo, Capa, Fichas, Grupo, Janela, Linha, MaisOpcoes, Texto, useAviso } from '@/components/ui';
 import { useCompras } from '@/dados/compras';
@@ -74,7 +74,7 @@ function Inicio({ ida, abrir, aoFechar }: { ida: Compra; abrir: (p: Pag) => void
       <Rotulo>Mais detalhes</Rotulo>
       <Grupo>
         <Linha icone={Calendar} titulo="Data e mercado" valor={`${curto(ida.purchased_on)}${ida.store ? ` · ${ida.store}` : ''}`} aoTocar={() => abrir({ p: 'meta' })} />
-        <Linha icone={Receipt} titulo="Desconto" valor={desc > 0 ? brl(desc) : 'Nenhum'} aoTocar={() => abrir({ p: 'desconto' })} />
+        <Linha icone={Percent} titulo="Desconto" valor={desc > 0 ? brl(desc) : 'Nenhum'} aoTocar={() => abrir({ p: 'desconto' })} />
       </Grupo>
       <Botao
         titulo="Repetir na lista"

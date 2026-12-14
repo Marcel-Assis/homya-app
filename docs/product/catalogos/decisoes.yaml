@@ -2440,6 +2440,112 @@ decisoes:
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Se os dados de uso das abas mostrarem que a nova ordem atrapalha quem já usava o app.
+- id: DEC-M-180
+  quem: Gus
+  datas:
+  - 14/12/2026
+  fonte: 'thread "Melhorar a coerência do app inteiro" (projeto Homya), pedido do Gus às 10:03Z ("pense fora da caixinha pra tudo no app e me traga sugestoes de melhoria e coerencia") e ok às 10:18Z ("começe pelo A"), sobre o print 1-numeros da avaliação (project-files/coerencia-app)'
+  texto: 'Número e palavra batem em todo lugar. Compras: com limite e previsão, a linha do cartão diz o que já foi no período e o total com a lista ("Já foi R$ 700 · com a lista, R$ 845 de R$ 800"), e a sugestão da Mya usa a mesma palavra do cartão ("passou do limite" ou a % usada, nunca "perto" quando passou). Casa: a linha do custo do mês mostra as duas partes, o que já saiu (o mesmo número do Para onde foi de Finanças) e o que ainda vai sair. O que passou do dia é "atrasada desde ontem" (ou desde a data) no Hoje, na Casa, nas Tarefas, nas contas e nas etapas, no lugar de "venceu ontem" num lugar e "atrasada" no outro. As maiores saídas das Análises dizem cada coisa como a lista de Gastos (Conta paga, Compra do mercado, o nome do carro, o tipo do gasto). Sua semana compara em % ("caiu de 59% para 38%"), sem "pontos", que é a palavra do jogo; os botões das Análises não citam pedidos (o uso da Mya é em %). O exemplo do campo da Mya combina com a página: o Histórico é das compras, cada página do caminho das dívidas tem o seu, o hábito usa o do tipo (água, leitura, corrida, treino, sono, humor, dieta, respirar) e o tipo de dia leva o nome dele.'
+  modulos:
+  - compras
+  - casa
+  - dinheiro
+  - hoje
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se uma tela nova mostrar o mesmo número com outro valor ou outra palavra para o mesmo estado.
+- id: DEC-M-186
+  quem: Gus
+  datas:
+  - 14/12/2026
+  fonte: 'thread "Melhorar a coerência do app inteiro" (projeto Homya), print 3 "O cartão do alto igual nas 5 abas" (project-files/coerencia-app/3-cartao.png) e mensagem do Gus às 10:18Z ("começe pelo A, mas ja faça as threads pro B, C e D"); aplicado na thread "Deixar as peças iguais no app todo", onde o Gus aprovou o print 3 às 10:35Z (cartão de decisão: "Aprovo o print 3")'
+  texto: 'O cartão principal das 5 abas segue um molde só: rótulo em maiúsculas pequenas, o número grande com a palavra pequena ao lado (peça NumeroDoCartao, letra NUMERO_DO_CARTAO), a barra e uma linha. Hoje ("3 de 6 feitas") e Pessoal ("2 de 10 no alvo") deixam o número pequeno no canto; Casa sobe do número médio para o grande. A linha fala do mesmo assunto do número: no Pessoal, os hábitos que já foram ("Beber água e Meditar já foram"), no lugar do ritmo das tarefas. Sem número, a frase entra no lugar (nunca um "0" solto).'
+  modulos:
+  - design-system
+  - hoje
+  - habitos
+  - casa
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o Gus preferir o número pequeno no canto em alguma aba, ou se o número grande não couber em celular pequeno.
+- id: DEC-M-187
+  quem: Gus
+  datas:
+  - 14/12/2026
+  fonte: 'thread "Melhorar a coerência do app inteiro" (projeto Homya), print 3 (a regra do botão preto) e print 5 ("Acerto vira linha com pílula, sem botão preto"), aprovado pelo Gus às 10:18Z ("Gostei do design proposto do menu")'
+  texto: 'No máximo um botão preto cheio por tela, só para a ação principal (Começar compra, Informar a renda, Montar a casa). O resto vira pílula na linha, como "Pôr na lista": o acerto da Finanças é uma linha (quem deve e quanto, a quem e o mês) com a pílula Acertar ou Recebi, e a pergunta "Pagou?" em pílulas; o mês que fechou (Preparar, Ver o mês) e a sugestão de repetir item em Compras também em pílulas. Feito e Ver o resumo do Hoje seguem a mesma regra (thread das repetições).'
+  modulos:
+  - design-system
+  - dinheiro
+  - compras
+  estado: aprovada pelo proprietário
+  revisar_quando: Se uma tela precisar de duas ações principais de verdade.
+- id: DEC-M-188
+  quem: Gus
+  datas:
+  - 14/12/2026
+  fonte: 'thread "Melhorar a coerência do app inteiro" (projeto Homya), print 5 "Finanças: um próximo passo por vez" (project-files/coerencia-app/5-financas.png), aprovado pelo Gus às 10:18Z ("Gostei do design proposto do menu")'
+  texto: 'A Finanças tinha 5 entradas sobre arrumar as contas (Seu caminho, Montar os limites, check-up, imprevisto e a Mya das dívidas) em 4 jeitos de cartão. Fica um cartão "Seu próximo passo · N de 4" que mostra só o próximo, nesta ordem: a parcela da dívida (Feito anota o pagamento, com Desfazer; a dívida ligada a uma conta abre a janela de pagar), montar os limites do mês (com renda e sem limites) e o check-up; depois o passo do caminho (reserva, objetivo). A parcela já paga no mês passa a vez. Mais de Finanças cai de 7 para 5 linhas: Gastos e análises, Plano do mês (renda e limites), Dívidas e objetivos, Calendário do dinheiro e Ajuda com as contas (check-up, imprevisto, acerto da casa, banco, extrato, planilha e a ordem das contas). As portas Dívidas e Objetivos saem do meio da aba (moram em Dívidas e objetivos). Nada some do app: só muda a porta.'
+  modulos:
+  - dinheiro
+  estado: aprovada pelo proprietário
+  revisar_quando: Se alguém não achar o check-up, o imprevisto ou o banco dentro de "Ajuda com as contas".
+- id: DEC-M-183
+  quem: Gus
+  datas:
+  - 14/12/2026
+  fonte: 'thread "Melhorar a coerência do app inteiro" (projeto Homya), mensagem do Gus às 10:18Z ("Gostei do design proposto do menu e das tarefas agrupadas"), sobre o print 2-hoje de project-files/coerencia-app ("Hoje: o dia num bloco só")'
+  texto: 'No Hoje, o dia fica num bloco só: o cartão Seu dia é a lista do dia. Dentro dele, o progresso, depois o que venceu (com o check à direita, como em toda lista, e "Amanhã" numa pílula na tarefa; saíram os botões "Feito" e "Já paguei"), depois as coisas de hoje na ordem do relógio e, no pé, uma linha só com as feitas e o amanhã ("1 feita · Amanhã: regar as plantas"), que abre e leva à agenda da semana e do mês. A seção "Hoje" logo abaixo, que repetia o mesmo dia, saiu. Abaixo do cartão fica uma linha da Mya por vez: o resumo pronto da semana ou do mês ("O resumo da semana está pronto. Quer ver?") vira linha da Mya, a mesma peça das outras ideias, no lugar do cartão grande com botão preto; fora do dia do resumo, a melhor ideia da Mya sobre o dia. A linha "Ana fez…" continua embaixo.'
+  modulos:
+  - hoje
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o cartão ficar comprido demais num dia cheio, ou se a agenda fizer falta mais à vista.
+- id: DEC-M-184
+  quem: Gus
+  datas:
+  - 14/12/2026
+  fonte: 'thread "Melhorar a coerência do app inteiro" (projeto Homya), mesmo ok das 10:18Z, sobre o print 2-hoje ("Mesma ideia no Pessoal": "Fica uma de cada")'
+  texto: 'No Pessoal, cada coisa aparece uma vez só: "Só você vê" fica só no alto da aba (saiu do lado de Sua evolução) e Respirar fica só na linha do hábito de respirar quando ele existe (a linha de Mais do Pessoal aparece só sem o hábito). O "mesmo ritmo de tarefas" repetido sai com a nova linha de baixo do cartão do alto, que passa a falar dos hábitos.'
+  modulos:
+  - habitos
+  estado: aprovada pelo proprietário
+  revisar_quando: Se alguém sentir falta do atalho de Respirar em Mais do Pessoal.
+- id: DEC-M-185
+  quem: Gus
+  datas:
+  - 14/12/2026
+  fonte: 'thread "Melhorar a coerência do app inteiro" (projeto Homya), mensagem do Gus às 10:18Z ("começe pelo A, mas ja faça as threads pro B, C e D"), aprovando o grupo B ("Coisas repetidas") da avaliação de coerência'
+  texto: 'Quem fez o quê mora num lugar só: a página "Na casa" juntou-se a Casa › Quem fez o quê, que ganhou o bloco "Na casa" (o que aconteceu, do mais novo ao mais antigo, com a votação aberta), e "Tudo o que aconteceu na casa" do sino leva para lá. A linha "Ana fez…" do Hoje continua. Saíram os endereços repetidos /metas, /eu/rotina, /casa/notas e /casa/atividade (a Rotina fica em /rotina e as Anotações em /notas); um endereço que não existe mais abre o Hoje.'
+  modulos:
+  - casa
+  - shell
+  estado: aprovada pelo proprietário
+  revisar_quando: Se algum aviso ou link guardado ainda apontar para um endereço que saiu.
+- id: DEC-M-189
+  quem: Gus
+  datas:
+  - 14/12/2026
+  fonte: 'thread "Um campo só para anotar e um Resumo só" (projeto Homya): ok do Gus às 10:23Z aos prints 1-campo e 2-compras de project-files/campo-e-resumo; às 10:24Z "melhor deixar um campo fino na compras mesmo" (print 2b-compras-fino); às 10:26Z "quero o botao de ler nota fiscal" no lugar do código de barras'
+  texto: 'O campo do alto das 5 abas é de escrever ali mesmo. O que é simples entra na hora, sem a Mya e sem gastar pedido, no Grátis e no Plus (a leitura do Anotar): Compras põe itens na lista, Finanças anota o gasto ("45 farmácia"), Casa cria a tarefa ("lavar o box sábado"), Pessoal registra no hábito ("2 copos de água") e nasce só seu, Hoje adivinha o tipo. Escrevendo, a linha de baixo diz o que o Enter faz ("Põe 3 itens na lista · sem a Mya") e o que falta fica embaixo, no tom do erro; o aviso tem Desfazer e o limite do Grátis vale como no Anotar. Pergunta, "monta", "organiza" ou frase comprida vão para a conversa com a Mya já escrita (no Grátis, a prévia do Plus). Parado, o campo começa pelo exemplo de anotar da aba ("Anotar: leite, arroz…", com o +) e depois as sugestões da Mya. Em Compras o "Anotar item" fica, fino como o campo do alto (pílula de 48 px, + à esquerda, o botão de pôr só com texto), com o botão de ler a nota fiscal dentro; a leitura por código de barras saiu. O ícone de recibo fica só para a nota fiscal.'
+  modulos:
+  - assistente
+  - compras
+  - shell
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a leitura errar o tipo com frequência numa aba, ou se o campo do alto e o Anotar item de Compras confundirem.
+- id: DEC-M-190
+  quem: Gus
+  datas:
+  - 14/12/2026
+  fonte: 'thread "Um campo só para anotar e um Resumo só" (projeto Homya): ok do Gus às 10:23Z ao print 3-resumo de project-files/campo-e-resumo'
+  texto: 'Um Resumo só (/resumo) no lugar das 4 portas que contavam a semana e o mês cada uma do seu jeito: Semana | Mês no alto, as setas do período na linha da data e uma parte por aba, na ordem do menu (Casa com em dia, quem fez o quê e a liga; Compras com o mercado; Finanças com as contas e, no mês que fechou, "Preparar <mês>"; Pessoal, só você vê, com o que era a Sua semana e o Seu mês) e a ideia da Mya. Cada parte da casa tem o seu Compartilhar. As portas continuam onde estavam e abrem o Resumo já na parte da aba: a linha da Mya do Hoje (no período que fechou), "Resumo da semana" na Casa (era "Quem fez o quê"), "Resumo da semana e do mês" no Pessoal (a página Sua semana saiu; o endereço antigo leva ao Resumo) e "Ver o resumo do mês" no cartão do mês que fechou em Finanças. As telas uma por vez do resumo do Hoje saíram. É análise: no Grátis, a casa fica na prévia do Plus com os números dela; a semana do Pessoal continua livre.'
+  modulos:
+  - hoje
+  - casa
+  - dinheiro
+  - habitos
+  estado: aprovada pelo proprietário
+  revisar_quando: Se alguém sentir falta de compartilhar o resumo como imagem, ou se o Pessoal ficar comprido demais dentro do Resumo.
 - id: DEC-M-193
   quem: Gus
   datas:

@@ -20,13 +20,14 @@ import { TelaSeda } from '@/components/ui/TelaSeda';
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
 import { CartaoHabitosHoje, JanelaComida, JanelaHumor, JanelaLeitura, LinhaDoEspaco } from '@/components/eu/EspacoSeda';
-import { FraseDaEvolucao, SuaEvolucao, useEvolucao } from '@/components/eu/SuaEvolucao';
+import { SuaEvolucao, useEvolucao } from '@/components/eu/SuaEvolucao';
 import { ConvitesDaDupla } from '@/components/eu/Dupla';
 import { iconeDo } from '@/components/eu/IconeHabito';
 import { Luta } from '@/components/eu/Luta';
 import { Respirar } from '@/components/eu/Respirar';
 import { useDados } from '@/dados/dados';
 import { useHabitos } from '@/dados/habitos';
+import { useAnotarHabitos } from '@/dados/anotarHabitos';
 import { useIALiberada } from '@/dados/homya2';
 import type { Habito } from '@/dados/regras/habitos';
 import { aba, noAlvo } from '@/dados/regras/habitos/progresso';
@@ -50,6 +51,8 @@ export default function Eu() {
   const { casa } = useSessao();
   const { dados, eu } = useDados();
   const { ctx } = useHabitos();
+  /* o campo do alto registra nos hábitos ("2 copos de água", DEC-M-189) */
+  const anotarHabitos = useAnotarHabitos();
   const { cores } = useSeda();
   const abrirCriar = useAbrirCriar();
   const comIA = useIALiberada();
@@ -66,7 +69,7 @@ export default function Eu() {
   /* as listas de compras só suas (Minhas listas): quantos itens faltam comprar nelas */
   const faltaListas = minhasListas(dados.outros, eu, dados.listasProntas).reduce((s, l) => s + l.falta, 0);
   useEffect(() => {
-    if (q.semana) router.navigate('/eu/semana');
+    if (q.semana) router.navigate({ pathname: '/resumo', params: { parte: 'pessoal' } });
   }, [q.semana, router]);
   useEffect(() => {
     if (q.abrir === 'respirar') setJanela('respirar'); // da busca do Anotar
@@ -103,7 +106,9 @@ export default function Eu() {
     { k: 'notas', icone: NotebookPen, titulo: 'Anotações', detalhe: notaPrimeira ? tituloDa(notaPrimeira) : 'Ideias, senhas, presentes', valor: minhasNotas.length ? String(minhasNotas.length) : undefined, aoTocar: () => router.push({ pathname: '/notas', params: { v: 'mine', de: 'eu' } }) },
     { k: 'tarefas', icone: ListChecks, titulo: 'Tarefas só suas', detalhe: tarefasDetalhe, valor: T.total ? `${T.feitas} de ${T.total}` : undefined, aoTocar: () => router.push({ pathname: '/tarefas', params: { de: 'eu', ver: String(Date.now()) } }) },
     { k: 'listas', icone: ListTodo, titulo: 'Minhas listas', valor: faltaListas ? `${faltaListas} para comprar` : undefined, aoTocar: () => router.navigate('/eu/listas') },
-    ...(temCalma || A ? [{ k: 'respirar', icone: Wind, titulo: 'Respirar', detalhe: 'um minuto para acalmar', aoTocar: () => respirar(null) }] : []),
+    /* Respirar só aqui quando não há o hábito de respirar: com ele, a linha dele em "O que você acompanha" já abre (Gus 14/12/2026,
+       coerência: Respirar aparecia 2 vezes) */
+    ...(A && !temCalma ? [{ k: 'respirar', icone: Wind, titulo: 'Respirar', detalhe: 'um minuto para acalmar', aoTocar: () => respirar(null) }] : []),
   ];
 
   /* a linha do humor ("Como você está hoje?") abre as carinhas; sem o humor, cria o hábito do humor */
@@ -133,7 +138,7 @@ export default function Eu() {
     <TelaSeda
       contexto="Só você vê"
       titulo="Pessoal"
-      ia={{ sugestoes: sugestoesIA, dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push({ pathname: '/pedir', params: { de: 'eu' } })) : abrirCriar(secaoDaAba('eu'))), aoFalar: comIA ? () => (pedirFalaNoChat(), router.push({ pathname: '/pedir', params: { de: 'eu' } })) : undefined }}>
+      ia={{ sugestoes: sugestoesIA, anota: { aba: 'pessoal', habitos: anotarHabitos }, dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push({ pathname: '/pedir', params: { de: 'eu' } })) : abrirCriar(secaoDaAba('eu'))), aoFalar: comIA ? () => (pedirFalaNoChat(), router.push({ pathname: '/pedir', params: { de: 'eu' } })) : undefined }}>
       <GuiaDaAba aba="eu" controle={guia} />
 
       {/* o redesenho aprovado pelo Gus em 10/12/2026 (print 5-pessoal-v2): o cartão dos hábitos de hoje, a ideia da IA numa linha,
@@ -143,7 +148,7 @@ export default function Eu() {
             passeio ("Aqui nasce só seu") aponta para o cartão principal */}
         <AlvoPasseio nome="eu.sovoce">
         {A && ctx && A.aneis.length ? (
-          <CartaoHabitosHoje ativos={A.aneis} c={ctx} frase={evo[0] ? <FraseDaEvolucao frase={evo[0].frase} /> : undefined} />
+          <CartaoHabitosHoje ativos={A.aneis} c={ctx} />
         ) : A ? (
           /* nada acompanhado: o primeiro passo com um botão só (prints ambientar-abas); some ao criar o primeiro hábito */
           <CartaoVidro>
@@ -206,7 +211,7 @@ export default function Eu() {
             ...(A
               ? [
                   { k: 'humor', icone: Smile, titulo: 'Como você está hoje?', aoTocar: () => (humorAtivo ? setHumor(humorAtivo) : novo({ novo: true, kind: 'mood' })) },
-                  { k: 'semana', icone: CalendarDays, titulo: 'Sua semana e seu mês', valor: nota ? NOTAS_SEMANA[nota.rating]?.[1] : undefined, aoTocar: () => router.navigate('/eu/semana') },
+                  { k: 'semana', icone: CalendarDays, titulo: 'Resumo da semana e do mês', valor: nota ? NOTAS_SEMANA[nota.rating]?.[1] : undefined, aoTocar: () => router.navigate({ pathname: '/resumo', params: { parte: 'pessoal' } }) },
                 ]
               : []),
             ...mais,
