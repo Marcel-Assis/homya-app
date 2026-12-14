@@ -2407,3 +2407,14 @@ decisoes:
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Se uma seção ficar sem sugestão nenhuma ou o Gus quiser de volta um convite no campo.
+- id: DEC-M-179
+  quem: Gus
+  datas:
+  - 14/12/2026
+  fonte: 'thread "Repensar o menu inferior do app" (projeto Homya): o Gus pediu uma avaliação do menu de baixo às 09:46Z e escolheu no cartão o caminho 2, "Ícones + nova ordem", às 09:54Z (prints em project-files/menu-inferior)'
+  texto: 'O menu de baixo fica na ordem Casa · Compras · Hoje · Finanças · Pessoal, com o Hoje no meio. A casa, que é o foco do produto, abre o menu; o que é da pessoa fica à direita, embaixo da foto do alto. O Pessoal troca o ícone da pessoa pelo broto (a pessoa já é a foto do alto, e ficavam dois "eu") e Finanças troca as barras pela carteira (as barras liam como gráficos, não como dinheiro). Nada muda dentro das abas.'
+  modulos:
+  - shell
+  - design-system
+  estado: aprovada pelo proprietário
+  revisar_quando: Se os dados de uso das abas mostrarem que a nova ordem atrapalha quem já usava o app.
