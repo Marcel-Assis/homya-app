@@ -1,5 +1,5 @@
 /* O menu de baixo. Desde 04/12/2026 (Gus, DEC-M-020, Homya Seda) é o MenuVidro: flutuante, de vidro, na ordem
-   Pessoal · Casa · Hoje · Compras · Finanças, com o Hoje no meio num botão redondo que sobe. O resto daqui segue valendo
+   Casa · Compras · Hoje · Finanças · Pessoal (Gus 14/12/2026, DEC-M-179), com o Hoje no meio num botão redondo que sobe. O resto daqui segue valendo
    (a aba dona da página, as bolinhas de novidade, o toque na aba aberta volta ao alto, Finanças desligado some).
    O + flutuante continua nas abas que ainda estão no Suave; no Hoje e em Finanças (já na Seda) quem cria é o campo da IA no alto.
    Histórico, versão "Brilho" (escolha do Gus, 21/10). Desde 16/11 (Gus): Hoje · Pessoal · Casa · Compras · Finanças,
@@ -15,7 +15,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 
-import { Armchair, ChartNoAxesColumnIncreasing, ChartNoAxesGantt, Plus, ShoppingBasket, UserRound, type LucideIcon } from 'lucide-react-native';
+import { Armchair, ChartNoAxesGantt, Plus, ShoppingBasket, Sprout, WalletMinimal, type LucideIcon } from 'lucide-react-native';
 import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 import { Icone } from '@/components/ui/Icone';
@@ -39,19 +39,22 @@ export const ALTURA_MENU = MENU_SEDA.altura + 8;
 /* Gus 13/11: Metas saiu do app e a Rotina ficou no lugar dela; 16/11: a Rotina vira opção do Hoje e Compras ganha a aba dela (a lista que se abre com pressa, no mercado);
    16/11 (Gus): Hoje · Pessoal · Casa · Compras · Finanças, na ordem do uso (Hoje, Pessoal e Casa são as mais abertas) e do seu para o da casa;
    o Seu perfil abre pela foto do alto */
-/* Homya Seda (Gus, 04/12): Pessoal · Casa · Hoje · Compras · Finanças, com o Hoje no meio */
-const ORDEM = ['eu', 'casa', 'index', 'compras', 'financas'];
+/* Homya Seda (Gus, 04/12): Pessoal · Casa · Hoje · Compras · Finanças, com o Hoje no meio.
+   Desde 14/12/2026 (Gus, DEC-M-179): Casa · Compras · Hoje · Finanças · Pessoal. A casa, que é o foco do produto, abre o menu, e o que é
+   seu fica todo à direita, embaixo da sua foto do alto */
+const ORDEM = ['casa', 'compras', 'index', 'financas', 'eu'];
 /* ícones de traço do Lucide, escolhidos pelo Gus em 04/12/2026 (Homya Seda, prints v17): a pessoa, a poltrona, a órbita do Hoje
    (que gira devagar, ver MenuVidro), a cesta e, desde 06/12/2026 (Gus, com o nome Finanças), as barras subindo */
 /* os ícones que o Gus escolheu (não trocar sem o ok dele): a linha do tempo no Hoje, parada (04/12/2026, "H15"), e as barras
    subindo em Finanças (06/12/2026). Os prints da etapa 1 do redesenho usaram a órbita e a pizza só por engano; o Gus pediu os dele
-   de volta em 10/12/2026. */
+   de volta em 10/12/2026. Em 14/12/2026 (Gus, DEC-M-179) o Pessoal trocou a pessoa pelo broto (a pessoa já é a foto do alto) e Finanças
+   trocou as barras pela carteira (as barras liam como gráficos, não como dinheiro). */
 const ICONE: Record<string, LucideIcon> = {
   index: ChartNoAxesGantt,
-  eu: UserRound,
+  eu: Sprout,
   compras: ShoppingBasket,
   casa: Armchair,
-  financas: ChartNoAxesColumnIncreasing,
+  financas: WalletMinimal,
 };
 /* telas que moram dentro de uma seção do menu */
 const DENTRO: Record<string, string> = {

@@ -48,7 +48,7 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
   da Mya e as abas (`abas` da `TelaSeda`); logo depois, o cartão principal. Avisos e sugestões da IA vêm abaixo do cartão principal, nunca antes.
 - **Valor e status na mesma linha** (a pílula ao lado do número, alinhada pela base); pílulas nunca em duas linhas.
 - **Agenda** (`LinhaAgenda`): data à esquerda, faixa de 3 px da categoria, nome e detalhe, e o check à direita, onde o polegar alcança.
-- **Menu** (`MenuVidro`): Pessoal · Casa · Hoje · Compras · Finanças (era Dinheiro até 06/12/2026), flutuante, de vidro, com o Hoje no meio num botão redondo que sobe.
+- **Menu** (`MenuVidro`): Casa · Compras · Hoje · Finanças · Pessoal (DEC-M-179, 14/12/2026; Finanças era Dinheiro até 06/12/2026), ícones poltrona, cesta, linha do tempo, carteira e broto, flutuante, de vidro, com o Hoje no meio num botão redondo que sobe.
   Ícones Lucide de contorno, traço 2 (os ícones cheios do Suave saem); aba ligada em `texto`, as outras em `texto-suave`.
 - **Letras**: Hanken Grotesk; saudação e números grandes leves (300); campo com 17 px; rótulo de cartão em maiúsculas espaçadas, `texto-suave`.
 - **Cada aba mostra o que é dela** (Gus 04/12): o Hoje mostra só o dia (cartão "Hoje na casa", resumo da IA do dia, agenda Hoje e Amanhã com a hora à
