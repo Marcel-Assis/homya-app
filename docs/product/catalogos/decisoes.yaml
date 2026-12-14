@@ -2546,3 +2546,14 @@ decisoes:
   - habitos
   estado: aprovada pelo proprietário
   revisar_quando: Se alguém sentir falta de compartilhar o resumo como imagem, ou se o Pessoal ficar comprido demais dentro do Resumo.
+- id: DEC-M-199
+  quem: Gus
+  datas:
+  - 14/12/2026
+  fonte: 'projeto Homya, thread "Pôr brilho girando no cartão da Mya", 11:18Z: "nesse cardzinho da mya pode ficar rodando aquele brilho sutil no fundo? acho maneiro / gostei que a cor muda de acordo com a cor do tema" (print da linha "Quer um resumo do seu dia?")'
+  texto: 'A linha da Mya (DEC-M-140) ganha a mesma luz que gira devagar atrás do campo do chat (ContornoNeon vivo): uma volta a cada 5 s, nos três tons da cor da casa, saindo um pouco pelas bordas. O fundo da linha passa a ser o vidro (CartaoVidro), como o campo do chat, para a luz aparecer de leve por dentro sem tirar o contraste do texto. Quem pediu menos movimento vê só a borda parada. Vale em todas as linhas da Mya, nas abas e nas páginas.'
+  modulos:
+  - assistente
+  - design-system
+  estado: aprovada pelo proprietário
+  revisar_quando: Se várias linhas da Mya na mesma tela pesarem no aparelho ou distraírem da leitura.
