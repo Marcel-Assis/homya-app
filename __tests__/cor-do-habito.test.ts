@@ -29,6 +29,13 @@ test('o hábito salvo não guarda mais a cor nem o porquê', () => {
   expect(corDoHabito('destructive')).toBeNull();
 });
 
+test('o hábito simples que só tinha a cor e o porquê salva a configuração vazia', () => {
+  const g = { id: 'h2', kind: 'habit', title: 'Alongar', target: 3, unit: null, period: 'week', cfg: { cor: 'grafico-2', why: 'Para não ter dor' } } as unknown as Habito;
+  const r = montarHabito(formDe(g), g, false, '2026-11-01');
+  if ('erro' in r) throw new Error(String(r.erro));
+  expect(r.row.cfg).toEqual({});
+});
+
 test.each(['claro', 'escuro'] as Modo[])('as cores do hábito passam no AA no tema %s', modo => {
   const c = coresDe(modo, 'indigo');
   for (const { id } of CORES_DO_HABITO) {

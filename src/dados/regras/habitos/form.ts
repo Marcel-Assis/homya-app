@@ -309,7 +309,8 @@ export function montarHabito(f: FormHabito, g0: Habito | null, sozinho: boolean,
   const c = { ...(row.cfg || (g0 ? cfg0 : {})) };
   delete c.why;
   delete c.cor;
-  if (Object.keys(c).length) row.cfg = c;
+  /* grava a configuração limpa mesmo vazia quando havia uma (a edição só aplica o que vem no patch: sem isso, a cor e o porquê ficavam) */
+  if (Object.keys(c).length || row.cfg || Object.keys(cfg0).length) row.cfg = c;
   return { row, tarefa };
 }
 

@@ -102,7 +102,7 @@ Estado das regras das 15 funcionalidades: 1 nos-filhos, 8 nao-verificado, 6 lido
 | `I16` | plataforma → habitos | proposta | autorização por tipo, origem, sem duplicar, revogável |
 | `I24` | habitos → transversal | proposta | métricas separadas, sem porcentagem arbitrária |
 
-## Código (42 arquivos, 8818 linhas)
+## Código (42 arquivos, 8819 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -115,7 +115,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/eu/JanelaHabito.tsx` | 377 | A janela do hábito (objDetailHtml e o objSheet do PWA). | JanelaHabito, VerHabito |
 | `src/dados/habitos.ts` | 372 | As gravações dos Hábitos, como no PWA (addGoalEntry, kitSetDay, saveGoal_, goalPauseSet e objAct em js/goals.… | ctxDe, useCtxHabitos, useHabitos |
 | `src/dados/regras/habitos/anotar.ts` | 366 | O Anotar também registra nos hábitos (Gus, 25/10: | lerMinutos, lerHabito, juntarLeituras |
-| `src/dados/regras/habitos/form.ts` | 340 | O formulário do hábito (saveGoal_ e o save de cada pronto no PWA), sem tela: | PADRAO_FORM, SO_EU_SEMPRE, SO_EU_PADRAO, soEuPadrao, montarHabito, formDe |
+| `src/dados/regras/habitos/form.ts` | 341 | O formulário do hábito (saveGoal_ e o save de cada pronto no PWA), sem tela: | PADRAO_FORM, SO_EU_SEMPRE, SO_EU_PADRAO, soEuPadrao, montarHabito, formDe |
 | `src/dados/regras/habitos/progresso.ts` | 284 | O progresso de cada hábito (goalProgress) e o bloco Desempenho (perfHtml): | KIT, ehKit, progresso, pedeHoje, noAlvo, emDia, ordemDeHoje, FAIXAS, desempenho, perfDe, perfComum, vistos, meusAtivos, aba, rotuloDoAnel |
 | `src/dados/regras/habitos/base.ts` | 275 | Hábitos, sem tela e sem rede (js/goals.js do PWA): | FORA, ehHabito, vaiEmHabitos, GPER, GPLU, MERCADO, MAX_ATIVOS, fmt, lerNumero, num, chaveTarefa, mesmaTarefa, inicio, proximo, anterior, quemPode, podeMarcar, … |
 | `src/app/(abas)/eu.tsx` | 266 | Pessoal na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022): | Eu |
