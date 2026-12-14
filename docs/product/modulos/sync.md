@@ -126,3 +126,10 @@ Estados: em análise 14, planejada 1. Nada aqui está aprovado só por estar lis
 - `EVO-IA-084` [em análise; P1] Resolver IA-084: dados.tsx 409–424: fecha tarefa mãe antes de complete_task e insere registros de hábitos depois, em comandos distintos;…
 - `EVO-IA-085` [em análise; P1] Resolver IA-085: fila.ts 118–147 repete RPC em rede/5xx e não exige identificador de operação universal. Alguns já têm p_op/p_id…
 - … +3 (veja o arquivo)
+
+## Decisões do proprietário (2)
+
+Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
+
+- `DEC-M-001` Gus, 24/11/2026: Backend versionado no homya-app (ADR 0003, Gus 24/11): o esquema de produção vira a linha de base em `supabase/migrations`, com banco local descartável, testes pgTAP, tipos conferidos e Edge Functions versionadas; produção só lida (metadad… (docs/product/decisoes/0003-backend-versionado.md)
+- `DEC-M-093` Gus, 12/12/2026: Dois moradores mudando a mesma tarefa ou conta: vale a de quem gravou antes, e quem chegou depois é avisado com "Usar a minha" (F-027). A exclusão de conta é uma transação só (IA-006). O plano mora só em user_plans: saem households.plan e … (thread "Resolver os P2 da avaliação" (projeto Homya), pedido do Gus às 10:05Z; avaliação crítica em https://claude.ai/artifact/LToCBFd2on1LAU7b92XBvE (P2: conflito entre moradores, exclusão completa, uma fonte de plano, preço do botão do Plus, segurança do banco))

@@ -69,3 +69,11 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 ## Testes
 
 `__tests__/widgets.test.ts`. Rodar: `npx jest __tests__/widgets.test.ts`.
+
+## Decisões do proprietário (3)
+
+Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
+
+- `DEC-058` Gus, 31/10/2026: Widgets da tela inicial (Gus 31/10): o que o widget mostra sai das mesmas regras da aba (uma foto em `src/widgets/fotos.ts`, com (main:CLAUDE.md#L172)
+- `DEC-M-032` Gus, 05/12/2026: Os widgets da tela inicial passam à Homya Seda e ao foco na casa: Hoje (o Seu dia com a barra em segmentos e a agenda com a hora à esquerda e a faixa da categoria; o grande com o Amanhã e o "Peça ao Homya…", só com a IA liberada), Contas d… (thread "Repensar os widgets no visual novo" (projeto Homya), prints em project-files/homya-widgets-seda/v1 e escolha "Aprovar, mantendo hábitos" às 00:39Z)
+- `DEC-M-057` Gus, 08/12/2026: Os widgets mostram os valores das contas, como o app. Quem não quer que se vejam na tela inicial liga "Esconder valores no widget" em Seu perfil (desligada para todo mundo, inclusive para quem já tinha o widget). Revê o "valores escondidos… (thread "Consertar os widgets no Android" (projeto Homya), mensagem do Gus às 11:08Z ("fica ... sempre com os valores ocultos"), com prints de um Huawei)

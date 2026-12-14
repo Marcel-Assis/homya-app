@@ -70,3 +70,10 @@ Estados: em análise 8, planejada 1. Nada aqui está aprovado só por estar list
 - `EVO-IA-087` [em análise; P1] Resolver IA-087: app/(abas)/_layout.tsx 36–39 declara rotina e metas duas vezes e título Metas como Rotina. Pode gerar configuração…
 - `EVO-IA-089` [em análise; P1] Resolver IA-089: MenuBrilho.tsx 115–127 oculta FAB por opacidade/transform e pointerEvents none; não define…
 - `EVO-ROAD-R13` [planejada] Pacote R13 (evolução): navegação personalizável, catálogo, captura universal, painéis e gamificação opcional (T11/T12)
+
+## Decisões do proprietário (2)
+
+Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
+
+- `DEC-053` Gus, 02/11/2026: Página nova = uma linha `Tabs.Screen` em `src/app/(abas)/_layout.tsx` (sem ela, o endereço aberto na web cai no Hoje); com item (`/habito/[id]`), `export default porItem(Pagina, 'id')` (`src/lib/porItem.tsx`), para o estado não passar de u… (main:CLAUDE.md#L167)
+- `DEC-M-161` Gus, 13/12/2026: O título de cada aba é o nome do menu (Casa, Compras, Finanças, Pessoal); o Hoje fica com a saudação. A linha pequena de cima diz de quem é: o nome da casa; no Pessoal, "Só você vê"; em Finanças, o mês. O fim de toda aba se chama "Mais de … (thread "Revisar a UX do app por heurísticas" (projeto Homya): print 6 e print 8 (decisão C), Gus às 11:47Z ("ok aprovado"; "decido tudo o que voce recomendou"))

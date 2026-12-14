@@ -70,3 +70,9 @@ Estados: em análise 10. Nada aqui está aprovado só por estar listado. Arquivo
 - `EVO-OPERACAOCI-005` [em análise] 3. Se a integração não expuser essas operações, o titular pode criar um **fine-grained PAT com expiração** em…
 - `EVO-P-05` [em análise] P-05 Captura: trazer de volta o Anotar como entrada universal
 - `EVO-VCOVERAGERE-001` [em análise] J070
+
+## Decisões do proprietário (1)
+
+Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
+
+- `DEC-007` Gus, 16/11/2026: abre o Criar (`CriarJanela.tsx`, Gus 16/11: sem campo de escrever; uma folha curta que sobe de baixo com as 4 opções da seção, `PRIMEIRO_DA_SECAO`, em pílulas duas por fileira, e o resto em Mais opções; cada opção abre a janela ou a página… (main:CLAUDE.md#L35)
