@@ -2396,6 +2396,7 @@ decisoes:
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Se o Gus quiser versões claras do Vidro, ou se algum texto ficar difícil de ler sobre a luz de baixo.
+<<<<<<< HEAD
 - id: DEC-M-178
   quem: Gus
   datas:
@@ -2408,3 +2409,16 @@ decisoes:
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Se alguma tela compacta ficar difícil de tocar ou de ler.
+=======
+- id: DEC-M-177
+  quem: Gus
+  datas:
+  - 14/12/2026
+  fonte: 'thread "Deixar só sugestões no campo da Mya" (projeto Homya), mensagem do Gus às 02:04Z ("tire a frase "Em que a Mya te ajuda hoje?" do campo, deixe somente as sugestões baseadas nos dados atuais de cada seção")'
+  texto: 'O campo da Mya no alto das abas e das páginas (DEC-M-171) perde o convite fixo "Em que a Mya ajuda hoje?": mostra só as sugestões da seção, uma de cada vez, como quem chama ("Mya, de quem é o lixo hoje?"). Nas 5 abas elas saem do que a casa já tem (o que já existe vira pergunta sobre ele); nas páginas de dentro, os exemplos daquela página. Os textos da Ajuda e da entrada chamam o campo de "campo da Mya".'
+  modulos:
+  - assistente
+  - design-system
+  estado: aprovada pelo proprietário
+  revisar_quando: Se uma seção ficar sem sugestão nenhuma ou o Gus quiser de volta um convite no campo.
+>>>>>>> origin/main
