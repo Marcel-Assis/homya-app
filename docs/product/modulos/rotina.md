@@ -51,7 +51,7 @@ Estado das regras das 7 funcionalidades: 7 nao-verificado (critérios em [cobert
 | `I10` | rotina → casa | proposta | sugerir, confirmar e compartilhar só as janelas autorizadas |
 | `I37` | rotina → transversal | existente | Um bloco da rotina pode mostrar tarefas, hábito, refeições ou estudo (conteudoDaLiga). |
 
-## Código (20 arquivos, 3322 linhas)
+## Código (19 arquivos, 3315 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -76,7 +76,6 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/rotina.ts` | 54 | Rotina: | ehRotina, useRotina, useGravarRotina |
 | `src/dados/tempoPrograma.ts` | 50 | Um cronômetro por conta neste aparelho. | alterarTempoPrograma, limparTempoPrograma, useTempoPrograma |
 | `src/components/rotina/icones.ts` | 29 | os ícones dos tipos de dia e dos blocos da Rotina (Lucide, traço 2) | ICONE_DO_DIA, NOME_DO_ICONE, iconeDoDia, iconeDoBloco |
-| `src/app/(abas)/eu/rotina/index.tsx` | 7 | o endereço antigo da Rotina (quando ela morava em Pessoal): | RotinaAntiga |
 
 ## Banco (o que o código deste módulo lê e grava)
 

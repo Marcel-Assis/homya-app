@@ -53,19 +53,19 @@ Catálogo: [hoje.yaml](../catalogos/funcionalidades/hoje.yaml). Estado = o que e
 | · `hoje.pilulas` | Pílulas do Hoje (surpresa e avisos de uma vez) | — | removida | todos |
 | · `hoje.proxima` | Capa Próxima | — | removida | todos |
 | · `hoje.resumo` | Resumo do Hoje | — | removida | todos |
-| · `hoje.resumodasemana` | Resumo da semana e do mês | cartão no Hoje (/), abre as telas por cima | implementada | todos |
+| · `hoje.resumodasemana` | Resumo da semana e do mês | linha da Mya no Hoje (/), abre as telas por cima | implementada | todos |
 | · `hoje.voltartododia` | Desde ontem na casa e Fechar o dia | aba Hoje (/), abaixo do cartão Seu dia; o aviso da noite abre a folha (/?fechar=…) | implementada | todos |
 
 ### O que cada uma faz
 
-- **Hoje** (`hoje`): A tela inicial na Homya Seda (Gus, 04/12/2026, DEC-M-020): só o dia. O campo da IA no alto (com a IA liberada abre o Peça ao Homya; sem ela, o Criar), o cartão Seu dia (Gus 04/12: simples, a barra de quantas de hoje foram feitas e a frase do dia; as coisas para marcar ficam só na agenda) e a agenda de Hoje e de Amanhã, com a hora à esquerda, a faixa da categoria e o check à direita (conclui ou paga, com Desfazer). No alto, entre o ? e o sino, o botão redondo do calendário abre a Semana e o Mês de Tarefas (DEC-M-056). Só o que é seu. _Também: início, tela inicial, home, meu dia._
+- **Hoje** (`hoje`): A tela inicial na Homya Seda (Gus, 04/12/2026, DEC-M-020): só o dia. O campo da Mya no alto e o cartão Seu dia, que é a lista do dia (DEC-M-183, 14/12/2026): a barra de quantas de hoje foram feitas, o que venceu (check à direita e "Amanhã" numa pílula) e as coisas de hoje com a hora à esquerda, a faixa da categoria e o check à direita (conclui ou paga, com Desfazer); no pé, uma linha só com as feitas e o amanhã, que abre e leva à agenda da semana e do mês. Abaixo do cartão, uma linha da Mya por vez (o resumo pronto ou a melhor ideia do dia). Só o que é seu. _Também: início, tela inicial, home, meu dia._
 - **Editar o Hoje (endereço antigo)** (`hoje.editar`): Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza).
 - **Linha do tempo do dia** (`hoje.linhadotempo`): Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza). O Hoje usa a agenda da Seda; feitosDoHoje segue em uso.
 - **Ver outro dia** (`hoje.outrodia`): Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza).
 - **Pílulas do Hoje (surpresa e avisos de uma vez)** (`hoje.pilulas`): Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza).
 - **Capa Próxima** (`hoje.proxima`): Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza). As regras da próxima seguem em linhaDoTempo.ts.
 - **Resumo do Hoje** (`hoje.resumo`): Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza).
-- **Resumo da semana e do mês** (`hoje.resumodasemana`): O desenho aprovado pelo Gus na estratégia comercial (C-06, 11/12/2026: telas tipo story, cada uma compartilhável, a Mya da pessoa narrando, a Liga e a ideia da Mya só para a pessoa), montado por regra fixa, sem pedido de IA (P2 da avaliação crítica, 12/12/2026). Mais dados da casa em cada tela (Gus, 12/12/2026 07:34: "tem muito espaço vazio, quero trazer mais dados"). O cartão aparece no Hoje no domingo e na segunda (semana) e do dia 1 ao 3 (mês); some depois de visto ou dispensado. É análise: do Plus; no Grátis, o cartão mostra os números da casa e leva ao Plus. _Também: recap, retrospectiva, resumo do mês, resumo semanal._
+- **Resumo da semana e do mês** (`hoje.resumodasemana`): O desenho aprovado pelo Gus na estratégia comercial (C-06, 11/12/2026: telas tipo story, cada uma compartilhável, a Mya da pessoa narrando, a Liga e a ideia da Mya só para a pessoa), montado por regra fixa, sem pedido de IA (P2 da avaliação crítica, 12/12/2026). Mais dados da casa em cada tela (Gus, 12/12/2026 07:34: "tem muito espaço vazio, quero trazer mais dados"). Aparece no Hoje como linha da Mya logo abaixo do cartão Seu dia ("O resumo da semana está pronto. Quer ver?", DEC-M-183, no lugar do cartão com botão), no domingo e na segunda (semana) e do dia 1 ao 3 (mês); some depois de visto ou dispensado. É análise: do Plus; no Grátis, a linha mostra os números da casa e leva ao Plus. _Também: recap, retrospectiva, resumo do mês, resumo semanal._
 - **Desde ontem na casa e Fechar o dia** (`hoje.voltartododia`): Dar vontade de voltar ao app todo dia (Gus aprovou os prints em 12/12/2026, project-files/voltar-todo-dia; DEC-M-127 e DEC-M-128). Abaixo do cartão Seu dia, uma linha só com o que a casa fez desde a última vez que a pessoa viu ("Ana pagou Luz e Léo comprou leite"); o toque abre a lista e, ao fechar, a linha some até ter novidade. Depois das 20h, quando sobrou algo, o cartão ganha o botão Fechar o dia: a folha mostra o que sobrou com o check e "Amanhã"; fechar passa as tarefas que ficaram para amanhã e o cartão vira "Dia fechado" com as barras completas e a frase da evolução. O que é de amanhã não se marca no Hoje (Gus, 12/12/2026), só abre. _Também: a casa se mexendo, fechar o dia, novidades da casa, dia fechado, voltar todo dia._
 
 ### Regras
@@ -73,7 +73,7 @@ Catálogo: [hoje.yaml](../catalogos/funcionalidades/hoje.yaml). Estado = o que e
 Estado das regras das 10 funcionalidades: 3 lido-no-codigo, 7 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
 - O cartão Seu dia conta como feito o que saiu da lista hoje sem virar conclusão: a conta paga por você, a etapa marcada à mão e a refeição com horário já marcada (assim a barra não encolhe ao marcar). (`hoje`; evidência: `src/dados/regras/hoje-mais.ts#refeicoesFeitasHoje`)
-- Amanhã segue o Hoje: sem Finanças liberada (Grátis), as contas ficam de fora; a linha "Amanhã: os nomes" abre no lugar e fica no alto aberta, como a das feitas. (`hoje`; evidência: `src/dados/regras/amanha.ts#montarAmanha`)
+- Amanhã segue o Hoje: sem Finanças liberada (Grátis), as contas ficam de fora; o que é de amanhã só abre, não se marca. As feitas e o amanhã dividem a linha do pé do cartão ("1 feita · Amanhã: regar as plantas"); aberta, mostra as feitas, o amanhã e "Abrir a agenda" (DEC-M-183). (`hoje`; evidência: `src/dados/regras/amanha.ts#montarAmanha`)
 - A semana vai de segunda a domingo: no domingo, a que termina hoje; na segunda, a que fechou. O mês é o que passou. (`hoje.resumodasemana`; evidência: `src/dados/regras/resumo.ts#periodoDoResumo`)
 - Em dia = tarefas da casa feitas no prazo sobre feitas mais as que ficaram para trás no período; o "só eu" nunca entra. Comparação com o período de antes, o dia mais cheio e as tarefas por dia (ou por semana, no mês). (`hoje.resumodasemana`; evidência: `src/dados/regras/resumo.ts#emDiaNoPeriodo`)
 - Quem fez o quê: por pessoa (feitas, no prazo, contas pagas e a tarefa que mais fez) e as 3 mais feitas. "Quase meio a meio" quando a diferença é de até 20% do total. (`hoje.resumodasemana`; evidência: `src/dados/regras/resumo.ts#quemFezNoPeriodo`)
@@ -93,15 +93,15 @@ Estado das regras das 10 funcionalidades: 3 lido-no-codigo, 7 nao-verificado (cr
 | `I19` | filmes → hoje | existente | A sessão marcada (quando, quem vai) aparece no Hoje (filmesNoHoje). |
 | `I34` | hoje → transversal | existente | montarHoje e linhaDoHoje juntam tarefas, contas, hábitos, refeições, remédios, compromissos, carro, filmes, etapas de projeto e a rotina numa linha do tempo; só o que é seu (forMe). |
 
-## Código (15 arquivos, 3118 linhas)
+## Código (15 arquivos, 3090 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/app/(abas)/index.tsx` | 540 | Hoje, na Homya Seda (Gus, 04/12/2026, DEC-M-020; prints v13 aprovados: | Hoje |
-| `src/components/hoje/Resumo.tsx` | 451 | O resumo da semana (domingo e segunda) e do mês (dia 1 ao 3), no desenho aprovado pelo Gus (C-06, 11/12/2026)… | useResumo, CartaoDoResumo, previaDoGratis, TelasDoResumo |
+| `src/app/(abas)/index.tsx` | 525 | Hoje, na Homya Seda (Gus, 04/12/2026, DEC-M-020; prints v13 aprovados: | Hoje |
 | `src/dados/regras/hoje.ts` | 450 | O que entra no Hoje, sem tela e sem rede (testado em __tests__/hoje.test.ts). | ehFreq, venceu, textoVenceu, ehMinha, deixada, MESES_ATRASADA, vencimento, inicioDaConta, contaNoMes, guardarDe, compromissoHoje, maesComDentro, blocosDoHoje, … |
+| `src/components/hoje/Resumo.tsx` | 438 | O resumo da semana (domingo e segunda) e do mês (dia 1 ao 3), no desenho aprovado pelo Gus (C-06, 11/12/2026)… | useResumo, useLinhaDoResumo, previaDoGratis, TelasDoResumo |
 | `src/dados/regras/resumo.ts` | 300 | O resumo da semana (no domingo e na segunda) e do mês (do dia 1 ao 3), sem IA (P2 da avaliação crítica, 12/12… | resumoDeHoje, periodoDoResumo, rotuloDoPeriodo, chaveDoResumo, periodoAnterior, emDiaNoPeriodo, quemFezNoPeriodo, contasNoPeriodo, mercadoNoPeriodo, ligaNoResu… |
 | `src/components/hoje/VoltarTodoDia.tsx` | 217 | Dar vontade de voltar ao app todo dia, no Hoje (Gus aprovou os prints em 12/12/2026, project-files/voltar-tod… | LinhaDaCasa, FolhaFecharODia |
 | `src/components/hoje/LigarAvisos.tsx` | 185 | Ligar as notificações à vista (Gus, 12/11): | usePedidoDeAvisos, AvisoLigarNotificacoes, passosParaLiberar |
@@ -153,7 +153,7 @@ Estados: em análise 12. Nada aqui está aprovado só por estar listado. Arquivo
 - `EVO-PROGRESS-009` [em análise] - Próxima passagem 2B: aprofundar Hoje, turnos/rotina/links, cômodos, mural, convites, perfis, faxina,…
 - `EVO-PROGRESS-014` [em análise] - Consolidação documental concluída: FINDINGS (106 IA + 44 F, 150 referências, 15 frentes, sem…
 
-## Decisões do proprietário (13)
+## Decisões do proprietário (14)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -170,3 +170,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-092` Gus, 12/12/2026: O resumo da semana (domingo e segunda) e do mês (dia 1 ao 3) segue o desenho do C-06 (telas compartilháveis, a Mya da pessoa narrando, a Liga, a ideia só para a pessoa), mas por regra fixa, sem pedido de IA, e com mais dados da casa em cad… (thread "Resolver os P2 da avaliação" (projeto Homya): pedido do Gus às 10:05Z ("pode avançar numa thread com os itens do P2") e às 10:34Z ("tem muito espaço vazio, quero trazer mais dados pros usuarios"); desenho aprovado no C-06 (11/12/2026, estratégia comercial))
 - `DEC-M-128` Gus, 12/12/2026: Fechar o dia: às 21h (20h a 21h30, escolhível), só quando sobrou algo de hoje, um aviso abre a folha com o que sobrou (check e Amanhã); fechar passa as tarefas sem marcar para amanhã e o cartão vira Dia fechado com as barras completas. Dep… (thread "Dar vontade de voltar ao app todo dia" (projeto Homya): Gus escolheu as ideias 1, 2, 3 e 4 às 19:34Z; prints em project-files/voltar-todo-dia aprovados às 19:39Z ("de resto ok"), com o pedido de não deixar marcar o que é de amanhã)
 - `DEC-M-169` Gus, 13/12/2026: O cardápio da semana segue morando em Compras (o que ele produz é a lista do mercado), e o prato de hoje também aparece no Hoje: uma linha por refeição escolhida para hoje (na hora da refeição: 8h, 12h, 16h ou 20h; "Jantar" e, embaixo, "St… (thread "Avaliar o lugar das receitas no app" (projeto Homya): pedido do Gus às 15:02Z ("Avaliar se o local atual das receitas está coerente"), recomendação "Compras + linha no Hoje" e print em project-files/receitas-no-hoje aprovado às 15:07Z ("perfeito"))
+- `DEC-M-183` Gus, 14/12/2026: No Hoje, o dia fica num bloco só: o cartão Seu dia é a lista do dia. Dentro dele, o progresso, depois o que venceu (com o check à direita, como em toda lista, e "Amanhã" numa pílula na tarefa; saíram os botões "Feito" e "Já paguei"), depoi… (thread "Melhorar a coerência do app inteiro" (projeto Homya), mensagem do Gus às 10:18Z ("Gostei do design proposto do menu e das tarefas agrupadas"), sobre o print 2-hoje de project-files/coerencia-app ("Hoje: o dia num bloco só"))

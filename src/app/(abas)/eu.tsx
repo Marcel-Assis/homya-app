@@ -103,7 +103,9 @@ export default function Eu() {
     { k: 'notas', icone: NotebookPen, titulo: 'Anotações', detalhe: notaPrimeira ? tituloDa(notaPrimeira) : 'Ideias, senhas, presentes', valor: minhasNotas.length ? String(minhasNotas.length) : undefined, aoTocar: () => router.push({ pathname: '/notas', params: { v: 'mine', de: 'eu' } }) },
     { k: 'tarefas', icone: ListChecks, titulo: 'Tarefas só suas', detalhe: tarefasDetalhe, valor: T.total ? `${T.feitas} de ${T.total}` : undefined, aoTocar: () => router.push({ pathname: '/tarefas', params: { de: 'eu', ver: String(Date.now()) } }) },
     { k: 'listas', icone: ListTodo, titulo: 'Minhas listas', valor: faltaListas ? `${faltaListas} para comprar` : undefined, aoTocar: () => router.navigate('/eu/listas') },
-    ...(temCalma || A ? [{ k: 'respirar', icone: Wind, titulo: 'Respirar', detalhe: 'um minuto para acalmar', aoTocar: () => respirar(null) }] : []),
+    /* Respirar só aqui quando não há o hábito de respirar: com ele, a linha dele em "O que você acompanha" já abre (Gus 14/12/2026,
+       coerência: Respirar aparecia 2 vezes) */
+    ...(A && !temCalma ? [{ k: 'respirar', icone: Wind, titulo: 'Respirar', detalhe: 'um minuto para acalmar', aoTocar: () => respirar(null) }] : []),
   ];
 
   /* a linha do humor ("Como você está hoje?") abre as carinhas; sem o humor, cria o hábito do humor */

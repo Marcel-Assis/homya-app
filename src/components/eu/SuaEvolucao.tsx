@@ -45,11 +45,11 @@ export function SuaEvolucao({ itens }: { itens: Evolucao[] }) {
   const lista = itens.slice(0, 4);
   return (
     <View style={s.bloco}>
+      {/* sem o "Só você vê" ao lado: a aba Pessoal já diz isso no alto (Gus 14/12/2026, coerência: aparecia 2 vezes) */}
       <View style={s.cabeca}>
         <Text style={[s.secao, { color: cores.texto }]} accessibilityRole="header">
           Sua evolução
         </Text>
-        <Text style={[s.so, { color: cores['texto-suave'] }]}>Só você vê</Text>
       </View>
       <CartaoVidro>
         {lista.map((x, i) => {
@@ -87,7 +87,6 @@ const s = StyleSheet.create({
   bloco: { gap: ESPACO_SEDA[2] },
   cabeca: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: ESPACO_SEDA.toque },
   secao: { fontSize: tam(18), fontFamily: FONTE.media },
-  so: { fontSize: tam(13), fontFamily: FONTE.regular },
   frase: { fontSize: tam(15), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[3] },
   linha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], minHeight: ESPACO_SEDA.toque, paddingVertical: ESPACO_SEDA[2] },
   icone: { width: tam(36), height: tam(36), borderRadius: RAIO_SEDA.cartao / 2, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },

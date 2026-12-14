@@ -114,7 +114,7 @@ export function SinoProvider({ children }: { children: ReactNode }) {
             tomValor="texto-suave"
             aoTocar={() => {
               setAberta(false);
-              router.push('/casa/atividade');
+              router.push('/casa/quem-fez');
             }}
           />
         </CartaoVidro>

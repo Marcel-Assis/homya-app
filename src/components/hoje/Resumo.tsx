@@ -12,9 +12,10 @@ import { captureRef } from 'react-native-view-shot';
 import * as Sharing from 'expo-sharing';
 
 import { BotaoSeda, CartaoVidro } from '@/components/ui';
+import { PerguntaDaMya } from '@/components/seda/CartaoSugestaoIA';
 import { FundoLuz } from '@/components/ui/FundoLuz';
 import { Mya } from '@/components/ui/mya';
-import { useTravas, useTextoDoConvite } from '@/components/eu/Plus';
+import { useTravas } from '@/components/eu/Plus';
 import { useDados } from '@/dados/dados';
 import { useTarefas } from '@/dados/tarefas';
 import { useJogo, useRanking } from '@/dados/pontos';
@@ -50,54 +51,44 @@ export function useResumo(tipoPedido?: TipoResumo): { resumo: Resumo; liga: Liga
   }, [tipo, hoje, dados, eu, ligaOn, D]);
 }
 
-/* o cartão no Hoje: "O resumo da semana está pronto"; some depois de visto ou dispensado (por período, pessoa e casa, no aparelho) */
-export function CartaoDoResumo() {
+/* a linha no Hoje: "O resumo da semana está pronto. Quer ver?", na mesma peça das ideias da Mya (Gus 14/12/2026, print 2 da coerência:
+   saiu o cartão grande com botão preto). Some depois de visto ou dispensado (por período, pessoa e casa, no aparelho). Devolve a linha
+   (null quando não há resumo a mostrar, para o Hoje pôr a outra ideia da Mya no lugar) e as telas, que ficam montadas à parte */
+export function useLinhaDoResumo(): { linha: ReactNode | null; telas: ReactNode } {
   const r = useResumo();
-  const { cores } = useSeda();
   const { gratis } = useTravas();
   const router = useRouter();
-  const convite = useTextoDoConvite();
   const { eu, casaId } = useDados();
   const [vistos, setVistos] = useState<string[] | null>(null);
   const [aberto, setAberto] = useState(false);
   useEffect(() => {
     void ler<string[]>(CHAVE_VISTOS, []).then(v => setVistos(Array.isArray(v) ? v : []));
   }, []);
-  if (!r || !vistos) return null;
+  const telas = <TelasDoResumo dados={aberto ? r : null} aoFechar={() => setAberto(false)} />;
+  if (!r || !vistos) return { linha: null, telas };
   // por pessoa e casa: quem mora em duas casas (ou troca de conta no aparelho) vê o resumo de cada uma
   const k = `${eu ?? ''}-${casaId ?? ''}-${chaveDoResumo(r.resumo.periodo)}`;
-  if (vistos.includes(k) && !aberto) return null;
+  if (vistos.includes(k)) return { linha: null, telas };
   const marcarVisto = () => {
     const novo = [...vistos.filter(x => x !== k), k].slice(-30);
     setVistos(novo);
     void gravar(CHAVE_VISTOS, novo);
   };
   const qual = r.resumo.periodo.tipo === 'semana' ? 'da semana' : `de ${r.resumo.rotulo}`;
-  return (
-    <>
-      <CartaoVidro>
-        <View style={s.cartao}>
-          <Mya tamanho={tam(40)} />
-          <View style={{ flex: 1 }}>
-            <Text style={[s.cartaoTitulo, { color: cores.texto }]}>O resumo {qual} está pronto</Text>
-            <Text style={[s.cartaoSub, { color: cores['texto-suave'] }]}>
-              {gratis ? previaDoGratis(r.resumo) : 'Quem fez o quê, as contas e o mercado, para ver e compartilhar.'}
-            </Text>
-          </View>
-          <Pressable accessibilityRole="button" accessibilityLabel="Dispensar o resumo" hitSlop={8} onPress={marcarVisto} style={s.fechar}>
-            <X color={cores['texto-suave']} size={tam(20)} strokeWidth={2} />
-          </Pressable>
-        </View>
-        <View style={{ marginTop: ESPACO_SEDA[3] }}>
-          <BotaoSeda
-            titulo={gratis ? convite : 'Ver o resumo'}
-            onPress={() => (gratis ? router.push('/eu/plus') : (setAberto(true), marcarVisto()))}
-          />
-        </View>
-      </CartaoVidro>
-      <TelasDoResumo dados={aberto ? r : null} aoFechar={() => setAberto(false)} />
-    </>
-  );
+  /* no Grátis, a linha mostra o que a pessoa está perdendo, com os números da casa, e leva ao Plus */
+  const texto = gratis ? previaDoGratis(r.resumo) : `O resumo ${qual} está pronto. Quer ver?`;
+  return {
+    linha: (
+      <PerguntaDaMya
+        texto={texto}
+        rotulo={gratis ? 'Ver o que o Plus faz' : `Ver o resumo ${qual}`}
+        rotuloFechar="Dispensar o resumo"
+        aoTocar={() => (gratis ? router.push('/eu/plus') : (setAberto(true), marcarVisto()))}
+        aoFechar={marcarVisto}
+      />
+    ),
+    telas,
+  };
 }
 
 /* no Grátis, o cartão mostra o que a pessoa está perdendo, com os números da casa (Gus 06/12/2026: todo convite do Plus mostra a perda) */
@@ -405,10 +396,6 @@ export function TelasDoResumo({ dados: r, aoFechar }: { dados: ReturnType<typeof
 }
 
 const s = StyleSheet.create({
-  cartao: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3] },
-  cartaoTitulo: { fontSize: tam(17), fontFamily: FONTE.media },
-  cartaoSub: { fontSize: tam(14), lineHeight: tam(20), fontFamily: FONTE.regular, marginTop: tam(2) },
-  fechar: { minWidth: ESPACO_SEDA.toque, minHeight: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center' },
   tudo: { flex: 1, paddingHorizontal: ESPACO_SEDA[4] },
   quadro: { flex: 1, borderRadius: tam(24), overflow: 'hidden', padding: ESPACO_SEDA[6] },
   barras: { flexDirection: 'row', gap: tam(6) },

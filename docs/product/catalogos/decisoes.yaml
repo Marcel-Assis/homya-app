@@ -2419,3 +2419,35 @@ decisoes:
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Se alguma tela compacta ficar difícil de tocar ou de ler.
+- id: DEC-M-183
+  quem: Gus
+  datas:
+  - 14/12/2026
+  fonte: 'thread "Melhorar a coerência do app inteiro" (projeto Homya), mensagem do Gus às 10:18Z ("Gostei do design proposto do menu e das tarefas agrupadas"), sobre o print 2-hoje de project-files/coerencia-app ("Hoje: o dia num bloco só")'
+  texto: 'No Hoje, o dia fica num bloco só: o cartão Seu dia é a lista do dia. Dentro dele, o progresso, depois o que venceu (com o check à direita, como em toda lista, e "Amanhã" numa pílula na tarefa; saíram os botões "Feito" e "Já paguei"), depois as coisas de hoje na ordem do relógio e, no pé, uma linha só com as feitas e o amanhã ("1 feita · Amanhã: regar as plantas"), que abre e leva à agenda da semana e do mês. A seção "Hoje" logo abaixo, que repetia o mesmo dia, saiu. Abaixo do cartão fica uma linha da Mya por vez: o resumo pronto da semana ou do mês ("O resumo da semana está pronto. Quer ver?") vira linha da Mya, a mesma peça das outras ideias, no lugar do cartão grande com botão preto; fora do dia do resumo, a melhor ideia da Mya sobre o dia. A linha "Ana fez…" continua embaixo.'
+  modulos:
+  - hoje
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o cartão ficar comprido demais num dia cheio, ou se a agenda fizer falta mais à vista.
+- id: DEC-M-184
+  quem: Gus
+  datas:
+  - 14/12/2026
+  fonte: 'thread "Melhorar a coerência do app inteiro" (projeto Homya), mesmo ok das 10:18Z, sobre o print 2-hoje ("Mesma ideia no Pessoal": "Fica uma de cada")'
+  texto: 'No Pessoal, cada coisa aparece uma vez só: "Só você vê" fica só no alto da aba (saiu do lado de Sua evolução) e Respirar fica só na linha do hábito de respirar quando ele existe (a linha de Mais do Pessoal aparece só sem o hábito). O "mesmo ritmo de tarefas" repetido sai com a nova linha de baixo do cartão do alto, que passa a falar dos hábitos.'
+  modulos:
+  - habitos
+  estado: aprovada pelo proprietário
+  revisar_quando: Se alguém sentir falta do atalho de Respirar em Mais do Pessoal.
+- id: DEC-M-185
+  quem: Gus
+  datas:
+  - 14/12/2026
+  fonte: 'thread "Melhorar a coerência do app inteiro" (projeto Homya), mensagem do Gus às 10:18Z ("começe pelo A, mas ja faça as threads pro B, C e D"), aprovando o grupo B ("Coisas repetidas") da avaliação de coerência'
+  texto: 'Quem fez o quê mora num lugar só: a página "Na casa" juntou-se a Casa › Quem fez o quê, que ganhou o bloco "Na casa" (o que aconteceu, do mais novo ao mais antigo, com a votação aberta), e "Tudo o que aconteceu na casa" do sino leva para lá. A linha "Ana fez…" do Hoje continua. Saíram os endereços repetidos /metas, /eu/rotina, /casa/notas e /casa/atividade (a Rotina fica em /rotina e as Anotações em /notas); um endereço que não existe mais abre o Hoje.'
+  modulos:
+  - casa
+  - shell
+  estado: aprovada pelo proprietário
+  revisar_quando: Se algum aviso ou link guardado ainda apontar para um endereço que saiu.

@@ -185,7 +185,7 @@ Regra do Gus: "tudo precisa estar conciso, nada pode estar diferente de outra co
   à direita (`acao`: texto, ou `icone`); a `Capa` leva o `rotulo` em maiúsculas. `Grupo` com mais de uma linha vira um cartão
   com fio (Gus 12/11; `junto` força com uma linha só); pílulas soltas só para o que se marca. Toda tela tem a barra fina de 44 pt ao rolar (`Tela`, nome em
   `tituloBarra` quando difere do título), translúcida com desfoque e fio fino, como a do iPhone; na web, a barra de status do celular segue o tema do app (`corDaBarraDoSistema`). Linha "Novo X" só com a lista vazia. Página de acompanhar entra em `SEM_MAIS` (o + cobria o valor
-  à direita). Tela que passa de duas rolagens ganha página: Casa › Na casa (`/casa/atividade`), Casa › Quem mora (`/casa/moradores`),
+  à direita). Tela que passa de duas rolagens ganha página: Casa › Quem fez o quê (`/casa/quem-fez`, com o bloco Na casa), Casa › Quem mora (`/casa/moradores`),
   Compras › Mercado da casa (`/compras/mercado-da-casa`); a Aparência mora em Ajustes e Minhas casas no alto do Seu perfil.
 - **Tamanhos de letra, um por papel** (Gus 16/11: "algumas páginas estão com a fonte maior que outras"): o título de toda aba e página é `tituloGrande` (34; a saudação do Hoje também);
   o número grande de toda `Capa` é `numero` (28), em todas as seções e páginas; o do `Cartao` também (diminui sozinho só quando é longo). `tituloGrande` nunca dentro de capa ou cartão.

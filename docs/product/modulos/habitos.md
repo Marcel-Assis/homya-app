@@ -96,7 +96,7 @@ Estado das regras das 15 funcionalidades: 1 nos-filhos, 9 nao-verificado, 5 lido
 | `I16` | plataforma → habitos | proposta | autorização por tipo, origem, sem duplicar, revogável |
 | `I24` | habitos → transversal | proposta | métricas separadas, sem porcentagem arbitrária |
 
-## Código (43 arquivos, 8825 linhas)
+## Código (42 arquivos, 8820 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -114,7 +114,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/habitos/base.ts` | 275 | Hábitos, sem tela e sem rede (js/goals.js do PWA): | FORA, ehHabito, vaiEmHabitos, GPER, GPLU, MERCADO, MAX_ATIVOS, fmt, lerNumero, num, chaveTarefa, mesmaTarefa, inicio, proximo, anterior, quemPode, podeMarcar, … |
 | `src/dados/regras/habitos/analise.ts` | 263 | A análise de cada hábito (Gus, 10/12/2026, DEC-M-063): | fonteDe, SEM_PADRAO, DIAS_ANALISE, MINIMO_DE_DIAS, diasDe, comoEsta, diasDeRegistro, descobertas, ideiaDaSemana, fraseDaPerda, diasAteDescobrir |
 | `src/components/eu/PainelEu.tsx` | 261 | O painel de Eu (o desenho aprovado do app novo, com a identidade Ticto): | PainelEu |
-| `src/app/(abas)/eu.tsx` | 256 | Pessoal na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022): | Eu |
+| `src/app/(abas)/eu.tsx` | 258 | Pessoal na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022): | Eu |
 | `src/components/eu/SuaSemana.tsx` | 255 | Sua semana e Seu mês (js/mes.js do PWA), as partes da página /eu/semana: | Semana, Mes |
 | `src/dados/regras/habitos/dupla.ts` | 222 | Fazer um hábito junto com alguém da casa (Gus 12/12/2026, prints em project-files/habitos-juntos, DEC-M-121 e… | FORA_DA_DUPLA, podeFazerJunto, viva, naDupla, duplaDoHabito, contarDuplas, convitesParaMim, lados, evolucao, diasDaSemana, resumoParaDupla, mesmoResumo, partes… |
 | `src/dados/regras/habitos/detalhes.ts` | 205 | O lote 2 das análises (Gus, 10/12/2026, DEC-M-065): | minutoDoRegistro, PERIODOS, periodoDe, MIN_COPOS, MIN_NOITES, MIN_ESFORCOS, MIN_MARCADOS, descobertasDosDetalhes |
@@ -142,7 +142,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/eu/CartaoNotas.tsx` | 35 | As suas anotações no Eu (Gus 31/10): | CartaoNotas |
 | `src/dados/regras/habitos/constancia.ts` | 31 | A Constância do Pessoal (Constancia.tsx): | dadosDaConstancia |
 | `src/dados/regras/habitos/tipos.ts` | 29 | Os tipos de hábito (GKINDS do PWA): | TIPOS, PRONTOS, DO_SEU_JEITO, emojiDe |
-| … | | +3 arquivos | |
+| … | | +2 arquivos | |
 
 ## Banco (o que o código deste módulo lê e grava)
 
@@ -193,7 +193,7 @@ Estados: em análise 30, rejeitada 1. Nada aqui está aprovado só por estar lis
 - `EVO-CREADME-001` [em análise; P0] `PRE-LAUNCH.md`
 - … +19 (veja o arquivo)
 
-## Decisões do proprietário (12)
+## Decisões do proprietário (13)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -209,3 +209,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-126` Gus, 12/12/2026: Sua evolução: cada pessoa comparada só com ela mesma, uma frase por vez no cartão principal (Pessoal e Dia fechado do Hoje) e a lista "Sua evolução" abaixo do cartão do Pessoal. Só aparece o que melhorou ou ficou igual; ninguém da casa vê.… (thread "Dar vontade de voltar ao app todo dia" (projeto Homya): Gus escolheu as ideias 1, 2, 3 e 4 às 19:34Z; prints em project-files/voltar-todo-dia aprovados às 19:39Z ("de resto ok"), com o pedido de não deixar marcar o que é de amanhã)
 - `DEC-M-121` Gus, 12/12/2026: Fazer um hábito junto com alguém da casa: na página do hábito, "Fazer junto" escolhe a pessoa; o convite chega numa linha no Pessoal dela, que escolhe o próprio alvo ou usa o hábito que já tem. Cada um continua dono do próprio hábito (Só e… (thread "Fazer hábitos junto com alguém da casa" (projeto Homya): pedido do Gus às 18:59Z ("alguém da casa vai correr junto, aí cada um tem sua parte interligada, ou academia, ou dieta juntos") e prints em project-files/habitos-juntos aprovados às 19:08Z ("legal gostei"))
 - `DEC-M-122` Gus, 12/12/2026: Sem competição entre moradores: na dupla, cada pessoa é comparada só consigo mesma ("12% mais que na semana passada", "mais hidratado que ontem"); os dois veem juntos, no mesmo cartão, a evolução pessoal de cada um. Nunca "quem fez mais". (thread "Fazer hábitos junto com alguém da casa" (projeto Homya), 19:10Z: "os dados comparativos entre os usuarios devem ser apenas comparados a eles mesmo, sem uma competicao, ate pq cada pessoa eh uma"; 19:11Z: "mas a dupla ve em conjunto")
+- `DEC-M-184` Gus, 14/12/2026: No Pessoal, cada coisa aparece uma vez só: "Só você vê" fica só no alto da aba (saiu do lado de Sua evolução) e Respirar fica só na linha do hábito de respirar quando ele existe (a linha de Mais do Pessoal aparece só sem o hábito). O "mesm… (thread "Melhorar a coerência do app inteiro" (projeto Homya), mesmo ok das 10:18Z, sobre o print 2-hoje ("Mesma ideia no Pessoal": "Fica uma de cada"))
