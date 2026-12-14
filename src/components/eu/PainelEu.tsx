@@ -1,6 +1,6 @@
 /* O painel de Eu (o desenho aprovado do app novo, com a identidade Ticto): a capa preta com três anéis, um dentro do outro
    (Hábitos: quantos dos seus já estão feitos; Mover: corrida e treino; Dormir: a última noite), depois um cartão por hábito, dois
-   por fileira, com o número grande e o toque do dia (+ copo, a carinha do humor, ▶ para estudar, respirar e lutar, ✓ no do seu
+   por fileira, com o número grande e o toque do dia (+ copo, ▶ para estudar, respirar e lutar, ✓ no do seu
    jeito), e a Constância numa linha da capa (Constancia.tsx). Anel ou cartão sem hábito não aparece.
    Os anéis enchem ao abrir, como no app Fitness do iPhone (ArcoQueEnche). */
 import type { ReactNode } from 'react';
@@ -8,16 +8,15 @@ import { Pressable, View } from 'react-native';
 import Svg, { Circle, Defs, G, LinearGradient, Stop } from 'react-native-svg';
 import { Check, Play, Plus } from 'lucide-react-native';
 
-import { ArcoQueEnche, Barra, Capa, Cartao, CartaoNovo, Cartoes, CORES_DO_CARTAO, Icone, Texto, useAviso, type AcaoDoCartao } from '@/components/ui';
+import { ArcoQueEnche, Barra, Capa, Cartao, CartaoNovo, Cartoes, CORES_DO_CARTAO, Texto, useAviso, type AcaoDoCartao } from '@/components/ui';
 import { useHabitos } from '@/dados/habitos';
 import { cfgDe, doDia, num, podeMarcar, type Ctx, type Habito } from '@/dados/regras/habitos';
 import { AGUA, aguaDoDia, ml } from '@/dados/regras/habitos/agua';
-import { HUMORES } from '@/dados/regras/habitos/humor';
 import { noite } from '@/dados/regras/habitos/sono';
 import { economia } from '@/dados/regras/habitos/parar';
 import { cfgJejum } from '@/dados/regras/habitos/jejum';
 import { emDia, progresso, rotuloDoAnel } from '@/dados/regras/habitos/progresso';
-import { ICONE_HUMOR, IconeHabito } from './IconeHabito';
+import { IconeHabito } from './IconeHabito';
 import { CartaoNotas } from './CartaoNotas';
 import { CartaoTarefas } from './CartaoTarefas';
 import { ConstanciaNaCapa } from './Constancia';
@@ -198,28 +197,6 @@ function CartaoHabito({ g, c, cor, largo, aoAbrir, aoRespirar, aoLutar }: { g: H
       <View className="flex-row gap-1" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         {Array.from({ length: Math.min(alvo, 12) }, (_, i) => (
           <View key={i} className={cn('h-2 flex-1 rounded-full', i >= copos && 'bg-muted')} style={i < copos ? { backgroundColor: cores[cor] } : undefined} />
-        ))}
-      </View>
-    );
-  } else if (g.kind === 'mood') {
-    const hoje = doDia(g, c)?.amount;
-    num1 = '';
-    num2 = hoje ? (HUMORES.find(h => h[0] === hoje)?.[2] ?? '') : 'Como você está?';
-    baixo = (
-      <View className="flex-row justify-between" accessibilityRole="radiogroup" accessibilityLabel="Como você está hoje">
-        {HUMORES.map(([n, , nome]) => (
-          <Pressable
-            key={n}
-            disabled={!pode}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: hoje === n }}
-            accessibilityLabel={nome}
-            onPress={() => aviso(`Humor de hoje: ${nome.toLowerCase()}`, { desfazer: definirDia(g, n) })}
-            hitSlop={4}
-            className="h-[24px] w-[24px] items-center justify-center rounded-full"
-            style={hoje === n ? { backgroundColor: cores[cor] } : undefined}>
-            <Icone icone={ICONE_HUMOR[n]} tamanho={20} cor={hoje === n ? 'primary-foreground' : hoje ? 'muted-foreground' : 'foreground'} />
-          </Pressable>
         ))}
       </View>
     );

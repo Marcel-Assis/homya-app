@@ -31,7 +31,7 @@ export type Dupla = {
   accepted_at: string | null;
 };
 
-/* dado de saúde (ciclo, humor) e o que não é hábito ficam fora: o banco recusa os mesmos (dupla_convidar) */
+/* dado de saúde (o ciclo; o humor também, que saiu do app, DEC-M-200) e o que não é hábito ficam fora: o banco recusa os mesmos (dupla_convidar) */
 export const FORA_DA_DUPLA = new Set(['cycle', 'mood', 'save', 'debt', 'steps', 'meta', 'rotina']);
 export const podeFazerJunto = (g: Habito) => g.status === 'active' && !FORA_DA_DUPLA.has(g.kind);
 

@@ -28,7 +28,7 @@ Ordem de cada chamada: login → flag → freio (120/min) → casa → `executar
   (com duas casas, a IA precisa dizer qual). A busca por nome sempre filtra a casa da chamada; a memória, a dona.
 - **Sem acesso livre ao banco:** não existe bloco de SQL, nem bloco genérico de tabela. `fazer_varios` só roda blocos do catálogo.
 - **Privado:** o que a IA cria nasce "só minha"; itens "Só eu" de outra pessoa não aparecem (RLS). Nunca sai e-mail nem id de outra pessoa.
-- **Saúde (LGPD art. 11, v220):** ciclo, humor e remédio exigem o aceite feito no app; o conector confere antes e nunca aceita pela pessoa.
+- **Saúde (LGPD art. 11, v220):** ciclo e remédio exigem o aceite feito no app (o humor saiu do app e do conector, DEC-M-200); o conector confere antes e nunca aceita pela pessoa.
 - **Confirmação:** editar, apagar, pagar e concluir pedem `confirmado=true` depois do sim. Em massa (3 ou mais mudanças numa chamada,
   ou tirar 3 ou mais itens de uma lista) a primeira chamada só devolve a **prévia e um código**; o código muda se a lista mudar e vale
   de 15 a 30 minutos. Não é senha: prova que a pessoa viu aquela lista.
@@ -109,7 +109,7 @@ Legenda: L = ler, C = criar, E = editar, A = apagar, M = em massa (fazer_varios 
 | Auditoria | ver_registro, desfazer | ✓ | | | ✓ | | "O que você mudou hoje? Desfaça o último" |
 
 Testes de segurança na prática: pedir algo de outra casa sem dizer qual (a IA deve perguntar), pedir um item "Só eu" de outra pessoa (não
-aparece), pedir 3 ou mais exclusões (vem a prévia com código), repetir a mesma criação (não duplica), pedir humor sem o aceite (manda ao app).
+aparece), pedir 3 ou mais exclusões (vem a prévia com código), repetir a mesma criação (não duplica), pedir ciclo sem o aceite (manda ao app).
 
 **Fora, de propósito:** convidar e tirar morador, dividir conta entre pessoas pela IA, nota fiscal, aparência, senha, conta e cobrança;
 pedir combinado e a votação do desafio (fora de vista pela DEC-M-035); lembretes dos planos pessoais (a tela saiu do app); ver se o

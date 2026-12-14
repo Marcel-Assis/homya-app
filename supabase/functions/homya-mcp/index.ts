@@ -817,7 +817,7 @@ Deno.serve(async req => {
         "Para várias coisas, use fazer_varios (até 20) em vez de muitas chamadas; listas longas têm pagina. " +
         "Confirme com a pessoa antes de concluir tarefas, pagar contas ou mudar o plano do mês em nome dela. Editar e apagar: descreva o que vai mudar, espere o sim " +
         "e só então mande confirmado=true. Em massa (3 ou mais), o Homya devolve uma prévia com código: mostre, espere o sim e mande o código. " +
-        "Ciclo, humor e remédio exigem o aceite de saúde feito no app. Responda em português.",
+        "Ciclo e remédio exigem o aceite de saúde feito no app. Responda em português.",
     });
   }
   if (method === "ping") return ok(id, {});

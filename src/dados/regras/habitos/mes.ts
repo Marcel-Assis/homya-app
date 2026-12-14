@@ -8,7 +8,7 @@ import { venceu } from '../hoje';
 import { livros } from './leitura';
 
 export type NotaSemana = { household_id?: string; user_id: string; week: string; rating: number; tags: string[]; updated_at?: string };
-/* nota → carinha do Humor (1 a 5) e o nome */
+/* nota → nível (1 a 5) e o nome */
 export const NOTAS_SEMANA: Record<number, [number, string]> = { 1: [5, 'Produtiva'], 2: [3, 'Mais ou menos'], 3: [1, 'Procrastinei'] };
 export const ATRAPALHOU = ['Cansaço', 'Celular', 'Imprevisto', 'Muita coisa', 'Sem vontade', 'Sem plano'];
 const DICAS: Record<string, string> = {

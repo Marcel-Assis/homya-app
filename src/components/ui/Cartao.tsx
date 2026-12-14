@@ -32,7 +32,7 @@ type Props = {
   unidade?: string;
   detalhe?: string;
   tomDetalhe?: TextoProps['tom'];
-  /* a barra do progresso (0 a 1); `baixo` troca a barra por outro desenho (os copos, as carinhas do humor, os dias) */
+  /* a barra do progresso (0 a 1); `baixo` troca a barra por outro desenho (os copos, os dias) */
   pct?: number;
   rotuloBarra?: string;
   baixo?: ReactNode;

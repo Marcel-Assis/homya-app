@@ -1,5 +1,5 @@
 /* Cada hábito pronto mostra o mesmo progresso que o homya.app. dados/habitos-pwa.json foi tirado do modo demonstração do PWA
-   (casa-em-dia, http://localhost:8099) com os hábitos dos prints (água, leitura, corrida, treino, sono, humor, do seu jeito, contar,
+   (casa-em-dia, http://localhost:8099) com os hábitos dos prints (água, leitura, corrida, treino, sono, humor (que saiu do app, DEC-M-200), do seu jeito, contar,
    respirar, um pausado) e 40 dias de registros: para cada um, o goalProgress do próprio PWA (js/goals.js): o valor, a meta, o que
    falta e a porcentagem. E o perfil de cada pessoa: nível, título, borda e os títulos liberados (js/house.js). */
 import '../src/dados/regras/habitos';
@@ -24,7 +24,8 @@ const ctx = {
 } as unknown as Ctx;
 
 describe('o progresso de cada hábito, igual ao do PWA', () => {
-  for (const x of pwa.prog) {
+  /* o humor saiu do app (DEC-M-200): o registro dele também, então fica fora da comparação */
+  for (const x of pwa.prog.filter(x => x.kind !== 'mood')) {
     test(`${x.kind} ${x.id.slice(0, 8)}`, () => {
       const g = ctx.habitos.find(h => h.id === x.id)!;
       const P = progresso(g, ctx);
@@ -36,7 +37,7 @@ describe('o progresso de cada hábito, igual ao do PWA', () => {
 });
 
 describe('o Desempenho de cada hábito (média, melhor, no alvo e as barras), em cada período', () => {
-  for (const [id, faixas] of Object.entries(pwa.perf as Record<string, Record<string, Bruto | null>>)) {
+  for (const [id, faixas] of Object.entries(pwa.perf as Record<string, Record<string, Bruto | null>>).filter(([id]) => ctx.habitos.find(h => h.id === id)?.kind !== 'mood')) {
     const g = ctx.habitos.find(h => h.id === id)!;
     test(`${g.kind} ${id.slice(0, 8)}`, () => {
       const o = perfDe(g, ctx)!;

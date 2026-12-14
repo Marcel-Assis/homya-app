@@ -66,8 +66,10 @@ export type MesDoCartao = { renda: number; sobra: number; tipos: Record<string, 
 export function PerguntaDaMya({ texto, aoTocar, aoFechar, rotulo, rotuloFechar = 'Fechar a sugestão da Mya' }: { texto: string; aoTocar: () => void; aoFechar: () => void; rotulo?: string; rotuloFechar?: string }) {
   const { cores } = useSeda();
   return (
-    <ContornoNeon raio={RAIO_SEDA.cartao}>
-      <View style={[s.perguntaCartao, { backgroundColor: cores.superficie }]}>
+    /* a mesma luz que gira devagar atrás do campo do chat (ContornoNeon vivo, DEC-M-199, Gus 14/12/2026: "aquele brilho sutil no
+       fundo"), nos tons da cor da casa; atrás do vidro ela aparece de leve por dentro da borda. Com menos movimento, a borda parada. */
+    <ContornoNeon raio={RAIO_SEDA.cartao} vivo>
+      <CartaoVidro semRecuo estilo={s.perguntaCartao}>
         <View style={s.pergunta}>
           <Pressable accessibilityRole="button" accessibilityLabel={rotulo ?? `Mya: ${texto}`} onPress={aoTocar} style={s.perguntaToque}>
             <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -80,7 +82,7 @@ export function PerguntaDaMya({ texto, aoTocar, aoFechar, rotulo, rotuloFechar =
             <X color={cores['texto-suave']} size={tam(18)} strokeWidth={2} />
           </Pressable>
         </View>
-      </View>
+      </CartaoVidro>
     </ContornoNeon>
   );
 }

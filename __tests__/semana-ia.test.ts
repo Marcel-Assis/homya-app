@@ -1,4 +1,4 @@
-import { custoMicro, detalheDosHabitos, lerSemana, paraOPlano, pedidoDaSemana, segundaDaSemana } from '../supabase/functions/semana-ia/regras';
+import { custoMicro, detalheDosHabitos, lerSemana, paraOPlano, pedidoDaSemana, segundaDaSemana, semHumor } from '../supabase/functions/semana-ia/regras';
 
 describe('a semana com a IA (DEC-M-054)', () => {
   it('lê o JSON da IA, mesmo com texto em volta, e descarta o que não serve', () => {
@@ -62,4 +62,10 @@ describe('o detalhe na unidade do alvo (Codex no #422)', () => {
     expect(g).toMatchObject({ semana: 1, unidade: 'treinos' });
     expect(e).toMatchObject({ semana: 1.5, unidade: 'horas' });
   });
+});
+
+test('o humor antigo não vai no resumo da semana (DEC-M-200)', () => {
+  const resumo = { tarefas: 3, habitos: [{ nome: 'Humor', registros: 5 }, { nome: 'Beber água', registros: 7 }] };
+  expect(semHumor(resumo, ['Humor'])).toEqual({ tarefas: 3, habitos: [{ nome: 'Beber água', registros: 7 }] });
+  expect(semHumor(resumo, [])).toBe(resumo);
 });

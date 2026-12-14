@@ -2546,6 +2546,28 @@ decisoes:
   - habitos
   estado: aprovada pelo proprietário
   revisar_quando: Se alguém sentir falta de compartilhar o resumo como imagem, ou se o Pessoal ficar comprido demais dentro do Resumo.
+- id: DEC-M-200
+  quem: Gus
+  datas:
+  - 14/12/2026
+  fonte: 'thread "Tirar o humor do app" (projeto Homya): pedido do Gus às 11:29Z ("retire o como voce esta hoje/humor do app") e, às 11:29-11:30Z, que o humor pedia nome e cor de um cartão que não existe mais'
+  texto: 'O humor sai do app como recurso: a linha "Como você está hoje?" do Pessoal, as carinhas, a página do humor (Diário e Evolução, com o que pesou), o tipo Humor ao criar hábito (e o passo Nome e cor dele), o humor nas descobertas, no Resumo e na Sua semana da Mya, os exemplos do campo da Mya e o tipo humor no conector (criar_habito). Os hábitos e registros de humor que já existem ficam no banco, sem migração, mas o app e a Mya não os leem mais. O aceite de dados de saúde passa a falar só de ciclo e remédios. O humor da Mya (Energia da Mya) não depende do humor da pessoa e fica.'
+  modulos:
+  - habitos
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o Gus ou o Marcel quiserem o humor de volta, ou decidirem apagar do banco os registros antigos.
+- id: DEC-M-199
+  quem: Gus
+  datas:
+  - 14/12/2026
+  fonte: 'projeto Homya, thread "Pôr brilho girando no cartão da Mya", 11:18Z: "nesse cardzinho da mya pode ficar rodando aquele brilho sutil no fundo? acho maneiro / gostei que a cor muda de acordo com a cor do tema" (print da linha "Quer um resumo do seu dia?")'
+  texto: 'A linha da Mya (DEC-M-140) ganha a mesma luz que gira devagar atrás do campo do chat (ContornoNeon vivo): uma volta a cada 5 s, nos três tons da cor da casa, saindo um pouco pelas bordas. O fundo da linha passa a ser o vidro (CartaoVidro), como o campo do chat, para a luz aparecer de leve por dentro sem tirar o contraste do texto. Quem pediu menos movimento vê só a borda parada. Vale em todas as linhas da Mya, nas abas e nas páginas.'
+  modulos:
+  - assistente
+  - design-system
+  estado: aprovada pelo proprietário
+  revisar_quando: Se várias linhas da Mya na mesma tela pesarem no aparelho ou distraírem da leitura.
 - id: DEC-M-193
   quem: Gus
   datas:

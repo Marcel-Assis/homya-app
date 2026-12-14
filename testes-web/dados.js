@@ -83,7 +83,6 @@ module.exports = function montar({ paleta, fake, casa, carrinho, dinheiro, habit
           h('hc', 'Corrida', 'run', 15, { unit: 'km', cfg: { mode: 'km' } }),
           h('hg', 'Treino', 'gym', 3, { unit: 'treinos', cfg: { ex: [{ id: 'e1', n: 'Supino' }, { id: 'e2', n: 'Remada' }, { id: 'e3', n: 'Agachamento' }], plan: [{ id: 'p1', n: 'Superiores', wd: [1, 4], ex: ['e1', 'e2'] }, { id: 'p2', n: 'Pernas', wd: [2, 5], ex: ['e3'] }] } }),
           h('hs', 'Dormir melhor', 'sleep', 8, { unit: 'h', sleep: { mode: 'hours', bed: '23:00', wake: '07:00', days: [0, 1, 2, 3, 4, 5, 6] } }),
-          h('hm', 'Humor', 'mood', 7, { private: true }),
           h('hh', 'Meditar', 'habit', 5, { emoji: '🧘' }),
           h('hk', 'Respirar', 'calm', 1, { unit: 'vezes', period: 'day', cfg: { mode: 'breathe', min: 5 } }),
           h('hp', 'Inglês', 'habit', 3, { emoji: '🇬🇧', status: 'paused', cfg: { pauses: [[dd(2), null]] } }),
@@ -121,7 +120,6 @@ module.exports = function montar({ paleta, fake, casa, carrinho, dinheiro, habit
         dados.entradas.push(e('c0', 'hc', 5, 0, { note: '29', info: { kc: 410 } }));
         [0, 2, 4, 7, 9, 11].forEach(n => dados.entradas.push(e('l' + n, 'hl', 1, n, n === 4 ? { info: { kc: 620 } } : {})));
         for (let i = 1; i < 21; i++) dados.entradas.push(e('s' + i, 'hs', 6.5 + (i % 5) * 0.4, i, { note: '23:10|07:00' }));
-        for (let i = 0; i < 20; i++) dados.entradas.push(e('m' + i, 'hm', 2 + (i % 4), i, { note: i % 3 ? 'Trabalho' : 'Sono, Família' }));
         [0, 2, 3, 5, 9, 11].forEach(n => dados.entradas.push(e('h' + n, 'hh', 1, n)));
         dados.notasSemana = [];
         dados.perfil = { stats: { members: [{ user_id: uid, total_points: 742, tasks_done: 86, best_streak: 12, streak: { n: 5 } }, { user_id: 'ma', total_points: 610, tasks_done: 70, best_streak: 9 }], weeks_hit: 3, weeks: 6, purchases_priced: 4, badges: [] },
