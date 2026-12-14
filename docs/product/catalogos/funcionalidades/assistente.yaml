@@ -4,6 +4,7 @@ verificado_em: lote-2
 modulo: assistente
 funcionalidades:
   - id: assistente
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     nome: IA do Homya (blocos, conector e chat)
     aliases: [homya 2, ia, inteligência, homya core, criar por frase]
     descricao: 'O motor de blocos do Homya: a IA (a da pessoa, pelo conector, ou a do Homya, pelo chat) só lê e muda o Homya com blocos prontos, pelo RLS da pessoa. Em testes, só para contas com a flag homya_2.'
@@ -13,6 +14,7 @@ funcionalidades:
     estado: escondida
     nota: 'Foco na casa (DEC-M-019): a área escura /h2 e o assistente da v190 saíram; o chat ganha tela no app normal depois dos prints e da estratégia do plano com IA.'
   - id: assistente.conector
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     nome: Conector do Homya para a IA da pessoa (Homya 2)
     aliases: [mcp, conector, conectar ia, chatgpt, claude, gemini, blocos, scratch, oauth]
     descricao: 'A pessoa conecta a IA que já usa (ChatGPT, Claude, Gemini...) ao Homya; a IA usa os blocos prontos (mais de 100) com o login da própria pessoa para ler, criar, mudar e apagar em todos os módulos: tarefas e passos, agenda, compras, outras listas e Em casa, anotações, contas, gastos, plano do mês, renda, entradas e acertos, bolsos, hábitos, metas, treino e dieta, rotina e escala, remédios, carro, filmes, mural, votações, cômodos, avisos, planos pessoais, memória e o resumo da semana ou do mês. A camada comum (nucleo.ts) junta nome no lugar do id, aviso de duplicado, páginas, várias ações numa chamada com prévia para as em massa, trocar lista, registro, desfazer e chave do pedido. Guia e matriz: docs/product/mcp-conector.md.'
@@ -77,6 +79,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: escondida
   - id: assistente.mya
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     nome: Mya, a cara da IA (peça, momentos, partes trocáveis, fala e uso em %)
     aliases: [mya, mascote, seixo, brilho, sua mya, personalizar a mya, falar com a ia, microfone, ditado, fala transcrita, uso em porcentagem]
     descricao: 'A Mya é a cara da IA do Homya (Gus, 10/12/2026, DEC-M-069): o Seixo de vidro com o brilho de 4 pontas, em três tons da cor da casa, em todo lugar onde a IA aparece. Uma peça só, com 5 momentos animados e partes trocáveis que a pessoa escolhe em Sua Mya; o microfone transforma a fala em texto no próprio aparelho; o uso da IA aparece em % do mês.'
@@ -99,6 +102,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: assistente.energia-mya
+    mcp: {estado: parcial, blocos: [ver_perfil], motivo: "A energia sai no perfil; a tela própria não."}
     nome: Energia da Mya (a Mya ganha energia com o que você faz no dia) e a área Sua Mya
     aliases: [energia da mya, fome da mya, bichinho virtual, cuidar da mya, humor da mya, mya sonolenta, mya radiante, dias cheios, prêmios da mya, sua mya, área da mya]
     descricao: 'O que a pessoa faz no dia dá energia à sua Mya (DEC-M-172 a 174): a meta é o que está marcado para hoje (1 a 5), a cara dela muda (Sonolenta, Acordou, Animada, Radiante; dorme à noite), de manhã o Hoje mostra como ela terminou ontem e, a cada 5 dias cheios, ela ganha uma parte nova. Sua Mya é a área para ver como ela está e personalizar, com as partes recolhidas.'
@@ -117,6 +121,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: assistente.area-h2
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     nome: Área do Homya 2 e permissão da IA
     aliases: [homya 2, área fechada, conectar sua ia, ias conectadas, permitir acesso]
     descricao: Em Seu perfil › Conectar a sua IA (só com a flag) a pessoa copia o endereço do conector, vê e desconecta as IAs, vê os blocos e o que cada IA fez; em /oauth/consent permite ou recusa a IA.
@@ -130,6 +135,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: escondida
   - id: assistente.chat-h2
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     nome: Chat com a IA do Homya
     aliases: [chat, conversa, converse com o homya, pergunte ou peça, haiku, ia paga pelo homya, propostas, aplicar, desfazer]
     descricao: 'A pessoa conversa com a IA do Homya (Claude Haiku 5.5, paga pelo Homya, com cota de pedidos por mês e teto de custo). A IA lê a rotina, os hábitos, as metas e o dia, tira dúvidas (ex.: como criar um hábito) e propõe mudanças com os mesmos blocos do conector; nada muda sem a pessoa tocar em Aplicar, e o que foi aplicado tem Desfazer. Antes do primeiro pedido, a janela Antes de começar diz o que vai para a Anthropic e pede o ok (regra 5.1.2 da Apple); sem o ok nada vai ao servidor, nem o uso do mês nem o pedido vindo do Hoje; desligar a chave IA do Homya em Seu perfil (Privacidade) pede de novo.'
@@ -218,6 +224,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: escondida
   - id: assistente.campo-que-anota
+    mcp: {estado: coberto, blocos: [anotar]}
     nome: Campo do alto que anota
     aliases: [campo da mya, anotar sem a mya, escrever no alto, um lugar só para escrever]
     descricao: 'O campo da Mya das 5 abas é de escrever ali mesmo (DEC-M-189): o simples entra na hora, sem a Mya e sem gastar pedido, no Grátis e no Plus, pela leitura do Anotar; pergunta ou pedido vai para a conversa com a Mya já escrito. Parado, começa pelo exemplo de anotar da aba e depois as sugestões da Mya.'

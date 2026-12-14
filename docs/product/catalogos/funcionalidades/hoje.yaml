@@ -3,6 +3,7 @@ verificado_em: 35ebd24
 modulo: hoje
 funcionalidades:
   - id: hoje
+    mcp: {estado: coberto, blocos: [ver_dia, ver_resumo]}
     nome: Hoje
     aliases: [início, tela inicial, home, meu dia]
     descricao: 'A tela inicial na Homya Seda (Gus, 04/12/2026, DEC-M-020): só o dia. O campo da Mya no alto e o cartão Seu dia, que é a lista do dia (DEC-M-183, 14/12/2026): a barra de quantas de hoje foram feitas, o que venceu (check à direita e "Amanhã" numa pílula) e as coisas de hoje com a hora à esquerda, a faixa da categoria e o check à direita (conclui ou paga, com Desfazer); no pé, uma linha só com as feitas e o amanhã, que abre e leva à agenda da semana e do mês. Abaixo do cartão, uma linha da Mya por vez (o resumo pronto ou a melhor ideia do dia). Só o que é seu.'
@@ -18,6 +19,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: hoje.voltartododia
+    mcp: {estado: coberto, blocos: [fechar_o_dia, ver_resumo]}
     nome: Desde ontem na casa e Fechar o dia
     aliases: [a casa se mexendo, fechar o dia, novidades da casa, dia fechado, voltar todo dia]
     descricao: 'Dar vontade de voltar ao app todo dia (Gus aprovou os prints em 12/12/2026, project-files/voltar-todo-dia; DEC-M-127 e DEC-M-128). Abaixo do cartão Seu dia, uma linha só com o que a casa fez desde a última vez que a pessoa viu ("Ana pagou Luz e Léo comprou leite"); o toque abre a lista e, ao fechar, a linha some até ter novidade. Depois das 20h, quando sobrou algo, o cartão ganha o botão Fechar o dia: a folha mostra o que sobrou com o check e "Amanhã"; fechar passa as tarefas que ficaram para amanhã e o cartão vira "Dia fechado" com as barras completas e a frase da evolução. O que é de amanhã não se marca no Hoje (Gus, 12/12/2026), só abre.'
@@ -37,6 +39,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: hoje.resumodasemana
+    mcp: {estado: coberto, blocos: [ver_dia, ver_resumo]}
     nome: Resumo da semana e do mês
     aliases: [recap, retrospectiva, resumo do mês, resumo semanal]
     descricao: 'O desenho aprovado pelo Gus na estratégia comercial (C-06, 11/12/2026: telas tipo story, cada uma compartilhável, a Mya da pessoa narrando, a Liga e a ideia da Mya só para a pessoa), montado por regra fixa, sem pedido de IA (P2 da avaliação crítica, 12/12/2026). Mais dados da casa em cada tela (Gus, 12/12/2026 07:34: "tem muito espaço vazio, quero trazer mais dados"). Aparece no Hoje como linha da Mya logo abaixo do cartão Seu dia ("O resumo da semana está pronto. Quer ver?", DEC-M-183, no lugar do cartão com botão), no domingo e na segunda (semana) e do dia 1 ao 3 (mês); some depois de visto ou dispensado. É análise: do Plus; no Grátis, a linha mostra os números da casa e leva ao Plus. Desde 14/12/2026 (DEC-M-190) é um Resumo só, uma página (/resumo) com Semana | Mês, as setas do período e uma parte por aba (Casa, Compras, Finanças e Pessoal, só você vê) e a ideia da Mya; as telas uma por vez saíram. As portas abrem a página já na parte da aba: a linha do Hoje (no período que fechou), "Resumo da semana" na Casa, "Resumo da semana e do mês" no Pessoal e "Ver o resumo do mês" no cartão do mês que fechou em Finanças.'
@@ -84,6 +87,7 @@ funcionalidades:
     regras_estado: nao-verificado
     estado: removida
   - id: hoje.primeirospassos
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     nome: Primeiros passos e Próximo passo
     modulo: onboarding
     simbolos: [src/components/hoje/Blocos.tsx#PrimeirosPassos, src/dados/regras/boasvindas.ts#primeirosPassos, src/dados/regras/passo.ts#trilha]
@@ -95,6 +99,7 @@ funcionalidades:
     regras_estado: nao-verificado
     estado: removida
   - id: hoje.pedidos
+    mcp: {estado: parcial, blocos: [ver_dia], motivo: "Os pedidos do Hoje saem em ver_dia; a lista própria não."}
     nome: Pedidos para você responder
     modulo: casa
     descricao: Votações, convites e pedidos que esperam a pessoa; o sino conta; o Hoje mostra inteiro só o que vence hoje.
@@ -102,6 +107,7 @@ funcionalidades:
     regras_estado: nao-verificado
     estado: implementada
   - id: hoje.instalar
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     nome: Instalar o app e ligar avisos
     plataforma: web do celular (instalar); todas (avisos)
     simbolos: [src/components/hoje/Instalar.tsx#AvisoInstalar, src/components/hoje/Instalar.tsx#JanelaInstalar, src/components/hoje/LigarAvisos.tsx#AvisoLigarNotificacoes, src/dados/regras/instalar.ts#casoDeInstalar]
@@ -120,6 +126,7 @@ funcionalidades:
     estado: removida
 
   - id: rotina
+    mcp: {estado: coberto, blocos: [ver_rotina, montar_escala, mudar_dia_da_rotina, pausar_dias]}
     modulo: rotina
     nome: Rotina
     aliases: [escala, 12x36, turno, tipos de dia, hora de dormir, dia normal]
@@ -133,30 +140,35 @@ funcionalidades:
     estado: implementada
     nota: Uso real em produção era 0 na auditoria do Claude (24/11).
   - id: rotina.montar
+    mcp: {estado: coberto, blocos: [ver_rotina, montar_escala, mudar_dia_da_rotina, pausar_dias]}
     modulo: rotina
     nome: Montar a rotina
     simbolos: [src/components/rotina/MontarRotina.tsx#MontarRotina, src/dados/regras/rotina.ts#montarRotina, src/dados/regras/rotina.ts#rotinaPronta, src/dados/regras/rotina.ts#ESCALAS]
     regras_estado: nao-verificado
     estado: implementada
   - id: rotina.blocos
+    mcp: {estado: parcial, blocos: [ver_rotina, montar_escala, mudar_dia_da_rotina, pausar_dias], motivo: "Os blocos da rotina não têm bloco próprio."}
     modulo: rotina
     nome: Blocos do dia
     simbolos: [src/components/rotina/JanelaBloco.tsx#JanelaBloco, src/components/rotina/FazerBloco.tsx#FazerBloco, src/components/rotina/LinhaDoTempo.tsx#LinhaDoTempo, src/dados/regras/rotinaFoco.ts#passosDoBloco]
     regras_estado: nao-verificado
     estado: implementada
   - id: rotina.mudardia
+    mcp: {estado: coberto, blocos: [ver_rotina, montar_escala, mudar_dia_da_rotina, pausar_dias]}
     modulo: rotina
     nome: Mudar um dia (imprevisto, trocar dias, atrasar)
     simbolos: [src/components/rotina/JanelaMudarDia.tsx#JanelaMudarDia, src/dados/regras/rotina.ts#mudarODia, src/dados/regras/rotina.ts#trocarDias, src/dados/regras/rotina.ts#atrasar]
     regras_estado: nao-verificado
     estado: implementada
   - id: rotina.nohoje
+    mcp: {estado: coberto, blocos: [ver_rotina, montar_escala, mudar_dia_da_rotina, pausar_dias]}
     modulo: rotina
     nome: Rotina no Hoje
     simbolos: [src/components/rotina/NoHoje.tsx#CapaDaRotina, src/components/rotina/NoHoje.tsx#FaixaDoDia]
     regras_estado: nao-verificado
     estado: implementada
   - id: rotina.personalizar
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     modulo: rotina
     nome: Personalizar › Rotina
     simbolos: [src/components/rotina/PersonalizarRotina.tsx#EscolherRotina]

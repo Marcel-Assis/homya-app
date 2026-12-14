@@ -17,6 +17,7 @@ import { FERRAMENTAS, NOMES, lerId, linhaCompra, linhaOutro, normalizar, type Fe
 import { chamar, dados, registrar, texto, type Ctx } from "./executar.ts";
 import { FERRAMENTAS_PESSOAL, chamarPessoal } from "./modulos-pessoal.ts";
 import { FERRAMENTAS_CASA, chamarCasa } from "./modulos-casa.ts";
+import { FERRAMENTAS_MAIS, chamarMais, restaurarLinhas } from "./modulos-mais.ts";
 
 type Resultado = { content: { type: string; text: string }[]; structuredContent?: unknown; isError: boolean };
 
@@ -51,6 +52,7 @@ export const FERRAMENTAS_NUCLEO: Ferramenta[] = [
           },
         },
         parar_no_erro: { type: "boolean", default: false, description: "true para no primeiro erro" },
+        simular: { type: "boolean", description: "true: só mostra o que faria (nomes já trocados pelos ids, duplicados avisados), sem gravar nada" },
         codigo_confirmacao: CODIGO,
       },
       required: ["acoes"],
@@ -96,6 +98,19 @@ export const FERRAMENTAS_NUCLEO: Ferramenta[] = [
     annotations: MUDA,
   },
   {
+    name: "ver_capacidades",
+    title: "Ver o que o Homya faz",
+    description:
+      "Sem nada: a lista curta dos blocos por assunto (uma linha cada). Com bloco: o formato completo daquele bloco, para chamá-lo (direto ou dentro de fazer_varios). " +
+      "Use quando um bloco que você precisa não está na sua lista.",
+    inputSchema: {
+      type: "object",
+      properties: { assunto: { type: "string", enum: ["casa", "financas", "pessoal", "cozinha"] }, bloco: { type: "string", maxLength: 40 } },
+      additionalProperties: false,
+    },
+    annotations: LEITURA,
+  },
+  {
     name: "ver_registro",
     title: "Ver o que a IA fez",
     description: "O registro do que as IAs conectadas fizeram no Homya da pessoa (o mais novo primeiro). Filtra por bloco. Só leitura.",
@@ -129,8 +144,27 @@ export const CAMPO_DA_PAGINA: Record<string, string> = {
 const PAGINAVEIS = Object.keys(CAMPO_DA_PAGINA);
 
 /** Todos os blocos do conector: os de sempre (blocos.ts), os da camada comum e os dos módulos novos. Cópia: o chat da Mya segue com FERRAMENTAS. */
-export const FERRAMENTAS_MCP: Ferramenta[] = [...FERRAMENTAS, ...FERRAMENTAS_NUCLEO, ...FERRAMENTAS_PESSOAL, ...FERRAMENTAS_CASA].map(f => {
+/** Só acrescenta (criar, anotar, marcar como feito): não apaga nem troca o que existia. O resto que muda é "destrutivo" para o cliente MCP. */
+export const SO_ACRESCENTA = /^(criar|anotar|adicionar|escrever|registrar|lembrar|abastecer|repetir_na_lista|concluir_tarefa|reabrir_tarefa|marcar_|comprei_racao|cuidado_do_pet_feito|tomar_remedio|fazer_junto)(_|$)/;
+/** A resposta de toda mudança (o mesmo formato em todos os blocos): o id do que mudou, o registro e se dá para desfazer. Sem campos obrigatórios:
+    o aviso de duplicado e as prévias usam o mesmo objeto. */
+export const SAIDA_DA_MUDANCA = {
+  type: "object",
+  properties: {
+    ok: { type: "boolean" }, texto: { type: "string" }, id: { type: ["string", "null"] }, registro_id: { type: ["string", "null"] },
+    pode_desfazer: { type: "boolean" }, duplicado: { type: "boolean" }, previa: { type: "boolean" }, simulado: { type: "boolean" },
+    codigo: { type: ["string", "null"], description: "na prévia, o código de confirmação; no erro, o motivo (nao_achei, varios_parecidos, confirme, precisa_aceite, so_no_plus, recusado, invalido)" },
+  },
+};
+export const FERRAMENTAS_MCP: Ferramenta[] = [...FERRAMENTAS, ...FERRAMENTAS_NUCLEO, ...FERRAMENTAS_PESSOAL, ...FERRAMENTAS_CASA, ...FERRAMENTAS_MAIS].map(f => {
   const g = structuredClone(f);
+  const le = (g.annotations as { readOnlyHint?: boolean }).readOnlyHint === true;
+  // o ChatGPT e o Claude pedem confirmação a cada bloco "destrutivo": criar não é (Gus 14/12/2026, auditoria do MCP)
+  g.annotations = le
+    ? { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
+    : { readOnlyHint: false, destructiveHint: !SO_ACRESCENTA.test(g.name), idempotentHint: false, openWorldHint: false };
+  // a saída fixa das mudanças (SAIDA_DA_MUDANCA) vai no structuredContent e é descrita uma vez (instruções e ver_capacidades), sem
+  // repetir o esquema em cada bloco: repetido em ~80 blocos, custava ~15 mil tokens por conversa
   const p = g.inputSchema.properties as Json;
   if (g.name !== "ver_casas") p.casa ??= CAMPO_CASA;
   if (DUPLICAVEIS.includes(g.name)) p.repetir ??= { type: "boolean", description: "true cria mesmo se já existir igual" };
@@ -151,7 +185,11 @@ export const ehMudancaForte = (nome: string) =>
 
 /* ---------------- conjuntos (menos tokens) ---------------- */
 
-const BASE = ["ver_casas", "ver_perfil", "buscar", "fazer_varios", "ver_registro", "desfazer", "ver_resumo"];
+const BASE = ["ver_casas", "ver_perfil", "buscar", "fazer_varios", "ver_registro", "desfazer", "ver_resumo", "ver_capacidades", "ver_detalhe"];
+/** O conjunto leve: a base e o dia; o resto se descobre com ver_capacidades e roda por fazer_varios (perto de 4 mil tokens). */
+const LEVE = [...BASE, "ver_dia"];
+/** Cozinha: receitas, cardápio, dieta, compras e o que tem em casa juntos (planejar a semana sem trocar de conjunto). */
+const COZINHA = /receita|cardapio|comida|dieta|compras|lista|em_casa|precos|registrar_compra|repetir_na_lista|mudar_item_compra/;
 const ESSENCIAL = [
   ...BASE, "ver_dia", "ver_periodo", "ver_tarefas", "criar_tarefa", "editar_tarefa", "concluir_tarefa", "reabrir_tarefa", "apagar_tarefa", "marcar_passo",
   "criar_compromisso", "editar_compromisso", "apagar_compromisso", "adicionar_compras", "tirar_da_lista", "trocar_lista", "anotar", "ver_anotacoes",
@@ -162,6 +200,9 @@ const PESSOAL = /habito|registro$|registrar_progresso|meta|treino|dieta|rotina|e
 export type Modulo = "casa" | "financas" | "pessoal";
 export function moduloDe(nome: string): Modulo {
   if (nome === "mudar_plano" || nome === "ver_plano") return "financas";
+  if (BASE.includes(nome) || nome === "trocar_lista") return "casa"; // a base vai em todo conjunto (ver_registro caía em "pessoal" pelo "registro$")
+  if (/divida|mes_do_dinheiro/.test(nome)) return "financas";
+  if (/projeto|adiar|tempo_da_tarefa|fechar_o_dia/.test(nome)) return "casa";
   if (FINANCAS.test(nome) && !/plano_pessoal|planos_pessoais/.test(nome)) return "financas";
   if (PESSOAL.test(nome)) return "pessoal";
   return "casa";
@@ -170,10 +211,30 @@ export function moduloDe(nome: string): Modulo {
 export function ferramentasDoConjunto(conjunto: string | null | undefined): Ferramenta[] {
   const c = normalizar(conjunto ?? "").replace(/\s/g, "");
   if (!c || c === "tudo") return FERRAMENTAS_MCP;
-  if (c === "essencial") return FERRAMENTAS_MCP.filter(f => ESSENCIAL.includes(f.name));
+  if (c === "essencial") return FERRAMENTAS_MCP.filter(f => ESSENCIAL.includes(f.name) || f.name === "ver_capacidades" || f.name === "ver_detalhe");
+  if (c === "leve") return FERRAMENTAS_MCP.filter(f => LEVE.includes(f.name));
   const mods = new Set(c.split(",").map(x => (x === "finanças" ? "financas" : x)));
-  if (![...mods].some(m => m === "casa" || m === "financas" || m === "pessoal")) return FERRAMENTAS_MCP;
-  return FERRAMENTAS_MCP.filter(f => BASE.includes(f.name) || mods.has(moduloDe(f.name)));
+  if (![...mods].some(m => m === "casa" || m === "financas" || m === "pessoal" || m === "cozinha")) return FERRAMENTAS_MCP;
+  return FERRAMENTAS_MCP.filter(f => BASE.includes(f.name) || mods.has(moduloDe(f.name)) || (mods.has("cozinha") && COZINHA.test(f.name)));
+}
+/** O assunto de um bloco na lista curta de ver_capacidades. */
+const assuntoDe = (nome: string) => (COZINHA.test(nome) && !/^(adicionar|tirar|trocar)_.*lista|outra_lista/.test(nome) ? "cozinha" : moduloDe(nome));
+function verCapacidades(a: Json): Resultado {
+  if (typeof a.bloco === "string" && a.bloco.trim()) {
+    const f = PORNOME.get(a.bloco.trim());
+    if (!f) return texto(`Não existe o bloco "${a.bloco}". Chame ver_capacidades sem nada para ver a lista.`, true) as Resultado;
+    const le = ehLeituraMcp(f.name), saida = f.outputSchema ?? (le ? null : SAIDA_DA_MUDANCA);
+    return dados(`${f.name}: ${f.description}\nEntrada: ${JSON.stringify(f.inputSchema)}${saida ? `\nSaída: ${JSON.stringify(saida)}` : ""}`, { bloco: f.name, descricao: f.description, entrada: f.inputSchema, saida, so_le: le }) as Resultado;
+  }
+  const quer = typeof a.assunto === "string" ? a.assunto : null;
+  const grupos: Record<string, string[]> = {};
+  for (const f of FERRAMENTAS_MCP) {
+    const g = assuntoDe(f.name);
+    if (quer && g !== quer) continue;
+    (grupos[g] ??= []).push(`${f.name} (${f.title})`);
+  }
+  const linhas = Object.entries(grupos).map(([g, fs]) => `${g}: ${fs.join("; ")}`);
+  return dados(`Blocos do Homya${quer ? ` (${quer})` : ""}. Para o formato de um, ver_capacidades com bloco; para rodar um que não está na sua lista, fazer_varios. Toda mudança responde no mesmo formato (saida_das_mudancas: ok, texto, id, registro_id, pode_desfazer e, no erro, codigo).\n${linhas.join("\n")}`, { assuntos: grupos, saida_das_mudancas: SAIDA_DA_MUDANCA }) as Resultado;
 }
 
 /* ---------------- achar pelo nome ---------------- */
@@ -189,7 +250,11 @@ const ALVOS: Record<string, Alvo> = {
   habito_id: { tabela: "goals", coluna: "title", rotulo: "hábito ou meta", filtro: (q, c) => q.eq("household_id", c.casa).in("status", ["active", "paused"]).neq("kind", "mood") }, // o humor saiu (DEC-M-200)
   filme_id: { tabela: "movies", coluna: "title", rotulo: "filme", filtro: (q, c) => q.eq("household_id", c.casa) },
   receita_id: { tabela: "recipes", coluna: "title", rotulo: "receita", filtro: (q, c) => q.eq("household_id", c.casa) },
+  molho_id: { tabela: "recipes", coluna: "title", rotulo: "receita do molho", filtro: (q, c) => q.eq("household_id", c.casa) },
   pet_id: { tabela: "pets", coluna: "name", rotulo: "pet", filtro: (q, c) => q.eq("household_id", c.casa) },
+  projeto_id: { tabela: "goals", coluna: "title", rotulo: "projeto", filtro: (q, c) => q.eq("household_id", c.casa).eq("kind", "steps") },
+  divida_id: { tabela: "goals", coluna: "title", rotulo: "dívida", filtro: (q, c) => q.eq("household_id", c.casa).eq("kind", "debt").eq("status", "active") },
+  item_id: { tabela: "shopping_items", coluna: "title", rotulo: "item da lista", filtro: (q, c) => q.eq("household_id", c.casa).eq("checked", false) },
   recado_id: { tabela: "house_posts", coluna: "body", rotulo: "recado", filtro: (q, c) => q.eq("household_id", c.casa) },
   memoria_id: { tabela: "memory_facts", coluna: "chave", rotulo: "memória", filtro: (q, c) => q.eq("owner_id", c.eu) },
 };
@@ -213,7 +278,10 @@ async function resolverNomes(c: Ctx, bloco: string, a: Json): Promise<{ args: Js
     const nome = v.trim().slice(0, 80);
     if (nome.length < 2) return { erro: `${campo}: mande o id ou o nome.` };
     const cols = ["id", alvo.coluna, ...(alvo.extra ? [alvo.extra] : [])].join(",");
-    const { data, error } = await alvo.filtro(c.db.from(alvo.tabela).select(cols), c, bloco).ilike(alvo.coluna, padraoDe(nome)).limit(20);
+    const q0 = c.db.from(alvo.tabela).select(cols);
+    // ver_detalhe lê também o que já foi feito, pago ou terminado (só a casa conta)
+    const q = bloco === "ver_detalhe" && alvo.tabela !== "memory_facts" ? q0.eq("household_id", c.casa) : alvo.filtro(q0, c, bloco);
+    const { data, error } = await q.ilike(alvo.coluna, padraoDe(nome)).limit(20);
     if (error) return { erro: `Não deu para achar ${alvo.rotulo} agora.` };
     const r = escolherCandidato(nome, (data ?? []).map((x: Json) => ({ id: String(x.id), nome: String(x[alvo.coluna] ?? ""), extra: alvo.extra ? (x[alvo.extra] as string | null) : null })));
     if ("erro" in r) return { erro: r.erro === "nada" ? `Não achei ${alvo.rotulo} com "${nome}". Veja a lista e mande o id.` : r.erro };
@@ -333,9 +401,35 @@ let antesDeMudar: AntesDeMudar | null = null;
 /** O index.ts passa aqui o mesmo "caminho de volta" do Desfazer do chat (antesDeAplicar). */
 export function usarDesfazer(f: AntesDeMudar) { antesDeMudar = f; }
 
+/** O motivo do erro, num código fixo (para a IA e para clientes que leem o structuredContent). */
+export function codigoDoErro(t: string): string {
+  if (/parecid/i.test(t)) return "varios_parecidos";
+  if (/confirm/i.test(t)) return "confirme";
+  if (/aceite/i.test(t)) return "precisa_aceite";
+  if (/\bPlus\b/.test(t)) return "so_no_plus";
+  if (/n[ãa]o (achei|encontr)|n[ãa]o existe|nada para desfazer/i.test(t)) return "nao_achei";
+  if (/recusou|n[ãa]o deu|falhou|ainda n[ãa]o est/i.test(t)) return "recusado";
+  return "invalido";
+}
+const UUID_NO_TEXTO = /\bid ([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\b/i;
+export const idDoTexto = (r: Resultado) => { const m = (r.content[0]?.text ?? "").match(UUID_NO_TEXTO); return m ? m[1].toLowerCase() : null; };
+const primeiroId = (a: Json) => Object.entries(a).find(([k, v]) => k.endsWith("_id") && typeof v === "string")?.[1];
+/** Toda mudança devolve o mesmo formato: ok, texto, id, registro e se dá para desfazer (e o código do erro). */
+export function comSaida(r: Resultado, extra: { id?: string | null; registro_id?: string | null; pode_desfazer?: boolean }): Resultado {
+  const t = r.content[0]?.text ?? "";
+  const antes = (r.structuredContent && typeof r.structuredContent === "object" && !Array.isArray(r.structuredContent)) ? r.structuredContent as Json : {};
+  if (r.isError) return { ...r, structuredContent: { ok: false, texto: t, codigo: codigoDoErro(t), ...antes } };
+  return { ...r, structuredContent: { ok: true, texto: t, id: extra.id ?? null, registro_id: extra.registro_id ?? null, pode_desfazer: !!extra.pode_desfazer, ...antes } };
+}
+
 export const CHAVE_OK = /^[A-Za-z0-9._:-]{8,80}$/;
 /** Executa um bloco do conector com a camada comum. `topo`: chamada direta da IA (fazer_varios chama com false). */
 export async function executar(c: Ctx, nome: string, args: Json, topo = true): Promise<Resultado> {
+  const r = await executarComChave(c, nome, args, topo);
+  // erro de um bloco que muda: o motivo num código fixo também quando parou antes do bloco (nome, duplicado, chave)
+  return r.isError && !ehLeituraMcp(nome) && !r.structuredContent ? comSaida(r, {}) : r;
+}
+async function executarComChave(c: Ctx, nome: string, args: Json, topo: boolean): Promise<Resultado> {
   const { chave_pedido, ...sem } = args;
   if (chave_pedido === undefined || !topo || ehLeituraMcp(nome)) return await executarSemChave(c, nome, sem, topo);
   if (typeof chave_pedido !== "string" || !CHAVE_OK.test(chave_pedido)) return texto("chave_pedido: de 8 a 80 letras, números, ponto, traço, dois-pontos ou sublinhado.", true) as Resultado;
@@ -364,6 +458,7 @@ async function executarSemChave(c: Ctx, nome: string, args: Json, topo: boolean)
   if (nome === "trocar_lista") return await trocarLista(c, a);
   if (nome === "ver_registro") return paginar(await verRegistro(c, a), pagina, por_pagina, "registro");
   if (nome === "desfazer") return await desfazer(c, a);
+  if (nome === "ver_capacidades") return verCapacidades(a);
   if (!NOMES_MCP.has(nome)) return texto("Bloco desconhecido.", true) as Resultado;
   const achado = await resolverNomes(c, nome, a);
   if ("erro" in achado) return texto(achado.erro, true) as Resultado;
@@ -377,15 +472,26 @@ async function executarSemChave(c: Ctx, nome: string, args: Json, topo: boolean)
   let volta: Awaited<ReturnType<AntesDeMudar>> = null;
   if (muda) { try { volta = await antesDeMudar!(c, nome, a); } catch { volta = null; } }
   const antes = c.registros?.length ?? 0;
-  let r = ((await chamarPessoal(c, nome, a)) ?? (await chamarCasa(c, nome, a)) ?? (NOMES.has(nome) ? await chamar(c, nome, a) : texto("Bloco desconhecido.", true))) as Resultado;
+  c.volta = undefined; c.alvo = undefined;
+  let r = ((await chamarMais(c, nome, a)) ?? (await chamarPessoal(c, nome, a)) ?? (await chamarCasa(c, nome, a)) ?? (NOMES.has(nome) ? await chamar(c, nome, a) : texto("Bloco desconhecido.", true))) as Resultado;
   const linha = c.registros && c.registros.length > antes ? c.registros[c.registros.length - 1] : null;
-  if (muda && !r.isError && linha && volta) {
+  // os blocos dos módulos deixam o caminho de volta pronto (c.volta), já com o que existia antes
+  if (!volta && c.volta && !ehLeituraMcp(nome)) volta = c.volta;
+  // o resto do que nasce (criar, anotar, adicionar, salvar sem id): o Desfazer apaga o que nasceu, se é de uma tabela que dá para voltar
+  const alvo = (c as Ctx).alvo as { t: string; id: string } | undefined;
+  if (!volta && !ehLeituraMcp(nome) && alvo && /^(criar|anotar|adicionar|escrever|salvar|registrar|abastecer)_/.test(nome) && !Object.keys(a).some(k => k.endsWith("_id")) && CRIADOS_QUE_VOLTAM.has(alvo.t))
+    volta = { bloco: "restaurar_linhas", args: { passos: [{ op: "del", t: alvo.t, id: alvo.id }] } };
+  c.alvo = undefined;
+  c.volta = undefined;
+  let desfaz = false;
+  if (!ehLeituraMcp(nome) && !r.isError && linha && volta) {
     try {
       const v = typeof volta === "function" ? await volta() : volta;
       // a casa vai junto: o desfazer só roda na mesma casa (com duas casas, nunca volta o plano da A na B)
-      if (v) await c.db.from("h2_registro").update({ desfazer: { ...v, casa: c.casa } }).eq("id", linha).eq("owner_id", c.eu);
+      if (v) { const { error } = await c.db.from("h2_registro").update({ desfazer: { ...v, casa: c.casa } }).eq("id", linha).eq("owner_id", c.eu); desfaz = !error; }
     } catch { /* sem a v223, a mudança vale sem o Desfazer */ }
   }
+  if (!ehLeituraMcp(nome)) r = comSaida(r, { id: c.criado ?? idDoTexto(r) ?? lerId(primeiroId(a)), registro_id: linha, pode_desfazer: desfaz });
   if (nome === "ver_tarefas") r = filtrarTarefas(r, quem, prazo_ate);
   if (PAGINAVEIS.includes(nome)) r = paginar(r, pagina, por_pagina, CAMPO_DA_PAGINA[nome]);
   return r;
@@ -402,6 +508,7 @@ async function fazerVarios(c: Ctx, a: Json): Promise<Resultado> {
     delete args.casa; // a casa é a da chamada toda
     lidas.push({ f, args });
   }
+  if (a.simular === true) return await simular(c, lidas);
   const fortes = lidas.filter(x => ehMudancaForte(x.f));
   const emMassa = fortes.length >= LIMITE_EM_MASSA;
   if (emMassa) {
@@ -430,6 +537,23 @@ async function fazerVarios(c: Ctx, a: Json): Promise<Resultado> {
     content: [{ type: "text", text: `${feitas} de ${lidas.length} feitas${resultados.length < lidas.length ? ` (parei no erro; ${lidas.length - resultados.length} não rodaram)` : ""}.\n${resultados.map((r, i) => `${i + 1}. ${r.ok ? "ok" : "ERRO"} ${r.ferramenta}: ${r.texto.replace(/\s+/g, " ")}`).join("\n")}` }],
     structuredContent: { previa: false, codigo: null, resultados },
     isError: feitas === 0,
+  };
+}
+
+/** O que fazer_varios faria, sem gravar: os nomes viram ids (ou a pergunta de qual), e o que já existe igual é avisado. */
+async function simular(c: Ctx, lidas: { f: string; args: Json }[]): Promise<Resultado> {
+  const resultados: { ferramenta: string; ok: boolean; texto: string }[] = [];
+  for (const x of lidas) {
+    if (ehLeituraMcp(x.f)) { resultados.push({ ferramenta: x.f, ok: true, texto: "só lê (nada muda)" }); continue; }
+    const r = await resolverNomes(c, x.f, x.args);
+    if ("erro" in r) { resultados.push({ ferramenta: x.f, ok: false, texto: r.erro }); continue; }
+    const ja = DUPLICAVEIS.includes(x.f) && x.args.repetir !== true ? await jaExiste(c, x.f, r.args) : null;
+    resultados.push({ ferramenta: x.f, ok: !ja, texto: ja ? `já existe ${ja.rotulo} (id ${ja.id}): não criaria de novo` : `faria ${resumoDaAcao(x.f, r.args)}` });
+  }
+  const fortes = lidas.filter(x => ehMudancaForte(x.f)).length;
+  return {
+    content: [{ type: "text", text: `Simulação (nada foi gravado): ${lidas.length} ações${fortes >= LIMITE_EM_MASSA ? `; de verdade, ${fortes} mudam ou apagam e vão pedir o código da prévia` : ""}.\n${resultados.map((r, i) => `${i + 1}. ${r.ok ? "ok" : "ATENÇÃO"} ${r.ferramenta}: ${r.texto}`).join("\n")}` }],
+    structuredContent: { previa: false, simulado: true, codigo: null, resultados }, isError: false,
   };
 }
 
@@ -554,12 +678,14 @@ async function verRegistro(c: Ctx, a: Json): Promise<Resultado> {
   ) as Resultado;
 }
 
+/** O que um bloco cria e o Desfazer genérico pode apagar (as mesmas tabelas de restaurar_linhas). */
+const CRIADOS_QUE_VOLTAM = new Set(["goal_entries", "goals", "tasks", "recipes"]);
 /* ---------------- desfazer ---------------- */
 
 /** Só volta com um bloco do conector (ou a rotina inteira do Desfazer do chat), sempre com o login da pessoa. */
 export const voltaValida = (v: unknown): v is { bloco: string; args: Json } => {
   const x = v as { bloco?: unknown; args?: unknown } | null;
-  return !!x && typeof x.bloco === "string" && (NOMES.has(x.bloco) || NOMES_MCP.has(x.bloco) || x.bloco === "restaurar_rotina") &&
+  return !!x && typeof x.bloco === "string" && (NOMES.has(x.bloco) || NOMES_MCP.has(x.bloco) || x.bloco === "restaurar_rotina" || x.bloco === "restaurar_linhas") &&
     x.bloco !== "fazer_varios" && x.bloco !== "desfazer" && typeof x.args === "object" && x.args !== null && !Array.isArray(x.args);
 };
 async function desfazer(c: Ctx, a: Json): Promise<Resultado> {
@@ -583,7 +709,7 @@ async function desfazer(c: Ctx, a: Json): Promise<Resultado> {
   const { data: marcada } = await c.db.from("h2_registro").update({ desfeito_em: new Date().toISOString() }).eq("id", linha.id).eq("owner_id", c.eu).is("desfeito_em", null).select("id");
   if (!marcada?.length) return texto(`"${linha.resumo}" já foi desfeito.`, true) as Resultado;
   c.criado = undefined;
-  const r = (v.bloco === "restaurar_rotina" ? await chamar(c, v.bloco, { ...v.args, confirmado: true }) : await executarSemChave(c, v.bloco, { ...v.args, confirmado: true }, false)) as Resultado;
+  const r = (v.bloco === "restaurar_linhas" ? await restaurarLinhas(c, v.args) : v.bloco === "restaurar_rotina" ? await chamar(c, v.bloco, { ...v.args, confirmado: true }) : await executarSemChave(c, v.bloco, { ...v.args, confirmado: true }, false)) as Resultado;
   if (r.isError) await c.db.from("h2_registro").update({ desfeito_em: null }).eq("id", linha.id).eq("owner_id", c.eu);
   return r.isError ? r : texto(`Desfeito: "${linha.resumo}". ${r.content[0]?.text ?? ""}`) as Resultado;
 }
@@ -592,14 +718,16 @@ async function desfazer(c: Ctx, a: Json): Promise<Resultado> {
    O chat da Mya só via os blocos de blocos.ts. Agora vê também os dos módulos (avisos, planos pessoais, passos, quem está em casa, bolsos,
    combinados, votação, cômodos, resumo) e trocar_lista e ver_registro. Ficam fora: fazer_varios e desfazer (o cartão da Mya já junta
    várias mudanças e tem o próprio Desfazer) e o criar_habito daqui (a Mya tem o dela, que o app aplica). */
-export const FORA_DA_MYA = new Set(["fazer_varios", "desfazer", "criar_habito"]);
-export const BLOCOS_DO_CONECTOR_NA_MYA: Ferramenta[] = [...FERRAMENTAS_PESSOAL, ...FERRAMENTAS_CASA, ...FERRAMENTAS_NUCLEO].filter(f => !FORA_DA_MYA.has(f.name));
+export const FORA_DA_MYA = new Set(["fazer_varios", "desfazer", "criar_habito", "ver_capacidades"]);
+export const BLOCOS_DO_CONECTOR_NA_MYA: Ferramenta[] = [...FERRAMENTAS_PESSOAL, ...FERRAMENTAS_CASA, ...FERRAMENTAS_MAIS, ...FERRAMENTAS_NUCLEO].filter(f => !FORA_DA_MYA.has(f.name));
 /** Lê ou aplica um bloco no chat da Mya: o dos módulos, trocar_lista, ver_registro ou o de blocos.ts (sem a camada do conector). */
 export async function chamarNaMya(c: Ctx, nome: string, a: Json): Promise<Resultado> {
   if (FORA_DA_MYA.has(nome)) return texto("Bloco desconhecido.", true) as Resultado;
   // só o cartão aprovado chega aqui com confirmado (a IA do chat só propõe o que muda): ele vale como o sim da prévia em massa
   if (nome === "trocar_lista") return await trocarLista(c, a, a.confirmado === true);
   if (nome === "ver_registro") return await verRegistro(c, a);
-  return ((await chamarPessoal(c, nome, a)) ?? (await chamarCasa(c, nome, a)) ?? (await chamar(c, nome, a))) as Resultado;
+  if (nome === "ver_capacidades") return verCapacidades(a);
+  if (nome === "restaurar_linhas") return await restaurarLinhas(c, a); // só o Desfazer do cartão (o app manda o caminho que recebeu)
+  return ((await chamarMais(c, nome, a)) ?? (await chamarPessoal(c, nome, a)) ?? (await chamarCasa(c, nome, a)) ?? (await chamar(c, nome, a))) as Resultado;
 }
 

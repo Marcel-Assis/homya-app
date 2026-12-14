@@ -1038,6 +1038,7 @@
   },
   "src/components/compras/Cardapio.tsx#PaginaPassos": {
    "funcionalidades": [
+    "compras.cardapio.detalhes",
     "compras.cardapio.passos"
    ]
   },
@@ -1073,6 +1074,7 @@
   },
   "src/components/compras/Cardapio.tsx#PaginaReceita": {
    "funcionalidades": [
+    "compras.cardapio.detalhes",
     "compras.cardapio.receita"
    ]
   },
@@ -1512,6 +1514,7 @@
   "meals": {
    "funcionalidades": [
     "compras.cardapio",
+    "compras.cardapio.detalhes",
     "compras.cardapio.receita"
    ]
   },
@@ -1686,6 +1689,7 @@
   "recipes": {
    "funcionalidades": [
     "compras.cardapio",
+    "compras.cardapio.detalhes",
     "compras.cardapio.receita"
    ]
   },
@@ -2918,6 +2922,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/apoio/bancoFalso.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/apoio/casa-falsa.tsx": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3299,6 +3307,14 @@
    "justificativa": "Teste"
   },
   "__tests__/mcp-casa.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/mcp-cobertura.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/mcp-mais.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -4535,6 +4551,7 @@
    "modulo": "compras",
    "funcionalidades": [
     "compras.cardapio",
+    "compras.cardapio.detalhes",
     "compras.cardapio.passos",
     "compras.cardapio.receita"
    ]
@@ -5755,6 +5772,7 @@
    "modulo": "compras",
    "funcionalidades": [
     "compras.cardapio",
+    "compras.cardapio.detalhes",
     "compras.cardapio.receita"
    ]
   },
@@ -6926,6 +6944,12 @@
     "projetos"
    ]
   },
+  "src/dados/regras/receitaCompleta.ts": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.cardapio.detalhes"
+   ]
+  },
   "src/dados/regras/remedios.ts": {
    "modulo": "remedios",
    "funcionalidades": [
@@ -7276,9 +7300,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 787,
-   "ligados": 500,
-   "justificados": 216,
+   "total": 791,
+   "ligados": 501,
+   "justificados": 219,
    "soPeloModulo": 71,
    "semClassificacao": 0
   }

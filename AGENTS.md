@@ -12,6 +12,8 @@
    **Mexeu num módulo?** As regras e decisões dele estão em `docs/product/modulos/<módulo>.md` (bloco "Notas").
 5. **Toda mudança funcional atualiza a documentação no mesmo PR** ([manutencao.md](docs/product/manutencao.md)): o catálogo da funcionalidade
    (`docs/product/catalogos/`), `npm run docs:gerar` e `npm run docs:check` (o CI roda). Decisão nova do Gus ou do Marcel vai para `catalogos/decisoes.yaml`.
+   **Conector e Mya** (DEC-M-204): toda funcionalidade diz no campo `mcp` se o conector cobre (coberto, parcial, pendente ou fora, com o motivo); funcionalidade nova
+   nasce com o bloco em `supabase/functions/homya-mcp` ou com o motivo, e tabela nova lida pelo app entra em `__tests__/mcp-cobertura.test.ts`.
 
 ## Regras do projeto (não quebrar)
 - **O banco é o Supabase de produção do app novo** (projeto `homya-app`), sem staging; o esquema está versionado em `supabase/` com banco local para testar ([supabase/README.md](supabase/README.md)).

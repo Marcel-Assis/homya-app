@@ -3,6 +3,7 @@ verificado_em: 35ebd24
 modulo: dinheiro
 funcionalidades:
   - id: dinheiro
+    mcp: {estado: coberto, blocos: [ver_contas, ver_gastos, anotar_gasto, pagar_conta]}
     nome: Finanças
     aliases: [dinheiro, financas, contas da casa]
     descricao: Responde "quanto falta pagar e quanto sobra" no mês, por bolso (Pessoal, Casa, os criados, Tudo). Até 06/12/2026 a aba se chamava Dinheiro; os endereços antigos (/dinheiro…) levam para /financas (DEC-M-043).
@@ -11,6 +12,7 @@ funcionalidades:
     regras_estado: nos-filhos
     estado: implementada
   - id: dinheiro.resumo
+    mcp: {estado: coberto, blocos: [ver_contas, ver_gastos, anotar_gasto, pagar_conta]}
     nome: Falta pagar e sobra do mês
     descricao: A capa com o que falta pagar, o que já saiu e o que sobra da renda; segue o bolso escolhido.
     simbolos: [src/dados/regras/dinheiro.ts#faltaPagar, src/dados/regras/dinheiro.ts#totalDoMes, src/dados/regras/dinheiro.ts#aPagarDoMes, src/components/dinheiro/Sobra.tsx#JanelaSobra, src/dados/regras/dinheiro.ts#sobraAberta]
@@ -26,6 +28,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.seda
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     nome: Dinheiro na Homya Seda (cartão do mês e acerto)
     aliases: [cartão do mês, acerto do mês, dinheiro seda]
     descricao: 'A aba na identidade Seda (DEC-M-020, Gus 04/12/2026: "o mês e o acerto ficam no Dinheiro"): o mês no título com setas, o campo da IA, os bolsos em fichas, o cartão do mês (falta pagar, pílula, contas pagas, saiu e sobra), o acerto do mês morando junto e A pagar na lista da agenda com o check à direita.'
@@ -48,6 +51,7 @@ funcionalidades:
     estado: implementada
     validacao: __tests__/dinheiro-seda.test.ts; prints v18 (design aprovado pelo Gus em 04/12/2026, DEC-M-022)
   - id: dinheiro.bolsos
+    mcp: {estado: coberto, blocos: [ver_bolsos, mudar_bolso]}
     nome: Bolsos
     aliases: [bolso, carteira, pessoal e casa]
     descricao: Cada gasto, conta, entrada e compra é de um bolso (Casa, Pessoal ou um criado, com renda e plano próprios); renomear ou excluir muda item por item.
@@ -69,6 +73,7 @@ funcionalidades:
     estado: implementada
 
   - id: dinheiro.contas
+    mcp: {estado: coberto, blocos: [ver_contas, criar_conta, editar_conta, pagar_conta]}
     nome: Contas a pagar
     aliases: [boleto, conta fixa, conta do mês]
     descricao: Contas fixas, variáveis, parceladas e de cartão, com vencimento, quem paga e repetição.
@@ -89,6 +94,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.contas.pagar
+    mcp: {estado: coberto, blocos: [ver_contas, criar_conta, editar_conta, pagar_conta]}
     nome: Pagar conta
     aliases: [financas.pagamento, pagamento, marcar como paga, alteração de pagamento]
     descricao: Paga o mês num toque (o valor de costume) ou pela janela de pagar (valor, quem pagou, dia); desfazer volta a conta para a pagar.
@@ -106,6 +112,7 @@ funcionalidades:
     regras_estado: parcial
     estado: implementada
   - id: dinheiro.contas.atrasadas
+    mcp: {estado: coberto, blocos: [ver_contas, criar_conta, editar_conta, pagar_conta]}
     nome: Contas atrasadas
     descricao: A conta vencida segue nos meses seguintes até pagar ou "Deixar no mês".
     simbolos: [src/dados/regras/dinheiro.ts#atrasadas, src/dados/dinheiro.ts#useDinheiro.deixarMes, src/dados/regras/hoje.ts#MESES_ATRASADA]
@@ -123,6 +130,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.contas.repetir
+    mcp: {estado: coberto, blocos: [ver_contas, criar_conta, editar_conta, pagar_conta]}
     nome: Repetição da conta
     descricao: Mensal, a cada N meses, parcelada até um mês; mudar a regra só vale daqui para a frente.
     simbolos: [src/dados/dinheiro.ts#useDinheiro.mudarRepeticao, src/dados/dinheiro.ts#repeteDe, src/dados/regras/dinheiro.ts#novaRegra, src/dados/regras/dinheiro.ts#parcelaNo, src/dados/regras/dinheiro.ts#contaRepetida]
@@ -136,6 +144,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.contas.cartao
+    mcp: {estado: parcial, blocos: [ver_contas, criar_conta, editar_conta, pagar_conta], motivo: "Contas do cartão entram como contas; a fatura por cartão não."}
     nome: Fatura do cartão
     descricao: Gastos no cartão somam na fatura do mês de fechamento.
     simbolos: [src/dados/regras/dinheiro.ts#faturaDe, src/dados/regras/dinheiro.ts#faturaFecha, src/dados/regras/dinheiro.ts#cartoesDaFatura, src/dados/regras/dinheiro.ts#gastoNoCartao]
@@ -151,6 +160,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.contas.dividir
+    mcp: {estado: coberto, blocos: [ver_divisao, acertar]}
     nome: Dividir conta ou gasto entre moradores
     aliases: [racha, dividir, acerto, quem deve]
     descricao: Divide em partes (iguais, %, valores), paga a parte de cada um, mostra quem deve a quem e o Pix para acertar.
@@ -168,6 +178,7 @@ funcionalidades:
     estado: implementada
 
   - id: dinheiro.gastos
+    mcp: {estado: coberto, blocos: [ver_gastos, anotar_gasto, editar_gasto]}
     nome: Gastos do dia a dia
     aliases: [despesa, gasto, novo gasto, extrato]
     descricao: Novo gasto (valor, categoria, dia, bolso, forma de pagar), a página de gastos com busca e o extrato do mês.
@@ -184,6 +195,7 @@ funcionalidades:
     regras_estado: parcial
     estado: implementada
   - id: dinheiro.renda
+    mcp: {estado: coberto, blocos: [ver_renda, mudar_renda, anotar_entrada]}
     nome: Renda e entradas extras
     descricao: A renda do mês (por pessoa ou bolso) e as entradas extras; a renda guarda o valor antigo nos meses passados.
     simbolos: [src/components/dinheiro/Janelas.tsx#JanelaRenda, src/components/dinheiro/Janelas.tsx#JanelaEntrada, src/dados/dinheiro.ts#useDinheiro.salvarRenda, src/dados/dinheiro.ts#useDinheiro.salvarExtra, src/dados/regras/dinheiro.ts#guardarValorAntigo]
@@ -193,6 +205,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.plano
+    mcp: {estado: coberto, blocos: [ver_plano, mudar_plano]}
     nome: Plano do mês
     aliases: [orçamento, 50-30-20, limite por categoria]
     descricao: Divide a renda em partes (necessidades, desejos, guardar…) ou sem divisão, com limites por tipo de conta.
@@ -212,6 +225,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.montarmes
+    mcp: {estado: parcial, blocos: [ver_contas, ver_gastos, anotar_gasto, pagar_conta], motivo: "O Montar o mês não tem bloco próprio; contas e plano sim."}
     nome: Montar o seu mês
     descricao: Configuração em etapas (renda, contas fixas, verba do mercado) feita uma vez, gravada no fim com um Desfazer só.
     simbolos: [src/components/dinheiro/MontarMes.tsx#MontarMes, src/dados/regras/montarMes.ts#ETAPAS_DO_MES, src/dados/regras/montarMes.ts#CONTAS_FIXAS]
@@ -226,6 +240,7 @@ funcionalidades:
     regras_estado: parcial
     estado: implementada
   - id: dinheiro.guardar
+    mcp: {estado: parcial, blocos: [ver_metas, criar_meta, registrar_progresso], motivo: "Metas de guardar por criar_meta e registrar_progresso; a conta ligada não."}
     nome: Guardar e quitar (objetivos de dinheiro)
     aliases: [caixinha, juntar dinheiro, quitar dívida, objetivo]
     descricao: Objetivo de juntar ou quitar, com lançamentos, ritmo e prazo; contas ligadas contam no progresso. A dívida ativa aparece também no cartão do topo de Finanças.
@@ -247,6 +262,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.analises
+    mcp: {estado: parcial, blocos: [ver_contas, ver_gastos, anotar_gasto, pagar_conta], motivo: "As análises do mês não têm bloco próprio (ver_periodo e ver_resumo dão os números)."}
     nome: Análises
     descricao: 'Mês e ano em detalhe, só com o que já saiu (sem previsão, Gus 22/11), na Seda e sem repetir o cartão do mês de Finanças (DEC-M-050): a comparação com o mês passado, para onde foi com cada item de cada tipo, fixas e dia a dia, as maiores saídas, as contas que mudaram, o mercado, os 6 meses, por bolso e por pessoa; no ano, o que mais subiu, onde mais foi dinheiro (o mesmo nome junto) e o mercado. As sugestões da IA (mês e ano) gastam 1 pedido e ficam guardadas no aparelho.'
     onde: Finanças › Análises (/analises)
@@ -266,6 +282,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.mercado
+    mcp: {estado: parcial, blocos: [ver_contas, ver_gastos, anotar_gasto, pagar_conta], motivo: "O gasto do mercado sai nos gastos; o cartão do mercado não."}
     nome: Mercado no mês (verba e previsão)
     descricao: A verba do mercado vira linha do mês e a previsão do mercado entra no que falta pagar.
     simbolos: [src/dados/dinheiro.ts#useDinheiro.usarComoVerba, src/dados/dinheiro.ts#useDinheiro.preverMercado, src/dados/dinheiro.ts#useDinheiro.dividirMercado]
@@ -278,6 +295,7 @@ funcionalidades:
     regras_estado: parcial
     estado: implementada
   - id: dinheiro.conferir
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     nome: Conferir com o banco
     descricao: Compara o saldo que a pessoa vê no banco com o que o Homya calcula e mostra a diferença.
     simbolos: [src/components/dinheiro/Banco.tsx#JanelaBanco, src/dados/regras/dinheiro.ts#conferirBanco]
@@ -287,6 +305,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.revisao
+    mcp: {estado: parcial, blocos: [ver_contas, ver_gastos, anotar_gasto, pagar_conta], motivo: "A revisão das contas não tem bloco próprio."}
     nome: Revisão do mês
     descricao: Lembrete para revisar contas e gastos do mês que passou.
     simbolos: [src/components/dinheiro/Revisao.tsx#LinhaRevisao, src/dados/revisao.ts#useRevisao, src/dados/regras/revisao.ts#pedidosRev]
@@ -298,6 +317,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.cotacoes
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     nome: Dólar e euro
     descricao: Cotações buscadas fora do banco e guardadas no aparelho; conta em outra moeda.
     simbolos: [src/components/dinheiro/Cotacoes.tsx#PainelCotacoes, src/dados/cotacao.ts#useCotacao, src/dados/regras/partes.ts#MOEDAS]
@@ -309,6 +329,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.assinaturas
+    mcp: {estado: parcial, blocos: [ver_contas, ver_gastos, anotar_gasto, pagar_conta], motivo: "Assinaturas são contas; a lista própria não."}
     nome: Assinaturas nos gastos
     descricao: Reconhece gastos que são assinaturas (streaming, apps) para mostrar o total.
     simbolos: [src/dados/regras/assinaturas.ts#assinaturasNosGastos]
@@ -318,6 +339,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.plus
+    mcp: {estado: fora, motivo: "Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202)."}
     nome: Finanças no Plus (prévia do módulo no Grátis)
     aliases: [finanças no plus, prévia de finanças, trava de finanças]
     descricao: No Grátis a aba mostra a prévia do módulo inteiro, com os dados da casa quando há e exemplo quando não há, e o convite do teste; contas e gastos saem do Hoje, do +, das compras e dos pedidos. Nada é apagado (DEC-M-043); depois do presente, quem montou dívidas ou o plano vê no alto "O seu plano está guardado" com o mês livre das dívidas (ou o Seu plano) e "Voltar ao Plus" (DEC-M-117).
@@ -333,6 +355,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.mes
+    mcp: {estado: parcial, blocos: [ver_contas, ver_gastos, anotar_gasto, pagar_conta], motivo: "O mês sai em ver_periodo e ver_resumo; a tela do mês não."}
     nome: O mês numa tela e o mês que fechou
     aliases: [o mês, previsto e real, orçamento do mês, mês fechou]
     descricao: Cada tipo com o que saiu e o previsto (ou o limite), a barra, o previsto para sair e a sobra prevista; nos dias 1 a 3, o cartão do mês que fechou (DEC-M-043).
@@ -346,6 +369,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.planilha
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     nome: Levar para a planilha e colar o extrato
     aliases: [exportar csv, planilha, excel, google planilhas, colar extrato, importar extrato]
     descricao: Leva o mês num CSV para Excel ou Google Planilhas e transforma as linhas coladas do extrato do banco em gastos, conferidos antes de anotar (DEC-M-043).
@@ -359,6 +383,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.renda-fontes
+    mcp: {estado: coberto, blocos: [ver_renda, anotar_entrada]}
     nome: Sua renda em fontes e partes
     aliases: [renda em partes, salário em partes, fontes de renda, freela, caiu quanto, recebo duas vezes]
     descricao: 'A renda em várias fontes (Salário, Aluguel do quarto, Freelas), cada uma recebida uma vez, em partes (dois ou mais dias com o valor de cada um) ou quando cair; a que varia prevê pela média dos últimos 3 meses e pergunta "caiu quanto?" (Gus 12/12/2026, DEC-M-086).'
@@ -378,6 +403,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.dividas-rota
+    mcp: {estado: coberto, blocos: [ver_dividas, mudar_divida]}
     nome: Dívidas com juros, ordem e data de ficar livre
     aliases: [sair das dívidas, quitar dívidas, juros mais altos primeiro, menor primeiro, bola de neve, avalanche, livre das dívidas]
     descricao: 'Cada dívida com quanto falta, juros por mês, parcela mínima e dia; o controle deslizante de quanto dá para pagar por mês muda ao vivo o mês em que a pessoa fica livre, quanto adianta e quanto economiza de juros contra pagar só as mínimas. Tudo por conta, sem a Mya e sem indicar banco, empréstimo ou investimento (DEC-M-086).'
@@ -397,6 +423,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.caminho
+    mcp: {estado: parcial, blocos: [ver_contas, ver_gastos, anotar_gasto, pagar_conta], motivo: "O caminho do dinheiro não tem bloco próprio."}
     nome: Seu caminho e as portas de Finanças
     aliases: [seu caminho, etapa, portas, o mês, pra onde foi, objetivos, reserva de emergência]
     descricao: 'No alto de Finanças, a etapa (sair do vermelho, montar a reserva de 3 meses, planejar o mês, juntar para um objetivo) com o próximo passo numa frase; abaixo, as portas O mês, Pra onde foi, Dívidas e Objetivos na lista do app, com faixa de cor, número e seta (opção A, Gus 12/12/2026 09:56Z, DEC-M-086).'
@@ -412,6 +439,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.checkup
+    mcp: {estado: pendente, motivo: "O check-up do mês ainda não tem bloco (lote 3 seguinte)."}
     nome: Check-up do dinheiro, trilha e o momento quitei
     aliases: [check-up, checkup, onboarding de finanças, objetivo, trilha, quitei, dívida quitada, só eu, compromisso pessoal]
     descricao: 'Só no Plus (Gus 12/12/2026 10:43Z): 5 perguntas de um toque (o objetivo, como fecha o mês, dívida com juros, imprevisto, se anota) e o resultado com o anel do estado (no vermelho, apertado, no controle), a frase grande e os 3 próximos passos; sem dívida, a trilha (sair do vermelho, reserva, planejar o mês). A dívida tem Quem vê (Só eu ou A casa) e "Quitei esta dívida"; quando uma dívida sua chega a zero, abre uma vez a tela "<nome> quitado!" com para onde vai o dinheiro dela (telas v2-1, v2-2, v3-1, v3-2 e v3-3, DEC-M-088).'
@@ -429,6 +457,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.parcelas-cartao
+    mcp: {estado: coberto, blocos: [ver_contas, ver_gastos, anotar_gasto, pagar_conta]}
     nome: Compras parceladas e Parcelas no cartão
     aliases: [parcelado, parcelas, compra em vezes, 10x, cartão parcelado, pix, débito, cartão, já tem dono]
     descricao: 'Ao anotar um gasto, Como pagou (Pix, Débito ou Cartão); no Cartão, as vezes são livres (− e + ou escrever, até 120) e o valor de cada parcela pode ser escrito para quem paga com juros. Antes de anotar, o efeito: o mês que vem passa a ter quanto de parcelas. A página Parcelas no cartão mostra quanto dos próximos meses já tem dono, as barras mês a mês, o aviso do mês mais pesado e cada compra com quanto falta (tela n1/n2, Gus 12/12/2026 10:15Z, DEC-M-087).'
@@ -448,6 +477,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.limites-por-area
+    mcp: {estado: coberto, blocos: [ver_plano, mudar_plano]}
     nome: Limites do mês por área e Seu plano
     aliases: [limites, verbas, verba por área, 50/30/20, 60/30/10, 70/20/10, divisão da renda, seu plano, remanejar]
     descricao: 'A renda dividida (50/30/20, 60/30/10 ou 70/20/10, cada uma com o porquê; a sugerida pelo peso das contas fixas) e um limite para cada área do dia a dia (comer fora, lazer, transporte…), começando pela média dos últimos 3 meses. Mexeu numa parte ou área, em valor ou em %, as outras se ajustam. Aparece em /financas/limites, como último passo do check-up e, no início de Finanças, como "Seu plano" (as 3 partes e as áreas com quanto ainda dá). Só Plus, como toda Finanças (Gus 12/12/2026 13:15Z a 13:20Z).'
@@ -463,6 +493,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.mes-flexivel
+    mcp: {estado: pendente, motivo: "O mês flexível ainda não tem bloco (lote 3 seguinte)."}
     nome: Imprevisto, Calendário do dinheiro e Virada do mês
     aliases: [imprevisto, aconteceu um imprevisto, ajustar o mês, calendário do dinheiro, dia que aperta, vencimento, virada do mês, mês fechou, limites sugeridos, pausar o extra]
     descricao: 'O mês flexível (telas c2, c3 e c4, Gus 12/12/2026, DEC-M-089). Imprevisto - o que foi e quanto; de onde tirar na ordem que menos dói (cortar os limites dos desejos, usar a reserva, pausar o extra da dívida só neste mês), cada um com uma chave, e "Ajustar o mês" faz tudo com um Desfazer. Calendário - o saldo do mês dia a dia com as partes da renda e as contas no vencimento, o dia que aperta e a ideia de mudar o vencimento. Virada - do dia 1 ao 3, pelo resumo do mês que fechou, como cada limite fechou e os limites sugeridos para o mês novo, sem mudar o total.'
@@ -484,6 +515,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.coach-negociar
+    mcp: {estado: pendente, motivo: "O roteiro para negociar dívida ainda não tem bloco."}
     nome: Sair das dívidas com a Mya e Negociar dívida
     aliases: [coach, mya coach, rota das dívidas, sair das dívidas, negociar, negociar dívida, propostas, rotativo, parcelar a fatura, aceitei a proposta]
     descricao: 'Lote 4 da Finanças completa (telas m1, m2 e n4, Gus 12/12/2026, DEC-M-110). Sair das dívidas com a Mya (Plus) - conversa de toques que pergunta do rotativo (e mostra quanto custam R$ 100 em 1 ano), se o banco ofereceu parcelar a fatura, quanto dá por mês e se entra dinheiro extra; depois mostra a rota mês a mês com "livres em" e o efeito do extra. Negociar - as 3 perguntas antes de aceitar e até 4 propostas (em vezes ou à vista), com os selos melhor, mais cara e não dá e a frase da diferença.'

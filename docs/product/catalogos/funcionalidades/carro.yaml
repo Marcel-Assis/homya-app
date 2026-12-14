@@ -3,6 +3,7 @@ verificado_em: 35ebd24
 modulo: carro
 funcionalidades:
   - id: carro
+    mcp: {estado: coberto, blocos: [ver_carro, abastecer]}
     nome: Carro ou moto
     aliases: [veículo, veiculos, moto, combustível]
     descricao: Verba do combustível em litros, kWh ou reais, abastecimentos, km por litro, etanol × gasolina e gastos que se repetem.
@@ -13,12 +14,14 @@ funcionalidades:
     estado: implementada
     nota: Uso real em produção era 0 cadastros na auditoria do Claude (PROPOSTAS, 24/11).
   - id: carro.cadastrar
+    mcp: {estado: parcial, blocos: [ver_carro, abastecer], motivo: "O carro é lido; cadastrar outro não."}
     nome: Cadastrar o carro em etapas
     descricao: Nome, tipo (combustão, flex, elétrico), km do painel, verba e gastos sugeridos.
     simbolos: [src/components/dinheiro/CadastrarCarro.tsx#CadastrarCarro, src/components/dinheiro/Carro.tsx#JanelaCadastro, src/dados/regras/cadastrarCarro.ts#ETAPAS_DO_CARRO, src/dados/carro.ts#useCarro.cadastrar]
     regras_estado: nao-verificado
     estado: implementada
   - id: carro.abastecer
+    mcp: {estado: coberto, blocos: [ver_carro, abastecer]}
     nome: Abastecer
     aliases: [abastecimento, posto, recarga elétrica]
     descricao: Litros ou kWh, preço da bomba, km; calcula km por litro e o que sobra da verba.
@@ -27,22 +30,26 @@ funcionalidades:
     regras_estado: nao-verificado
     estado: implementada
   - id: carro.etanol
+    mcp: {estado: parcial, blocos: [ver_carro, abastecer], motivo: "A conta etanol ou gasolina não tem bloco próprio."}
     nome: Etanol ou gasolina
     descricao: Compara pela relação de preço e pelo km por litro do próprio carro.
     simbolos: [src/dados/regras/carro.ts#etanol]
     regras_estado: nao-verificado
     estado: implementada
   - id: carro.verba
+    mcp: {estado: parcial, blocos: [ver_carro, abastecer], motivo: "O limite do carro não tem bloco próprio."}
     nome: Verba do combustível
     simbolos: [src/components/dinheiro/Carro.tsx#JanelaVerba, src/dados/regras/carro.ts#verbaDoCarro, src/dados/regras/carro.ts#porPeriodo]
     regras_estado: nao-verificado
     estado: implementada
   - id: carro.km
+    mcp: {estado: parcial, blocos: [ver_carro, abastecer], motivo: "A quilometragem vem dos abastecimentos; a revisão por km não."}
     nome: Anotar km
     simbolos: [src/components/dinheiro/Carro.tsx#JanelaKm, src/dados/carro.ts#useCarro.anotarKm, src/dados/regras/carro.ts#avisoDoKm, src/dados/regras/carro.ts#kmAgora]
     regras_estado: nao-verificado
     estado: implementada
   - id: carro.gastos
+    mcp: {estado: pendente, motivo: "Os gastos do carro além do combustível ainda não têm bloco."}
     nome: Gastos que se repetem (revisão, IPVA, seguro, troca de óleo)
     descricao: Cada gasto com período por data ou por km; o vencido aparece no Hoje e em Dinheiro.
     simbolos: [src/components/dinheiro/Janelas.tsx#JanelaCarroFeito, src/components/dinheiro/Carro.tsx#JanelaItem, src/dados/carro.ts#useCarro.novoItem, src/dados/regras/carro.ts#proximaVez, src/dados/regras/carro.ts#carroVence, src/dados/regras/cadastrarCarro.ts#gastosSugeridos]

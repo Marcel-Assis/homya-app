@@ -4,6 +4,7 @@ verificado_em: 35ebd24
 modulo: perfil
 funcionalidades:
   - id: perfil
+    mcp: {estado: coberto, blocos: [ver_perfil]}
     nome: Seu perfil
     descricao: Abre pela foto no alto de toda aba; perfil, ajustes, aparência, ajuda, casas e conta.
     onde: foto no alto (/voce)
@@ -12,6 +13,7 @@ funcionalidades:
     regras_estado: nos-filhos
     estado: implementada
   - id: perfil.ajustes
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     nome: Seu perfil numa página só (o que era Ajustes)
     descricao: 'Homya Seda, lote 2 (Gus aprovou em 04/12/2026 às 18:48Z): a página Ajustes saiu e o endereço antigo leva a Seu perfil, com os blocos Você, Ajuda e contato, Privacidade e dados (preços das notas, valores no widget) e Conta (sair e excluir cadastro no fim). Avisos junta a chave do aparelho e O que avisar; Personalizar virou O que aparece nas telas. A chave de toda lista é a ChaveSeda. Redesenho etapa 2 (Gus, 10/12/2026, print 17-perfil): no alto a foto, o nome e a casa (o selo do plano saiu no perfil compacto, DEC-M-178: o cartão do plano logo abaixo diz o plano); o cartão do Plus numa linha e o Sua Mya (Plus) ou Seu plano (Grátis); quatro grupos: Sua casa (Minhas casas, Quem mora aqui, Chamar alguém para a casa), Você, Ajuda e Privacidade e conta. O nível e os pontos foram para a página da Liga; o aviso de notificações bloqueadas saiu (é o ponto no sino); a chave IA do Homya virou A Mya pode ler seus dados; Privacidade e Termos viraram uma linha (a página da privacidade leva aos termos). Nenhuma função saiu.'
     arquivos: ["src/app/(abas)/eu/ajustes/index.tsx", "src/app/(abas)/voce.tsx", "src/app/(abas)/eu/ajustes/avisos.tsx"]
@@ -19,18 +21,21 @@ funcionalidades:
     regras_estado: nao-verificado
     estado: implementada
   - id: perfil.pausa
+    mcp: {estado: coberto, blocos: [pausar_dias]}
     nome: Pausar por uns dias (férias)
     arquivos: ["src/app/(abas)/eu/ajustes/pausa.tsx"]
     simbolos: [src/components/eu/Ajustes.tsx#PausarDias, src/dados/perfil.ts#usePerfil.pausarDias, src/dados/regras/pontos.ts#novaPausa]
     regras_estado: nao-verificado
     estado: implementada
   - id: perfil.ajuda
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     nome: Ajuda, Novidades e Fale com a gente
     arquivos: ["src/app/(abas)/eu/ajuda.tsx", "src/app/(abas)/eu/novidades.tsx", "src/app/(abas)/eu/mensagens.tsx"]
     simbolos: [src/components/eu/Ajuda.tsx#Ajuda, src/components/eu/Ajuda.tsx#Novidades, src/components/eu/Ajuda.tsx#Mensagens, src/components/eu/Ajuda.tsx#JanelaFale, src/components/eu/Suporte.tsx#JanelaSuporte, src/dados/regras/ajuda.ts#FAQ, src/dados/regras/ajuda.ts#NOVIDADES]
     regras_estado: nao-verificado
     estado: implementada
   - id: perfil.conta
+    mcp: {estado: fora, motivo: "Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202)."}
     modulo: privacidade
     nome: Conta (senha, baixar dados, excluir cadastro, termos)
     aliases: [lgpd, exportar dados, excluir conta, apagar conta, aceite de saúde, dados de saúde]
@@ -48,6 +53,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: perfil.avaliar
+    mcp: {estado: fora, motivo: "Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202)."}
     nome: Pedir avaliação nas lojas
     simbolos: [src/dados/avaliar.ts#tarefaFeita, src/dados/regras/avaliar.ts#podePedirAvaliacao]
     plataforma: celular
@@ -55,6 +61,7 @@ funcionalidades:
     regras_estado: nao-verificado
     estado: implementada
   - id: perfil.admin
+    mcp: {estado: fora, motivo: "Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202)."}
     nome: Só para o admin (chaves de teste e painel)
     simbolos: [src/dados/chavesDoAdmin.ts#useLiberarTudo, src/dados/adminDoApp.ts#useAdminDoApp, src/components/eu/Conta.tsx#abrirPainel, src/dados/uso.ts#medirIA, src/dados/uso-regras.ts#porBloco, src/dados/uso-regras.ts#avisoTocadoNaWeb, src/dados/regras/boasvindas.ts#etapaDasBoasVindas]
     arquivos: [public/admin.html, public/sw.js, src/dados/medicao.ts, supabase/migrations/20261207140000_v205_painel_plus.sql, supabase/migrations/20261210020000_v206_painel_funil.sql, supabase/migrations/20261210030000_v207_funil_sem_teste.sql, supabase/migrations/20261212110000_v216_medicao_sem_teste.sql, supabase/migrations/20261212240000_v227_liga_pontos_de_teste.sql, supabase/functions/revenuecat/index.ts]
@@ -79,6 +86,7 @@ funcionalidades:
       evidencia: src/dados/uso-regras.ts#porBloco
 
   - id: perfil.atualizar
+    mcp: {estado: fora, motivo: "Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202)."}
     nome: Atualize o Homya (build antigo do app instalado)
     aliases: [versão mínima, bloquear versão antiga, forçar atualização, atualizar o app]
     descricao: 'Quem está num build abaixo do mínimo vê só a tela "Atualize o Homya", com o botão da loja, com ou sem login (Gus, 13/12/2026, DEC-M-175). O mínimo é o número do build de cada aparelho, guardado em app_config.versao_minima (v233) e mudado pelo admin no painel (Ajustes), sem build novo.'
@@ -101,6 +109,7 @@ funcionalidades:
       evidencia: supabase/migrations/20261213060000_v233_versao_minima_do_app.sql
 
   - id: plus
+    mcp: {estado: fora, motivo: "Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202)."}
     modulo: plus
     nome: Homya Plus (assinatura)
     aliases: [assinatura, premium, plano pago, revenuecat]
@@ -162,6 +171,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: escondida
   - id: plus.limites
+    mcp: {estado: fora, motivo: "Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202)."}
     modulo: plus
     nome: Limites do Grátis e travas do Plus
     descricao: '30 tarefas por fazer, 60 gastos por mês, 3 contas e 3 tarefas que se repetem, 3 hábitos, 1 lista extra; gráficos com o começo à vista, apagado, e a faixa "No Homya Plus" com o botão do convite (DEC-M-064). Toda análise é do Plus: no Grátis fica só o que a pessoa fez.'
@@ -194,6 +204,7 @@ funcionalidades:
     estado: removida
 
   - id: personalizacao
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     modulo: personalizacao
     nome: Personalizar (uma porta só)
     descricao: A porta é uma só, Ajustes › O que aparece nas telas (DEC-M-120; a linha "Personalizar esta tela" saiu da Rotina, a última que tinha, DEC-M-161); lá ficam Aparência, cada tela e O que você usa.
@@ -202,6 +213,7 @@ funcionalidades:
     regras_estado: nos-filhos
     estado: implementada
   - id: personalizacao.aparencia
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     modulo: personalizacao
     nome: Aparência (tema, cor da casa, ícone do app)
     descricao: 'Redesenho etapa 2 (Gus, 10/12/2026, print 18): Sua Mya no alto, o tema em pílulas (Automático, Escuro, Claro), a cor da casa em bolinhas, o fundo e o ícone do app. Tudo fica só neste aparelho.'
@@ -210,18 +222,21 @@ funcionalidades:
     regras_estado: nao-verificado
     estado: implementada
   - id: personalizacao.atalhos
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     modulo: personalizacao
     nome: Atalhos editáveis das seções
     simbolos: [src/components/comum/AtalhosEditaveis.tsx#AtalhosEditaveis, src/components/comum/AtalhosEditaveis.tsx#EscolherAtalhosDaSecao, src/dados/regras/atalhos.ts#ATALHOS_DO_PESSOAL, src/dados/regras/atalhos.ts#ATALHOS_DO_DINHEIRO, src/dados/regras/atalhosDaCasa.ts#ATALHOS_DA_CASA]
     regras_estado: nao-verificado
     estado: implementada
   - id: personalizacao.blocos
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     modulo: personalizacao
     nome: Blocos de cada tela (Compras)
     simbolos: [src/dados/regras/telas.ts#BLOCOS_COMPRAS, src/dados/telas.ts#useTela, src/components/comum/Personalizar.tsx#EscolherCompras]
     regras_estado: nao-verificado
     estado: implementada
   - id: personalizacao.partes
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     modulo: personalizacao
     nome: O que você usa (partes ligadas) e o que o Homya mostra primeiro
     simbolos: [src/dados/perfil.ts#usePerfil.ocultar, src/dados/telas.ts#useFocoEu]
@@ -229,6 +244,7 @@ funcionalidades:
     regras_estado: nao-verificado
     estado: implementada
   - id: personalizacao.ordem
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     modulo: personalizacao
     nome: Ordenar (arrastar)
     simbolos: [src/dados/ordem.ts#useOrdem, src/dados/regras/ordem.ts#ordenar]
@@ -236,6 +252,7 @@ funcionalidades:
     estado: implementada
 
   - id: onboarding
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     modulo: onboarding
     nome: Boas-vindas e nova casa
     aliases: [abertura, bevel, prazer, como conheceu, revezamento ao entrar, entrada em 3 telas, montar a casa, meio a meio]
@@ -251,18 +268,21 @@ funcionalidades:
     regras_estado: nos-filhos
     estado: implementada
   - id: onboarding.previas
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     modulo: onboarding
     nome: Como funciona (prévia de cada seção)
     simbolos: [src/components/previas/Previas.tsx#PREVIAS, src/components/previas/Previas.tsx#useComoFunciona, src/components/previas/Previas.tsx#PreviaDaSecao]
     regras_estado: nao-verificado
     estado: implementada
   - id: onboarding.guias-seda
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     modulo: onboarding
     nome: Passeio de cada aba (o ponto de verdade aceso, uma vez) e a novidade para quem já usava
     simbolos: [src/dados/regras/passeios.ts#PASSEIOS, src/components/ui/Passeio.tsx#Passeio, src/components/ui/Passeio.tsx#AlvoPasseio, src/components/ui/Passeio.tsx#ondeEsta, src/components/ui/VazioSeda.tsx#VazioSeda, src/components/previas/GuiasSeda.tsx#useGuiaDaAba, src/components/previas/GuiasSeda.tsx#GuiaDaAba, src/components/previas/GuiasSeda.tsx#OQueMudou, src/components/ui/GuiaSeda.tsx#GuiaSeda, src/components/ui/GuiaSeda.tsx#BotaoGuia, src/dados/regras/guias.ts#jaUsava, src/dados/regras/guias.ts#CHAVES_DOS_GUIAS]
     regras_estado: nao-verificado
     estado: implementada
   - id: onboarding.dicas
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     modulo: onboarding
     nome: Dicas de uma vez
     simbolos: [src/dados/dicas.ts#useDicas, src/dados/regras/dicas.ts#mostraDica]
@@ -270,6 +290,7 @@ funcionalidades:
     estado: implementada
 
   - id: notificacoes
+    mcp: {estado: parcial, blocos: [ver_avisos, mudar_avisos], motivo: "Liga e desliga avisos; os horários de cada aviso não."}
     modulo: notificacoes
     nome: Sino e avisos (push)
     aliases: [notificação, push, lembrete, sino]
@@ -281,6 +302,7 @@ funcionalidades:
     estado: implementada
 
   - id: notificacoes.seudia
+    mcp: {estado: coberto, blocos: [ver_avisos, mudar_avisos]}
     modulo: notificacoes
     nome: Resumo da manhã, Fechar o dia e O que a casa faz
     aliases: [resumo da manhã, bom dia, fechar o dia, o que a casa faz, a casa se mexendo, avisos da casa]
@@ -298,6 +320,7 @@ funcionalidades:
     estado: implementada
 
   - id: auth
+    mcp: {estado: fora, motivo: "Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202)."}
     modulo: auth
     nome: Entrar (e-mail e senha, Google, Apple, captcha)
     aliases: [login, cadastro, esqueci a senha, sign in]
@@ -321,6 +344,7 @@ funcionalidades:
     validacao: Recuperação implementada em candidato; e-mail, allowlist, PKCE e aparelhos reais pendentes. Google no TestFlight pendente.
 
   - id: busca
+    mcp: {estado: coberto, blocos: [buscar]}
     modulo: busca
     nome: Criar (o +) e Anotar
     aliases: [criar, botão mais, anotar, busca]
@@ -330,6 +354,7 @@ funcionalidades:
     regras_estado: nos-filhos
     estado: implementada
   - id: busca.funcoes
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     modulo: busca
     nome: Buscar funções (Ajuda)
     simbolos: [src/dados/regras/busca.ts#FUNCOES, src/dados/regras/busca.ts#buscar]
@@ -337,6 +362,7 @@ funcionalidades:
     estado: implementada
 
   - id: sync
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     modulo: sync
     nome: Funciona sem internet (fila e leitura por partes)
     aliases: [offline, sincronização, fila, sem internet]
@@ -366,6 +392,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: sync.copia-por-pessoa
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     modulo: sync
     nome: Cópia do aparelho por pessoa (R1)
     aliases: [cache, troca de conta, aparelho compartilhado]
@@ -384,6 +411,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: sync.versao
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     modulo: sync
     nome: Versão nova na web
     simbolos: [src/dados/versaoNova.ts#recarregarNaVersaoNova, src/dados/pwa.ts#registrarPwa]
@@ -395,6 +423,7 @@ funcionalidades:
     estado: implementada
 
   - id: observabilidade
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     modulo: observabilidade
     nome: Erros (Sentry) e medição de uso
     simbolos: [src/dados/erros.ts#ligarErros, src/dados/erros.ts#mandarErro, src/dados/regras/erros.ts#semDadosPessoais, src/dados/uso.ts#medir, src/dados/uso.ts#useMedirUso]
@@ -403,6 +432,7 @@ funcionalidades:
     estado: implementada
 
   - id: widgets
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     modulo: widgets
     nome: Widgets da tela inicial
     descricao: 'Na Homya Seda (DEC-M-032): Hoje (Seu dia e a agenda; o grande com o Amanhã e o Peça ao Homya), Contas da casa (falta pagar, quem paga, quem pagou na semana e o acerto, valores à vista, com Esconder valores no widget em Seu perfil, DEC-M-057), Mercado (itens e quanto deve dar) e Hábitos, no iPhone (tela inicial e bloqueada) e no Android (fundo com a luz da Seda numa imagem pronta e prévia no seletor de widgets). O toque abre o app no lugar; nada se marca no widget.'
@@ -414,6 +444,7 @@ funcionalidades:
     validacao: não testado no aparelho (memória do projeto)
 
   - id: shell
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     modulo: shell
     nome: Navegação (menu de baixo, voltar, abas)
     descricao: Hoje · Pessoal · Casa · Compras · Dinheiro, o + flutuante, tocar na aba aberta volta ao alto, voltar com o nome de onde veio, erro da tela com Tentar de novo.

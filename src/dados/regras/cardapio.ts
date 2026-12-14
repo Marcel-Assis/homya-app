@@ -10,6 +10,7 @@ import { chaveProduto, lerQtd } from './anotar';
 import { buscarAlimentos, daBase, gramas, nutrientes, type ItemBase } from './habitos/alimentos';
 import type { ItemLista } from './compras';
 import { lerMedida, type ItemPreco } from './medidas';
+import type { InfoReceita } from './receitaCompleta';
 
 export type Receita = {
   id: string;
@@ -23,6 +24,8 @@ export type Receita = {
   created_by: string;
   created_at: string;
   updated_at?: string | null;
+  /* o resto da receita (v234): categorias, dificuldade, dicas, favoritas e o detalhe de cada ingrediente e passo */
+  info?: InfoReceita | null;
 };
 export type TipoRefeicao = 'cafe' | 'almoco' | 'jantar' | 'lanche';
 export type Prato = {

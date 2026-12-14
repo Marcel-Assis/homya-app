@@ -5,9 +5,9 @@
    kcal na dieta e o passo a passo para cozinhar. A Mya busca receitas, salva e põe no cardápio (Plus, como toda a Mya: DEC-M-062).
    As regras estão em src/dados/regras/cardapio.ts; as gravações, em src/dados/cardapio.ts. */
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { BookOpen, CalendarPlus, ChefHat, ListOrdered, Pencil, Plus, Timer, Users, Utensils } from 'lucide-react-native';
+import { BookOpen, CalendarPlus, ChefHat, Image as Foto, Link2, ListOrdered, Pencil, Plus, Star, Timer, Users, Utensils } from 'lucide-react-native';
 
 import { useJanelaPlanos, useTravas } from '@/components/eu/Plus';
 import {
@@ -18,6 +18,7 @@ import {
   ChaveQuemVe,
   ContornoNeon,
   DivisorSeda,
+  FichasSeda,
   Janela,
   LinhaAgenda,
   LinhaRecolhida,
@@ -68,6 +69,7 @@ import {
   type TipoRefeicao,
 } from '@/dados/regras/cardapio';
 import { kcalDoDia } from '@/dados/regras/habitos/dieta';
+import { DIFICULDADE, CATEGORIAS_MAX, detalheDoPasso, ehFavorita, infoCasada, resumoDosDetalhes, type InfoReceita } from '@/dados/regras/receitaCompleta';
 import { brl, hojeStr, somarDias } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
@@ -75,6 +77,13 @@ import { FONTE, ROTULO_DO_CARTAO } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 
 const n = (x: number, um: string, varios: string) => `${x} ${x === 1 ? um : varios}`;
+/* para só mostrar: os ids das linhas novas não importam (nada é gravado) */
+const casadaParaVer = (r: Receita) => {
+  let k = 0;
+  return infoCasada(r, () => `ver${String(++k).padStart(5, '0')}`);
+};
+/* só abre endereço https (o banco também só aceita esse) */
+const abrir = (url: string) => (/^https:\/\//.test(url) ? Linking.openURL(url).catch(() => undefined) : undefined);
 const DIAS_LONGOS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 const nomeDoDia = (d: string, hoje: string) => (d === hoje ? 'hoje' : d === somarDias(hoje, 1) ? 'amanhã' : `${DIAS_LONGOS[new Date(`${d}T12:00:00`).getDay()]}, ${+d.slice(8, 10)}`);
 const MOTIVO_MYA = 'Pedir receitas à Mya é do Homya Plus. As suas receitas e o cardápio continuam no Grátis.';
@@ -147,6 +156,15 @@ export function PaginaCardapio() {
   const vazios = dias.filter((_, i) => !pratos[i]);
   const cheios = pratos.filter(Boolean).length;
   const nomeRef = NOME_REFEICAO[meal].toLowerCase();
+  /* filtros só quando ajudam: as favoritas da pessoa e as categorias que as receitas têm (numa linha só, rolando) */
+  const [filtro, setFiltro] = useState('todas');
+  const filtros = useMemo(() => {
+    const cats = [...new Set(dados.receitas.flatMap(r => r.info?.cat ?? []))].sort((a, b) => a.localeCompare(b)).slice(0, 12);
+    const temFav = dados.receitas.some(r => ehFavorita(r.info ?? {}, eu));
+    return [['todas', 'Todas'], ...(temFav ? [['fav', 'Favoritas']] : []), ...cats.map(c => [`c:${c}`, c])] as [string, string][];
+  }, [dados.receitas, eu]);
+  const ativo = filtros.some(x => x[0] === filtro) ? filtro : 'todas';
+  const daVez = dados.receitas.filter(r => (ativo === 'fav' ? ehFavorita(r.info ?? {}, eu) : ativo.startsWith('c:') ? (r.info?.cat ?? []).includes(ativo.slice(2)) : true));
 
   const por = () => {
     const r = porNaLista(falta);
@@ -222,14 +240,22 @@ export function PaginaCardapio() {
 
         <SecaoSeda titulo={dados.receitas.length ? `Receitas · ${dados.receitas.length}` : 'Receitas'} acao={{ titulo: 'Nova ›', aoTocar: () => setNova(true), rotulo: 'Nova receita' }}>
           {dados.receitas.length ? (
-            <CartaoVidro>
-              {dados.receitas.map((r, i) => (
-                <View key={r.id}>
-                  {i ? <DivisorSeda /> : null}
-                  <LinhaSeda icone={BookOpen} titulo={r.title} detalhe={[resumoDaReceita(r), r.private ? 'só você vê' : ''].filter(Boolean).join(' · ') || undefined} aoTocar={() => router.push({ pathname: '/compras/cardapio/[id]', params: { id: r.id } })} />
-                </View>
-              ))}
-            </CartaoVidro>
+            <View style={s.pilhaCurta}>
+              {filtros.length > 1 ? <FichasSeda<string> opcoes={filtros} valor={ativo} aoMudar={setFiltro} rotulo="Filtrar as receitas" icones={{ fav: Star }} /> : null}
+              <CartaoVidro>
+                {daVez.map((r, i) => (
+                  <View key={r.id}>
+                    {i ? <DivisorSeda /> : null}
+                    <LinhaSeda
+                      icone={ehFavorita(r.info ?? {}, eu) ? Star : BookOpen}
+                      titulo={r.title}
+                      detalhe={[resumoDaReceita(r), r.private ? 'só você vê' : ''].filter(Boolean).join(' · ') || undefined}
+                      aoTocar={() => router.push({ pathname: '/compras/cardapio/[id]', params: { id: r.id } })}
+                    />
+                  </View>
+                ))}
+              </CartaoVidro>
+            </View>
           ) : (
             <CartaoVidro>
               <Text style={[s.frase, { color: cores['texto-suave'] }]}>Salve as receitas que vocês fazem, ou peça uma à Mya. Com um toque, o que falta vai para a lista.</Text>
@@ -354,7 +380,17 @@ function FormReceita({ receita, dia, aoFechar, aoSalvar }: { receita: Receita | 
   const [kcalEscrita, setKcalEscrita] = useState(receita?.kcal != null ? String(receita.kcal) : '');
   const [passos, setPassos] = useState(passosDe(receita?.steps).join('\n'));
   const [noDia, setNoDia] = useState<string | null>(dia?.dia ?? null);
-  const [erro, setErro] = useState<{ campo: 't' | 'i' | 'k' | 'm'; frase: string } | null>(null);
+  /* o resto da receita (v234), fechado em "Mais detalhes" */
+  const inf: InfoReceita = receita?.info ?? {};
+  const [cats, setCats] = useState((inf.cat ?? []).join(', '));
+  const [dif, setDif] = useState<string>(inf.dif ? String(inf.dif) : '');
+  const [molho, setMolho] = useState(!!inf.molho);
+  const [dicas, setDicas] = useState(inf.dicas ?? '');
+  const [erros, setErros] = useState(inf.erros ?? '');
+  const [notas, setNotas] = useState(inf.notas ?? '');
+  const [foto, setFoto] = useState(inf.foto ?? '');
+  const [links, setLinks] = useState((inf.links ?? []).join('\n'));
+  const [erro, setErro] = useState<{ campo: 't' | 'i' | 'k' | 'm' | 'f' | 'l' | 'c'; frase: string } | null>(null);
   const lista = itensDoTexto(itens);
   const conta = useMemo(() => kcalPelosIngredientes(lista, porcoes), [lista.join('\n'), porcoes]); // eslint-disable-line react-hooks/exhaustive-deps
   const kcal = kcalEscrita.trim() ? Number(kcalEscrita.replace(/\D/g, '')) : (conta?.porcao ?? null);
@@ -367,8 +403,16 @@ function FormReceita({ receita, dia, aoFechar, aoSalvar }: { receita: Receita | 
     const m = minutos.trim() ? Number(minutos.replace(/\D/g, '')) : null;
     if (m != null && !(m >= 1 && m <= 1440)) return setErro({ campo: 'm', frase: 'O tempo vai de 1 a 1.440 minutos.' });
     if (kcal != null && !(kcal >= 0 && kcal <= 5000)) return setErro({ campo: 'k', frase: 'As kcal de uma porção vão de 0 a 5.000.' });
+    const listaCats = [...new Set(cats.split(/[,;\n]/).map(x => x.replace(/\s+/g, ' ').trim().slice(0, 30)).filter(Boolean))];
+    if (listaCats.length > CATEGORIAS_MAX) return setErro({ campo: 'c', frase: `Até ${CATEGORIAS_MAX} categorias.` });
+    const f = foto.trim();
+    if (f && !/^https:\/\/\S{4,490}$/.test(f)) return setErro({ campo: 'f', frase: 'O link da foto começa com https://, como “https://site.com/foto.jpg”.' });
+    const ls = links.split('\n').map(x => x.trim()).filter(Boolean);
+    if (ls.length > 5 || ls.some(x => !/^https:\/\/\S{4,490}$/.test(x))) return setErro({ campo: 'l', frase: 'Até 5 links, um por linha, cada um começando com https://.' });
     const ps = passosDe(passos);
-    const r = salvarReceita({ title: t.slice(0, 80), items: lista, servings: porcoes, minutes: m, kcal, steps: ps.length ? ps.join('\n') : null, private: soEu }, receita);
+    const texto = (x: string) => x.trim().slice(0, 1500) || undefined;
+    const info: InfoReceita = { ...inf, cat: listaCats, dif: dif ? (+dif as 1 | 2 | 3) : undefined, molho: molho || undefined, dicas: texto(dicas), erros: texto(erros), notas: texto(notas), foto: f || undefined, links: ls };
+    const r = salvarReceita({ title: t.slice(0, 80), items: lista, servings: porcoes, minutes: m, kcal, steps: ps.length ? ps.join('\n') : null, private: soEu, info }, receita);
     if (!r.r) return;
     const refeicao = dia?.meal ?? 'jantar',
       ja = noDia ? pratoDe(dados.pratos, noDia, refeicao) : null;
@@ -448,8 +492,19 @@ function FormReceita({ receita, dia, aoFechar, aoSalvar }: { receita: Receita | 
           },
         ]}
       />
-      <MaisOpcoes resumo="Como fazer, o passo a passo" valor={passosDe(passos).length ? n(passosDe(passos).length, 'passo', 'passos') : undefined} aberta={!!receita && !passosDe(passos).length}>
+      <MaisOpcoes
+        resumo="Passo a passo, categorias, dicas e links"
+        valor={[passosDe(passos).length ? n(passosDe(passos).length, 'passo', 'passos') : '', dif ? DIFICULDADE[+dif as 1 | 2 | 3] : ''].filter(Boolean).join(' · ') || undefined}
+        aberta={(!!receita && !passosDe(passos).length) || erro?.campo === 'f' || erro?.campo === 'l' || erro?.campo === 'c'}>
         <Campo rotulo="Como fazer (um passo por linha)" value={passos} onChangeText={setPassos} placeholder={'Refogue a cebola por 3 minutos\nJunte o frango em cubos\nMisture o creme de leite'} multiline />
+        <Campo rotulo="Categorias (separe por vírgula)" value={cats} onChangeText={x => (setCats(x), setErro(null))} placeholder="Ex.: jantar, frango, rápida" erro={erro?.campo === 'c' ? erro.frase : undefined} />
+        <PilulasEscolha<string> rotulo="Dificuldade" opcoes={[{ v: '', titulo: 'Sem' }, { v: '1', titulo: 'Fácil' }, { v: '2', titulo: 'Média' }, { v: '3', titulo: 'Difícil' }]} valor={dif} aoEscolher={setDif} />
+        <PilulasEscolha<string> rotulo="É um molho ou uma base, que entra em outras receitas?" opcoes={[{ v: 'n', titulo: 'Não' }, { v: 's', titulo: 'Sim' }]} valor={molho ? 's' : 'n'} aoEscolher={v => setMolho(v === 's')} />
+        <Campo rotulo="Dicas" value={dicas} onChangeText={setDicas} placeholder="Ex.: deixe a massa descansar 10 minutos" multiline />
+        <Campo rotulo="Erros comuns" value={erros} onChangeText={setErros} placeholder="Ex.: abrir o forno antes dos 20 minutos" multiline />
+        <Campo rotulo="Notas" value={notas} onChangeText={setNotas} placeholder="Ex.: a Bia prefere sem cebola" multiline />
+        <Campo rotulo="Link da foto" value={foto} onChangeText={x => (setFoto(x), setErro(null))} placeholder="https://..." autoCapitalize="none" keyboardType="url" erro={erro?.campo === 'f' ? erro.frase : undefined} />
+        <Campo rotulo="Links (um por linha, até 5)" value={links} onChangeText={x => (setLinks(x), setErro(null))} placeholder="https://..." autoCapitalize="none" multiline erro={erro?.campo === 'l' ? erro.frase : undefined} />
       </MaisOpcoes>
       {!receita ? (
         <View style={s.blocoJanela}>
@@ -485,8 +540,9 @@ export function PaginaReceita({ id }: { id: string }) {
   const { dados } = useDados();
   const casa = useSabeDaCasa();
   const ctx = useCtxHabitos();
-  const { porNaLista } = useCardapio();
+  const { porNaLista, favoritar } = useCardapio();
   const mya = usePedirMya();
+  const { eu } = useDados();
   const r = dados.receitas.find(x => x.id === id) ?? null;
   /* tocar na marca troca "falta" por "tem em casa" (e volta), só nesta visita: o botão põe na lista só o que ficou faltando */
   const [trocados, setTrocados] = useState<Set<number>>(new Set());
@@ -503,9 +559,19 @@ export function PaginaReceita({ id }: { id: string }) {
     const e = estadoDoIngrediente(l, casa);
     return trocados.has(i) && e !== 'lista' ? (e === 'falta' ? 'tem' : 'falta') : e;
   });
-  const falta = r.items.map((l, i) => ({ l, e: estados[i] })).filter(x => x.e === 'falta').map(x => lerIngrediente(x.l));
-  const custo = custoDaReceita(r.items, ctx?.precos ?? []);
+  const info = casadaParaVer(r);
+  /* a linha que é outra receita (um molho, uma base) não vai para a lista nem para o custo: o que ela leva está na receita dela */
+  const ehReceita = (i: number) => !!info.ing?.[i]?.rec && dados.receitas.some(x => x.id === info.ing![i]!.rec);
+  const falta = r.items.map((l, i) => ({ l, e: estados[i], i })).filter(x => x.e === 'falta' && !ehReceita(x.i)).map(x => lerIngrediente(x.l));
+  const custo = custoDaReceita(r.items.filter((_, i) => !ehReceita(i)), ctx?.precos ?? []);
   const passos = passosDe(r.steps);
+  const fav = ehFavorita(info, eu);
+  const estrela = () => {
+    const x = favoritar(r);
+    if (x) aviso(x.sim ? 'Nas suas favoritas' : 'Fora das favoritas', { desfazer: x.desfazer });
+  };
+  const textos = ([['Dicas', info.dicas], ['Erros comuns', info.erros], ['Notas', info.notas], ['Utensílios', info.uten?.join(', ')]] as [string, string | undefined][]).filter((x): x is [string, string] => !!x[1]);
+  const ligacoes = [...(info.foto ? [{ url: info.foto, foto: true }] : []), ...(info.links ?? []).map(url => ({ url, foto: false }))];
   const por = () => {
     const x = porNaLista(falta);
     aviso(x.n ? (x.n === 1 ? `Na lista: ${falta[0]!.titulo}` : `${x.n} itens na lista`) : 'Já estão na lista', x.n ? { desfazer: x.desfazer } : undefined);
@@ -514,7 +580,16 @@ export function PaginaReceita({ id }: { id: string }) {
     <Tela titulo={r.title} voltar={['Cardápio da semana', '/compras/cardapio']} aba="compras">
       <View style={s.pilha}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.fichas}>
-          {[r.servings ? n(r.servings, 'porção', 'porções') : null, r.minutes ? `${r.minutes} min` : null, r.kcal != null ? `${r.kcal} kcal a porção` : null, r.private ? 'Só eu' : 'A casa'].filter(Boolean).map(t => (
+          <Pressable
+            onPress={estrela}
+            accessibilityRole="button"
+            accessibilityState={{ selected: fav }}
+            accessibilityLabel={fav ? 'Favorita. Tocar para tirar das suas favoritas' : 'Marcar como favorita'}
+            style={({ pressed }) => [s.ficha, s.fichaComIcone, fav ? { backgroundColor: cores.acao, borderColor: cores.acao } : { borderColor: cores.borda }, pressed && { opacity: 0.7 }]}>
+            <Star size={tam(16)} color={fav ? cores['acao-texto'] : cores['texto-suave']} fill={fav ? cores['acao-texto'] : 'transparent'} />
+            <Text style={[s.fichaTexto, { color: fav ? cores['acao-texto'] : cores.texto }]}>{fav ? 'Favorita' : 'Favoritar'}</Text>
+          </Pressable>
+          {[r.servings ? n(r.servings, 'porção', 'porções') : null, r.minutes ? `${r.minutes} min` : null, r.kcal != null ? `${r.kcal} kcal a porção` : null, ...resumoDosDetalhes(info), ...(info.cat ?? []), r.private ? 'Só eu' : 'A casa'].filter(Boolean).map(t => (
             <View key={t} style={[s.ficha, { borderColor: cores.borda }]}>
               <Text style={[s.fichaTexto, { color: cores.texto }]}>{t}</Text>
             </View>
@@ -526,22 +601,32 @@ export function PaginaReceita({ id }: { id: string }) {
             {r.items.map((l, i) => {
               const ing = lerIngrediente(l);
               const e = estados[i]!;
+              const ii = info.ing?.[i];
+              const base = ii?.rec ? dados.receitas.find(x => x.id === ii.rec) : undefined;
+              const extra = [ing.qtd, ii?.opc ? 'se quiser' : '', ii?.nota ?? ''].filter(Boolean).join(' · ');
               return (
                 <View key={`${i}-${l}`}>
                   {i ? <DivisorSeda /> : null}
                   <View style={s.item}>
                     <View style={s.texto}>
                       <Text style={[s.nome, { color: cores.texto }]}>{ing.titulo}</Text>
-                      {ing.qtd ? <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>{ing.qtd}</Text> : null}
+                      {extra ? <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>{extra}</Text> : null}
+                      {base ? (
+                        <Pressable hitSlop={{ top: 12, bottom: 12 }} accessibilityRole="link" onPress={() => router.push({ pathname: '/compras/cardapio/[id]', params: { id: base.id } })}>
+                          <Text style={[s.ligacao, { color: cores.texto }]}>{`Receita: ${base.title} ›`}</Text>
+                        </Pressable>
+                      ) : null}
                     </View>
-                    <Pressable
-                      onPress={() => (e === 'lista' ? null : setTrocados(t => (t.has(i) ? new Set([...t].filter(x => x !== i)) : new Set([...t, i]))))}
-                      disabled={e === 'lista'}
-                      hitSlop={8}
-                      accessibilityRole="button"
-                      accessibilityLabel={`${ing.titulo}: ${TOM[e].texto}. ${e === 'lista' ? '' : `Tocar para marcar que ${e === 'falta' ? 'tem em casa' : 'falta'}`}`}>
-                      <Pilula tom={TOM[e].tom}>{TOM[e].texto}</Pilula>
-                    </Pressable>
+                    {base ? null : (
+                      <Pressable
+                        onPress={() => (e === 'lista' ? null : setTrocados(t => (t.has(i) ? new Set([...t].filter(x => x !== i)) : new Set([...t, i]))))}
+                        disabled={e === 'lista'}
+                        hitSlop={8}
+                        accessibilityRole="button"
+                        accessibilityLabel={`${ing.titulo}: ${TOM[e].texto}. ${e === 'lista' ? '' : `Tocar para marcar que ${e === 'falta' ? 'tem em casa' : 'falta'}`}`}>
+                        <Pilula tom={TOM[e].tom}>{TOM[e].texto}</Pilula>
+                      </Pressable>
+                    )}
                   </View>
                 </View>
               );
@@ -573,6 +658,28 @@ export function PaginaReceita({ id }: { id: string }) {
           <DivisorSeda />
           <LinhaSeda icone={Plus} titulo="Pedir à Mya para trocar um ingrediente" aoTocar={() => mya.pedir(`Na receita "${r.title}", quero trocar um ingrediente. Pergunte qual e por quê, e mude a receita.`)} />
         </CartaoVidro>
+
+        {textos.length || ligacoes.length ? (
+          <SecaoSeda titulo="Dicas e notas">
+            <CartaoVidro>
+              {textos.map(([rot, t], i) => (
+                <View key={rot}>
+                  {i ? <DivisorSeda /> : null}
+                  <View style={s.bloco}>
+                    <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>{rot}</Text>
+                    <Text style={[s.detalhe, { color: cores.texto }]}>{t}</Text>
+                  </View>
+                </View>
+              ))}
+              {ligacoes.map((x, i) => (
+                <View key={x.url}>
+                  {i || textos.length ? <DivisorSeda /> : null}
+                  <LinhaSeda icone={x.foto ? Foto : Link2} titulo={x.foto ? 'Ver a foto' : x.url.replace(/^https:\/\/(www\.)?/, '').split('/')[0]!} detalhe={x.foto ? undefined : 'abre no navegador'} aoTocar={() => abrir(x.url)} />
+                </View>
+              ))}
+            </CartaoVidro>
+          </SecaoSeda>
+        ) : null}
       </View>
       <JanelaReceita aberta={editar} receita={r} aoFechar={() => setEditar(false)} />
       <JanelaComi aberta={comi} receita={r} aoFechar={() => setComi(false)} />
@@ -745,7 +852,9 @@ export function PaginaPassos({ id }: { id: string }) {
       </Tela>
     );
   const passo = passos[Math.min(i, passos.length - 1)]!;
-  const min = minutosDoPasso(passo);
+  const pi = casadaParaVer(r).pas?.[Math.min(i, passos.length - 1)];
+  const min = pi?.min ?? minutosDoPasso(passo);
+  const detalhe = pi ? detalheDoPasso(pi) : '';
   const ultimo = i >= passos.length - 1;
   const ir = (j: number) => (setFim(null), setI(Math.max(0, Math.min(passos.length - 1, j))));
   return (
@@ -755,6 +864,10 @@ export function PaginaPassos({ id }: { id: string }) {
         <BarraDaSemana cheios={passos.map((_, j) => j <= i)} hoje={-1} />
         <CartaoVidro>
           <Text style={[s.passo, { color: cores.texto }]}>{passo}</Text>
+          {detalhe ? <Text style={[s.detalhe, s.itemPasso, { color: cores['texto-suave'] }]}>{detalhe}</Text> : null}
+          {pi?.tec ? <Text style={[s.detalhe, s.itemPasso, { color: cores.texto }]}>{`Como: ${pi.tec}`}</Text> : null}
+          {pi?.ponto ? <Text style={[s.detalhe, s.itemPasso, { color: cores.texto }]}>{`Está pronto quando: ${pi.ponto}`}</Text> : null}
+          {pi?.dica ? <Text style={[s.detalhe, s.itemPasso, { color: cores.texto }]}>{`Dica: ${pi.dica}`}</Text> : null}
           {min ? (
             <View style={s.altoBotao}>
               {resta != null ? (
@@ -853,6 +966,10 @@ export function useCardapioDeHoje() {
 
 const s = StyleSheet.create({
   pilha: { gap: ESPACO_SEDA[5] },
+  pilhaCurta: { gap: ESPACO_SEDA[3] },
+  fichaComIcone: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2] },
+  bloco: { paddingVertical: ESPACO_SEDA[3], gap: ESPACO_SEDA[1] },
+  ligacao: { fontSize: tam(14), lineHeight: tam(19), fontFamily: FONTE.media, textDecorationLine: 'underline' },
   sub: { fontSize: tam(15), fontFamily: FONTE.regular, marginTop: -ESPACO_SEDA[3] },
   rotulo: ROTULO_DO_CARTAO,
   linhaBase: { flexDirection: 'row', alignItems: 'baseline', gap: ESPACO_SEDA[2], marginTop: ESPACO_SEDA[1] },

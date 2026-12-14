@@ -16,7 +16,7 @@ export const texto = (t: string, erro = false) => ({ content: [{ type: "text", t
 export const dados = (t: string, s: unknown) => ({ content: [{ type: "text", text: t }], structuredContent: s, isError: false });
 
 /** `criado`: o id do que este pedido acabou de criar (o desfazer do chat usa este, nunca "o último do registro", que outro pedido pode ter mudado). */
-export type Ctx = { db: SupabaseClient; eu: string; casa: string; casas: { id: string; name: string }[]; hoje: string; tz: string; cliente: string; criado?: string; contaCriada?: string; registros?: string[] };
+export type Ctx = { db: SupabaseClient; eu: string; casa: string; casas: { id: string; name: string }[]; hoje: string; tz: string; cliente: string; criado?: string; contaCriada?: string; registros?: string[]; volta?: { bloco: string; args: Json }; alvo?: { t: string; id: string } };
 
 const COLS_TAREFA = "id,title,due_date,due_time,private,recurrence_days,assigned_to,created_by,opts,subtasks";
 const COLS_COMPROMISSO = "id,title,on_day,end_day,yearly,at_time,end_time,place";
@@ -51,6 +51,7 @@ const ALVOS_DO_REGISTRO = new Set(["tasks", "events", "shopping_items", "notes"]
 
 export async function registrar(c: Ctx, bloco: string, resumo: string, alvo?: string, alvoId?: string) {
   if (alvoId) c.criado = alvoId;
+  c.alvo = alvo && alvoId ? { t: alvo, id: alvoId } : undefined;
   const { data } = await c.db.from("h2_registro").insert({ cliente: c.cliente, bloco, resumo: resumo.slice(0, 200), alvo: alvo && ALVOS_DO_REGISTRO.has(alvo) ? alvo : null, alvo_id: alvoId ?? null }).select("id").maybeSingle();
   // o id da linha, para o conector guardar nela o caminho de volta (Desfazer, v223)
   if (data?.id) (c.registros ??= []).push(String(data.id));
@@ -264,12 +265,19 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       const b = lerBusca(a.texto);
       if (!b || typeof b === "object") return texto("Mande uma palavra de 2 a 60 letras.", true);
       const like = `%${b}%`;
-      const [t, e, n, s, g] = await Promise.all([
+      // também contas, gastos, receitas, pets, filmes e o mural (paridade com a busca do app, Gus 14/12/2026)
+      const [t, e, n, s, g, bl, gs, rc, pt, fm, mu] = await Promise.all([
         c.db.from("tasks").select("id,title,due_date").eq("household_id", c.casa).eq("status", "open").ilike("title", like).limit(10),
         c.db.from("events").select("id,title,on_day").eq("household_id", c.casa).ilike("title", like).order("on_day", { ascending: false }).limit(10),
         c.db.from("notes").select("id,body,updated_at").eq("household_id", c.casa).ilike("body", like).limit(10),
         c.db.from("shopping_items").select("id,title").eq("household_id", c.casa).eq("checked", false).ilike("title", like).limit(10),
         c.db.from("goals").select("id,title,kind,due").eq("household_id", c.casa).eq("status", "active").ilike("title", like).limit(10),
+        c.db.from("bills").select("id,title,due_day").eq("household_id", c.casa).eq("active", true).ilike("title", like).limit(10),
+        c.db.from("expenses").select("id,title,day").eq("household_id", c.casa).ilike("title", like).order("day", { ascending: false }).limit(10),
+        c.db.from("recipes").select("id,title").eq("household_id", c.casa).ilike("title", like).limit(10),
+        c.db.from("pets").select("id,name").eq("household_id", c.casa).ilike("name", like).limit(5),
+        c.db.from("movies").select("id,title").eq("household_id", c.casa).ilike("title", like).limit(10),
+        c.db.from("house_posts").select("id,body,created_at").eq("household_id", c.casa).ilike("body", like).order("created_at", { ascending: false }).limit(5),
       ]);
       const achados = [
         ...(t.data ?? []).map(x => ({ tipo: "tarefa", id: x.id, titulo: x.title, dia: x.due_date })),
@@ -277,6 +285,12 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
         ...(n.data ?? []).map(x => ({ tipo: "anotação", id: x.id, titulo: String(x.body ?? "").replace(/\s+/g, " ").slice(0, 80), dia: null })),
         ...(s.data ?? []).map(x => ({ tipo: "compra", id: x.id, titulo: x.title, dia: null })),
         ...(g.data ?? []).filter(x => x.kind !== "rotina" && x.kind !== "mood").map(x => ({ tipo: ehMeta(x) ? tipoDoObjetivo(x.kind) : "hábito", id: x.id, titulo: x.title, dia: (x.due as string | null) ?? null })),
+        ...(bl.data ?? []).map(x => ({ tipo: "conta", id: x.id, titulo: x.title, dia: null })),
+        ...(gs.data ?? []).map(x => ({ tipo: "gasto", id: x.id, titulo: x.title, dia: String(x.day).slice(0, 10) })),
+        ...(rc.data ?? []).map(x => ({ tipo: "receita", id: x.id, titulo: x.title, dia: null })),
+        ...(pt.data ?? []).map(x => ({ tipo: "pet", id: x.id, titulo: x.name, dia: null })),
+        ...(fm.data ?? []).map(x => ({ tipo: "filme", id: x.id, titulo: x.title, dia: null })),
+        ...(mu.data ?? []).map(x => ({ tipo: "recado", id: x.id, titulo: String(x.body ?? "").replace(/\s+/g, " ").slice(0, 80), dia: String(x.created_at).slice(0, 10) })),
       ];
       return dados(
         achados.length ? `Achei ${achados.length} com "${b}":\n${achados.map(x => `- [${x.tipo}] ${x.titulo}${x.dia ? ` (${dm(x.dia)})` : ""} · id ${x.id}`).join("\n")}` : `Nada com "${b}".`,

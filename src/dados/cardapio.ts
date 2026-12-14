@@ -10,11 +10,12 @@ import { gravarLinha, novoId } from './fila';
 import { useHabitos } from './habitos';
 import { chaveProduto } from './regras/anotar';
 import { emCasa } from './regras/compras';
+import { comFavorita, ehFavorita, infoCasada, type InfoReceita } from './regras/receitaCompleta';
 import { sabeDaCasa, trocaRecusada, type Prato, type Receita, type TipoRefeicao } from './regras/cardapio';
 import { EXTRAS_MAX, extras, feitas, infoDoDia, type Extra } from './regras/habitos/dieta';
 import type { Ctx } from './regras/habitos/base';
 
-export type ReceitaNova = Pick<Receita, 'title' | 'items' | 'servings' | 'minutes' | 'kcal' | 'steps' | 'private'>;
+export type ReceitaNova = Pick<Receita, 'title' | 'items' | 'servings' | 'minutes' | 'kcal' | 'steps' | 'private'> & { info?: InfoReceita };
 
 /* o que a casa sabe de cada produto (na lista, em casa, comprado nos últimos 10 dias) */
 export function useSabeDaCasa() {
@@ -38,9 +39,11 @@ export function useCardapio() {
   const salvarReceita = useCallback(
     (nova: ReceitaNova, antiga?: Receita | null): { r?: Receita; desfazer?: () => void } => {
       if (!eu || !casaId) return {};
+      /* o detalhe de cada ingrediente e passo segue a linha pelo texto (a linha mudada ganha id novo) */
+      if (nova.info) nova = { ...nova, info: infoCasada({ items: nova.items, steps: nova.steps, info: nova.info }, novoId) };
       if (antiga) {
         const patch = { ...nova };
-        const antes: ReceitaNova = { title: antiga.title, items: antiga.items, servings: antiga.servings, minutes: antiga.minutes, kcal: antiga.kcal, steps: antiga.steps, private: antiga.private };
+        const antes: ReceitaNova = { title: antiga.title, items: antiga.items, servings: antiga.servings, minutes: antiga.minutes, kcal: antiga.kcal, steps: antiga.steps, private: antiga.private, ...(nova.info ? { info: antiga.info ?? {} } : {}) };
         mudar(d => ({ ...d, receitas: d.receitas.map(x => (x.id === antiga.id ? { ...x, ...patch } : x)) }));
         gravarLinha('recipes', { id: antiga.id }, { patch, visto: antiga.updated_at ?? null }, casaId);
         return {
@@ -60,6 +63,26 @@ export function useCardapio() {
         desfazer: () => {
           mudar(d => ({ ...d, receitas: d.receitas.filter(x => x.id !== r.id) }));
           gravarLinha('recipes', { id: r.id }, { del: true }, casaId);
+        },
+      };
+    },
+    [eu, casaId, mudar],
+  );
+
+  /* favorita é de cada um (info.fav guarda quem marcou): tocar na estrela marca ou tira só a da pessoa */
+  const favoritar = useCallback(
+    (r: Receita): { sim: boolean; desfazer: () => void } | null => {
+      if (!eu || !casaId) return null;
+      const antes = r.info ?? {},
+        sim = !ehFavorita(antes, eu),
+        info = comFavorita(infoCasada(r, novoId), eu, sim);
+      mudar(d => ({ ...d, receitas: d.receitas.map(x => (x.id === r.id ? { ...x, info } : x)) }));
+      gravarLinha('recipes', { id: r.id }, { patch: { info }, visto: r.updated_at ?? null }, casaId);
+      return {
+        sim,
+        desfazer: () => {
+          mudar(d => ({ ...d, receitas: d.receitas.map(x => (x.id === r.id ? { ...x, info: antes } : x)) }));
+          gravarLinha('recipes', { id: r.id }, { patch: { info: antes } }, casaId);
         },
       };
     },
@@ -169,5 +192,5 @@ export function useCardapio() {
     [dieta, eu, dados.entradas, definirDia],
   );
 
-  return { salvarReceita, excluirReceita, escolherPrato, mudarPrato, tirarPrato, porNaLista, comiIsto, dieta };
+  return { salvarReceita, favoritar, excluirReceita, escolherPrato, mudarPrato, tirarPrato, porNaLista, comiIsto, dieta };
 }

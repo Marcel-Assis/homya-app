@@ -4,6 +4,8 @@
 // Regras: a IA nunca recebe e-mail nem ids de outras pessoas; "só minha" (private) é o padrão do que a IA cria;
 // dinheiro só pelos blocos da rodada 3 (contas e gastos, com confirmação); cada bloco devolve um resumo curto que vai para o registro (h2_registro).
 
+// @ts-ignore o Deno exige a extensão .ts
+import { CAMPOS_DE_DETALHE, FILTROS_RECEITAS } from './esquemas-receita.ts';
 export type Json = Record<string, unknown>;
 export type Ferramenta = { name: string; title: string; description: string; inputSchema: Json; outputSchema?: Json; annotations: Json };
 export type Erro = { erro: string };
@@ -226,7 +228,7 @@ FERRAMENTAS.push(
   {
     name: 'buscar',
     title: 'Buscar no Homya',
-    description: 'Procura uma palavra nas tarefas abertas, compromissos, anotações, lista de compras, hábitos e metas.',
+    description: 'Procura uma palavra nas tarefas abertas, compromissos, anotações, lista de compras, hábitos, metas, projetos, contas, gastos, receitas, pets, filmes e recados do mural. Para ver tudo de um achado: ver_detalhe.',
     inputSchema: { type: 'object', properties: { texto: { type: 'string', minLength: 2, maxLength: 60 } }, required: ['texto'], additionalProperties: false },
     outputSchema: obj({ texto: S, achados: lista(obj({ tipo: S, id: S, titulo: S, dia: SN })) }, ['texto', 'achados']),
     annotations: LEITURA,
@@ -2429,8 +2431,8 @@ FERRAMENTAS.push(
     name: 'ver_receitas',
     title: 'Ver receitas e cardápio',
     description: 'As receitas da casa (e as só da pessoa) e o cardápio dos próximos 7 dias (o prato de cada dia e refeição, quem cozinha, se já comeram). ' +
-      'A receita inteira (passo a passo, porções, custo, kcal e macros, o que falta): ver_receita.',
-    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+      'A receita inteira (passo a passo, porções, custo, kcal e macros, o que falta): ver_receita. Filtros: texto, categoria, favoritas, molhos, ate_minutos, ate_kcal, dificuldade.',
+    inputSchema: { type: 'object', properties: { ...FILTROS_RECEITAS }, additionalProperties: false },
     annotations: LEITURA,
   },
   {
@@ -2441,10 +2443,12 @@ FERRAMENTAS.push(
       'itens: o que vai, um por linha, COM a quantidade na frente ("600 g de peito de frango", "1 creme de leite"), com o mesmo nome que a casa compra. ' +
       'passos: o passo a passo, um passo curto por item, na ordem, com o tempo quando houver ("Refogue a cebola por 3 minutos"). ' +
       'kcal: de UMA porção (estimativa). Para achar receitas, pode pesquisar; ao trocar um ingrediente, mande a lista de itens inteira de novo. ' +
-      'Por padrão é da casa; so_minha=true só a pessoa vê.',
+      'Por padrão é da casa; so_minha=true só a pessoa vê. Também os detalhes: categorias, dificuldade, preparo e cozimento, utensílios, dicas, erros comuns, notas, links, foto (link), molho e macros. ' +
+      'Para mudar um ingrediente ou um passo só (com tempo, fogo, temperatura): mudar_receita.',
     inputSchema: {
       type: 'object',
       properties: {
+        ...CAMPOS_DE_DETALHE,
         receita_id: { type: 'string', description: 'para mudar uma receita que já existe' },
         titulo: { type: 'string', maxLength: 80 },
         itens: { type: 'array', items: { type: 'string', maxLength: 80 }, minItems: 1, maxItems: 40 },
