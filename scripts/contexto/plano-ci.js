@@ -4,6 +4,9 @@ const { spawnSync } = require('node:child_process');
 const path = require('node:path');
 const RAIZ = path.resolve(__dirname, '../..');
 const DOCS = /^(docs\/.*\.(md|csv|json|ya?ml|txt)$|(?:AGENTS|CLAUDE|HOMYA|LEIA-ME|README)\.md$)/i;
+/* Envio às lojas: o eas.json e o que só o build das lojas usa. Não muda o app nem a web, então não pede regressão
+   (Gus, 14/12/2026). O app.json fica fora daqui: ele entra na compilação da web. */
+const LOJAS = /^(eas\.json$|lojas\/|\.github\/workflows\/lojas\.yml$)/;
 const CURADORIA = /^docs\/product\/curadoria\//;
 const BANCO = /^(supabase\/|scripts\/banco\/|src\/dados\/banco\.tipos\.ts$|\.github\/workflows\/banco\.yml$)/;
 // Lista de permissão estreita: o que não conseguimos classificar exige regressão.
@@ -30,12 +33,14 @@ function classificar(arquivos, { pronto = false, tudo = false, incerto = false }
   const curadoria = nomes.some(p => CURADORIA.test(p));
   const docs = tudo || incerto || nomes.some(p => DOC_VIVA.test(p) || CODIGO.test(p) || BANCO.test(p));
   const soDocs = nomes.length > 0 && nomes.every(p => DOCS.test(p));
-  const criticos = itens.filter(a => !DOCS.test(a.path) && (a.status === 'D' || a.status === 'T' || !CODIGO.test(a.path) || CRITICO.test(a.path) || BANCO.test(a.path)));
+  const soDocsELojas = nomes.length > 0 && nomes.every(p => DOCS.test(p) || LOJAS.test(p));
+  const criticos = itens.filter(a => !DOCS.test(a.path) && !LOJAS.test(a.path) && (a.status === 'D' || a.status === 'T' || !CODIGO.test(a.path) || CRITICO.test(a.path) || BANCO.test(a.path)));
   let modo, motivo;
   if (tudo || incerto) { modo = 'completo'; motivo = 'solicitação integral ou diff incerto'; }
   else if (!nomes.length) { modo = 'nenhum'; motivo = 'nenhuma alteração detectada'; }
   else if (soDocs) { modo = 'documental'; motivo = 'somente documentação'; }
-  /* PR pronto também usa a seleção por impacto: o Gus quer lotes grandes e só os testes do que mudou (04/12/2026, DEC-M-021).
+  else if (soDocsELojas) { modo = 'documental'; motivo = 'somente envio às lojas (eas.json, lojas/) e documentação: não muda o app'; }
+  /* Rascunho ou pronto dá o mesmo plano: o CI roda uma vez por commit (Gus, 14/12/2026). PR pronto também usa a seleção por impacto: o Gus quer lotes grandes e só os testes do que mudou (04/12/2026, DEC-M-021).
      A regressão inteira fica para arquivo crítico (compartilhado por todas as telas), diff incerto e acionamento manual. */
   else if (criticos.length) { modo = 'completo'; motivo = 'arquivo crítico, removido ou não classificado'; }
   else { modo = 'seletivo'; motivo = 'código localizado: dependências do Jest e fallback'; }

@@ -47,3 +47,13 @@ test('complementos valem também no PR pronto e não são acionados por mera doc
   assert.deepEqual(classificar([p('docs/product/modulos/compras.md')]).complementos.testes, []);
   assert.deepEqual(classificar([p('__tests__/compras.test.ts')]).complementos.testes, []);
 });
+
+test('envio às lojas não pede regressão, mas o app.json e código junto pedem', () => {
+  for (const a of ['eas.json', '.github/workflows/lojas.yml', 'lojas/ficha.md']) {
+    const r = classificar([p(a), p('docs/product/padroes/expo.md')]);
+    assert.equal(r.modo, 'documental', a); assert.deepEqual(r.criticos, []);
+  }
+  assert.equal(classificar([p('app.json')]).modo, 'completo');
+  assert.equal(classificar([p('eas.json'), p('src/dados/fila.ts')]).modo, 'completo');
+  assert.equal(classificar([p('eas.json'), p('src/regras/carro.ts')]).modo, 'seletivo');
+});

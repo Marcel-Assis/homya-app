@@ -1,9 +1,11 @@
-# Seleção em rascunho, regressão integral no SHA final funcional; documentos não compilam o app.
+# Seleção por impacto em todo envio; regressão integral só para arquivo crítico; documentos não compilam o app.
+# Roda uma vez por commit: o resultado não depende de rascunho ou pronto, e o check do commit continua valendo para o merge.
+# Por isso marcar como pronto (ready_for_review) ou voltar a rascunho não roda tudo de novo (Gus, 14/12/2026).
 # A conferência da documentação viva roda aqui, no job do plano (antes era o workflow Documentação; Gus, 04/12/2026, enxugar de 4 para 2).
 name: Testes
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
+    types: [opened, synchronize, reopened]
   workflow_dispatch:
 concurrency:
   group: testes-${{ github.event.pull_request.number || github.ref }}
@@ -26,16 +28,16 @@ jobs:
           cache: npm
       - name: Testar o classificador
         run: node --test scripts/contexto/testar-plano-ci.js
+      - name: eas.json legível (o envio às lojas não roda a regressão)
+        run: node -e 'JSON.parse(require("fs").readFileSync("eas.json","utf8"))'
       - name: Classificar impacto
         id: plano
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
-          PRONTO: ${{ github.event.pull_request.draft == false }}
           MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
         run: |
           args=(--ci --compacto)
           if [ "$MANUAL" = true ]; then args+=(--tudo); else args+=(--base "$BASE"); fi
-          if [ "$PRONTO" = true ]; then args+=(--pronto); fi
           node scripts/contexto/plano-ci.js "${args[@]}" > /tmp/plano.json
           cat /tmp/plano.json
           modo=$(node -e 'const p=require("/tmp/plano.json"); if(!["documental","seletivo","completo","nenhum"].includes(p.modo)) process.exit(1); console.log(p.modo)')

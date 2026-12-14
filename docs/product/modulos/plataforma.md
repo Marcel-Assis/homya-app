@@ -43,7 +43,7 @@ Estados: em análise 39. Nada aqui está aprovado só por estar listado. Arquivo
 - `EVO-CPRELAUNCH-004` [em análise] 2. Criar casa, convidar pelo link num segundo aparelho, entrar.
 - … +27 (veja o arquivo)
 
-## Decisões do proprietário (15)
+## Decisões do proprietário (16)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -62,3 +62,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-022` Gus, 04/12/2026: Padrão das telas na Seda, a partir do Dinheiro: o filtro do que a tela mostra (Pessoal, Casa, Tudo e os bolsos) são abas sublinhadas logo abaixo do título, não pílulas; não há fileira de atalhos, cada página abre pelo bloco que fala dela (… (thread "Levar o Homya Seda a todas as telas" (projeto Homya); prints em homya-casa-visual/v17-dinheiro-avisos-icones e v18-dinheiro-aplicado)
 - `DEC-M-023` Gus, 04/12/2026: Limpar o app para o layout novo antes das lojas: saem as partes antigas do Hoje (Próxima, linha do tempo, pílulas, outro dia, O que mudou, Personalizar › Hoje), as moedas, Recompensas, Benefícios, o vídeo premiado e os anúncios (AdMob); a … (thread "Voltar o foco do Homya para a casa" (projeto Homya), "aprovo todos" aos 9 itens da limpeza)
 - `DEC-M-024` Gus, 04/12/2026: O GitHub confere cada envio com só 2 workflows: Testes (o plano por impacto, agora com a documentação viva no mesmo job) e Banco (que só sobe o banco de teste quando o envio mexe no banco). Saem o workflow Documentação, que virou passos do… (thread "Voltar o foco do Homya para a casa" (projeto Homya), cartão "Enxugar os testes do GitHub de 4 para 2?", opção "Enxugar para 2")
+- `DEC-M-192` Gus, 14/12/2026: O CI (Testes, Banco e Curadoria) roda uma vez por commit: ao abrir, ao enviar e ao reabrir o PR. Marcar como pronto ou voltar a rascunho não roda de novo, porque o resultado não depende disso e o check do commit continua valendo para o mer… (thread "Parar testes repetidos no CI" (projeto Homya): pergunta do Gus às 10:21Z ("por que roda varios testes do mesmo que ja passou?", print do PR #503) e "sim" às 10:22Z à proposta de não repetir o mesmo commit e abrir o PR já pronto)

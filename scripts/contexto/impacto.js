@@ -182,7 +182,7 @@ lista(`Arquivos afetados até ${PROF} nível(is) acima (estático)`, out.arquivo
 L.push(`\n## Testes`);
 L.push(`- diretos: ${out.testes.diretos.length ? `npx jest ${out.testes.diretos.join(' ')}` : 'nenhum teste importa os arquivos do alvo (lacuna)'}`);
 if (out.testes.indiretos.length) L.push(`- indiretos (${out.testes.indiretos.length}): ${out.testes.indiretos.slice(0, LIM).join(' ')}${out.testes.indiretos.length > LIM ? ' …' : ''}`);
-L.push('- telas da web no CI: testes-web/telas.js abre todas as rotas (roda no PR pronto)');
+L.push('- telas da web no CI: testes-web/telas.js abre todas as rotas (roda na regressão completa)');
 lista('Citações por texto fora do grafo (sem garantia)', out.porTexto, x => x);
 lista('Documentos a revisar no mesmo PR', out.docsAAtualizar, x => x);
 L.push('\nLimites: o grafo vê import e chamada pelo nome; não vê navegação por string (router.push), regras do banco (gatilhos, RLS, cron) nem efeitos no servidor. Veja docs/product/banco.md.');
