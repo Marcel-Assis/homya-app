@@ -140,7 +140,7 @@ Estado das regras das 7 funcionalidades: 1 nos-filhos, 6 lido-no-codigo (critér
 |---|---|---|---|---|---|
 | `P-APARENCIA-MYA` | Sua Mya (a cara da IA) | Seixo, olhos em traço, sem bochechas, sem enfeite, brilho em cima, cor da casa, estouro, calma, direta | aparelho, chave homya-mya | aparelho | não |
 
-## Código (29 arquivos, 5975 linhas)
+## Código (29 arquivos, 5976 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -159,7 +159,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/homya2.ts` | 127 | Homya 2 — a área fechada dentro do app (ADR 0005): | ENDERECO_CONECTOR, useHomya2Liberado, useIALiberada, lerAcessos, desconectar, lerRegistro, apagarRegistro, lerMemoria, esquecerMemoria, voltarMemoria, consenti… |
 | `src/dados/energiaMya.ts` | 126 | A energia da Mya no app (DEC-M-172 a 174; regras em src/dados/regras/energiaMya.ts). | carregarDiasDaMya, definirEnergiaDeHoje, useEnergiaDaMya |
 | `src/components/CampoDoAlto.tsx` | 98 | O campo do alto que anota (DEC-M-189, regras em src/dados/regras/campoDoAlto.ts): | useCampoDoAlto |
-| `src/dados/regras/campoDoAlto.ts` | 96 | O campo do alto que anota (Gus aprovou os prints em 14/12/2026, DEC-M-189, project-files/campo-e-resumo): | EXEMPLO_DE_ANOTAR, fraseDoEnter, lerNoCampo, avisoDoAnotado |
+| `src/dados/regras/campoDoAlto.ts` | 97 | O campo do alto que anota (Gus aprovou os prints em 14/12/2026, DEC-M-189, project-files/campo-e-resumo): | EXEMPLO_DE_ANOTAR, fraseDoEnter, lerNoCampo, avisoDoAnotado |
 | `src/dados/regras/myaDasPaginas.ts` | 96 | Os exemplos do campo da Mya nas páginas de dentro (Gus 13/12/2026, DEC-M-171: | exemplosDoHabito, exemplosDoTipoDeDia, exemplosDaPagina, chamandoAMya |
 | `src/app/oauth/consent.tsx` | 81 | Homya 2 — a tela onde a pessoa permite (ou não) que a IA dela use o Homya. | Consentimento |
 | `src/dados/regras/sugestoesIA.ts` | 79 | Sugestões no Hoje (Gus 04/12, próximo lote da IA): | sugestoesDaIA, sugestoesDoChat, tipoDaSugestao |
