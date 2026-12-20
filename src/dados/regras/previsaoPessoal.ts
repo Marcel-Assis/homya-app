@@ -1,5 +1,5 @@
 /* Saldo informado agora, não a renda do mês. O calendário mensal continua independente. */
-import { deYmd, mesChave, somarDias, somarMeses } from '@/lib/datas';
+import { deYmd, diasNoMes, mesChave, somarDias, somarMeses } from '@/lib/datas';
 import { aPagarDoMes, atrasadas, centavos, gastoNoCartao, mesDinheiro, semBolsosCriados, type DadosDinheiro } from './dinheiro';
 import { deixada, vencimento } from './hoje';
 import { diaDaParte, variavel, type Fonte } from './renda';
@@ -86,4 +86,77 @@ export function preverSaldo(hoje: string, fim: string, inicial: number, moviment
     dias.push({ dia, saldo, minimo });
   }
   return { saldo, menor, diaMenor, entradas, gastos, resultado: centavos(entradas - gastos), meses, dias };
+}
+
+export type EntradaPrevista = { dia: string; nome: string; v: number };
+export type PlanoLocal = {
+  historico: { dia: string; saldo: number }[];
+  reserva: number;
+  diaRenda: number | null;
+  entradas: EntradaPrevista[];
+};
+
+export function atualizarPrevisao(plano: PlanoLocal, dia: string, saldo: number, reserva: number, diaRenda: number | null): PlanoLocal {
+  const ultimo = plano.historico[0];
+  const repetido = ultimo?.dia === dia && ultimo.saldo === saldo;
+  return {
+    ...plano,
+    reserva,
+    diaRenda,
+    historico: repetido ? plano.historico : [{ dia, saldo }, ...plano.historico].slice(0, 30),
+  };
+}
+
+export function fontesParaPrevisao(fontes: Fonte[], implicitas: boolean, dia: number | null) {
+  if (!implicitas) return fontes;
+  if (!dia) return [];
+  return fontes.map((f) => ({ ...f, partes: f.partes.map((p) => ({ ...p, dia })) }));
+}
+
+// A parcela vence no mesmo dia do mês original, mesmo depois de fevereiro.
+export function parcelasSimuladas(inicio: string, total: number, quantidade: number) {
+  const n = Math.round(total * 100);
+  const dia = deYmd(inicio).getDate();
+  return Array.from({ length: quantidade }, (_, i) => {
+    const primeiro = somarMeses(chave(inicio), i);
+    return {
+      dia: somarDias(primeiro, Math.min(dia, diasNoMes(primeiro)) - 1),
+      v: (Math.floor(n / quantidade) + (i < n % quantidade ? 1 : 0)) / 100,
+    };
+  });
+}
+
+export function fimDoTeste(inicio: string, quantidade: number) {
+  const fim = somarDias(inicio, 90);
+  const ultimo = somarDias(somarMeses(chave(inicio), quantidade), -1);
+  return ultimo > fim ? ultimo : fim;
+}
+
+// A compra simulada sai depois das movimentações do dia. Antes de adiá-la,
+// verifique também se a reserva já seria consumida durante a espera.
+export function testarCompra(hoje: string, saldo: number, reserva: number, total: number, quantidade: number, movs: Movimento[]) {
+  const { dias } = preverSaldo(hoje, fimDoTeste(somarDias(hoje, 90), quantidade), saldo, movs);
+  for (let i = 0; i <= 90; i++) {
+    const inicio = dias[i].dia,
+      fim = fimDoTeste(inicio, quantidade);
+    const parcelas = parcelasSimuladas(inicio, total, quantidade);
+    let saiu = 0,
+      menor = Infinity,
+      quando = inicio,
+      j = 0;
+    if (dias[i].minimo < reserva) break;
+    for (let t = i; t < dias.length && dias[t].dia <= fim; t++) {
+      const d = dias[t];
+      const antes = centavos(d.minimo - saiu);
+      if (parcelas[j]?.dia === d.dia) saiu = centavos(saiu + parcelas[j++].v);
+      const baixo = Math.min(antes, centavos(d.saldo - saiu));
+      if (baixo < menor) {
+        menor = baixo;
+        quando = d.dia;
+      }
+      if (menor < reserva) break;
+    }
+    if (menor >= reserva) return { inicio, fim, menor, quando, parcelas };
+  }
+  return null;
 }

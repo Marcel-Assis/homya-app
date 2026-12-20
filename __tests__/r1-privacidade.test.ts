@@ -2,7 +2,7 @@
    particular (IA-020, IA-050, IA-061). O lado do banco está em supabase/tests/30_r1_isolamento.test.sql. */
 jest.mock('../src/lib/guardado', () => ({ ler: async (_: string, p: unknown) => p, gravar: async () => true, chaves: async () => [] }));
 import '../src/dados/regras/habitos';
-import { chaveDados, chaveRevs, chavesAntigas, chavesParaApagar } from '../src/dados/copiaLocal';
+import { chavePrevisao, chaveDados, chaveRevs, chavesAntigas, chavesParaApagar } from '../src/dados/copiaLocal';
 import { montarDieta, type FormDieta } from '../src/dados/regras/habitos/dieta';
 import { montarHabito, PADRAO_FORM, SO_EU_SEMPRE, soEuPadrao, type FormHabito } from '../src/dados/regras/habitos/form';
 import { tarefaDaNota, type Nota } from '../src/dados/regras/notas';
@@ -19,8 +19,8 @@ describe('cópia do aparelho por pessoa (IA-077)', () => {
   });
 
   test('ao sair, só as cópias de quem saiu e as antigas (sem dono) são apagadas', () => {
-    const todas = [chaveDados(ANA, CASA), chaveRevs(ANA, CASA), chaveDados(BIA, CASA), chaveRevs(BIA, CASA), ...chavesAntigas(CASA), 'homya-aparencia', `homya-casas-${ANA}`];
-    expect(chavesParaApagar(ANA, todas).sort()).toEqual([chaveDados(ANA, CASA), chaveRevs(ANA, CASA), ...chavesAntigas(CASA)].sort());
+    const todas = [chavePrevisao(ANA, CASA), chavePrevisao(BIA, CASA), chaveDados(ANA, CASA), chaveRevs(ANA, CASA), chaveDados(BIA, CASA), chaveRevs(BIA, CASA), ...chavesAntigas(CASA), 'homya-aparencia', `homya-casas-${ANA}`];
+    expect(chavesParaApagar(ANA, todas).sort()).toEqual([chavePrevisao(ANA, CASA), chaveDados(ANA, CASA), chaveRevs(ANA, CASA), ...chavesAntigas(CASA)].sort());
   });
 });
 
