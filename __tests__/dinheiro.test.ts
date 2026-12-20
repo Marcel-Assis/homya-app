@@ -1,6 +1,6 @@
 /* Finanças: o valor de cada conta no mês, as atrasadas, a sobra e o livre para gastar. Hoje é quarta, 21/10/2026. */
 import { aPagarDoMes, atrasadas, extratoDoMes, dividasDaConta, emReal, faltaPagar, fixoEm, guardarValorAntigo, livreHoje, linhaDaConta, mesDinheiro, pagaNumToque, partesDaConta, tipoDoGasto, totalDoMes, valorDoMes, type DadosDinheiro } from '../src/dados/regras/dinheiro';
-import { movimentosPessoais, preverSaldo } from '../src/dados/regras/previsaoPessoal';
+import { atualizarPrevisao, fontesParaPrevisao, movimentosPessoais, parcelasSimuladas, preverSaldo, testarCompra, type PlanoLocal } from '../src/dados/regras/previsaoPessoal';
 import { carroVence } from '../src/dados/regras/carro';
 import type { Conta, Pagamento } from '../src/dados/regras/hoje';
 
@@ -227,5 +227,41 @@ describe('previsão pessoal por data', () => {
     const d = base({contas: [conta('água', { private: true, variable: true, amount: null })]});
     expect(movimentosPessoais(d, EU, [], H, '2026-10-31')).toMatchObject({movs: [], semValor: 1});
     expect(preverSaldo(H, '2026-10-31', -70, [])).toMatchObject({saldo: -70, menor: -70, resultado: 0});
+  });
+});
+
+describe('reserva e compras na previsão pessoal', () => {
+  test('histórico limitado, sem duplicar ao alterar a reserva', () => {
+    let p: PlanoLocal = { historico: [], reserva: 0, entradas: [], diaRenda: null };
+    for (let i = 0; i < 32; i++) p = atualizarPrevisao(p, H, i, 0, null);
+    p = atualizarPrevisao(p, H, 31, 10, 1);
+    expect(p.historico).toHaveLength(30);
+    expect(p.historico[1].saldo).toBe(30);
+    expect(p.reserva).toBe(10);
+  });
+
+  test('o dia local só completa salário sem fonte explícita', () => {
+    const fs = [{ nome: 'Salário', id: 's', jeito: 'uma' as const, partes: [{ dia: 5, v: 1000 }] }];
+    expect(fontesParaPrevisao(fs, true, null)).toEqual([]);
+    expect(fontesParaPrevisao(fs, true, 1)[0].partes[0].dia).toBe(1);
+    expect(fontesParaPrevisao(fs, false, 1)[0].partes[0].dia).toBe(5);
+  });
+
+  test('espera a renda do mês seguinte, sem antecipá-la para cobrir uma conta', () => {
+    const m = [{ dia: '2026-11-01', nome: 'Luz', v: -80 }, { dia: '2026-11-05', nome: 'Salário', v: 300 }];
+    expect(testarCompra(H, 150, 50, 90, 1, m)).toMatchObject({ inicio: '2026-11-05', menor: 70 });
+    expect(testarCompra(H, 100, 50, 90, 1, m)).toBeNull();
+    expect(testarCompra(H, 150, 50, 20, 1, m)?.inicio).toBe(H);
+  });
+
+  test('preserva centavos e volta ao dia original depois de fevereiro', () => {
+    expect(parcelasSimuladas('2027-01-31', 100, 3)).toEqual([
+      { dia: '2027-01-31', v: 33.34 }, { dia: '2027-02-28', v: 33.33 }, { dia: '2027-03-31', v: 33.33 },
+    ]);
+  });
+
+  test('verifica até a última parcela mesmo depois dos 90 dias', () => {
+    expect(testarCompra(H, 1200, 0, 1200, 12, [{ dia: '2027-07-01', nome: 'Seguro', v: -1 }])).toBeNull();
+    expect(testarCompra(H, 1200, 0, 1200, 12, [])).toMatchObject({ inicio: H, menor: 0, fim: '2027-09-30' });
   });
 });

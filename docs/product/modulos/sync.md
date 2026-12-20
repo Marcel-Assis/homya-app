@@ -57,7 +57,7 @@ Estado das regras das 3 funcionalidades: 3 lido-no-codigo (critérios em [cobert
 |---|---|---|---|
 | `I29` | sync → transversal | existente | gravarLinha e chamarFuncao (fila.ts) mudam a tela na hora, guardam no aparelho e enviam em ordem; RPC_TABELAS diz o que reler. |
 
-## Código (16 arquivos, 7964 linhas)
+## Código (16 arquivos, 7965 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -77,7 +77,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/instalar.ts` | 42 | Instalar o Homya na tela inicial, pela web (Gus, 01/11): | MARCA_DO_ICONE, START_DO_ICONE, DIAS_SEM_AVISO, plataformaDe, casoDeInstalar |
 | `src/dados/abertura.ts` | 37 | Quanto a abertura leva na web, por etapa (ms desde que a página começou a abrir): | marcar, enviarAbertura |
 | `src/lib/guardado.ts` | 33 | guardar no aparelho (preferências, fila de gravação, cópia da última tela): | ler, gravar, chaves |
-| `src/dados/copiaLocal.ts` | 25 | A cópia da casa guardada no aparelho (para abrir na hora e funcionar sem internet) é de UMA pessoa: | chaveDados, chaveRevs, chavesAntigas, chavesParaApagar, apagarCopias |
+| `src/dados/copiaLocal.ts` | 26 | A cópia da casa guardada no aparelho (para abrir na hora e funcionar sem internet) é de UMA pessoa: | chavePrevisao, chaveDados, chaveRevs, chavesAntigas, chavesParaApagar, apagarCopias |
 | `src/dados/pwa.ts` | 23 | Na web, o Homya se instala na tela inicial e abre sem internet pelo service worker (public/sw.js), como o PWA… | registrarPwa, tirarAbertura |
 
 ## Banco (o que o código deste módulo lê e grava)
