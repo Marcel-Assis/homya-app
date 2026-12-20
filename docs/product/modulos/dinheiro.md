@@ -43,7 +43,7 @@ Catálogo: [dinheiro.yaml](../catalogos/funcionalidades/dinheiro.yaml). Estado =
 | · `dinheiro.limites-por-area` | Limites do mês por área e Seu plano | Finanças › Seu plano › ajustar (/financas/limites); Check-up › Seus limites | implementada | todos |
 | · `dinheiro.mercado` | Mercado no mês (verba e previsão) | — | implementada | todos |
 | · `dinheiro.mes` | O mês numa tela e o mês que fechou | aba Dinheiro › O mês; alto da aba nos dias 1 a 3 | implementada | todos |
-| · `dinheiro.mes-flexivel` | Imprevisto, Calendário do dinheiro e Virada do mês | Finanças › Aconteceu um imprevisto (/financas/imprevisto); Finanças › Calendário do dinheiro (/financas/calendario); Finanças › (mês fechou) › Preparar <mês> (/financas/virada) | implementada | todos |
+| · `dinheiro.mes-flexivel` | Imprevisto, Calendário do dinheiro e Virada do mês | Finanças › Quanto vai sobrar?; Finanças › Aconteceu um imprevisto (/financas/imprevisto); Finanças › Calendário do dinheiro (/financas/calendario); Finanças › (mês fechou) › Preparar <mês> (/financas/virada) | implementada | todos |
 | · `dinheiro.montarmes` | Montar o seu mês | — | implementada | todos |
 | · `dinheiro.parcelas-cartao` | Compras parceladas e Parcelas no cartão | Novo gasto (Finanças, o +); Finanças › Dívidas › Parcelas no cartão (/financas/parcelas) | implementada | todos |
 | · `dinheiro.planilha` | Levar para a planilha e colar o extrato | aba Dinheiro › Mais de Finanças | implementada | todos |
@@ -78,7 +78,7 @@ Catálogo: [dinheiro.yaml](../catalogos/funcionalidades/dinheiro.yaml). Estado =
 - **Limites do mês por área e Seu plano** (`dinheiro.limites-por-area`): A renda dividida (50/30/20, 60/30/10 ou 70/20/10, cada uma com o porquê; a sugerida pelo peso das contas fixas) e um limite para cada área do dia a dia (comer fora, lazer, transporte…), começando pela média dos últimos 3 meses. Mexeu numa parte ou área, em valor ou em %, as outras se ajustam. Aparece em /financas/limites, como último passo do check-up e, no início de Finanças, como "Seu plano" (as 3 partes e as áreas com quanto ainda dá). Só Plus, como toda Finanças (Gus 12/12/2026 13:15Z a 13:20Z). _Também: limites, verbas, verba por área, 50/30/20, 60/30/10, 70/20/10, divisão da renda, seu plano, remanejar._
 - **Mercado no mês (verba e previsão)** (`dinheiro.mercado`): A verba do mercado vira linha do mês e a previsão do mercado entra no que falta pagar.
 - **O mês numa tela e o mês que fechou** (`dinheiro.mes`): Cada tipo com o que saiu e o previsto (ou o limite), a barra, o previsto para sair e a sobra prevista; nos dias 1 a 3, o cartão do mês que fechou (DEC-M-043). _Também: o mês, previsto e real, orçamento do mês, mês fechou._
-- **Imprevisto, Calendário do dinheiro e Virada do mês** (`dinheiro.mes-flexivel`): O mês flexível (telas c2, c3 e c4, Gus 12/12/2026, DEC-M-089). Imprevisto - o que foi e quanto; de onde tirar na ordem que menos dói (cortar os limites dos desejos, usar a reserva, pausar o extra da dívida só neste mês), cada um com uma chave, e "Ajustar o mês" faz tudo com um Desfazer. Calendário - o saldo do mês dia a dia com as partes da renda e as contas no vencimento, o dia que aperta e a ideia de mudar o vencimento. Virada - do dia 1 ao 3, pelo resumo do mês que fechou, como cada limite fechou e os limites sugeridos para o mês novo, sem mudar o total. _Também: imprevisto, aconteceu um imprevisto, ajustar o mês, calendário do dinheiro, dia que aperta, vencimento, virada do mês, mês fechou, limites sugeridos, pausar o extra._
+- **Imprevisto, Calendário do dinheiro e Virada do mês** (`dinheiro.mes-flexivel`): O mês flexível (telas c2, c3 e c4, Gus 12/12/2026, DEC-M-089). Imprevisto - o que foi e quanto; de onde tirar na ordem que menos dói (cortar os limites dos desejos, usar a reserva, pausar o extra da dívida só neste mês), cada um com uma chave, e "Ajustar o mês" faz tudo com um Desfazer. Calendário - o saldo do mês dia a dia com as partes da renda e as contas no vencimento, o dia que aperta e a ideia de mudar o vencimento. Virada - do dia 1 ao 3, pelo resumo do mês que fechou, como cada limite fechou e os limites sugeridos para o mês novo, sem mudar o total. _Também: quanto vai sobrar, previsão pessoal, saldo por data, imprevisto, aconteceu um imprevisto, ajustar o mês, calendário do dinheiro, dia que aperta, vencimento, virada do mês, mês fechou, limites sugeridos, pausar o extra._
 - **Montar o seu mês** (`dinheiro.montarmes`): Configuração em etapas (renda, contas fixas, verba do mercado) feita uma vez, gravada no fim com um Desfazer só.
 - **Compras parceladas e Parcelas no cartão** (`dinheiro.parcelas-cartao`): Ao anotar um gasto, Como pagou (Pix, Débito ou Cartão); no Cartão, as vezes são livres (− e + ou escrever, até 120) e o valor de cada parcela pode ser escrito para quem paga com juros. Antes de anotar, o efeito: o mês que vem passa a ter quanto de parcelas. A página Parcelas no cartão mostra quanto dos próximos meses já tem dono, as barras mês a mês, o aviso do mês mais pesado e cada compra com quanto falta (tela n1/n2, Gus 12/12/2026 10:15Z, DEC-M-087). _Também: parcelado, parcelas, compra em vezes, 10x, cartão parcelado, pix, débito, cartão, já tem dono._
 - **Levar para a planilha e colar o extrato** (`dinheiro.planilha`): Leva o mês num CSV para Excel ou Google Planilhas e transforma as linhas coladas do extrato do banco em gastos, conferidos antes de anotar (DEC-M-043). _Também: exportar csv, planilha, excel, google planilhas, colar extrato, importar extrato._
@@ -164,6 +164,8 @@ Estado das regras das 32 funcionalidades: 1 nos-filhos, 25 lido-no-codigo, 6 par
 - Dividir o mercado entre os responsáveis entra nos acertos de quem deve a quem. (`dinheiro.mercado`; evidência: `src/dados/regras/dinheiro.ts#quemDeve`)
 - O previsto de cada tipo é o maior entre o que já saiu, o previsto do mês e o limite do Plano; a sobra é a renda menos o previsto. (`dinheiro.mes`; evidência: `src/dados/regras/dinheiroSeda.ts#mesNumaTela`)
 - O cartão do mês que fechou só aparece nos dias 1 a 3 e quando o mês anterior teve gasto; o X o esconde de vez para aquele mês. (`dinheiro.mes`; evidência: `src/dados/regras/dinheiroSeda.ts#mesQueFechou`)
+- A previsão pessoal de 7, 30, 90 dias ou data em até 365 dias parte do saldo digitado na sessão. Mostra saldo final, menor saldo antes dos recebimentos, resultado e fechamento por mês. Não grava o saldo nem muda o extrato. (`dinheiro.mes-flexivel`; evidência: `src/components/dinheiro/PrevisaoPessoal.tsx#JanelaPrevisao`)
+- Considera renda fixa com dia explícito após hoje, contas ainda em aberto (na dividida, só a parte da pessoa), atrasadas hoje e gastos futuros fora do cartão. Não soma outros bolsos nem renda sem data. (`dinheiro.mes-flexivel`; evidência: `src/dados/regras/previsaoPessoal.ts#movimentosPessoais`)
 - Imprevisto - cada limite dos desejos pode perder até metade do que ainda sobra nele (de 10 em 10), do maior para o menor; depois a reserva; depois o extra da dívida (o que passa das mínimas). As chaves começam ligadas só até cobrir, e a última usa só o que falta. (`dinheiro.mes-flexivel`; evidência: `src/dados/regras/mesFlexivel.ts#deOndeTirar`)
 - "Ajustar o mês" anota o gasto (Casa, hoje), baixa os limites ligados, tira da reserva e pausa o extra (money_coach.data.pausa = o mês); um Desfazer volta tudo. Com o extra pausado, a data de ficar livre anda 1 mês e Dívidas mostra "Voltar o extra". (`dinheiro.mes-flexivel`; evidência: `src/app/(abas)/financas/imprevisto.tsx#PaginaImprevisto`)
 - Calendário - o saldo começa em zero no dia 1 (o que já tinha na conta não entra); a fonte que cai quando cai fica fora (não tem dia); entra o que falta da sua parte e o que você já pagou (na dividida, as suas partes); a parte dos outros moradores nunca entra. No imprevisto, só a reserva em que a pessoa pode lançar. (`dinheiro.mes-flexivel`; evidência: `src/dados/financas.ts#useCalendario`)
@@ -227,14 +229,14 @@ Estado das regras das 32 funcionalidades: 1 nos-filhos, 25 lido-no-codigo, 6 par
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I39` | habitos.dieta → dinheiro | existente | gastoReal calcula só a parte das compras que a dieta usa no período; mostrado na dieta, não lançado de novo em Dinheiro. |
 
-## Código (64 arquivos, 14911 linhas)
+## Código (66 arquivos, 15194 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/components/dinheiro/Janelas.tsx` | 1823 | As janelas de Finanças: | JanelaConta, JanelaPagar, JanelaGastos, Extrato, JanelaGasto, JanelaRenda, JanelaEntrada, JanelaPix, JanelaCarroFeito |
-| `src/app/(abas)/financas.tsx` | 1032 | Finanças, na Homya Seda (Gus, 04/12/2026, DEC-M-020: | Financas |
+| `src/app/(abas)/financas.tsx` | 1038 | Finanças, na Homya Seda (Gus, 04/12/2026, DEC-M-020: | Financas |
 | `src/dados/dinheiro.ts` | 926 | As gravações de Finanças: | paraDinheiro, useDadosDinheiro, CONTA_MAX, GASTO_MAX, repeteDe, extrasDaConta, useDinheiro |
 | `src/dados/regras/dinheiro.ts` | 646 | Finanças, sem tela e sem rede (testado em __tests__/dinheiro.test.ts). | BOLSO_CASA, BOLSO_PESSOAL, bolsoDe, nomeDoBolso, bolsoParaGravar, bolsosDe, nomeDoBolsoNovo, marcaDoBolso, idasDaVista, semBolsosCriados, bolsoSugerido, dadosD… |
 | `src/app/(abas)/analises.tsx` | 608 | Análises (Finanças › Análises), na Homya Seda e mais completas (Gus 06/12/2026: | Analises |
@@ -257,6 +259,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/dinheiroSeda.ts` | 206 | As regras sem tela de Finanças na Homya Seda (Gus, 04/12/2026, DEC-M-020: | colunaDaConta, cartaoDoMes, fraseDoAcerto, linhaDoAcerto, sugestoesDoDinheiro, partDoLimite, quandoFoi, mesNumaTela, mesQueFechou, destaqueDoMes, pilulaDoMes, … |
 | `src/dados/regras/analisesMais.ts` | 201 | As Análises detalhadas (Gus 06/12/2026: | tipoNaLinha, itensQueSairam, itensDaFatia, fixasEDiaADia, ritmo, contasQueMudaram, mercadoDoMes, resumoParaIA, agrupar, anoEmDetalhe, contasQueSubiramNoAno, re… |
 | `src/app/(abas)/financas/imprevisto.tsx` | 188 | Aconteceu um imprevisto (Finanças completa, lote 3, tela c2 aprovada pelo Gus em 12/12/2026). | PaginaImprevisto |
+| `src/components/dinheiro/PrevisaoPessoal.tsx` | 187 |  | JanelaPrevisao |
 | `src/app/(abas)/financas/objetivo/[id].tsx` | 183 | Um objetivo de juntar dinheiro ou de quitar dívida, página dedicada (Gus, 25/10; YNAB e Mobills): |  |
 | `src/dados/regras/mesFlexivel.ts` | 181 | Finanças completa, lote 3 (telas c2, c3 e c4 aprovadas pelo Gus em 12/12/2026): | deOndeTirar, ligadasAteCobrir, usoAoLigar, coberto, diaADia, diaQueAperta, arred50, limitesSugeridos, FORA_DAS_AREAS, PONTO_DE_PARTIDA, MAX_AREAS, limitesParaA… |
 | `src/components/dinheiro/Sobra.tsx` | 167 | A sobra do mês aberta: | JanelaSobra |
@@ -272,8 +275,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/analises.ts` | 139 | Análises de Finanças, sem tela (js/bills.js do PWA: | porcentagens, fatias, mesmoDiaAntes, saiuAte, analiseDoMes, porPessoa, anoDinheiro |
 | `src/dados/regras/dividas.ts` | 128 | O caminho para sair das dívidas (Finanças completa, lote 1, Gus 12/12/2026: | ordenar, minimaDe, somaDasMinimas, simular, ganhoSobreAMinima, nuncaAcaba, mesLivre, nomeDoMesLivre, mesLivreCurto, faixaDoDeslizar, porMesDaRota, cfgDaDivida,… |
 | `src/dados/regras/checkup.ts` | 126 | O check-up do dinheiro (Finanças completa, lote 2; telas v2-1, v2-2 e v3-2 aprovadas pelo Gus em 12/12/2026). | PERGUNTAS, lerCheckup, completo, ESTADOS, estadoDe, passosDe, fraseDoResultado, tempoAte |
-| `src/app/(abas)/financas/categoria/[k].tsx` | 122 | Uma categoria dos gastos, página dedicada (Gus, 25/10): |  |
-| … | | +24 arquivos | |
+| … | | +26 arquivos | |
 
 ## Banco (o que o código deste módulo lê e grava)
 

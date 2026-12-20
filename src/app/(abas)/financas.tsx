@@ -32,6 +32,7 @@ import { TelaSeda } from '@/components/ui/TelaSeda';
 import { TelaFinancasNoPlus } from '@/components/dinheiro/FinancasNoPlus';
 import { JanelaBanco } from '@/components/dinheiro/Banco';
 import { JanelaColarExtrato, useLevarParaPlanilha } from '@/components/dinheiro/Planilha';
+import { JanelaPrevisao } from '@/components/dinheiro/PrevisaoPessoal';
 import { JanelaSobra } from '@/components/dinheiro/Sobra';
 import { JanelaNovoBolso, JanelaRendaDoBolso, useFiltroDeBolso } from '@/components/dinheiro/Bolso';
 import { pedirFalaNoChat, pedirFocoNoChat } from '@/dados/focoDoChat';
@@ -107,6 +108,7 @@ export default function Financas() {
   const [renda, setRenda] = useState(false);
   const guia = useGuiaDaAba('dinheiro'); // o ? do alto abre o guia da aba de novo
   const [montar, setMontar] = useState(false);
+  const [previsaoAberta, abrirPrevisao] = useState(false);
   const [sobra, setSobra] = useState(false);
   const [verPagas, setVerPagas] = useState(false);
   const [verTodosAcertos, setVerTodosAcertos] = useState(false);
@@ -576,6 +578,9 @@ export default function Financas() {
                 </AlvoPasseio>
               </View>
             ) : null}
+            {!dep && !abrindoContas && !doBolso && !passou ? (
+              <LinhaSeda icone={CalendarDays} titulo="Quanto vai sobrar?" detalhe="Previsão pessoal por data" aoTocar={() => abrirPrevisao(true)} />
+            ) : null}
           </CartaoVidro>
           </AlvoPasseio>
 
@@ -956,6 +961,7 @@ export default function Financas() {
       <JanelaRendaDoBolso bolso={doBolso ? bolso : null} aberta={rendaBolso} aoFechar={() => setRendaBolso(false)} />
       {planos.janela}
       <MontarMes aberta={montar} mes={agora} aoFechar={() => setMontar(false)} aoSalvo={setK} />
+      <JanelaPrevisao key={`${casaId}-${eu}-${hoje}`} aberta={previsaoAberta} aoFechar={() => abrirPrevisao(false)} />
       <JanelaSobra aberta={sobra} mes={k} vista={vista} aoFechar={() => setSobra(false)} aoExtrato={() => (setSobra(false), abrirGastos())} />
       <JanelaEntrada alvo={entrada} mes={k} vista={vista} bolso={bolso} aoFechar={() => setEntrada(null)} />
       <JanelaPix aberta={pix} aoFechar={() => setPix(false)} />
