@@ -91,7 +91,7 @@
 | `/tarefas` | `src/app/(abas)/tarefas.tsx` | tarefas | `tarefas` |
 | `/voce` | `src/app/(abas)/voce.tsx` | perfil | `perfil`, `perfil.ajustes` |
 
-## Janelas, páginas montadas e formulários (134)
+## Janelas, páginas montadas e formulários (135)
 
 | Componente | Onde | Funcionalidades |
 |---|---|---|
@@ -156,6 +156,7 @@
 | `JanelaPix` | `src/components/dinheiro/Janelas.tsx:1685` | `dinheiro.contas.dividir` |
 | `JanelaPlanos` | `src/components/eu/Planos.tsx:60` | `plus` |
 | `JanelaPreco` | `src/components/compras/Preco.tsx:24` | `compras.mercado.preco` |
+| `JanelaPrevisao` | `src/components/dinheiro/PrevisaoPessoal.tsx:162` | `dinheiro.mes-flexivel` |
 | `JanelaProjetos` | `src/components/tarefas/Projetos.tsx:21` | `projetos` |
 | `JanelaReceita` | `src/components/compras/Cardapio.tsx:345` | `compras.cardapio.receita` |
 | `JanelaRegistrar` | `src/components/compras/Registrar.tsx:28` | `compras.registrar` |

@@ -1,5 +1,6 @@
 /* Finanças: o valor de cada conta no mês, as atrasadas, a sobra e o livre para gastar. Hoje é quarta, 21/10/2026. */
 import { aPagarDoMes, atrasadas, extratoDoMes, dividasDaConta, emReal, faltaPagar, fixoEm, guardarValorAntigo, livreHoje, linhaDaConta, mesDinheiro, pagaNumToque, partesDaConta, tipoDoGasto, totalDoMes, valorDoMes, type DadosDinheiro } from '../src/dados/regras/dinheiro';
+import { movimentosPessoais, preverSaldo } from '../src/dados/regras/previsaoPessoal';
 import { carroVence } from '../src/dados/regras/carro';
 import type { Conta, Pagamento } from '../src/dados/regras/hoje';
 
@@ -178,4 +179,53 @@ test('plano: a conta sem tipo vai para Essencial com o nome dela (Gus 13/12/2026
   const [n, w] = X.gs;
   expect(n.its.map((x: { c: string }) => x.c)).toContain('Aluguel do galpão');
   expect(w.its.map((x: { c: string }) => x.c)).toEqual(['Streaming']);
+});
+
+describe('previsão pessoal por data', () => {
+  test('carrega o saldo entre meses, mas não confunde saldo e resultado, nem perde o mínimo antes do salário', () => {
+    const r = preverSaldo('2026-12-30', '2027-01-02', 100, [
+      { nome: 'salário', dia: '2027-01-02', v: 200 },
+      { nome: 'luz', dia: '2027-01-02', v: -120 },
+      { nome: 'mercado', dia: '2026-12-31', v: -10.15 },
+      { nome: 'depois', dia: '2027-01-03', v: -999 },
+    ]);
+    expect(r).toMatchObject({ saldo: 169.85, entradas: 200, gastos: 130.15, resultado: 69.85, menor: -30.15, diaMenor: '2027-01-02' });
+    expect(r.meses.map(m => m.saldo)).toEqual([89.85, 169.85]);
+  });
+
+  test('não duplica o que já saiu, nem uma compra no cartão, nem o pagamento de outro morador', () => {
+    const d = base({
+      contas: [conta('cartão', { assigned_to: EU }), conta('paga'), conta('outra', { assigned_to: ELA }),
+        conta('cond', { split: { mode: 'eq', parts: [{ u: EU }, { u: ELA }] } }),
+        conta('loja', { private: true, pocket: 'Loja' })],
+      pagamentos: [pg('paga', OUT, 100)],
+      gastos: [gasto('compra', 20, '2026-10-22', { bill_id: 'cartão' }), gasto('pix', 10, '2026-10-23'), gasto('já saiu', 50, H)],
+    });
+    const { movs } = movimentosPessoais(d, EU, [], H, '2026-10-31');
+    expect(movs.map(x => x.v).sort((a,b) => a-b)).toEqual([-100, -50, -10]);
+    expect(movs.filter(x => x.dia === H)).toHaveLength(2);
+  });
+
+  test('traz o primeiro dia de agosto antecipado para julho sem repetir a entrada de hoje nem inflar a renda variável', () => {
+    const fontes = [{ id: 's', nome: 'S', jeito: 'partes' as const, util: true, partes: [{dia: 1, v: 800}, {dia: 20, v: 400}] }];
+    const r = movimentosPessoais(base(), EU, [...fontes, {...fontes[0], varia: true}], '2026-07-20', '2026-07-31');
+    expect(r.movs).toEqual([{dia: '2026-07-31', nome: 'S', v: 800}]);
+  });
+
+  test('inclui a próxima manutenção de outro mês uma vez e preserva os centavos da conta parcialmente paga', () => {
+    const d = base({
+      carros: [{id: 'c', active: true, private: true}],
+      itensCarro: [{ id: 'i', car_id: 'c', title: 'Óleo', active: true, every_km: null, every_months: 2, hist: [{d: '2026-09-20', v: 79.9}] }],
+      contas: [conta('cond', { recurring: false, month: OUT, split: { mode: 'eq', parts: [{ u: EU }, { u: ELA }] } })],
+      partes: [{id: 'p', bill_id: 'cond', month: OUT, user_id: EU, amount: 20.15, paid_on: H}],
+    });
+    const {movs} = movimentosPessoais(d, EU, [], H, '2026-11-30');
+    expect(movs.map(x => x.v)).toEqual([-29.85, -79.9]);
+  });
+
+  test('avisa quando uma conta pessoal ainda não tem valor, sem inventar despesa', () => {
+    const d = base({contas: [conta('água', { private: true, variable: true, amount: null })]});
+    expect(movimentosPessoais(d, EU, [], H, '2026-10-31')).toMatchObject({movs: [], semValor: 1});
+    expect(preverSaldo(H, '2026-10-31', -70, [])).toMatchObject({saldo: -70, menor: -70, resultado: 0});
+  });
 });
