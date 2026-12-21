@@ -26,6 +26,7 @@ import { useConviteDoLink } from '@/dados/conviteLink';
 import { useRetomarConsentimento } from '@/dados/homya2';
 import { SessaoProvider, useSessao } from '@/dados/sessao';
 import { marcar } from '@/dados/abertura';
+import { ligarBotoesEmSegundoPlano } from '@/dados/acaoDoAviso';
 import { ligarErros } from '@/dados/erros';
 import { registrarPwa, tirarAbertura } from '@/dados/pwa';
 import { useMedirUso } from '@/dados/uso';
@@ -35,6 +36,7 @@ marcar('js'); // o JavaScript do app começou a rodar
 ligarErros(); // os erros no Sentry (só no app de verdade, sem dados da pessoa)
 SplashScreen.preventAutoHideAsync();
 registrarPwa(); // na web: instalar na tela inicial e abrir sem internet
+ligarBotoesEmSegundoPlano(); // Android: os botões do aviso (Feito, Amanhã, Paguei) com o app fechado
 
 function Portao() {
   const { carregando, sessao, casa, recuperacao, encerrarRecuperacao } = useSessao();

@@ -104,3 +104,28 @@ export function pedidoDeAvisos(p: {
 export const DIAS_ATE_PEDIR_NO_HOJE = 7;
 export const cedoParaPedir = (criadaEm: string | null | undefined, jaPedido: boolean, agora: number) =>
   !jaPedido && !!criadaEm && agora - Date.parse(criadaEm) < DIAS_ATE_PEDIR_NO_HOJE * 864e5;
+
+/* o exemplo do lembrete da manhã na janela da 1ª tarefa feita (retenção 21/12/2026, print A, DEC-M-205): até duas tarefas abertas
+   da pessoa (dela ou sem dono) para hoje ou amanhã, sem a que acabou de ser feita; sem nenhuma, um exemplo geral */
+type TarefaDoExemplo = { title: string; status: string; due_date: string | null; assigned_to: string | null; private?: boolean | null; created_by?: string | null };
+export function exemploDaManha(tarefas: readonly TarefaDoExemplo[], eu: string | null, feita: string, hoje = new Date()): string {
+  const d = (n: number) => {
+    const x = new Date(hoje);
+    x.setDate(x.getDate() + n);
+    return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+  };
+  const ate = d(1);
+  const nomes = [
+    ...new Set(
+      tarefas
+        .filter(t => t.status === 'open' && !!t.due_date && t.due_date <= ate && t.title !== feita)
+        .filter(t => !t.assigned_to || t.assigned_to === eu)
+        .filter(t => !t.private || !t.created_by || t.created_by === eu)
+        .map(t => t.title.trim())
+        .filter(Boolean),
+    ),
+  ].slice(0, 2);
+  if (!nomes.length) return 'Hoje: as tarefas do dia e as contas que vencem.';
+  const min = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+  return `Hoje: ${nomes.map(min).join(' e ')}.`;
+}

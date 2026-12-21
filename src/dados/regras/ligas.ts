@@ -1,4 +1,5 @@
-/* As ligas entre casas, sem tela e sem rede (testado em __tests__/liga-mensal.test.ts). A temporada é o mês (Gus, 01/11): a liga
+/* As ligas entre casas, sem tela e sem rede (testado em __tests__/liga-mensal.test.ts). A temporada é a SEMANA desde 21/12/2026
+   (retenção, print C, DEC-M-207: grupos de até 5 casas do mesmo tamanho, tudo pontua, fecha na segunda às 0h; v236). Antes era o mês (Gus, 01/11): a liga
    da casa sai da média de pontos por morador que pontuou no mês e sobe na hora em que passa da marca; ninguém cai durante o mês e,
    no dia 1, todas as casas voltam para o Bronze (close_house_month, v169). O banco calcula a média e as posições num ranking só, com todas as casas (house_ranking, v175);
    aqui ficam só as contas de leitura: quanto falta para a próxima liga, a frase do cartão, a dica e a trilha. */
@@ -9,7 +10,7 @@ export const LIGA_TOPO = LIGAS.length - 1;
 export { LIGAS, nomeDaLiga };
 /* a marca de cada liga, em pontos por morador no mês (league_marks no banco, v169). A Lenda pede uns 33 pts por dia (umas 3
    tarefas por pessoa); com o máximo do dia (60 pts), dá para chegar em uns 17 dias */
-export const MARCAS = [0, 40, 100, 180, 280, 400, 540, 700, 850, 1000];
+export const MARCAS = [0, 10, 25, 45, 70, 100, 135, 175, 215, 250]; // por semana desde a v236 (private.liga_marcas_semana)
 
 /* a cor do brasão (Gus, 01/11: "a cor do nome"): Bronze cor de bronze, Ouro dourado, Esmeralda verde… liga-0 a liga-9 nos tokens,
    iguais em todas as paletas */
@@ -50,7 +51,12 @@ export type Ranking = {
   since?: string | null;
   /* v212 (DEC-M-084): a liga em grupos de até 20 casas da mesma liga; up e down = quantas sobem e descem no fim do mês */
   grupos?: boolean;
+  /* v236 (DEC-M-207): a temporada é a semana */
+  semana?: boolean;
 };
+
+/* o que dá ponto na Liga (v236): dito igual em todo lugar */
+export const O_QUE_PONTUA = 'Tarefa, conta paga, compra e hábito dão pontos.';
 
 /* a liga aparece desde o primeiro dia, com o placar ligado (Gus, 01/11): mesmo sem outras casas e para quem mora sozinho(a) */
 export const ligaLigada = (o: { jogo: boolean; flagRanking: boolean }) => o.flagRanking && o.jogo;
@@ -115,12 +121,12 @@ export function pedidoDaLiga(D: Ranking | null, agora = new Date()): { texto: st
     g = noGrupo(D);
   if (g) {
     if (d > 2 || D.league >= LIGA_TOPO || g.dentro || g.falta > 60) return null;
-    const sub = d === 0 ? 'A temporada fecha hoje à noite' : d === 1 ? 'A temporada fecha amanhã à noite' : `A temporada fecha em ${d} dias`;
+    const sub = d === 0 ? 'A semana fecha hoje à noite' : d === 1 ? 'A semana fecha amanhã à noite' : `A semana fecha em ${d} dias`;
     return { texto: `Mais ${g.falta} pts e a casa entra entre as que sobem para a ${nomeDaLiga(g.prox)}`, sub, hoje: d === 0 };
   }
   const z = paraSubir(D);
   if (d > 2 || !z || z.falta > 60) return null;
-  const sub = d === 0 ? 'A temporada fecha hoje à noite' : d === 1 ? 'A temporada fecha amanhã à noite' : `A temporada fecha em ${d} dias`;
+  const sub = d === 0 ? 'A semana fecha hoje à noite' : d === 1 ? 'A semana fecha amanhã à noite' : `A semana fecha em ${d} dias`;
   return { texto: `Mais ${z.falta} pts e a casa chega à Liga ${nomeDaLiga(z.prox)}`, sub, hoje: d === 0 };
 }
 
@@ -140,7 +146,7 @@ export function fraseDaLiga(D: Ranking | null, ligaDaCasa = 0): FraseDaLiga {
   if (!D) return { nome: nomeDaLiga(cur), texto: 'Carregando a liga…', estado: 'normal', termina: false };
   const me = minhaCasa(D),
     pos = D.public && me && (D.rows || []).length >= 2 && ptsDoMes(D) ? `${me.pos}º · ` : '';
-  if (!ptsDoMes(D)) return { nome: nomeDaLiga(cur), texto: 'Conclua uma tarefa para começar a subir', estado: 'normal', termina: true };
+  if (!ptsDoMes(D)) return { nome: nomeDaLiga(cur), texto: 'Faça uma tarefa ou pague uma conta para pontuar', estado: 'normal', termina: true };
   const g = noGrupo(D);
   if (g) {
     if (g.desce) return { nome: nomeDaLiga(cur), texto: `${pos}+${g.sair} pts para sair da zona de descida`, estado: 'atrasado', termina: true };
@@ -160,13 +166,13 @@ export function dicaDaLiga(D: Ranking) {
     const sobe = D.league >= LIGA_TOPO ? '' : `as ${D.up} primeiras do grupo sobem para a ${nomeDaLiga(g.prox)}`;
     const desce = D.down > 0 ? `as ${D.down} últimas descem para a ${nomeDaLiga(g.ant)}` : '';
     const regra = [sobe, desce].filter(Boolean).join(' e ');
-    return `${regra ? `No fim do mês, ${regra}. ` : ''}Ninguém volta ao Bronze: a casa começa o mês seguinte na liga que conquistou.`;
+    return `${regra ? `No domingo à noite, ${regra}. ` : ''}${O_QUE_PONTUA}`;
   }
   const z = paraSubir(D),
     pts = ptsDoMes(D);
   if (!z) return 'A sua casa chegou à Lenda, o topo.';
-  if (!pts) return `Conclua tarefas para pontuar. Com ${z.marca} pts por morador neste mês, a casa chega à ${nomeDaLiga(z.prox)}.`;
-  return `A casa tem ${pts} pts por morador neste mês. Mais ${z.falta} e ela chega à ${nomeDaLiga(z.prox)}.`;
+  if (!pts) return `${O_QUE_PONTUA} Com ${z.marca} pts por morador nesta semana, a casa chega à ${nomeDaLiga(z.prox)}.`;
+  return `A casa tem ${pts} pts por morador nesta semana. Mais ${z.falta} e ela chega à ${nomeDaLiga(z.prox)}.`;
 }
 
 /* (Gus, 02/11) um ranking só, com todas as casas do mês, cada uma com a liga (o elo) a que chegou pelos pontos: o ranking aparece
@@ -189,7 +195,7 @@ export function zonas(D: Ranking, perto = false): Zona[] {
     if (desce.length) zs.push({ k: 'desce', texto: `Descem para a ${nomeDaLiga(cur - 1)}`, casas: desce });
     return zs;
   }
-  const titulo = `Ranking do mês · ${n} ${n === 1 ? 'casa' : 'casas'}`;
+  const titulo = `Ranking da semana · ${n} ${n === 1 ? 'casa' : 'casas'}`;
   if (!perto || !me || rows.length <= 7 || me.pos <= 5) {
     const casas = perto && me && me.pos <= 5 ? rows.filter(r => r.pos <= Math.max(7, me.pos + 2)) : rows;
     return [{ k: 'todas', texto: titulo, casas }];
@@ -211,12 +217,12 @@ export function trilha(D: Pick<Ranking, 'league' | 'best' | 'reached'> & { since
     marcas = marcasDe(D);
   return LIGAS.map((nome, i) => {
     const estado: 'feita' | 'atual' | 'bloqueada' = i < cur ? 'feita' : i === cur ? 'atual' : 'bloqueada';
-    const marca = grupos ? (i === cur + 1 ? `fique entre as ${D.up} primeiras do grupo no fim do mês` : '') : `${marcas[i]} pts por morador`;
+    const marca = grupos ? (i === cur + 1 ? `fique entre as ${D.up} primeiras do grupo no domingo` : '') : `${marcas[i]} pts por morador`;
     const sub =
       i < cur
         ? reached[i]
           ? `Conquistada em ${curto(String(reached[i]).slice(0, 10))}`
-          : 'Conquistada neste mês'
+          : 'Conquistada nesta semana'
         : i === cur
           ? D.since && i > 0
             ? `Desde ${curto(D.since)}`
@@ -226,7 +232,7 @@ export function trilha(D: Pick<Ranking, 'league' | 'best' | 'reached'> & { since
             : i === LIGA_TOPO
               ? grupos
                 ? 'O topo das ligas'
-                : `${marca}: o topo do mês`
+                : `${marca}: o topo da semana`
               : i <= best
                 ? grupos
                   ? 'A casa já chegou aqui'
@@ -247,13 +253,18 @@ export function rival(D: Ranking | null): { casa: CasaNaLiga; falta: number } | 
 
 /* (Gus, 01/11) o fechamento do mês, mostrado uma vez nos primeiros dias do mês seguinte (house_seasons; useResultadoDaLiga em
    dados/liga.ts) */
+/* a segunda-feira da semana passada (a chave da temporada em house_seasons.month desde a v236) */
+export function semanaPassada(hoje = new Date()): string {
+  const d = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - ((hoje.getDay() + 6) % 7) - 7);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 export type ResultadoDoMes = { month: string; league: number; pos: number | null; houses: number | null; pts: number };
 export function textoDoMes(r: ResultadoDoMes, nomeDoMes: string): [string, string] {
   const nome = r.league >= LIGA_TOPO ? 'Lenda' : `Liga ${nomeDaLiga(r.league)}`;
   const lugar = r.pos && (r.houses ?? 0) >= 2 ? `Terminou em ${r.pos}º entre ${r.houses} casas, com ${r.pts} pts por morador.` : `Foram ${r.pts} pts por morador.`;
-  if (r.pos && (r.houses ?? 0) >= 5)
-    return [`Em ${nomeDoMes}, a casa terminou em ${r.pos}º no grupo da ${nome}`, `Foram ${r.pts} pts por morador. No dia 1, as primeiras de cada grupo subiram e as últimas desceram; ninguém volta ao Bronze.`];
-  return [`Em ${nomeDoMes}, a casa chegou à ${nome}`, `${lugar} Começou um mês novo.`];
+  if (r.pos && (r.houses ?? 0) >= 3)
+    return [`${nomeDoMes}, a casa terminou em ${r.pos}º no grupo da ${nome}`, `Foram ${r.pts} pts por morador. As primeiras de cada grupo subiram e a última desceu.`];
+  return [`${nomeDoMes}, a casa chegou à ${nome}`, `${lugar} Começou uma semana nova.`];
 }
 
 /* (Gus, 01/11) a linha do cartão da casa, no alto da Casa, como o nível no cartão do perfil: a liga e os pts por morador no mês, com
@@ -296,7 +307,7 @@ export function cartaoDaLiga(D: Ranking, agora = new Date(), abaixoAntes: string
   const casas = D.houses || D.rows.length;
   const r = rival(D);
   const d = diasAteFechar(D, agora);
-  const fecha = d === 0 ? 'Fecha hoje à noite.' : d === 1 ? 'Fecha amanhã.' : `Fecha em ${d} dias.`;
+  const fecha = d === 0 ? 'Fecha hoje à noite.' : d === 1 ? 'Fecha amanhã à noite.' : `Fecha domingo à noite.`;
   const passou = quemPassou(D, abaixoAntes)[0];
   const disputa = passou
     ? `${passou.name} passou vocês. Faltam ${Math.max(1, passou.pts - (me?.pts ?? 0) + 1)} pts para passar de volta.`
@@ -313,7 +324,7 @@ export function cartaoDaLiga(D: Ranking, agora = new Date(), abaixoAntes: string
   return {
     liga: D.league || 0,
     nome: `Liga ${nomeDaLiga(D.league)}`,
-    lugar: me && casas > 1 ? (D.grupos ? `${me.pos}º lugar no grupo de ${casas} casas` : `${me.pos}º lugar entre ${casas} casas`) : 'A casa entra no ranking ao concluir uma tarefa',
+    lugar: me && casas > 1 ? (D.grupos ? `${me.pos}º lugar no grupo de ${casas} casas` : `${me.pos}º lugar entre ${casas} casas`) : 'A casa entra no grupo ao fazer uma tarefa ou pagar uma conta',
     pts,
     subir: g
       ? D.league >= LIGA_TOPO

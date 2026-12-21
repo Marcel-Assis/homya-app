@@ -2634,3 +2634,33 @@ decisoes:
   - ferramentas
   estado: aprovada pelo proprietário
   revisar_quando: Se o campo virar burocracia sem uso (ninguém olha a lista de pendentes).
+- id: DEC-M-205
+  quem: Gus
+  datas:
+  - 21/12/2026
+  fonte: 'thread "Melhorar a retenção do Homya" (projeto Homya): cartão de decisão "A, B e C" às 07:17Z; print project-files/retencao/1-tres-mudancas.png (A)'
+  texto: 'Os avisos são pedidos depois da 1ª coisa feita, não só do 1º "pagou": a primeira tarefa concluída abre "Quer um lembrete?" com o resumo da manhã feito das tarefas de verdade da pessoa ("Bom dia, Ana. Hoje: lavar a louça e tirar o lixo."), "No máximo 1 por manhã", Ligar os lembretes e Agora não. Uma vez por aparelho, como o do 1º "pagou". O app passa a registrar quando a pessoa abre (touch_seen, a cada 30 min no máximo), que os lembretes de volta, as ideias da Mya e o revezamento usam.'
+  modulos:
+  - notificacoes
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a parte das contas com avisos ligados não subir em duas semanas (eram 5 de 49 em 21/12/2026).
+- id: DEC-M-206
+  quem: Gus
+  datas:
+  - 21/12/2026
+  fonte: 'thread "Melhorar a retenção do Homya": cartão "A, B e C" às 07:17Z; print project-files/retencao/1-tres-mudancas.png (B)'
+  texto: 'O resumo da manhã e o Fechar o dia trazem botões no próprio aviso, só no app do celular: Feito e Amanhã para a tarefa que o aviso nomeia, e Paguei para a única conta do dia (ou de amanhã) com valor. O texto do botão é fixo (o iPhone e o Android registram antes), por isso o aviso diz o nome da tarefa ou da conta. O botão não abre o app; a gravação vai pela fila e sai na hora ou na próxima vez com internet.'
+  modulos:
+  - notificacoes
+  estado: aprovada pelo proprietário
+  revisar_quando: Se poucos usarem os botões (medição "aviso" com b no painel) ou se o Android não entregar a resposta com o app fechado.
+- id: DEC-M-207
+  quem: Gus
+  datas:
+  - 21/12/2026
+  fonte: 'thread "Melhorar a retenção do Homya": cartão "A, B e C" às 07:17Z; print project-files/retencao/1-tres-mudancas.png (C)'
+  texto: 'A Liga vira semanal (v236): segunda a domingo, fecha na segunda às 0h. Grupos de até 5 casas da mesma liga e do mesmo tamanho (quem mora sozinho só com quem mora sozinho); num grupo de 4 ou 5 sobem as 2 primeiras e desce a última, com 3 sobe a primeira, com menos sobe pela marca da semana (Prata 10 pts … Lenda 250). Tarefa, conta paga, compra e hábito dão pontos na Liga (só nela: o nível e os outros pontos não mudam); a casa que pontua entra sozinha no grupo. Substitui a DEC-M-084 (mês, grupos de 20).'
+  modulos:
+  - gamificacao
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as casas reclamarem de subir ou descer rápido demais, ou se os grupos ficarem com 1 ou 2 casas por falta de gente.

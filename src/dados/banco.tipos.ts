@@ -5319,6 +5319,7 @@ export type Database = {
         Args: { p_cost: number; p_del?: boolean; p_id: string; p_title: string }
         Returns: string
       }
+      season_start_sp: { Args: never; Returns: string }
       seen_announcements: { Args: { p_ids: string[] }; Returns: undefined }
       semana_ia_alvos: {
         Args: {
