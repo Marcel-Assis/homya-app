@@ -39,7 +39,7 @@ const DE_QUEM: Record<Filtro, string> = { seu: 'Só as suas', casa: 'As da casa'
 const PROXIMO_DE_QUEM: Record<Filtro, Filtro> = { seu: 'casa', casa: 'tudo', tudo: 'seu' };
 
 export default function Tarefas() {
-  const { de, abrir: abrirPagina, ver, como, t: toque, pessoal } = useLocalSearchParams<{ de?: string; abrir?: string; ver?: string; como?: string; t?: string; pessoal?: string }>();
+  const { de, abrir: abrirPagina, ver, como, t: toque, pessoal, tarefa } = useLocalSearchParams<{ de?: string; abrir?: string; ver?: string; como?: string; t?: string; pessoal?: string; tarefa?: string }>();
   const { dados, eu, concluir, feita, desconcluir } = useDados();
   const { moverAtrasadas } = useTarefas();
   const aviso = useAviso();
@@ -68,6 +68,11 @@ export default function Tarefas() {
     if (como === 'semana') setVista('semana');
     else if (como === 'mes' || como === 'dia') setVista('mes');
   }, [como, toque]);
+  /* a tarefa marcada no widget há mais de 7 dias (src/widgets/marcadas.ts): abre a janela dela, onde se escolhe o dia em que foi feita */
+  const tarefaDoWidget = tarefa ? dados.tarefas.find(x => x.id === tarefa) : undefined;
+  useEffect(() => {
+    if (tarefaDoWidget) setAlvo({ t: tarefaDoWidget });
+  }, [tarefaDoWidget?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (abrirPagina === 'projetos') setProjetos(true); // do atalho que leva aos projetos
     else if (abrirPagina === 'tarefa') setAlvo({ t: null }); // da grade do Criar

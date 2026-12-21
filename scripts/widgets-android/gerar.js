@@ -42,7 +42,7 @@ const EX = {
   hoje: {
     dia: 'ter, 8 dez', rotulo: '2 de 7 feitas', segs: [1, 1, 0, 0, 0, 0, 0],
     linhas: [
-      { semana: 'SEG\n7', cat: 'limpeza', t: 'Tirar o lixo reciclável', d: 'venceu ontem', venceu: true },
+      { semana: 'SEG\n7', cat: 'limpeza', t: 'Tirar o lixo reciclável', d: 'venceu ontem', venceu: true, marcar: true },
       { semana: 'TODO\nDIA', cat: 'servicos', t: 'Internet', d: 'R$ 119,90 · vence hoje' },
       { dia: '15h30', cat: 'saude', t: 'Dentista da Ana', d: 'compromisso' },
     ],
@@ -61,11 +61,16 @@ const col = (c, l) => {
 const fundo = (c, forma) => `background:${luz(c)};width:${FORMA[forma][0]}px;height:${FORMA[forma][1]}px`;
 const W = {
   hoje: c => `<div class="w" style="${fundo(c, 'largo')}"><div class="p">
-    <div class="row" style="height:20px;justify-content:space-between"><div class="row"><span style="font:700 15px Inter;color:${c.texto}">Hoje</span><span style="width:6px"></span><span style="font:400 13px Inter;color:${c.suave}">${EX.hoje.dia}</span></div><span style="font:400 12px Inter;color:${c.suave}">${EX.hoje.rotulo}</span></div>
+    <div class="row" style="height:28px;justify-content:space-between"><div class="row"><span style="font:700 15px Inter;color:${c.texto}">Hoje</span><span style="width:6px"></span><span style="font:400 13px Inter;color:${c.suave}">${EX.hoje.dia}</span></div><div class="row"><span style="font:400 12px Inter;color:${c.suave}">${EX.hoje.rotulo}</span><span style="width:10px"></span><span style="width:28px;height:28px;border-radius:14px;background:${c.linha};display:flex;align-items:center;justify-content:center;font:700 18px Inter;color:${c.texto}">+</span></div></div>
     <div class="row" style="margin-top:8px;gap:4px">${EX.hoje.segs.map(on => `<i style="width:22px;height:4px;border-radius:2px;background:${on ? c.marca : c.barra}"></i>`).join('')}</div>
     <div style="height:6px"></div>
     ${EX.hoje.linhas.map(l => `<div class="row" style="height:36px">${col(c, l)}<span style="width:8px"></span><i style="width:3px;height:28px;border-radius:2px;background:${c[l.cat]}"></i><span style="width:10px"></span>
-      <div style="min-width:0"><div class="t" style="font:400 14px Inter;color:${c.texto}">${l.t}</div><div class="t" style="font:400 12px Inter;color:${l.venceu ? c.erro : c.suave}">${l.d}</div></div></div>`).join('')}
+      <div style="min-width:0;flex:1"><div class="t" style="font:400 14px Inter;color:${c.texto}">${l.t}</div><div class="t" style="font:400 12px Inter;color:${l.venceu ? c.erro : c.suave}">${l.d}</div></div>${l.marcar ? `<span style="width:44px;display:flex;justify-content:center"><i style="width:20px;height:20px;border-radius:12px;border:2px solid ${c.suave}"></i></span>` : ''}</div>`).join('')}
+  </div></div>`,
+  /* o widget Adicionar (DEC-M-214): os três botões, cada um com a faixa da cor do tipo */
+  adicionar: c => `<div class="w" style="${fundo(c, 'quadrado')}"><div class="p" style="padding:14px 13px 6px">
+    <div class="k" style="color:${c.suave}">ADICIONAR</div><div style="height:8px"></div>
+    ${[['Tarefa', c.limpeza], ['Gasto', c.casa], ['Compra', c.compras]].map(([t, cor]) => `<div class="row" style="height:36px;border-radius:12px;background:${c.linha};padding:0 12px;margin-bottom:7px"><i style="width:3px;height:16px;border-radius:2px;background:${cor}"></i><span style="width:10px"></span><span style="font:700 14px Inter;color:${c.texto}">${t}</span></div>`).join('')}
   </div></div>`,
   habito: c => `<div class="w" style="${fundo(c, 'quadrado')}"><div class="p">
     <div class="k" style="color:${c.suave}">HÁBITOS DE HOJE</div><div style="height:8px"></div>
@@ -127,7 +132,7 @@ function seletor() {
         await foto(page, `<div class="w" style="${fundo(coresDoWidget(modo, cor), forma)}"></div>`, path.join(SAIDA, `widget_fundo_${cor}_${modo}_${forma}.png`));
   /* as prévias do seletor */
   const c = coresDoWidget('escuro', 'verde');
-  for (const [nome, k] of [['hoje', 'hoje'], ['habito', 'habito'], ['compras', 'compras'], ['dinheiro', 'contas']])
+  for (const [nome, k] of [['hoje', 'hoje'], ['habito', 'habito'], ['compras', 'compras'], ['dinheiro', 'contas'], ['adicionar', 'adicionar']])
     await foto(page, W[k](c), path.join(SAIDA, `widget_previa_${nome}.png`));
   const i = process.argv.indexOf('--maquete');
   if (i > 0) {

@@ -82,20 +82,20 @@ flowchart LR
 
 Quantos imports de arquivos de um módulo (linha) apontam para arquivos de outro (coluna). Só os 12 módulos com mais ligações; o resto em `docs/index/DEPENDENCIES.json` (chave `modulos`).
 
-| de \ para | design-system | dinheiro | sync | habitos | perfil | casa | hoje | compras | plus | assistente | tarefas | shell |
+| de \ para | design-system | dinheiro | sync | habitos | perfil | casa | hoje | compras | plus | assistente | tarefas | busca |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **design-system** | · |  | 4 |  | 2 |  | 1 |  |  | 9 | 1 | 1 |
-| **dinheiro** | 186 | · | 61 |  | 9 | 1 | 16 | 21 | 22 | 7 | 1 | 4 |
-| **sync** | 5 | 8 | · | 7 | 3 | 5 | 3 | 4 |  |  | 2 |  |
-| **habitos** | 77 | 2 | 14 | · | 12 | 1 | 9 | 7 | 20 | 4 |  | 1 |
+| **design-system** | · |  | 4 |  | 2 |  | 1 |  |  | 9 | 1 |  |
+| **dinheiro** | 186 | · | 61 |  | 9 | 1 | 16 | 21 | 22 | 7 | 1 | 3 |
+| **sync** | 5 | 8 | · | 7 | 3 | 5 | 3 | 4 |  |  | 2 | 1 |
+| **habitos** | 77 | 2 | 14 | · | 12 | 1 | 9 | 7 | 20 | 4 |  | 4 |
 | **perfil** | 135 | 4 | 31 | 15 | · | 7 | 6 | 3 | 16 | 6 |  |  |
-| **casa** | 74 | 6 | 41 | 3 | 15 | · | 12 | 3 | 8 | 4 | 7 | 3 |
-| **hoje** | 53 | 3 | 17 | 10 | 5 | 7 | · | 6 | 3 | 6 | 6 |  |
-| **compras** | 82 | 4 | 30 | 3 | 2 | 6 | 2 | · | 12 | 3 |  | 6 |
-| **plus** | 64 | 6 | 10 |  | 5 |  | 1 | 1 | · | 1 |  |  |
-| **assistente** | 71 | 5 | 18 | 2 | 6 | 2 | 6 | 3 | 9 | · |  |  |
-| **tarefas** | 17 |  | 6 | 4 | 3 | 5 | 7 | 2 | 4 | 1 | · |  |
-| **shell** | 21 | 1 | 6 |  | 3 | 2 | 1 |  | 3 | 4 |  | · |
+| **casa** | 74 | 6 | 41 | 3 | 15 | · | 12 | 3 | 8 | 4 | 7 | 2 |
+| **hoje** | 53 | 3 | 17 | 10 | 5 | 7 | · | 6 | 3 | 6 | 6 | 3 |
+| **compras** | 82 | 4 | 30 | 3 | 2 | 6 | 2 | · | 12 | 3 |  | 15 |
+| **plus** | 64 | 6 | 10 |  | 5 |  | 1 | 1 | · | 1 |  | 2 |
+| **assistente** | 71 | 5 | 18 | 2 | 6 | 2 | 6 | 3 | 9 | · |  | 1 |
+| **tarefas** | 17 |  | 6 | 4 | 3 | 5 | 7 | 2 | 4 | 1 | · | 2 |
+| **busca** | 17 | 5 | 3 | 2 | 2 |  |  | 3 | 1 |  | 4 | · |
 
 ## Ciclos
 

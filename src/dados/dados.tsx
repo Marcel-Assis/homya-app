@@ -307,6 +307,8 @@ export function DadosProvider({ children }: { children: ReactNode }) {
     const ps = b && Date.now() - b.tudoEm < 12 * 3600e3 ? partesQueMudaram(revs, b.revs) : null;
     if (!ps) return recarregar(undefined, revs);
     if (ps.length) return recarregar(ps, revs);
+    /* nada mudou no banco desde a cópia: a cópia já é o que o banco tem (as marcas do widget e as dicas esperam por isso) */
+    if (revs) setDoBanco(true);
   }, [casaId, recarregar]);
 
   /* ao abrir a casa: a cópia do aparelho na hora, depois o banco (só o que mudou desde a cópia) */

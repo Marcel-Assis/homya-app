@@ -17,6 +17,12 @@ export function tipoDaAba(aba?: string | null): TipoRapido {
   return 'tarefa';
 }
 
+/* o tipo pelo endereço dos widgets (homya:///adicionar?tipo=gasto): o que não for um dos três abre em Tarefa */
+export const tipoDoEndereco = (t?: string | string[] | null): TipoRapido => {
+  const v = Array.isArray(t) ? t[0] : t;
+  return (TIPOS_RAPIDOS as string[]).includes(v ?? '') ? (v as TipoRapido) : 'tarefa';
+};
+
 /* os tipos de gasto mais comuns, de um toque (o resto o nome escolhe sozinho, como no Novo gasto) */
 export const TIPOS_DE_GASTO_RAPIDOS = ['Mercado', '🍽️ Comer fora', 'Transporte', 'Saúde', '🏠 Casa'].filter(t => GASTO_TIPOS.some(([k]) => k === t));
 

@@ -2,7 +2,8 @@
    o widget roda separado do app, então o teste pega o texto da função ('widget') e roda com peças de mentira, em todos os tamanhos,
    com a foto cheia, vazia e antes da primeira foto. Também confere que só usa peças que o widget de cada sistema tem. */
 import { montarHoje, resumoDoDia, textoDoResumo, type Dados, type Tarefa } from '../src/dados/regras/hoje';
-import { coresDoWidget, diaCurto, ESCONDIDO, fotoCompras, fotoDinheiro, fotoHabito, fotoHoje, habitoW, paresDeCores, type ParDeCores } from '../src/widgets/fotos';
+import { coresDoWidget, diaCurto, ESCONDIDO, fotoAdicionar, fotoCompras, fotoDinheiro, fotoHabito, fotoHoje, habitoW, paresDeCores, URLS_ADICIONAR, type ParDeCores } from '../src/widgets/fotos';
+import { avisoDasMarcas, juntarMarcas, planoDasMarcas } from '../src/widgets/marcadas';
 import { CORES_DA_CASA, coresSeda } from '../src/tema/seda';
 
 jest.mock('expo-widgets', () => ({ createWidget: (nome: string, layout: unknown) => ({ nome, layout }) }));
@@ -30,9 +31,9 @@ test('Hoje: a agenda do Hoje, com o que venceu primeiro, a hora na coluna e a fa
   expect(f.venceu).toBe('1 venceu');
   expect(f.proximo).toBe('Lixo, 20h');
   expect(f.linhas).toEqual([
-    { semana: 'TER', dia: '20', cat: 'limpeza', t: 'Luz', d: 'atrasada desde ontem', venceu: true },
-    { semana: '', dia: '20h', cat: 'limpeza', t: 'Lixo', d: '', venceu: false },
-    { semana: 'TODO\nDIA', dia: '', cat: 'limpeza', t: 'Louça', d: '', venceu: false },
+    { semana: 'TER', dia: '20', cat: 'limpeza', t: 'Luz', d: 'atrasada desde ontem', venceu: true, id: 'Luz' },
+    { semana: '', dia: '20h', cat: 'limpeza', t: 'Lixo', d: '', venceu: false, id: 'Lixo' },
+    { semana: 'TODO\nDIA', dia: '', cat: 'limpeza', t: 'Louça', d: '', venceu: false, id: 'Louça' },
   ]);
   expect(f.url).toBe('homya:///');
   expect(f.urlPedir).toBe('');
@@ -46,8 +47,8 @@ test('Hoje: "sua vez" com mais gente na casa, o Amanhã e o "Peça ao Homya…" 
   });
   expect(f.linhas[0].d).toBe('sua vez');
   expect(f.amanha).toEqual([
-    { semana: 'TODO\nDIA', dia: '', cat: 'casa', t: 'Luz', d: 'R$ 212,40', venceu: false },
-    { semana: '', dia: '09h', cat: 'servicos', t: 'Dentista', d: '', venceu: false },
+    { semana: 'TODO\nDIA', dia: '', cat: 'casa', t: 'Luz', d: 'R$ 212,40', venceu: false, id: '' },
+    { semana: '', dia: '09h', cat: 'servicos', t: 'Dentista', d: '', venceu: false, id: '' },
   ]);
   expect(f.urlPedir).toBe('homya:///pedir');
 });
@@ -172,7 +173,8 @@ const fotosCheias = () => {
   });
   const hs = [habitoW({ id: 'a', title: 'Água' }, { pct: 0.5, val: '1 L', de: '2 L hoje', falta: '' }), habitoW({ id: 't', title: 'Treino' }, { pct: 1, val: '3', de: '3', falta: '' })];
   return {
-    Hoje: [hoje, hojeDe(base({}))],
+    Hoje: [hoje, hojeDe(base({})), { ...hoje, marcadas: [{ id: 'Lixo', dia: H }] }],
+    Adicionar: [fotoAdicionar(cores)],
     Habito: [fotoHabito(hs, cores), fotoHabito([], cores)],
     Compras: [fotoCompras([{ title: 'Leite', checked: false }, { title: 'Pão', checked: false }, { title: 'Café', checked: false }], cores, { total: 30, conhecidos: 2 }), fotoCompras([], cores)],
     Dinheiro: [
@@ -187,12 +189,12 @@ const FAMILIAS = ['systemSmall', 'systemMedium', 'systemLarge', 'accessoryCircul
 const PECAS_ANDROID = new Set(['Box', 'Button', 'Checkbox', 'CircularProgressIndicator', 'Column', 'Image', 'LazyColumn', 'LinearProgressIndicator', 'Row', 'Spacer', 'Switch', 'Text', 'TextButton',
   'background', 'cornerRadius', 'fillMaxHeight', 'fillMaxSize', 'fillMaxWidth', 'height', 'padding', 'paddingAll', 'size', 'width', 'wrapContentHeight', 'wrapContentWidth']);
 
-test.each(['ios', 'android'] as const)('os 4 widgets do %s rodam sozinhos em todos os tamanhos e modos', so => {
+test.each(['ios', 'android'] as const)('os 5 widgets do %s rodam sozinhos em todos os tamanhos e modos', so => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const W = require(`../src/widgets/${so}`) as Record<string, Feito>;
   const ui = so === 'ios' ? { ...require('@expo/ui/swift-ui'), ...require('@expo/ui/swift-ui/modifiers') } : { ...require('@expo/ui/jetpack-compose'), ...require('@expo/ui/jetpack-compose/modifiers') };
   const fotos = fotosCheias();
-  expect(Object.keys(W).sort()).toEqual(['Compras', 'Dinheiro', 'Habito', 'Hoje']);
+  expect(Object.keys(W).sort()).toEqual(['Adicionar', 'Compras', 'Dinheiro', 'Habito', 'Hoje']);
   for (const [nome, w] of Object.entries(W)) {
     expect(w.nome).toBe(nome);
     expect(typeof w.layout).toBe('string');
@@ -251,4 +253,120 @@ test('Android: só o que o widget sabe desenhar, e as imagens do fundo e da pré
   const app = JSON.parse(fs.readFileSync('app.json', 'utf8'));
   const plugin = app.expo.plugins.find((p: unknown) => Array.isArray(p) && p[0] === 'expo-widgets');
   for (const w of plugin[1].widgets as { name: string }[]) expect(fs.existsSync(`assets/widgets/android/widget_previa_${w.name.toLowerCase()}.png`)).toBe(true);
+});
+
+/* ---------- o círculo de marcar e os botões de adicionar (Gus 21/12/2026, DEC-M-214) ---------- */
+test('Hoje: só a tarefa tem o id que o círculo marca; a foto leva o dia, as marcas que esperam e os endereços de adicionar', () => {
+  const f = hojeDe(
+    base({
+      tarefas: [t({ title: 'Lixo' })],
+      contas: [{ id: 'net', household_id: 'c', title: 'Net', amount: 100, due_day: 21, recurring: true, private: false, created_at: '2026-01-01' }] as unknown as Dados['contas'],
+    }),
+    { marcadas: [{ id: 'Lixo', dia: H }] },
+  );
+  expect(f.linhas.find(l => l.t === 'Lixo')?.id).toBe('Lixo');
+  for (const l of f.linhas.filter(x => x.t !== 'Lixo')) expect(l.id).toBe('');
+  expect(f.data).toBe(H);
+  expect(f.marcadas).toEqual([{ id: 'Lixo', dia: H }]);
+  expect(f.urlNovo).toEqual({ tarefa: 'homya:///adicionar?tipo=tarefa', gasto: 'homya:///adicionar?tipo=gasto', compra: 'homya:///adicionar?tipo=compra' });
+  expect(fotoAdicionar(cores).urls).toBe(URLS_ADICIONAR);
+});
+
+/* acha na árvore do widget o botão com o alvo e chama o toque dele, como o expo-widgets faz sem o app (__expoWidgetHandlePress) */
+function tocar(layout: string, props: unknown, env: Record<string, unknown>, alvo: string) {
+  const pecas = new Proxy({} as Record<string, unknown>, {
+    has: (_, k) => typeof k === 'string' && !(k in globalThis),
+    get: (_, k: string) => {
+      if (k === (Symbol.unscopables as unknown)) return undefined;
+      if (k === '_jsx' || k === '_jsxs') return (type: unknown, p: Record<string, unknown>) => (typeof type === 'function' ? (type as (x: unknown) => unknown)(p) : { type, props: p });
+      return (...a: unknown[]) => ({ peca: k, a });
+    },
+  });
+  // eslint-disable-next-line no-new-func
+  const fn = new Function('pecas', `with (pecas) { return (${layout}); }`)(pecas) as (p: unknown, e: unknown) => unknown;
+  const achar = (n: unknown): unknown => {
+    if (!n || typeof n !== 'object') return undefined;
+    if (Array.isArray(n)) return n.map(achar).find(Boolean);
+    const o = n as { a?: unknown[]; props?: unknown };
+    const p = (o.a?.[0] ?? o.props) as { target?: string; onPress?: () => unknown; onClick?: () => unknown; children?: unknown } | undefined;
+    if (p && p.target === alvo) return (p.onPress ?? p.onClick)?.();
+    return achar(p?.children) ?? achar(o.a?.slice(1));
+  };
+  return achar(fn(props, env)) as { marcadas: { id: string; dia: string }[] } | undefined;
+}
+
+test.each(['ios', 'android'] as const)('o círculo do %s: o toque guarda a marca com o dia, e a linha já marcada não marca de novo', so => {
+  const W = require(`../src/widgets/${so}`) as Record<string, Feito>;
+  const f = fotosCheias().Hoje[0] as ReturnType<typeof hojeDe>;
+  const env = { colorScheme: 'dark', widgetFamily: 'systemMedium' };
+  const r = tocar(W.Hoje.layout, f, env, 'marcar:Lixo');
+  expect(r?.marcadas).toHaveLength(1);
+  expect(r?.marcadas[0].id).toBe('Lixo');
+  expect(r?.marcadas[0].dia).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  const de_novo = tocar(W.Hoje.layout, { ...f, marcadas: r!.marcadas }, env, 'marcar:Lixo');
+  expect(de_novo?.marcadas).toEqual(r!.marcadas);
+  /* marcada: conta como feita e some o círculo vazio dela */
+  const u = new Set<string>();
+  const s = rodar(W.Hoje.layout, { ...f, marcadas: r!.marcadas }, env, u);
+  expect(s).toContain('feito agora');
+  expect(s).toContain('1 de 2 feitas');
+});
+
+test('os botões de adicionar: o + do médio, os três do grande e o widget Adicionar abrem a janela no tipo', () => {
+  const ios = require('../src/widgets/ios') as Record<string, Feito>,
+    and = require('../src/widgets/android') as Record<string, Feito>;
+  const f = fotosCheias();
+  const u = new Set<string>();
+  const medio = rodar(ios.Hoje.layout, f.Hoje[0], { colorScheme: 'dark', widgetFamily: 'systemMedium' }, u);
+  expect(medio).toContain('homya:///adicionar?tipo=tarefa');
+  expect(medio).not.toContain('tipo=gasto');
+  const grande = rodar(ios.Hoje.layout, f.Hoje[0], { colorScheme: 'dark', widgetFamily: 'systemLarge' }, u);
+  for (const tipo of ['tarefa', 'gasto', 'compra']) expect(grande).toContain(`homya:///adicionar?tipo=${tipo}`);
+  for (const w of [ios.Adicionar, and.Adicionar]) {
+    const s = rodar(w.layout, f.Adicionar[0], { colorScheme: 'dark', widgetFamily: 'systemSmall' }, u);
+    for (const tipo of ['tarefa', 'gasto', 'compra']) expect(s).toContain(`homya:///adicionar?tipo=${tipo}`);
+  }
+  expect(rodar(and.Hoje.layout, f.Hoje[0], { colorScheme: 'dark' }, u)).toContain('"target":"homya:///adicionar?tipo=tarefa"');
+});
+
+test('as marcas do widget quando o app abre: conclui a aberta no dia do toque, não marca de novo a que outra pessoa fez e abre a velha', () => {
+  const nome = (u: string) => (u === 'ana' ? 'Ana' : 'Alguém');
+  const tarefas = [
+    t({ id: 'a', title: 'Lixo' }),
+    t({ id: 'b', title: 'Louça', status: 'done', completed_by: 'ana' }),
+    t({ id: 'c', title: 'Regar', status: 'done', completed_by: EU }),
+    t({ id: 'd', title: 'Varrer' }),
+    t({ id: 'e', title: 'Roupa' }),
+  ];
+  const p = planoDasMarcas(
+    [
+      { id: 'a', dia: '2026-10-20' },
+      { id: 'a', dia: H },
+      { id: 'b', dia: H },
+      { id: 'c', dia: H },
+      { id: 'd', dia: '2026-10-01' },
+      { id: 'e', dia: '' },
+      { id: 'sumiu', dia: H },
+    ],
+    tarefas,
+    EU,
+    H,
+    nome,
+  );
+  expect(p.concluir.map(x => [x.t.id, x.dia])).toEqual([
+    ['a', '2026-10-20'],
+    ['e', H],
+  ]);
+  expect(p.jaFeitas).toEqual([
+    { titulo: 'Louça', por: 'Ana' },
+    { titulo: 'Regar', por: '' },
+  ]);
+  expect(p.sumiram).toBe(1);
+  expect(p.abrir.map(x => x.id)).toEqual(['d']);
+  expect(avisoDasMarcas(p)).toBe('2 tarefas feitas pelo widget. 2 já estavam feitas. Uma tarefa marcada no widget foi apagada');
+  expect(avisoDasMarcas(planoDasMarcas([{ id: 'b', dia: H }], tarefas, EU, H, nome))).toBe('Ana já tinha feito Louça');
+  expect(avisoDasMarcas(planoDasMarcas([{ id: 'a', dia: H }], tarefas, EU, H, nome))).toBe('Feita pelo widget: Lixo');
+  /* o dia no futuro (relógio errado) vira hoje; lixo na foto é ignorado */
+  expect(planoDasMarcas([{ id: 'a', dia: '2026-12-31' }], tarefas, EU, H, nome).concluir[0].dia).toBe(H);
+  expect(juntarMarcas([{ id: '', dia: H }, null as never, { id: 'a', dia: 'ontem' }], undefined)).toEqual([{ id: 'a', dia: '' }]);
 });
