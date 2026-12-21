@@ -7,13 +7,13 @@ import type { ItemLista } from './compras';
 
 export type AbaDoBanner = 'hoje' | 'casa' | 'compras' | 'financas' | 'pessoal';
 
-/* o exemplo de cada aba: a frase que a pessoa escreveria e o que a Mya faria com ela */
-export const EXEMPLO_DO_BANNER: Record<AbaDoBanner, string> = {
-  hoje: '“dentista quarta 15h” já entra na agenda.',
-  casa: '“lavar o banheiro todo sábado, revezando” vira a tarefa da casa.',
-  compras: '“acabou o arroz e o café” põe os dois na lista.',
-  financas: '“paguei a luz 180” marca a Luz como paga.',
-  pessoal: '“bebi 2 copos de água” anota no seu hábito.',
+/* o exemplo de cada aba: a frase que a pessoa escreveria e o que a Mya faria com ela (a conversa desenhada no banner) */
+export const EXEMPLO_DO_BANNER: Record<AbaDoBanner, { frase: string; feito: string }> = {
+  hoje: { frase: 'dentista quarta 15h', feito: 'Na agenda · quarta, 15h' },
+  casa: { frase: 'banheiro todo sábado, revezando', feito: 'Tarefa da casa · revezando' },
+  compras: { frase: 'acabou o arroz e o café', feito: '2 itens na lista' },
+  financas: { frase: 'paguei a luz 180', feito: 'Luz paga · R$ 180,00' },
+  pessoal: { frase: 'bebi 2 copos de água', feito: 'Água · +500 ml' },
 };
 
 type Base = { gastos: Pick<Gasto, 'user_id' | 'day'>[]; tarefas: Pick<Tarefa, 'created_by' | 'created_at'>[]; compras: Pick<ItemLista, 'added_by' | 'created_at'>[] };
@@ -29,8 +29,7 @@ export function anotadasNoMes(d: Base, eu: string, mes: string) {
   );
 }
 
-export function detalheDoBanner(aba: AbaDoBanner, n: number) {
-  const exemplo = EXEMPLO_DO_BANNER[aba];
-  if (n < 2) return exemplo;
-  return `${exemplo} Este mês você anotou ${n} coisas à mão.`;
+/* a perda à vista, embaixo da conversa: só com 2 ou mais (1 não convence) */
+export function perdaDoBanner(n: number) {
+  return n < 2 ? 'Uma frase e está feito.' : `Este mês você anotou ${n} coisas à mão.`;
 }

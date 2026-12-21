@@ -54,7 +54,7 @@ Estado das regras das 7 funcionalidades: 1 nos-filhos, 6 lido-no-codigo (critér
 - Sem a flag, a página diz "ainda não liberado" e a tela de permissão só deixa voltar para a IA. (`assistente.area-h2`; evidência: `src/app/oauth/consent.tsx#Consentimento`)
 - O pedido de acesso que chega sem login fica guardado na aba e volta depois de entrar. (`assistente.area-h2`; evidência: `src/dados/homya2.ts#useRetomarConsentimento`)
 - No Plus o campo não grava nada sozinho: tudo o que se escreve vai para a Mya, que pergunta o que faltar. (`assistente.campo-que-anota`; evidência: `src/components/ui/CampoMya.tsx#CampoMya`)
-- No Grátis (planos ligados), o banner mostra um exemplo do que a Mya faria na aba e, com 2 ou mais, quantas coisas a pessoa anotou à mão no mês (gastos, tarefas e itens da lista dela); o toque abre a página do Plus. (`assistente.campo-que-anota`; evidência: `src/dados/regras/bannerDaMya.ts#detalheDoBanner`)
+- No Grátis (planos ligados), o banner é um cartão ilustrado (escolha do Gus às 08:00Z): a Mya grande com o brilho dela, a conversa desenhada (a frase da aba virando o que a Mya faz) e, com 2 ou mais, quantas coisas a pessoa anotou à mão no mês (gastos, tarefas e itens da lista dela); o toque abre a página do Plus. (`assistente.campo-que-anota`; evidência: `src/dados/regras/bannerDaMya.ts#perdaDoBanner`)
 - Memória de preferências (memory_facts da v190, liberada para a flag homya_2 pela v193): a IA propõe lembrar só o que a pessoa contou, pelo cartão; esquecer é destrutivo e volta com Desfazer; o que ela lembra vai em cada pedido; a pessoa vê e esquece em Seu perfil › Conectar a sua IA (toque, com Desfazer). Até 300 itens, só da pessoa, some com a conta. (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/blocos.ts#lerLembrar`)
 - A resposta aparece aos poucos (Gus 04/12): o app pede com fluxo=true e o servidor manda uma linha JSON por pedaço de texto e, no fim, a resposta inteira com propostas, botões e fontes; a tela mostra a última volta que já tem texto, sem a linha » dos próximos pedidos. Onde o fetch não entrega em pedaços, vai do jeito de sempre, de uma vez. (`assistente.chat-h2`; evidência: `src/dados/chatH2.ts#textoAoVivo`)
 - Mexer na proposta antes de aplicar (Gus 04/12, "Tirar linha e editar no cartão"): no pacote, a marca redonda à direita de cada linha tira (fica riscada) e volta; tocar numa linha (ou no cartão único) abre os campos ali mesmo (nome, dia, hora, fim, repetir, valor, vencimento, conforme o bloco), com o erro embaixo do campo; o campo que não mudou fica como veio, e o fim do compromisso precisa de início e vem depois dele. Só tarefa, compromisso, conta, gasto e hábito são editáveis; o resumo novo segue o do servidor. (`assistente.chat-h2`; evidência: `src/dados/chatH2.ts#editarProposta`)
@@ -138,7 +138,7 @@ Estado das regras das 7 funcionalidades: 1 nos-filhos, 6 lido-no-codigo (critér
 |---|---|---|---|---|---|
 | `P-APARENCIA-MYA` | Sua Mya (a cara da IA) | Seixo, olhos em traço, sem bochechas, sem enfeite, brilho em cima, cor da casa, estouro, calma, direta | aparelho, chave homya-mya | aparelho | não |
 
-## Código (29 arquivos, 5887 linhas)
+## Código (29 arquivos, 5919 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -157,6 +157,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/homya2.ts` | 127 | Homya 2 — a área fechada dentro do app (ADR 0005): | ENDERECO_CONECTOR, useHomya2Liberado, useIALiberada, lerAcessos, desconectar, lerRegistro, apagarRegistro, lerMemoria, esquecerMemoria, voltarMemoria, consenti… |
 | `src/dados/energiaMya.ts` | 126 | A energia da Mya no app (DEC-M-172 a 174; regras em src/dados/regras/energiaMya.ts). | carregarDiasDaMya, definirEnergiaDeHoje, useEnergiaDaMya |
 | `src/dados/regras/myaDasPaginas.ts` | 95 | Os exemplos do campo da Mya nas páginas de dentro (Gus 13/12/2026, DEC-M-171: | exemplosDoHabito, exemplosDoTipoDeDia, exemplosDaPagina, chamandoAMya |
+| `src/components/ui/BannerDaMya.tsx` | 84 | O banner da Mya no Grátis (Gus 21/12/2026, DEC-M-208; versão "A, cartão ilustrado", escolhida às 08:00Z): | BannerDaMya |
 | `src/app/oauth/consent.tsx` | 81 | Homya 2 — a tela onde a pessoa permite (ou não) que a IA dela use o Homya. | Consentimento |
 | `src/dados/regras/sugestoesIA.ts` | 79 | Sugestões no Hoje (Gus 04/12, próximo lote da IA): | sugestoesDaIA, sugestoesDoChat, tipoDaSugestao |
 | `src/components/seda/EscolhasDaIA.tsx` | 76 | As peças do cartão da IA com escolhas (Gus 10/12/2026, print 8-ia-proposta): | useCasaDoCartao, useEscolhas, Escolhas, Marca |
@@ -164,9 +165,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/seda/ConsentimentoIA.tsx` | 66 | A janela de consentimento da IA (regra 5.1.2(i) da Apple, Gus 05/12/2026): | ConsentimentoIA |
 | `src/components/eu/CartaoSuaMya.tsx` | 65 | O cartão "Sua Mya" do alto do Seu perfil (Gus, 10/12/2026, redesenho etapa 2, print 17-perfil): | CartaoSuaMya |
 | `src/dados/consentimentoIA.ts` | 64 | Consentimento da IA (regra 5.1.2(i) da Apple, Gus 05/12/2026): | VERSAO_CONSENTIMENTO_IA, lerConsentimentoIA, aceitarConsentimentoIA, retirarConsentimentoIA |
-| `src/components/ui/BannerDaMya.tsx` | 51 | O banner da Mya no Grátis (Gus 21/12/2026, DEC-M-208): | BannerDaMya |
-| `src/dados/regras/bannerDaMya.ts` | 37 | O banner da Mya no Grátis (Gus 21/12/2026, thread "Revisar o produto e a experiência mobile"): | EXEMPLO_DO_BANNER, anotadasNoMes, detalheDoBanner |
 | `src/dados/usoIA.ts` | 37 | O último uso da IA que o servidor mandou, guardado no aparelho para o contador do campo das abas (regras em r… | guardarUso, useUsoGuardado |
+| `src/dados/regras/bannerDaMya.ts` | 36 | O banner da Mya no Grátis (Gus 21/12/2026, thread "Revisar o produto e a experiência mobile"): | EXEMPLO_DO_BANNER, anotadasNoMes, perdaDoBanner |
 | `src/dados/regras/usoIA.ts` | 36 | O contador de pedidos da IA no campo de baixo das abas (varredura de UX, Gus 06/12/2026): | AVISO_DO_USO, usoEmPorcento, contadorDoCampo |
 | `src/dados/regras/fala.ts` | 33 | As regras da fala transcrita (src/dados/fala.ts): | LINGUA_DA_FALA, juntarFala, mensagemDoErroDaFala |
 | `src/dados/regras/rodapeDoChat.ts` | 21 | O rodapé compacto do chat da IA (Gus, 05/12/2026: | LONGE_DO_FIM, PERTO_DO_FIM, rodapeAoRolar |

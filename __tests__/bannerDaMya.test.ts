@@ -1,4 +1,4 @@
-import { anotadasNoMes, detalheDoBanner } from '@/dados/regras/bannerDaMya';
+import { anotadasNoMes, EXEMPLO_DO_BANNER, perdaDoBanner } from '@/dados/regras/bannerDaMya';
 
 describe('banner da Mya no Grátis', () => {
   const d = {
@@ -11,7 +11,10 @@ describe('banner da Mya no Grátis', () => {
     expect(anotadasNoMes(d, 'ana', '2026-12-01')).toBe(1);
   });
   it('mostra a perda só com 2 ou mais', () => {
-    expect(detalheDoBanner('financas', 1)).toBe('“paguei a luz 180” marca a Luz como paga.');
-    expect(detalheDoBanner('financas', 14)).toContain('Este mês você anotou 14 coisas à mão.');
+    expect(perdaDoBanner(1)).toBe('Uma frase e está feito.');
+    expect(perdaDoBanner(14)).toBe('Este mês você anotou 14 coisas à mão.');
+  });
+  it('toda aba tem a frase e o que a Mya faz', () => {
+    for (const x of Object.values(EXEMPLO_DO_BANNER)) expect(x.frase && x.feito).toBeTruthy();
   });
 });
