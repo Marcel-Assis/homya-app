@@ -11,7 +11,9 @@ import { GuiaDaAba, useGuiaDaAba } from '@/components/previas/GuiasSeda';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Archive, CalendarDays, ListChecks, ListTodo, NotebookPen, Plus, Sprout, Wind } from 'lucide-react-native';
+import { Archive, Bug, CalendarDays, CircleHelp, ListChecks, ListTodo, NotebookPen, Plus, SlidersHorizontal, Sprout, Wind } from 'lucide-react-native';
+import { CartaoVoce } from '@/components/eu/CartaoVoce';
+import { JanelaFale } from '@/components/eu/Ajuda';
 
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { AlvoPasseio, CartaoVidro, DivisorSeda, JanelaSeda, LinhaRecolhida, LinhaSeda, SecaoSeda, VazioSeda } from '@/components/ui';
@@ -61,6 +63,7 @@ export default function Eu() {
   const [comida, setComida] = useState<Habito | null>(null);
   const [leitura, setLeitura] = useState<Habito | null>(null);
   const [verFeitos, setVerFeitos] = useState(false);
+  const [relatar, setRelatar] = useState(false);
   const [planos, setPlanos] = useState<string | null>(null);
   const [habito, setHabito] = useState<AlvoHabito>(null);
   /* o endereço antigo do pedido "Como foi sua semana?" (/eu?semana=…) leva para a página da Sua semana */
@@ -108,6 +111,10 @@ export default function Eu() {
     /* Respirar só aqui quando não há o hábito de respirar: com ele, a linha dele em "O que você acompanha" já abre (Gus 14/12/2026,
        coerência: Respirar aparecia 2 vezes) */
     ...(A && !temCalma ? [{ k: 'respirar', icone: Wind, titulo: 'Respirar', detalhe: 'um minuto para acalmar', aoTocar: () => respirar(null) }] : []),
+    /* o que morava atrás da sua foto no canto (Gus 21/12/2026, print 2-perfil) e o relatar à vista (print 4-problema-nota) */
+    { k: 'ajustes', icone: SlidersHorizontal, titulo: 'Ajustes', detalhe: 'avisos, aparência, privacidade e conta', aoTocar: () => router.navigate('/voce') },
+    { k: 'ajuda', icone: CircleHelp, titulo: 'Ajuda', aoTocar: () => router.push('/eu/ajuda') },
+    { k: 'relatar', icone: Bug, titulo: 'Relatar um problema', aoTocar: () => setRelatar(true) },
   ];
 
   /* o humor ("Como você está hoje?") saiu do app (Gus 14/12/2026, DEC-M-200) */
@@ -142,6 +149,8 @@ export default function Eu() {
       {/* o redesenho aprovado pelo Gus em 10/12/2026 (print 5-pessoal-v2): o cartão dos hábitos de hoje, a ideia da IA numa linha,
           "O que você acompanha" com o registro rápido na própria linha e, embaixo, as linhas que abrem o resto */}
       <View style={s.blocos}>
+        {/* você no alto do Pessoal: abre Seu perfil (Gus 21/12/2026, print 2-perfil) */}
+        <CartaoVoce />
         {/* o cadeado "Você escolhe quem vê" saiu do alto (DEC-M-120): a escolha fica em cada hábito, como ao criar; o 1º ponto do
             passeio ("Aqui nasce só seu") aponta para o cartão principal */}
         <AlvoPasseio nome="eu.sovoce">
@@ -249,6 +258,7 @@ export default function Eu() {
       <Respirar aberta={janela === 'respirar'} g={calma} aoFechar={() => (setJanela(''), setCalma(null))} />
       <Luta g={luta} aoFechar={() => setLuta(null)} />
       <JanelaPlanos aberta={planos != null} motivo={planos || undefined} aoFechar={() => setPlanos(null)} />
+      <JanelaFale aberta={relatar} aoFechar={() => setRelatar(false)} problema onde="Pessoal" />
     </TelaSeda>
   );
 }

@@ -9,7 +9,7 @@ funcionalidades:
     descricao: Abre pela foto no alto de toda aba; perfil, ajustes, aparência, ajuda, casas e conta.
     onde: foto no alto (/voce)
     arquivos: ["src/app/(abas)/voce.tsx", "src/app/(abas)/eu/perfil/index.tsx"]
-    simbolos: ["src/app/(abas)/voce.tsx#SeuPerfil", src/components/VoceTopo.tsx#VoceTopo, src/components/eu/Perfil.tsx#PaginaPerfil, src/components/eu/Perfil.tsx#JanelaEditarPerfil, src/dados/foto.ts#useTrocarFoto]
+    simbolos: ["src/app/(abas)/voce.tsx#SeuPerfil", src/components/eu/Perfil.tsx#PaginaPerfil, src/components/eu/Perfil.tsx#JanelaEditarPerfil, src/dados/foto.ts#useTrocarFoto]
     regras_estado: nos-filhos
     estado: implementada
   - id: perfil.ajustes

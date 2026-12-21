@@ -8,7 +8,8 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { continuaAConversa, soltarCampoDePassagem, tomarFalaDoChat, tomarFocoDoChat } from '@/dados/focoDoChat';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ArrowUp, Check, ChevronLeft, History, Mic, Square, SquarePen, Trash2 } from 'lucide-react-native';
+import { ArrowUp, Bug, Check, ChevronLeft, History, Mic, Square, SquarePen, Trash2 } from 'lucide-react-native';
+import { JanelaFale } from '@/components/eu/Ajuda';
 
 import { BotaoSeda, CartaoDestaque, CartaoVidro, ContornoNeon, type DadosDoDestaque, FundoLuz, JanelaSeda, MOV, Pilula, useAviso, useMenosMovimento } from '@/components/ui';
 import { recolherMenu } from '@/components/ui/rolagem';
@@ -570,6 +571,7 @@ export default function Pedir() {
   /* várias conversas, só neste aparelho (Gus 04/12): abre a mais recente; "Nova" começa outra; a lista troca */
   const [conversas, setConversas] = useState<ConversaSalva[]>([]);
   const [listaAberta, setListaAberta] = useState(false);
+  const [relatar, setRelatar] = useState(false);
   const conversaId = useRef<string>(novaConversaId());
   const novaConversaRef = useRef<() => void>(() => undefined);
   useEffect(() => {
@@ -937,6 +939,10 @@ export default function Pedir() {
                 <SquarePen color={cores.texto} size={tam(20)} strokeWidth={2.2} />
               </Pressable>
             ) : null}
+            {/* relatar um problema da Mya à vista (Gus 21/12/2026, print 4-problema-nota) */}
+            <Pressable accessibilityRole="button" accessibilityLabel="Relatar um problema" onPress={() => setRelatar(true)} style={s.icone}>
+              <Bug color={cores.texto} size={tam(20)} strokeWidth={2.2} />
+            </Pressable>
           </View>
         </View>
       </View>
@@ -1237,6 +1243,7 @@ export default function Pedir() {
           setEmFoco(false);
           voltar();
         }} />
+      <JanelaFale aberta={relatar} aoFechar={() => setRelatar(false)} problema onde="conversa com a Mya" />
       <JanelaSeda aberta={listaAberta} titulo="Conversas" aoFechar={() => setListaAberta(false)}>
         <BotaoSeda titulo="Nova conversa" onPress={novaConversa} />
         <Text style={[s.nota, { color: cores['texto-suave'] }]}>Ficam só neste aparelho; as 30 mais recentes.</Text>
