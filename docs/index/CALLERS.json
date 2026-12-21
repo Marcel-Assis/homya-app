@@ -1991,7 +1991,7 @@
   "src/components/ui/Movimento.tsx#SetaQueGira": ["src/components/ui/Lista.tsx#Escolha"],
   "src/tema/largura.ts#LARGURA_DA_JANELA": ["src/components/ui/NoMeio.tsx#s"],
   "src/dados/regras/ordem.ts#mover": ["src/components/ui/Ordenar.tsx#ListaOrdenar"],
-  "src/tema/seda.ts#DESFOQUE": ["src/components/ui/Seda.tsx#CartaoVidro","src/components/ui/Seda.tsx#MenuVidro"],
+  "src/tema/seda.ts#DESFOQUE": ["src/components/ui/Seda.tsx#CartaoVidro","src/components/ui/Seda.tsx#MenuVidro","src/components/ui/TelaSeda.tsx#TelaSeda"],
   "src/tema/seda.ts#MYA": ["src/components/ui/Seda.tsx#NEON_VOLTA_MS"],
   "src/tema/seda.ts#NEON": ["src/components/ui/Seda.tsx#ContornoNeon","src/components/ui/Seda.tsx#LuzGirando"],
   "src/lib/mascaras.ts#tamanhoDaMascara": ["src/components/ui/Teclado.tsx#useMascara"],

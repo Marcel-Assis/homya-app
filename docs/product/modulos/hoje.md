@@ -162,7 +162,7 @@ Estados: em análise 12. Nada aqui está aprovado só por estar listado. Arquivo
 - `EVO-PROGRESS-009` [em análise] - Próxima passagem 2B: aprofundar Hoje, turnos/rotina/links, cômodos, mural, convites, perfis, faxina,…
 - `EVO-PROGRESS-014` [em análise] - Consolidação documental concluída: FINDINGS (106 IA + 44 F, 150 referências, 15 frentes, sem…
 
-## Decisões do proprietário (18)
+## Decisões do proprietário (19)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -184,3 +184,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-209` Gus, 02/11/2026, 21/12/2026: Os passos da tarefa aparecem embaixo dela no Hoje: quadrado nos passos, recuo com a linha à esquerda, riscado ao fazer, contador "1 de 3" que abre e fecha, a tarefa em foco já aberta. Marcar e desmarcar na própria lista, com Desfazer; o pa… (thread "Resolver as anotações dos prints" (21/12/2026): notas do WhatsApp mandadas pelo Gus às 07:06Z ("Aparecer no hoje as subtarefas"), repetindo o pedido de 02/11)
 - `DEC-M-211` Gus, 21/12/2026: No alto do Hoje, uma barra de sete dias com hoje no meio: tocar escolhe o dia, deslizar muda a semana, tocar no mês abre o calendário, "Voltar a hoje" fora de hoje; o dia escolhido cheio e hoje contornado. Dia passado mostra o que foi feit… (thread "Resolver as anotações dos prints" (21/12/2026): print 1-hoje aprovado pelo Gus às 07:25Z ("ok"))
 - `DEC-M-219` Marcel, 21/12/2026: No alto do Hoje, a saudação vem logo abaixo do "homya." e a barra de sete dias fica embaixo dela, com o mês junto dos dias (sem o vão de antes); o "homya." passa de 22 para 26 px. A caixinha de cada passo da tarefa vai para a direita, na c… (thread "Arrumar topo da tela Hoje" (projeto Homya): "Arrume esse layout do boa tarde e do carrossel de dias, e do homya escrito" e "O checkbox das subtarefas precisa estar do lado direito tbm" às 20:02Z; "Aprovado" às 20:26Z sobre os prints project-files/topo-hoje)
+- `DEC-M-220` Marcel, 21/12/2026: Nas 5 abas, a primeira faixa do alto (o "homya.", o troféu, o sino e a Mya) fica parada no alto, independente da rolagem. Parada no alto da aba, ela não tem fundo; quando o conteúdo passa por baixo, ganha o vidro do menu (desfoque e a cor … (thread "Arrumar topo da tela Hoje" (projeto Homya): "Deixa fixo no topo a primeira faixa independente da rolagem" às 21:02Z, com o print do alto do Hoje)
