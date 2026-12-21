@@ -72,7 +72,7 @@ export function JanelasDoCriar({ janela, aoFechar, rascunho }: { janela: Janela 
   const soMeu = useNasceSoMeu();
   return (
     <>
-      <JanelaTarefa alvo={janela === 'tarefa' ? { t: null, dia: rascunho?.dia, titulo: rascunho?.titulo, soEu: rascunho?.soEu } : null} aoFechar={aoFechar} />
+      <JanelaTarefa alvo={janela === 'tarefa' ? { t: null, inicial: rascunho?.tarefa } : null} aoFechar={aoFechar} />
       <JanelaRemedio alvo={janela === 'remedio' ? { hs: [] } : null} aoFechar={aoFechar} />
       <JanelaCompromisso alvo={janela === 'compromisso' ? { e: null } : null} aoFechar={aoFechar} />
       <JanelaGastos
@@ -81,7 +81,7 @@ export function JanelasDoCriar({ janela, aoFechar, rascunho }: { janela: Janela 
         novo
         aoFechar={aoFechar}
         bolso={soMeu ? BOLSO_PESSOAL : undefined}
-        rascunho={rascunho ? { titulo: rascunho.titulo, valor: rascunho.valor, soEu: rascunho.soEu, bolso: rascunho.soEu ? BOLSO_PESSOAL : BOLSO_CASA } : undefined}
+        rascunho={rascunho ? { titulo: rascunho.titulo, valor: rascunho.valor, soEu: rascunho.soEu, bolso: rascunho.soEu ? BOLSO_PESSOAL : BOLSO_CASA, dia: rascunho.dia, tipo: rascunho.tipo } : undefined}
       />
       <JanelaConta aberta={janela === 'conta'} conta={null} mes={mes} aoFechar={aoFechar} inicial={soMeu ? { titulo: '', valor: null, soEu: true, bolso: BOLSO_PESSOAL } : undefined} />
       <JanelaHabito alvo={janela === 'habito' ? { novo: true } : janela === 'treino' ? { novo: true, kind: 'gym' } : janela === 'estudo' ? { novo: true, kind: 'study' } : janela === 'dieta' ? { novo: true, kind: 'diet' } : null} aoFechar={aoFechar} />

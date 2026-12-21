@@ -1,5 +1,6 @@
 /* Adicionar a um toque (DEC-M-205): o tipo em que o + abre e a leitura do gasto da janela rápida */
 import { lerGastoRapido, tipoDaAba, TIPOS_DE_GASTO_RAPIDOS } from '@/dados/regras/adicionar';
+import { comEscolha, formDe, lerTarefaEscrita } from '@/dados/regras/tarefas';
 
 describe('tipoDaAba', () => {
   it('Finanças abre no Gasto, Compras na Compra, o resto na Tarefa', () => {
@@ -36,5 +37,25 @@ describe('lerGastoRapido', () => {
   });
   it('os tipos rápidos existem nos tipos de gasto', () => {
     expect(TIPOS_DE_GASTO_RAPIDOS).toHaveLength(5);
+  });
+});
+
+/* a janela rápida monta a tarefa como a Nova tarefa: o escrito e, por cima, o que a pessoa tocou e o Quem vê (revisão do Codex no #516) */
+describe('tarefa da janela rápida', () => {
+  const hoje = '2026-12-21';
+  const membros = [
+    { user_id: 'eu', display_name: 'Gus', avatar: null },
+    { user_id: 'ana', display_name: 'Ana', avatar: null },
+  ];
+  const montar = (nome: string, escolha: object, soEu: boolean) =>
+    comEscolha({ ...formDe(null, hoje), titulo: nome }, lerTarefaEscrita(nome, membros, 'eu', hoje), { ...escolha, soEu, ...(soEu ? { quem: '' } : {}) });
+  it('Só eu vale mesmo com uma pessoa escrita no nome', () => {
+    expect(montar('Lavar o carro com Ana', {}, true)).toMatchObject({ soEu: true, quem: '' });
+  });
+  it('sem escolha, o dia e a pessoa escritos valem', () => {
+    expect(montar('Lavar o carro com Ana sexta', {}, false)).toMatchObject({ quem: 'ana', dia: '2026-12-25' });
+  });
+  it('a pílula tocada vale por cima do escrito', () => {
+    expect(montar('Lavar o carro sexta', { dia: '2026-12-22' }, false)).toMatchObject({ dia: '2026-12-22', titulo: 'Lavar o carro' });
   });
 });

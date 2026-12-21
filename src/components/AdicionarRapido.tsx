@@ -21,14 +21,15 @@ import type { Destino, OpcaoCriar } from '@/dados/regras/busca';
 import { costumaAcabar } from '@/dados/regras/compras';
 import { BOLSO_CASA, BOLSO_PESSOAL, bolsoParaGravar } from '@/dados/regras/dinheiro';
 import { diasPerto } from '@/dados/regras/pilulasRapidas';
-import { colunasDe, comEscrita, formDe, lerTarefaEscrita } from '@/dados/regras/tarefas';
+import { colunasDe, comEscolha, formDe, lerTarefaEscrita, type FormTarefa } from '@/dados/regras/tarefas';
 import { brl, diaFalado, hojeStr, semEmoji, somarDias } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { tam } from '@/tema/escala';
 import { FONTE } from '@/tema/tokens';
 
 /* o que "Mais detalhes" leva ao formulário completo */
-export type RascunhoRapido = { titulo: string; valor: string; soEu: boolean; dia?: string };
+/* tarefa: a tarefa já lida, como seria gravada (o nome limpo, o dia, a hora, quem faz e quem vê) */
+export type RascunhoRapido = { titulo: string; valor: string; soEu: boolean; dia?: string; tipo?: string | null; tarefa?: Partial<FormTarefa> };
 
 const ICONE_DO_TIPO = { tarefa: CircleCheck, gasto: Receipt, compra: ShoppingCart };
 const nomeCurto = (nome: string) => nome.split(' ')[0];
@@ -68,7 +69,8 @@ export function AdicionarRapido({
   const [valor, setValor] = useState('');
   const [soEu, setSoEu] = useState(soMeu);
   const [dia, setDia] = useState(hoje);
-  const [quem, setQuem] = useState('');
+  /* na tarefa, só o que a pessoa tocou vale por cima do que foi escrito (comEscolha, como na Nova tarefa); o Quem vê vale sempre */
+  const [escolha, setEscolha] = useState<Partial<FormTarefa>>({});
   const [tipoGasto, setTipoGasto] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   useEffect(() => setErro(null), [tipo, nome, valor]);
@@ -80,16 +82,24 @@ export function AdicionarRapido({
     return () => clearTimeout(t);
   }, [tipo]);
 
-  const detalhes = () => aoDetalhes(tipo, { titulo: nome.trim(), valor, soEu, ...(tipo === 'tarefa' ? { dia } : {}) });
+  /* a tarefa como vai ser gravada: o escrito ("lavar o carro sexta 18h com Ana") e, por cima, as pílulas tocadas e o Quem vê */
+  const escrita = tipo === 'tarefa' && eu ? lerTarefaEscrita(nome, dados.membros, eu, hoje) : null;
+  const tarefa = comEscolha({ ...formDe(null, hoje), titulo: nome }, escrita, { ...escolha, soEu, ...(soEu ? { quem: '' } : {}) }, cheio('rotinas'));
+  const escolher = (p: Partial<FormTarefa>) => setEscolha(x => ({ ...x, ...p }));
+
+  const detalhes = () =>
+    aoDetalhes(tipo, {
+      titulo: tipo === 'gasto' && !nome.trim() && tipoGasto ? semEmoji(tipoGasto) : nome.trim(),
+      valor,
+      soEu,
+      ...(tipo === 'tarefa' ? { tarefa: { titulo: tarefa.titulo, dia: tarefa.dia, hora: tarefa.hora, repete: tarefa.repete, cada: tarefa.cada, semana: tarefa.semana, diaMes: tarefa.diaMes, quem: tarefa.quem, soEu: tarefa.soEu } } : tipo === 'gasto' ? { dia, tipo: tipoGasto } : {}),
+    });
 
   const salvarTarefa = () => {
     if (!eu) return;
     /* no Grátis, passado o limite de tarefas por fazer, a janela completa mostra o Plus (JanelaTarefa) */
     if (cheio('tasks')) return detalhes();
-    /* o que foi escrito ("lavar o carro sexta 18h") vale como no formulário completo; a pílula escolhida vale quando não há dia escrito */
-    const base = { ...formDe(null, hoje), titulo: nome, dia, quem: soEu ? '' : quem, soEu };
-    const w = lerTarefaEscrita(nome, dados.membros, eu, hoje);
-    const f = w ? comEscrita(base, w, cheio('rotinas')) : base;
+    const f = tarefa;
     if (!f.titulo.trim()) return setErro('Escreva o nome da tarefa, como “Lavar a louça”.');
     const r = criar(f);
     if (!r) return;
@@ -191,7 +201,8 @@ export function AdicionarRapido({
 
       {tipo === 'tarefa' ? (
         <>
-          <PilulasEscolha<string> rotulo="Quando" opcoes={diasPerto(hoje).map(d => ({ v: d.dia, titulo: d.titulo }))} valor={dia} aoEscolher={setDia} />
+          {/* as pílulas mostram o que vai ser gravado: um dia escrito ("sexta") acende a dele ou nenhuma */}
+          <PilulasEscolha<string> rotulo="Quando" opcoes={diasPerto(hoje).map(d => ({ v: d.dia, titulo: d.titulo }))} valor={tarefa.dia} aoEscolher={v => escolher({ dia: v })} />
           {junto && !soEu ? (
             <PilulasEscolha<string>
               rotulo="Quem faz"
@@ -201,8 +212,8 @@ export function AdicionarRapido({
                   .map(m => ({ v: m.user_id, titulo: m.user_id === eu ? 'Você' : nomeCurto(m.display_name), rosto: { nome: m.display_name, uid: m.user_id, emoji: m.avatar } })),
                 { v: '', titulo: 'Qualquer um' },
               ]}
-              valor={quem}
-              aoEscolher={setQuem}
+              valor={tarefa.quem}
+              aoEscolher={v => escolher({ quem: v })}
             />
           ) : null}
         </>

@@ -80,8 +80,8 @@ import { BotaoLevarParaCasa } from '@/components/casa/LevarParaCasa';
 import { useTema } from '@/tema/TemaProvider';
 
 /* alvo: { t } abre uma tarefa; { t: null } abre uma nova (no dia, se veio do Dia ou do Mês) */
-/* titulo e soEu: o que veio da janela rápida do + pelo "Mais detalhes" (DEC-M-205) */
-export type AlvoTarefa = { t: Tarefa | null; dia?: string; titulo?: string; soEu?: boolean } | null;
+/* inicial: a tarefa como a janela rápida do + ia gravar, aberta pelo "Mais detalhes" (DEC-M-205) */
+export type AlvoTarefa = { t: Tarefa | null; dia?: string; inicial?: Partial<FormTarefa> } | null;
 
 export function JanelaTarefa({ alvo, aoFechar }: { alvo: AlvoTarefa; aoFechar: () => void }) {
   const { cheio } = usePerfil();
@@ -95,7 +95,7 @@ export function JanelaTarefa({ alvo, aoFechar }: { alvo: AlvoTarefa; aoFechar: (
   }
   /* no Grátis, até 30 tarefas por fazer: a nova abre o Plus; as que já existem abrem como sempre */
   if (!alvo.t && cheio('tasks')) return <JanelaPlanos aberta motivo={fraseDoLimite('tasks')} aoFechar={aoFechar} />;
-  return <Form key={alvo.t?.id ?? `nova-${alvo.dia ?? ''}`} t={alvo.t} dia={alvo.dia} titulo={alvo.titulo} soEu={alvo.soEu} aoFechar={aoFechar} />;
+  return <Form key={alvo.t?.id ?? `nova-${alvo.dia ?? ''}`} t={alvo.t} dia={alvo.dia} inicial={alvo.inicial} aoFechar={aoFechar} />;
 }
 
 /* a hora da tarefa (Gus 14/12/2026, DEC-M-193): só "Sem hora" ou "Escolher hora". Escolher abre ali mesmo o campo de hora, igual ao
@@ -164,7 +164,7 @@ export type RascunhoTarefa = { f?: FormTarefa; inicial?: Partial<FormTarefa>; ao
 export function FormTarefaDaMeta({ rascunho }: { rascunho: RascunhoTarefa }) {
   return <Form t={null} aoFechar={() => {}} rascunho={rascunho} />;
 }
-function Form({ t, dia, titulo, soEu, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; titulo?: string; soEu?: boolean; aoFechar: () => void; rascunho?: RascunhoTarefa }) {
+function Form({ t, dia, inicial, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; inicial?: Partial<FormTarefa>; aoFechar: () => void; rascunho?: RascunhoTarefa }) {
   const { dados, eu, concluir, feita } = useDados();
   const concluirTarefa = useConcluirTarefa();
   const { criar, salvar, excluir, pular, marcarPasso } = useTarefas();
@@ -178,8 +178,7 @@ function Form({ t, dia, titulo, soEu, aoFechar, rascunho }: { t: Tarefa | null; 
         ...(dia && !t ? { dia } : {}),
         /* criada a partir do Pessoal nasce "Só eu" (Gus, 06/12/2026) */
         ...(!t && soMeu ? { soEu: true } : {}),
-        ...(!t && titulo ? { titulo } : {}),
-        ...(!t && soEu != null ? { soEu } : {}),
+        ...(!t ? inicial : {}),
         ...rascunho?.inicial,
       },
   );

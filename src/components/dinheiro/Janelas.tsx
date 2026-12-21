@@ -825,7 +825,8 @@ function Pagar({ c, k, aoFechar, aoAbrirConta }: { c: Conta; k: string; aoFechar
 
 /* ---------- gastos do dia a dia ---------- */
 /* o que já foi escrito passa de uma janela para a outra ao trocar Gasto | Conta mensal */
-export type Rascunho = { titulo: string; valor: string; soEu: boolean; bolso?: string };
+/* dia e tipo: o que foi escolhido na janela rápida do + (DEC-M-205) e vale no Novo gasto aberto pelo "Mais detalhes" */
+export type Rascunho = { titulo: string; valor: string; soEu: boolean; bolso?: string; dia?: string; tipo?: string | null };
 type Pagina =
   | { tipo: 'lista' }
   | { tipo: 'novo'; r?: Rascunho }
@@ -1116,8 +1117,8 @@ function FormGasto({
   };
   const [valor, setValor] = useState(g ? escrito(g.amount) : (inicial?.valor ?? ''));
   const [titulo, setTitulo] = useState(g?.title ?? inicial?.titulo ?? '');
-  const [dia, setDia] = useState(g?.day ?? diaDoGastoNovo(mes, hoje));
-  const [tipo, setTipo] = useState<string | null>(g ? (g.category ?? null) : null); // no novo, sem escolha, vem do nome
+  const [dia, setDia] = useState(g?.day ?? inicial?.dia ?? diaDoGastoNovo(mes, hoje));
+  const [tipo, setTipo] = useState<string | null>(g ? (g.category ?? null) : (inicial?.tipo ?? null)); // no novo, sem escolha, vem do nome
   const [cartao, setCartao] = useState<string>(() => (g ? (g.bill_id ?? '') : ultimoCartao()));
   /* como pagou (lote 1b, Gus 12/12 10:15Z): Pix e Débito são na hora; Cartão leva o cartão e as vezes (número livre) */
   const [jeito, setJeito] = useState<'pix' | 'debito' | 'cartao'>(() => (cartao ? 'cartao' : 'pix'));
