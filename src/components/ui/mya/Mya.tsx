@@ -245,9 +245,10 @@ export function Desenho({
   /* a Bala (Gus 21/12/2026: preenchimento brilhante no lugar do vidro): o corpo cheio com as cores vivas do brilho (`corpo`, os tons do
      escuro nos dois temas; sem ele, no claro os tons fundos clareiam). Os olhos são a cor do corpo quase preta */
   const bala = MYA_CORPO.bala;
-  const vivas = corpo ?? (claro ? (cor.map(c => misturarCor(c, '#FFFFFF', bala.clareiaNoClaro)) as [string, string, string]) : cor);
-  const olhoEscuro = misturarCor(vivas[0], '#000000', bala.olho);
+  const vivas = corpo ?? (claro ? (cor.map(c => misturarCor(c, bala.reflexo, bala.clareiaNoClaro)) as [string, string, string]) : cor);
+  const olhoEscuro = misturarCor(vivas[0], bala.sombraDosOlhos, bala.olho);
   const olho = [olhoEscuro, olhoEscuro] as const;
+  const luz = bala.reflexo;
   const sombra = tons.sombra ?? cor[1];
   const feliz = a.olhos === 'felizes' ? 1 : p.feliz;
   const forma = FORMA_DO_BRILHO[a.brilho] ?? ESTRELA;
@@ -292,13 +293,13 @@ export function Desenho({
         aberto = (
           <G>
             <Rect x={x - 7} y={y - hb / 2} width={14} height={hb} rx={Math.min(7, hb / 2)} fill={`url(#ey${id})`} />
-            {fecha > 0.6 ? <Circle cx={x + 2} cy={y - 6} r={3.2} fill="#FFFFFF" /> : null}
+            {fecha > 0.6 ? <Circle cx={x + 2} cy={y - 6} r={3.2} fill={luz} /> : null}
           </G>
         );
         break;
       }
       case 'coracoes':
-        aberto = <Path transform={`translate(${x} ${y}) scale(${0.62} ${0.62 * Math.min(1, h / 22)})`} d={CORACAO} fill={acesa ? traco : `url(#ey${id})`} />;
+        aberto = <Path transform={`translate(${x} ${y}) scale(${0.62} ${0.62 * Math.min(1, h / 22)})`} d={CORACAO} fill={`url(#ey${id})`} />;
         break;
       default:
         aberto = <Rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={Math.min(w / 2, h / 2)} fill={`url(#ey${id})`} />;
@@ -431,9 +432,9 @@ export function Desenho({
           <Stop offset="1" stopColor={olhoEscuro} stopOpacity={bala.sombra} />
         </RadialGradient>
         <RadialGradient id={`reflexo${id}`} cx="0.5" cy="0.5" r="0.5">
-          <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.95} />
-          <Stop offset="0.6" stopColor="#FFFFFF" stopOpacity={0.35} />
-          <Stop offset="1" stopColor="#FFFFFF" stopOpacity={0} />
+          <Stop offset="0" stopColor={luz} stopOpacity={0.95} />
+          <Stop offset="0.6" stopColor={luz} stopOpacity={0.35} />
+          <Stop offset="1" stopColor={luz} stopOpacity={0} />
         </RadialGradient>
         <LinearGradient id={`ey${id}`} x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor={olho[0]} />
@@ -445,8 +446,8 @@ export function Desenho({
           <Stop offset="1" stopColor={cor[2]} />
         </LinearGradient>
         <LinearGradient id={`rim${id}`} x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor="#FFFFFF" stopOpacity={bala.aro[0]} />
-          <Stop offset="1" stopColor="#FFFFFF" stopOpacity={bala.aro[1]} />
+          <Stop offset="0" stopColor={luz} stopOpacity={bala.aro[0]} />
+          <Stop offset="1" stopColor={luz} stopOpacity={bala.aro[1]} />
         </LinearGradient>
         {/* a luz embaixo dela e a sombra no chão: degradês redondos (fazem o papel do desfoque) */}
         <RadialGradient id={`halo${id}`} cx="0.5" cy="0.5" r="0.5">
@@ -479,8 +480,8 @@ export function Desenho({
         {/* o reflexo de bala: a mancha de luz no alto, um ponto e um risco de luz embaixo; apagada (Grátis), o corpo fica mais fosco */}
         <G clipPath={`url(#cp${id})`}>
           <Ellipse cx={80} cy={80} rx={30} ry={13} transform="rotate(-18 80 80)" fill={`url(#reflexo${id})`} />
-          <Circle cx={122} cy={76} r={4} fill="#FFFFFF" opacity={0.8} />
-          <Path d="M52 132C70 150 130 150 148 132" stroke="#FFFFFF" strokeWidth={3} fill="none" opacity={0.35} strokeLinecap="round" />
+          <Circle cx={122} cy={76} r={4} fill={luz} opacity={0.8} />
+          <Path d="M52 132C70 150 130 150 148 132" stroke={luz} strokeWidth={3} fill="none" opacity={0.35} strokeLinecap="round" />
           {acesa ? null : <Path d={d} fill={tons.vidro[1]} opacity={0.35} />}
         </G>
         <Path d={d} fill="none" stroke={`url(#rim${id})`} strokeWidth={1.6} />

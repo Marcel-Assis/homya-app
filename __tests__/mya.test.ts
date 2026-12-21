@@ -193,7 +193,7 @@ describe('a Bala (Gus 21/12/2026, DEC-M-208): os olhos se leem sobre o corpo che
     for (const casa of CORES_DA_CASA)
       for (const p of PARTES_MYA.cor.partes) {
         const corpo = coresDoBrilho(p.id, coresSeda('escuro', casa.id));
-        const olho = misturarCor(corpo[0], '#000000', MYA_CORPO.bala.olho);
+        const olho = misturarCor(corpo[0], MYA_CORPO.bala.sombraDosOlhos, MYA_CORPO.bala.olho);
         for (const t of corpo) if (contraste(olho, t) < 3) fracos.push(`${casa.id}/${p.id} ${olho} × ${t}`);
       }
     expect(fracos).toEqual([]);
