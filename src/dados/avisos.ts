@@ -11,6 +11,7 @@ import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 
 import { gravar, ler } from '@/lib/guardado';
+import { ehBotaoDoAviso, fazerAcaoDoAviso, registrarBotoesDoAviso } from './acaoDoAviso';
 import { chamarFuncao } from './fila';
 import { lerAparelho } from './instalar';
 import { medirNoPainel as medir } from './medicao';
@@ -212,8 +213,14 @@ export function useOuvirAvisos(trocarCasa: (id: string) => void) {
       const t = await codigo();
       if (vivo && t) registrar(t);
     })();
+    void registrarBotoesDoAviso();
     const abrir = (r: Notifications.NotificationResponse | null) => {
       if (!r) return;
+      /* "Feito", "Amanhã" e "Paguei" no próprio aviso: marcam sem abrir a aba (retenção, print B) */
+      if (ehBotaoDoAviso(r)) {
+        void fazerAcaoDoAviso(r.actionIdentifier, r.notification.request.identifier, r.notification.request.content.data?.acao);
+        return;
+      }
       const d = destinoDoAviso(r.notification.request.content.data?.url, String(Date.now()));
       medir('aviso', { r: abaDoPainel(d.rota) });
       if (d.casa) trocarCasa(d.casa);

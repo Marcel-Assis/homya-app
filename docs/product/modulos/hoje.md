@@ -97,7 +97,7 @@ Estado das regras das 10 funcionalidades: 4 lido-no-codigo, 6 nao-verificado (cr
 | `I19` | filmes → hoje | existente | A sessão marcada (quando, quem vai) aparece no Hoje (filmesNoHoje). |
 | `I34` | hoje → transversal | existente | montarHoje e linhaDoHoje juntam tarefas, contas, hábitos, refeições, remédios, compromissos, carro, filmes, etapas de projeto e a rotina numa linha do tempo; só o que é seu (forMe). |
 
-## Código (20 arquivos, 3407 linhas)
+## Código (20 arquivos, 3428 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -118,10 +118,10 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/hoje/Resumo.tsx` | 100 | O resumo da semana (domingo e segunda) e do mês (dia 1 ao 3), montado por regra fixa, sem IA (P2 da avaliação… | useResumo, useResumoDo, useLinhaDoResumo, previaDoGratis |
 | `src/components/hoje/Blocos.tsx` | 96 | Os primeiros passos do Hoje (casa nova neste aparelho). | usePrimeirosPassos, PrimeirosPassos |
 | `src/components/hoje/PassosSeda.tsx` | 84 | Os passos da tarefa embaixo dela no Hoje, na Seda (Gus 21/12/2026: | PassosSeda |
+| `src/components/hoje/PedirAvisos.tsx` | 84 | Avisos depois da 1ª coisa feita (Gus 12/12/2026, P0 da avaliação, print a1, na Homya Seda; retenção 21/12, pr… | JanelaPedirAvisos |
 | `src/components/hoje/DiaEscolhido.tsx` | 79 | Outro dia escolhido na barra do alto do Hoje (Gus 21/12/2026, print 1-hoje aprovado): | DiaEscolhido |
 | `src/components/hoje/useHojeDoDia.ts` | 69 | O seu dia, montado uma vez só para o Hoje e para o widget Hoje da tela inicial do celular (os dois mostram o … | minAgora, useDia, useHojeDoDia |
 | `src/dados/regras/barraDeDias.ts` | 64 | A barra de sete dias no alto do Hoje (Gus 21/12/2026, print 1-hoje aprovado; "mostrar o ontem", "mostrar a ba… | SEMANAS_PARA_O_LADO, semanaDaBarra, paginaDoDia, rotuloDaBarra, mesDaBarra, tituloDoDia, feitasNoDia, fraseDoDiaPassado |
-| `src/components/hoje/PedirAvisos.tsx` | 63 | Avisos depois do 1º "pagou" (Gus 12/12/2026, P0 da avaliação, print a1, na Homya Seda): | JanelaPedirAvisos |
 | `src/dados/diaDois.ts` | 21 | O aviso do dia 2 (curadoria 01/11): | marcarAvisoDoDia2 |
 
 ## Banco (o que o código deste módulo lê e grava)

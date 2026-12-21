@@ -1,6 +1,6 @@
-/* Casa › Liga, uma página só da liga (Gus 08/11: "Pontos e prêmios não deveriam aparecer junto com a liga"): a capa com a liga do mês
+/* Casa › Liga, uma página só da liga (Gus 08/11: "Pontos e prêmios não deveriam aparecer junto com a liga"): a capa com a liga da semana
    e o que falta para subir, o ranking de todas as casas (Gus 02/11) e Todas as ligas. Abre pelo troféu ao lado do sino (DEC-M-099),
-   pelo sino, pelo resultado do mês e pela busca. Outra casa do ranking e as ligas abrem numa janela. As contas moram em
+   pelo sino, pelo resultado da semana e pela busca. Outra casa do ranking e as ligas abrem numa janela. As contas moram em
    src/dados/regras/ligas.ts. */
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -75,8 +75,8 @@ function SecaoLiga({ ir, aoAbrirCasa }: { ir: () => void; aoAbrirCasa: (id: stri
   const curta = listaCurta(D) && !todas;
   return (
     <>
-      {/* a capa da página: a liga do mês, o que falta para subir e quando termina */}
-      <Capa rotulo="Liga do mês" className="mb-6">
+      {/* a capa da página: a liga da semana, o que falta para subir e quando termina */}
+      <Capa rotulo="Liga da semana" className="mb-6">
         <View className="flex-row items-center gap-4">
           <Escudo liga={D.league} tamanho={48} />
           <View className="flex-1">
@@ -104,14 +104,14 @@ function SecaoLiga({ ir, aoAbrirCasa }: { ir: () => void; aoAbrirCasa: (id: stri
           </Grupo>
         ))
       ) : (
-        <Nota>Por enquanto, nenhuma outra casa pontuou neste mês. Elas aparecem aqui quando concluírem uma tarefa.</Nota>
+        <Nota>Por enquanto, nenhuma outra casa do grupo pontuou nesta semana. Elas aparecem aqui quando fizerem uma tarefa ou pagarem uma conta.</Nota>
       )}
       {curta ? (
         <Grupo>
           <Linha titulo={`Ver todas as ${D.houses || D.rows.length} casas`} aoTocar={() => setTodas(true)} />
         </Grupo>
       ) : null}
-      <Grupo nota="Cada disputa dura um mês, num grupo de até 20 casas da mesma liga. No fim do mês, as primeiras sobem e as últimas descem; ninguém volta ao Bronze. Conta a média de pontos por pessoa, então casa grande e casa pequena disputam igual.">
+      <Grupo nota="Cada disputa dura uma semana, num grupo de até 5 casas da mesma liga e do mesmo tamanho (quem mora sozinho disputa com quem mora sozinho). No domingo à noite, as 2 primeiras sobem e a última desce. Tarefa, conta paga, compra e hábito dão pontos.">
         <Linha icone={Shield} titulo="Todas as ligas" valor={`${D.league + 1} de 10`} aoTocar={ir} />
       </Grupo>
     </>
@@ -179,7 +179,7 @@ function PaginaCasaDaLiga({ id }: { id: string | null }) {
         {d.title ? <Texto>{nomeDoTitulo(d.title)}</Texto> : null}
         <Texto estilo="detalhe" tom="suave" className="text-center">{`Liga ${nomeDaLiga(d.league)}`}</Texto>
         {podio ? (
-          <Texto estilo="detalhe" tom="feito" className="font-semi">{`${d.last!.pos}º lugar no último mês, na Liga ${nomeDaLiga(d.last!.league)}`}</Texto>
+          <Texto estilo="detalhe" tom="feito" className="font-semi">{`${d.last!.pos}º lugar na semana passada, na Liga ${nomeDaLiga(d.last!.league)}`}</Texto>
         ) : null}
       </View>
       <Blocos>
@@ -214,7 +214,7 @@ function PaginaLigas() {
   const base: Pick<Ranking, 'league' | 'best' | 'reached' | 'since' | 'marks'> & Partial<Pick<Ranking, 'grupos' | 'up'>> = D ?? { league: ctx?.info.liga ?? 0, best: ctx?.info.liga ?? 0, reached: null };
   return (
     <>
-      <Grupo nota="A liga muda só no fim do mês: as primeiras do grupo sobem uma liga e as últimas descem uma, nunca abaixo do Bronze. Num grupo com menos de 5 casas, sobe quem fizer a marca de pontos da próxima liga. A moldura de cada liga que vocês ganharam fica.">
+      <Grupo nota="A liga muda só no domingo à noite: as 2 primeiras do grupo sobem uma liga e a última desce uma, nunca abaixo do Bronze. Num grupo com menos de 3 casas, sobe quem fizer a marca de pontos da próxima liga. A moldura de cada liga que vocês ganharam fica.">
         {trilha(base, curto).map(l => (
           <View key={l.i} className="min-h-toque flex-row items-center gap-3 px-4 py-2" accessible accessibilityLabel={`${l.nome}: ${l.sub}`}>
             <Escudo liga={l.i} estado={l.estado} tamanho={30} />

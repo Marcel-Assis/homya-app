@@ -63,7 +63,7 @@ export type Entrada = {
   /* quem da casa não abre o app há 2 dias (house_parados) e se você já respondeu ao pedido (Editar Hoje: focovisto, o mesmo do PWA) */
   parados?: string[];
   paradoVisto?: boolean;
-  /* o ranking do mês (house_ranking), lido só nos 3 últimos dias do mês e com a liga ligada */
+  /* o ranking da semana (house_ranking, v236), lido só nos 3 últimos dias da semana e com a liga ligada */
   ranking?: Ranking | null;
   agora?: number;
 };
@@ -83,7 +83,7 @@ export function pedidos(e: Entrada): Pedido[] {
   const pa = e.paradoVisto ? null : pedidoParado(c, e.parados);
   if (pa) out.push({ id: 'parado', k: 'parado', texto: pa.texto, sub: 'O recado vai pelo WhatsApp.', quem: pa.quem, hoje: true, ord: 1 });
 
-  /* a liga no fim do mês: perto da próxima liga antes de a temporada fechar (só avisa; abre Pontos e prêmios) */
+  /* a liga no fim da semana: perto da próxima liga antes de a temporada fechar (só avisa; abre Pontos e prêmios) */
   const placar = e.placar ?? e.jogo;
   const lg = e.jogo ? pedidoDaLiga(e.ranking ?? null, new Date(agora)) : null;
   if (lg) out.push({ id: 'liga', k: 'liga', texto: lg.texto, sub: lg.sub, tom: lg.hoje ? 'atencao' : undefined, hoje: lg.hoje, soSino: !lg.hoje, ord: 3 });
