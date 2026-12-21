@@ -56,6 +56,8 @@ type Props = {
   fixo?: ReactNode;
   /* a cada passo da rolagem (para a tela saber o que está à vista) */
   aoRolarTela?: () => void;
+  /* no lugar da linha pequena de cima: a barra de sete dias do Hoje (Gus 21/12/2026, print 1-hoje) */
+  faixa?: ReactNode;
 };
 
 /* O balão da Mya (o jeito "balao" do CartaoSugestaoIA): saiu das abas com a linha da Mya (DEC-M-140) e com a Mya flutuante
@@ -65,7 +67,7 @@ const ContextoDoBalao = createContext<BalaoDaMya>({ aberto: false, fechar: () =>
 export const useBalaoDaMya = () => useContext(ContextoDoBalao);
 
 
-export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, aoTocarTitulo, ia, abas, fixo, aoRolarTela, alvoDaMya }: Props) {
+export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, aoTocarTitulo, ia, abas, fixo, aoRolarTela, alvoDaMya, faixa }: Props) {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const { cores, modo, cor } = useSeda();
@@ -126,9 +128,11 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
             <VoceTopo />
           </View>
         </View>
-        <Text style={[s.contexto, { color: cores['texto-suave'] }]} numberOfLines={1}>
-          {contexto}
-        </Text>
+        {faixa ?? (
+          <Text style={[s.contexto, { color: cores['texto-suave'] }]} numberOfLines={1}>
+            {contexto}
+          </Text>
+        )}
         <View style={s.tituloLinha}>
           <Pressable
             disabled={!aoTocarTitulo}

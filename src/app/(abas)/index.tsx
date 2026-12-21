@@ -26,6 +26,9 @@ import { HORA_DA_REFEICAO, juntarComADieta, lugarNaLista, type Prato } from '@/d
 import { FolhaFecharODia, LinhaDaCasa } from '@/components/hoje/VoltarTodoDia';
 import { LinhaOntemDaMya } from '@/components/eu/EnergiaDaMya';
 import { PassosSeda } from '@/components/hoje/PassosSeda';
+import { BarraDeDias } from '@/components/hoje/BarraDeDias';
+import { DiaEscolhido } from '@/components/hoje/DiaEscolhido';
+import { agendaDoDia } from '@/dados/regras/tarefas';
 import { diaFechado, evolucao, hojeContraSemanaPassada, mostrarFechar, rotuloDoFechado, sobrouDoDia } from '@/dados/regras/voltar';
 import { pedirFalaNoChat, pedirFocoNoChat } from '@/dados/focoDoChat';
 import { useResultadoDaLiga } from '@/dados/liga';
@@ -64,7 +67,7 @@ import { useTarefas } from '@/dados/tarefas';
 import { useSessao } from '@/dados/sessao';
 import { useTela } from '@/dados/telas';
 import { sobraDaVerba, totalCarrinho, ultimosPrecos } from '@/dados/regras/compras';
-import { brl, diaPorExtenso, hojeStr, hora, saudacao } from '@/lib/datas';
+import { brl, diaLocal, diaPorExtenso, hojeStr, hora, saudacao } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
 import { FONTE, ROTULO_DO_CARTAO } from '@/tema/tokens';
@@ -101,6 +104,10 @@ export default function Hoje() {
   const rolagem = useRef<ComponentRef<typeof ScrollView>>(null);
   const [pagarConta, setPagarConta] = useState<{ c: Conta; k: string } | null>(null);
   const [alvo, setAlvo] = useState<AlvoTarefa>(null);
+  /* o dia escolhido na barra do alto (Gus 21/12/2026, print 1-hoje): outro dia é só para ver */
+  /* null = o dia real (passar da meia-noite com o app aberto não deixa o Hoje parado em ontem) */
+  const [escolhido, setEscolhido] = useState<string | null>(null);
+  const diaEscolhido = escolhido ?? hojeStr();
   const [comp, setComp] = useState<AlvoCompromisso>(null);
   const [carroItem, setCarroItem] = useState<ItemCarro | null>(null);
   const [verMais, setVerMais] = useState(false);
@@ -323,11 +330,26 @@ export default function Hoje() {
   };
 
   const dia = diaPorExtenso();
+  /* o pontinho da barra: o dia tem tarefa, compromisso ou filme seu (ou, num dia que passou, algo que você fez) */
+  const temAlgo = (d: string) => {
+    if (!eu) return false;
+    if (d < hojeStr() && dados.conclusoes.some(c => c.user_id === eu && c.completed_at && diaLocal(c.completed_at) === d)) return true;
+    return agendaDoDia(dados.tarefas, dados.compromissos, d, hojeStr(), eu, dados.filmes).length > 0;
+  };
   const abrindo = carregando && !cartao.total && !agenda.length && !dia_.atencao.length && !dia_.feitos.length;
   return (
     <TelaSeda
       rolagem={rolagem}
       contexto={dia.charAt(0).toUpperCase() + dia.slice(1)}
+      faixa={
+        <BarraDeDias
+          hoje={hojeStr()}
+          dia={diaEscolhido}
+          aoEscolher={d => setEscolhido(d === hojeStr() ? null : d)}
+          temAlgo={temAlgo}
+          aoAbrirCalendario={() => router.navigate({ pathname: '/tarefas', params: { como: 'mes', t: String(Date.now()) } })}
+        />
+      }
       titulo={`${saudacao()}, ${nome}.`}
       alvoDaMya="hoje.mya"
       ia={{ sugestoes, anota: { aba: 'hoje' }, dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push('/pedir')) : abrirCriar(secaoDaAba('index'))), aoFalar: comIA ? () => (pedirFalaNoChat(), router.push('/pedir')) : undefined }}>
@@ -343,6 +365,9 @@ export default function Hoje() {
           "tarefas agrupadas"): o que venceu primeiro, com o check e o "Amanhã" na linha, depois as coisas de hoje na ordem do relógio e,
           no pé, uma linha só com as feitas e o amanhã, que abre. Saiu a seção "Hoje" logo abaixo, que repetia o mesmo dia */}
       <AlvoPasseio nome="hoje.lista">
+      {diaEscolhido !== hojeStr() ? (
+        <DiaEscolhido dia={diaEscolhido} hoje={hojeStr()} aoAbrirTarefa={t => setAlvo({ t })} aoAbrirCompromisso={e => setComp({ e })} />
+      ) : (
       <CartaoVidro>
         <View style={s.linhaTopo}>
           <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>{fechado ? 'Dia fechado' : 'Seu dia'}</Text>
@@ -466,6 +491,7 @@ export default function Hoje() {
           </View>
         ) : null}
       </CartaoVidro>
+      )}
       </AlvoPasseio>
 
       {/* a Mya logo abaixo do cartão, uma linha por vez (Gus 14/12/2026, print 2 da coerência): o resumo pronto da semana ou do mês
