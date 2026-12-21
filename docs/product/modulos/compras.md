@@ -25,7 +25,7 @@ Catálogo: [compras.yaml](../catalogos/funcionalidades/compras.yaml). Estado = o
 | · `compras.finalizar` | Finalizar compra | /mercado › Finalizar | implementada | todos |
 | · `compras.historico` | Histórico de compras | Compras › Histórico (/historico) › /compras/compra/[id] | implementada | Grátis: mês atual; Plus: meses anteriores (histDesde) |
 | · `compras.lista` | Lista do mercado | Compras | implementada | todos |
-| · · `compras.lista.anotar` | Anotar item | Compras › campo "Anotar item"; Compras › campo do alto | implementada | todos |
+| · · `compras.lista.anotar` | Anotar item | Compras › campo "Anotar item" | implementada | todos |
 | · · `compras.lista.emcasa` | Em casa (estoque) | Compras › Em casa | implementada | todos |
 | · · `compras.lista.frequentes` | Costuma acabar | — | implementada | todos |
 | · · `compras.lista.item` | Janela do item | Compras › tocar no nome do item | implementada (F-001/IA-001 corrigido (24/11): a janela abre com e sem preço e com e sem histórico; regr…) | todos |
@@ -55,7 +55,7 @@ Catálogo: [compras.yaml](../catalogos/funcionalidades/compras.yaml). Estado = o
 - **Finalizar compra** (`compras.finalizar`): Grava a ida (purchases e purchase_items), tira os itens do carrinho, mostra o resumo (o que subiu, a economia e os pontos) e permite ler a nota fiscal. _Também: fechar compra, terminar compra, erro ao finalizar compra._
 - **Histórico de compras** (`compras.historico`): As idas ao mercado, com total, itens e quem foi; abre a compra para corrigir.
 - **Lista do mercado** (`compras.lista`): A lista da casa por seção do mercado, com o que costuma acabar, a previsão do gasto e a verba.
-- **Anotar item** (`compras.lista.anotar`): Campo no alto da lista; separa vários itens por vírgula ou linha, lê quantidade e medida e não repete o que já está na lista. Fino como o campo do alto (DEC-M-189): a pílula de 48 px, o + à esquerda, o botão de pôr só com texto e, dentro, o botão de ler a nota fiscal (a leitura por código de barras saiu). O campo do alto de Compras também põe itens na lista, pela mesma gravação. _Também: adicionar item, colar lista._
+- **Anotar item** (`compras.lista.anotar`): Campo no alto da lista; separa vários itens por vírgula ou linha, lê quantidade e medida e não repete o que já está na lista. Fino como o campo do alto (DEC-M-189): a pílula de 48 px, o + à esquerda, o botão de pôr só com texto e, dentro, o botão de ler a nota fiscal (a leitura por código de barras saiu). _Também: adicionar item, colar lista._
 - **Em casa (estoque)** (`compras.lista.emcasa`): Marca o que ainda tem em casa e tira do estoque ao acabar.
 - **Costuma acabar** (`compras.lista.frequentes`): Sugere o que a casa compra com frequência e ainda não está na lista; dá para não sugerir mais.
 - **Janela do item** (`compras.lista.item`): Nome, quantidade, medida, seção, quem vê e os preços por mercado do produto.
@@ -185,7 +185,7 @@ Estado das regras das 27 funcionalidades: 1 nos-filhos, 22 lido-no-codigo, 2 nao
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I41` | compras → operacao | existente | No celular, a página da nota é lida direto (notaPeloCelular); a função nfce do banco é o apoio. Na web, só o total. |
 
-## Código (44 arquivos, 8755 linhas)
+## Código (44 arquivos, 8756 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -202,7 +202,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/compras/Registrar.tsx` | 318 | Registrar compra (Gus 01/11): | JanelaRegistrar, PilulasDaCompra |
 | `src/components/compras/Mercado.tsx` | 295 | O mercado da casa (SHEETS.market, budget, tripbud e aisleord do PWA), numa janela com páginas: | JanelaMercado |
 | `src/app/(abas)/historico.tsx` | 282 | Histórico (Compras › Histórico e preços): | Historico |
-| `src/components/compras/NotaFiscal.tsx` | 277 | Nota fiscal pelo QR (SHEETS.nfce do PWA): | JanelaNota |
+| `src/components/compras/NotaFiscal.tsx` | 278 | Nota fiscal pelo QR (SHEETS.nfce do PWA): | JanelaNota |
 | `src/components/compras/Item.tsx` | 232 | O item da lista (SHEETS.shopedit do PWA): | JanelaItem |
 | `src/components/compras/UmaCompra.tsx` | 229 | Uma compra do Histórico (SHEETS.purchase do PWA): | PaginaCompra |
 | `src/components/compras/Preco.tsx` | 216 | O preço no mercado (SHEETS.price do PWA): | JanelaPreco |

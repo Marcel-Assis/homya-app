@@ -982,6 +982,11 @@ describe('cômodo da tarefa e divisão da conta', () => {
     expect(B.lerNovaTarefa({ titulo: 'x', comodo: 'Area de servico' }, '2026-12-08').comodo).toBe('servico');
     expect(B.lerNovaTarefa({ titulo: 'x', comodo: 'Garagem' }, '2026-12-08').erro).toContain('Cozinha');
   });
+  it('tarefa com cômodo nasce da casa, para contar na Liga também de quem mora sozinho(a) (Gus 21/12/2026)', () => {
+    expect(B.lerNovaTarefa({ titulo: 'Limpar a sala', comodo: 'sala' }, '2026-12-21').soMinha).toBe(false);
+    expect(B.lerNovaTarefa({ titulo: 'Limpar a sala', comodo: 'sala', so_minha: true }, '2026-12-21').soMinha).toBe(true);
+    expect(B.lerNovaTarefa({ titulo: 'Ler 10 páginas' }, '2026-12-21').soMinha).toBe(true);
+  });
   it('a casa com cômodos próprios usa a lista dela', () => {
     const cs = B.comodosDaCasa([{ id: 'esc', e: '💻', n: 'Escritório' }]);
     expect(B.lerComodo('escritorio', cs)).toBe('esc');

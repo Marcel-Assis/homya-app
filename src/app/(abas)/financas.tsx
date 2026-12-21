@@ -17,7 +17,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
-import { ArrowUpDown, ChartPie, CreditCard, LifeBuoy, PiggyBank, ChevronLeft, ChevronRight, ClipboardPaste, CalendarDays, Coins, FileSpreadsheet, Landmark, Lock, Plus as Mais, ReceiptText, Repeat, ShoppingCart, Stethoscope, Target, Users, Wallet, X, Zap } from 'lucide-react-native';
+import { ArrowUpDown, ChartPie, CreditCard, LifeBuoy, PiggyBank, ChevronLeft, ChevronRight, ClipboardPaste, CalendarDays, Coins, FileSpreadsheet, Landmark, Plus as Mais, ReceiptText, Repeat, ShoppingCart, Stethoscope, Target, Users, Wallet, X, Zap } from 'lucide-react-native';
 
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { JanelaObjetivo, useGuardar } from '@/components/dinheiro/Guardar';
@@ -29,7 +29,6 @@ import { caminho as caminhoDe, ehReserva, proximoPasso } from '@/dados/regras/ca
 import { lerCheckup } from '@/dados/regras/checkup';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
 import { TelaSeda } from '@/components/ui/TelaSeda';
-import { TelaFinancasNoPlus } from '@/components/dinheiro/FinancasNoPlus';
 import { JanelaBanco } from '@/components/dinheiro/Banco';
 import { JanelaColarExtrato, useLevarParaPlanilha } from '@/components/dinheiro/Planilha';
 import { JanelaPrevisao } from '@/components/dinheiro/PrevisaoPessoal';
@@ -48,7 +47,7 @@ import { useDados } from '@/dados/dados';
 import { useIALiberada } from '@/dados/homya2';
 import { useOrdem } from '@/dados/ordem';
 import { carroDe, valorDoItem, type ItemCarro } from '@/dados/regras/carro';
-import { BOLSO_PESSOAL, aPagarDoMes, atrasadas, ehDividida, emReal, faltaPagar, fixoEm, linhaDaConta, MOEDAS, paga, pagaNumToque, pagasDoMes, quemDeve, totalDoMes, type Extra, type Valor } from '@/dados/regras/dinheiro';
+import { BOLSO_PESSOAL, notasDoMes, aPagarDoMes, atrasadas, ehDividida, emReal, faltaPagar, fixoEm, linhaDaConta, MOEDAS, paga, pagaNumToque, pagasDoMes, quemDeve, totalDoMes, type Extra, type Valor } from '@/dados/regras/dinheiro';
 import { limiteTxt, planoDoMes, semPlano } from '@/dados/regras/plano';
 import { deixada, textoVenceu, vencimento, type Conta, type Pagamento } from '@/dados/regras/hoje';
 import { segmentos } from '@/dados/regras/hojeSeda';
@@ -82,9 +81,10 @@ export default function Financas() {
   const hoje = hojeStr(),
     agora = mesChave();
   const [k0, setK] = useState(agora);
-  /* no Grátis, os meses de antes de histDesde ficam no Homya Plus (o dado continua guardado) */
-  const { histDesde, gratis } = useTravas();
-  const k = histDesde && k0 < histDesde ? histDesde : k0;
+  /* a Finanças básica é do Grátis (Gus 21/12/2026, DEC-M-216): contas, gastos, pagar, o total e o histórico dos meses; o plano, os
+     limites, as dívidas, os objetivos, as análises e as ferramentas do banco seguem no Plus (noPlus, abaixo) */
+  const { gratis } = useTravas();
+  const k = k0;
   // vindo do Ano das Análises: abre naquele mês
   const q = useLocalSearchParams<{ k?: string }>();
   useEffect(() => {
@@ -132,6 +132,9 @@ export default function Financas() {
   // no Grátis, só Pessoal e Casa: o + abre o Plus (Gus 02/11)
   const { cheio } = usePerfil();
   const planos = useJanelaPlanos();
+  /* no Grátis, o que é do Plus abre a janela do Plus com o motivo (a perda à vista); no Plus, faz */
+  const noPlus = (motivo: string, f: () => void) => () => (gratis ? planos.abrir(motivo) : f());
+  const selo = gratis ? { valor: 'Plus', tomValor: 'texto-suave' as const } : {};
   const eus = dados.membros.find(m => m.user_id === eu),
     dep = eus?.role === 'dependent';
 
@@ -176,11 +179,11 @@ export default function Financas() {
     gravar(`homya-mes-fechou-${antes}`, true);
   };
   const fechou = useMemo(() => {
-    if (fechouVisto !== false || histDesde) return null;
+    if (fechouVisto !== false || gratis) return null;
     const A = totalDoMes(d, antes, euU, hoje, vista, true);
     const passaram = planoDoMes(d, planoAt, antes, euU, hoje, 'tudo').lims.filter(x => x.v > x.L).map(x => nomeNoPlano(x.c));
     return mesQueFechou({ hoje, saiu: A.saiu, renda: A.M.renda, sobra: A.sobra, saiuAntes: totalDoMes(d, somarMeses(antes, -1), euU, hoje, vista, true).saiu, passaram, nomeMes: nomeMes(antes) });
-  }, [fechouVisto, histDesde, d, antes, euU, hoje, vista, planoAt]);
+  }, [fechouVisto, gratis, d, antes, euU, hoje, vista, planoAt]);
   const assin = useMemo(() => (k === agora && vista !== 'casa' && !dep ? assinaturasNosGastos(d.gastos, d.contas, euU, k, fora) : []), [d.gastos, d.contas, euU, k, agora, vista, dep, fora]);
   /* casa nova (nenhuma conta e sem renda): a capa leva a Montar o seu mês, em etapas, no lugar de Informar a renda */
   const comecar = !dep && k === agora && !dados.contas.length && !M.renda;
@@ -193,6 +196,8 @@ export default function Financas() {
 
   const aPagar: Linha[] = [...velhas.map(x => ({ c: x.c, k: x.k, a: x.a, falta: x.falta })), ...abertas];
   const pagas: Linha[] = ordem.ordenar(pagasDoMes(d, M, euU, hoje).map(x => ({ ...x, id: x.c.id })));
+  /* as compras do mês lidas pela nota fiscal, junto das pagas (Gus 21/12/2026, print 4-problema-nota) */
+  const notas = useMemo(() => notasDoMes(d, k, vista, euU), [d, k, vista, euU]);
   // sem nada a pagar, a lista abre nas pagas
   const mostrarPagas = pagas.length > 0 && (verPagas || (!aPagar.length && !M.carroVenc.length));
   const paraOrdenar = ordem.ordenar(M.lista).map(c => ({ id: c.id, titulo: c.title }));
@@ -367,9 +372,8 @@ export default function Financas() {
   const temLuz = dados.contas.some(c => c.active && /^luz\b|energia/i.test(c.title));
   const sugestoes = useMemo(() => sugestoesDoDinheiro({ conta: primeira, acerto: varios, temLuz, temRenda: M.renda > 0 }), [primeira, varios, temLuz, M.renda]);
   const titulo = k.slice(0, 4) === agora.slice(0, 4) ? Maiuscula(mes) : `${Maiuscula(mes)} ${k.slice(0, 4)}`;
-  const trancado = !!histDesde && k <= histDesde;
-  const abrirAnalises = () => router.navigate({ pathname: '/analises', params: { k, vista, ...(bolso != null ? { bolso } : {}) } });
-  const abrirPlano = () => router.navigate({ pathname: '/plano', params: { k, vista, ...(doBolso ? { bolso: bolso! } : {}) } });
+  const abrirAnalises = noPlus('As análises dos gastos ficam no Homya Plus.', () => router.navigate({ pathname: '/analises', params: { k, vista, ...(bolso != null ? { bolso } : {}) } }));
+  const abrirPlano = noPlus('O plano do mês e os limites ficam no Homya Plus.', () => router.navigate({ pathname: '/plano', params: { k, vista, ...(doBolso ? { bolso: bolso! } : {}) } }));
   const ultimos = useMemo(() => [...M.gs].sort((a, b) => (b.day + (b.created_at ?? '')).localeCompare(a.day + (a.created_at ?? ''))).slice(0, 3), [M.gs]);
   const saiu = passou ? T.saiu : saiuReal;
   /* o redesenho de 10/12/2026: o número principal, a pílula, as dívidas do cartão e "Para onde foi" */
@@ -445,18 +449,12 @@ export default function Financas() {
   };
 
 
-  /* no Grátis, Finanças inteira fica no Plus (Gus, 06/12/2026): a aba mostra a prévia do módulo todo e o teste de 7 dias */
-  if (gratis)
-    return (
-      <TelaFinancasNoPlus contexto={dados.casa.nome ? `Finanças · ${dados.casa.nome}` : 'Finanças'} />
-    );
-
   return (
     <TelaSeda
       contexto={titulo}
       titulo="Finanças"
       aoTocarTitulo={k === agora ? undefined : { rotulo: 'Voltar ao mês de hoje', aoTocar: () => setK(agora) }}
-      ia={{ sugestoes, anota: { aba: 'financas' }, dica: 'Peça ou anote um gasto…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push('/pedir')) : abrirCriar(secaoDaAba('dinheiro'))), aoFalar: comIA ? () => (pedirFalaNoChat(), router.push('/pedir')) : undefined }}
+      ia={{ sugestoes, aba: 'financas', dica: 'Peça ou anote um gasto…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push('/pedir')) : abrirCriar(secaoDaAba('dinheiro'))), aoFalar: comIA ? () => (pedirFalaNoChat(), router.push('/pedir')) : undefined }}
       /* Pessoal · Casa · os bolsos criados (Empresa…) · Tudo, em abas sublinhadas (o padrão de filtro da Seda, Gus 04/12/2026) */
       abas={
         filtros.length > 2 ? (
@@ -477,16 +475,11 @@ export default function Financas() {
         <View style={s.setas}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={trancado ? 'Meses anteriores no Homya Plus' : 'Mês anterior'}
-            onPress={() => (trancado ? planos.abrir('Os meses anteriores ficam no Homya Plus.') : setK(somarMeses(k, -1)))}
+            accessibilityLabel="Mês anterior"
+            onPress={() => setK(somarMeses(k, -1))}
             style={[s.seta, { borderColor: cores.borda }]}>
-            {/* a seta de sempre, com um cadeado pequeno no Grátis (varredura de UX, 06/12/2026: o cadeado sozinho não dizia "mês anterior") */}
-            <ChevronLeft color={trancado ? cores['texto-suave'] : cores.texto} size={tam(20)} strokeWidth={2} />
-            {trancado ? (
-              <View style={[s.cadeado, { backgroundColor: cores.superficie, borderColor: cores.borda }]}>
-                <Lock color={cores['texto-suave']} size={tam(10)} strokeWidth={2.4} />
-              </View>
-            ) : null}
+            {/* os meses de antes são da Finanças básica, também no Grátis (DEC-M-216) */}
+            <ChevronLeft color={cores.texto} size={tam(20)} strokeWidth={2} />
           </Pressable>
           <Pressable
             accessibilityRole="button"
@@ -579,7 +572,7 @@ export default function Financas() {
               </View>
             ) : null}
             {!dep && !abrindoContas && !doBolso && !passou ? (
-              <LinhaSeda icone={CalendarDays} titulo="Quanto vai sobrar?" detalhe="Previsão pessoal por data" aoTocar={() => abrirPrevisao(true)} />
+              <LinhaSeda icone={CalendarDays} titulo="Quanto vai sobrar?" detalhe="Previsão pessoal por data" {...selo} aoTocar={noPlus('A previsão do que vai sobrar fica no Homya Plus.', () => abrirPrevisao(true))} />
             ) : null}
           </CartaoVidro>
           </AlvoPasseio>
@@ -594,7 +587,7 @@ export default function Financas() {
                 <ListaOrdenar itens={paraOrdenar} aoMudar={ids => ordem.gravar(ids, id => dados.contas.some(c => c.id === id))} />
               </CartaoVidro>
             </SecaoSeda>
-          ) : aPagar.length || M.carroVenc.length || pagas.length ? (
+          ) : aPagar.length || M.carroVenc.length || pagas.length || notas.length ? (
             <SecaoSeda
               titulo="Contas a pagar"
               acao={dep ? undefined : { titulo: 'Nova conta ›', aoTocar: () => setConta({ c: null }), rotulo: 'Nova conta' }}>
@@ -620,10 +613,31 @@ export default function Financas() {
                     return [...out, ...carros.map(linhaCarro)];
                   })()}
                   {!aPagar.length && !M.carroVenc.length ? <Text style={[s.vazio, { color: cores['texto-suave'] }]}>{`Tudo pago em ${mes}.`}</Text> : null}
-                  {pagas.length && (aPagar.length || M.carroVenc.length) ? (
-                    <LinhaRecolhida titulo={pagas.length === 1 ? '1 paga' : `${pagas.length} pagas`} aberta={verPagas} aoTocar={() => setVerPagas(v => !v)} rotulo={`${pagas.length} contas pagas em ${mes}. ${verPagas ? 'Esconder' : 'Mostrar'}`} />
+                  {pagas.length + notas.length && (aPagar.length || M.carroVenc.length) ? (
+                    <LinhaRecolhida titulo={pagas.length + notas.length === 1 ? '1 paga' : `${pagas.length + notas.length} pagas`} aberta={verPagas} aoTocar={() => setVerPagas(v => !v)} rotulo={`${pagas.length + notas.length} pagas em ${mes}. ${verPagas ? 'Esconder' : 'Mostrar'}`} />
                   ) : null}
-                  {mostrarPagas ? pagas.map(linha) : null}
+                  {mostrarPagas || (notas.length && (verPagas || (!aPagar.length && !M.carroVenc.length))) ? (
+                    <>
+                      {pagas.map(linha)}
+                      {notas.map(n => {
+                        const col = colunaDaConta(String(n.purchased_on).slice(0, 10));
+                        return (
+                          <LinhaAgenda
+                            key={`nota:${n.id}`}
+                            semana={col.semana}
+                            dia={col.dia}
+                            categoria={corDoTipo('Mercado')}
+                            nome={n.store || 'Compra'}
+                            detalhe={[brl(Number(n.total)), `nota fiscal · ${n.item_count === 1 ? '1 item' : `${n.item_count} itens`}`].join(' · ')}
+                            morador={moradorDe(n.created_by)}
+                            feito
+                            aoTocar={() => router.push({ pathname: '/compras/compra/[id]', params: { id: n.id } })}
+                            rotuloTocar={`Abrir a compra ${n.store || ''} com os itens`}
+                          />
+                        );
+                      })}
+                    </>
+                  ) : null}
               </>
             </SecaoSeda>
           ) : !carregando ? (
@@ -666,7 +680,7 @@ export default function Financas() {
 
           {/* 1c. Seu próximo passo (peças iguais, Gus 14/12/2026, DEC-M-188, print 5 aprovado): no lugar de "Seu caminho", do "Montar os
               limites" e do check-up soltos, um cartão só com o próximo passo; os outros esperam a vez. As ações em pílulas, sem botão preto */}
-          {k === agora && !dep && (M.lista.length || M.renda || dividasRota.length) ? (
+          {k === agora && !dep && !gratis && (M.lista.length || M.renda || dividasRota.length) ? (
             <CartaoVidro>
               <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>{`Seu próximo passo · ${passo.etapa} de 4`}</Text>
               <Text style={[s.caminhoTitulo, { color: cores.texto }]}>{passo.titulo}</Text>
@@ -682,7 +696,7 @@ export default function Financas() {
               vai em cada uma e as áreas com quanto ainda dá; sem limites, o convite para montar */}
           {/* num bolso criado (Empresa…), o plano dele segue em Plano do mês: aqui só o da casa, que é o que a tela de limites grava */}
           {/* sem limites, "Montar os limites" é um passo do cartão Seu próximo passo (DEC-M-188) */}
-          {!dep && !doBolso && k === agora && planoMes && M.renda > 0 && lims.length ? (
+          {!dep && !gratis && !doBolso && k === agora && planoMes && M.renda > 0 && lims.length ? (
             (
               <CartaoVidro>
                 <Pressable accessibilityRole="button" accessibilityLabel="Seu plano do mês. Ajustar os limites" onPress={() => router.push('/financas/limites')}>
@@ -883,7 +897,7 @@ export default function Financas() {
             </>
           ) : grupoMais === 'plano' ? (
             <>
-              <LinhaSeda icone={Target} titulo="Plano do mês" detalhe="as partes da renda e os limites" aoTocar={doGrupo(abrirPlano)} />
+              <LinhaSeda icone={Target} titulo="Plano do mês" detalhe="as partes da renda e os limites" {...selo} aoTocar={doGrupo(abrirPlano)} />
               <DivisorSeda />
               <LinhaSeda icone={Wallet} titulo={tituloDaRenda} detalhe={doBolso ? detalheDaRenda : 'as fontes, os dias e as partes'} valor={M.renda ? brl(Math.round(M.renda * 100) / 100) : undefined} aoTocar={doGrupo(abrirRenda)} />
               <DivisorSeda />
@@ -891,9 +905,9 @@ export default function Financas() {
             </>
           ) : grupoMais === 'dividas' ? (
             <>
-              <LinhaSeda icone={CreditCard} titulo="Dívidas" detalhe={dividasRota.length ? (livre ? `livre em ${livre}` : undefined) : 'anotar e ver quando acaba'} valor={totalDividas ? brl(totalDividas) : undefined} aoTocar={doGrupo(() => router.push('/financas/dividas'))} />
+              <LinhaSeda icone={CreditCard} titulo="Dívidas" detalhe={dividasRota.length ? (livre ? `livre em ${livre}` : undefined) : 'anotar e ver quando acaba'} valor={totalDividas ? brl(totalDividas) : undefined} {...selo} aoTocar={doGrupo(noPlus('As dívidas e quando acabam ficam no Homya Plus.', () => router.push('/financas/dividas')))} />
               <DivisorSeda />
-              <LinhaSeda icone={PiggyBank} titulo="Objetivos" detalhe={juntar.length ? undefined : 'reserva, viagem'} valor={portaObjetivo ? `${portaObjetivo.pct}%` : undefined} aoTocar={doGrupo(() => router.push('/financas/objetivos'))} />
+              <LinhaSeda icone={PiggyBank} titulo="Objetivos" detalhe={juntar.length ? undefined : 'reserva, viagem'} valor={portaObjetivo ? `${portaObjetivo.pct}%` : undefined} {...selo} aoTocar={doGrupo(noPlus('Os objetivos ficam no Homya Plus.', () => router.push('/financas/objetivos')))} />
             </>
           ) : (
             <>
@@ -904,14 +918,15 @@ export default function Financas() {
                     icone={Stethoscope}
                     titulo={lerCheckup(coach.checkup) ? 'Seu check-up' : 'Check-up do dinheiro'}
                     detalhe={lerCheckup(coach.checkup) ? undefined : '5 perguntas, 2 minutos'}
-                    aoTocar={doGrupo(() => router.push('/financas/checkup'))}
+                    {...selo}
+                    aoTocar={doGrupo(noPlus('O check-up do dinheiro fica no Homya Plus.', () => router.push('/financas/checkup')))}
                   />
                   <DivisorSeda />
                 </>
               ) : null}
               {!dep && k === agora && (M.lista.length || M.renda) ? (
                 <>
-                  <LinhaSeda icone={Zap} titulo="Aconteceu um imprevisto" detalhe="o que mudar no mês para caber" aoTocar={doGrupo(() => router.push('/financas/imprevisto'))} />
+                  <LinhaSeda icone={Zap} titulo="Aconteceu um imprevisto" detalhe="o que mudar no mês para caber" {...selo} aoTocar={doGrupo(noPlus('O que mudar num imprevisto fica no Homya Plus.', () => router.push('/financas/imprevisto')))} />
                   <DivisorSeda />
                 </>
               ) : null}
@@ -923,17 +938,17 @@ export default function Financas() {
               ) : null}
               {k === agora ? (
                 <>
-                  <LinhaSeda icone={Landmark} titulo="Conferir com o banco" detalhe="o que o Homya espera contra o saldo do banco" aoTocar={doGrupo(() => setBanco(true))} />
+                  <LinhaSeda icone={Landmark} titulo="Conferir com o banco" detalhe="o que o Homya espera contra o saldo do banco" {...selo} aoTocar={doGrupo(noPlus('Conferir com o banco fica no Homya Plus.', () => setBanco(true)))} />
                   <DivisorSeda />
                 </>
               ) : null}
               {!dep ? (
                 <>
-                  <LinhaSeda icone={ClipboardPaste} titulo="Colar o extrato" detalhe="as linhas copiadas do banco viram gastos de uma vez" aoTocar={doGrupo(() => setColar(true))} />
+                  <LinhaSeda icone={ClipboardPaste} titulo="Colar o extrato" detalhe="as linhas copiadas do banco viram gastos de uma vez" {...selo} aoTocar={doGrupo(noPlus('Colar o extrato fica no Homya Plus.', () => setColar(true)))} />
                   <DivisorSeda />
                 </>
               ) : null}
-              <LinhaSeda icone={FileSpreadsheet} titulo="Levar para a planilha" detalhe={`${Maiuscula(mes)} num arquivo do Excel ou do Google Planilhas`} aoTocar={doGrupo(levarParaPlanilha)} />
+              <LinhaSeda icone={FileSpreadsheet} titulo="Levar para a planilha" detalhe={`${Maiuscula(mes)} num arquivo do Excel ou do Google Planilhas`} {...selo} aoTocar={doGrupo(noPlus('Levar para a planilha fica no Homya Plus.', levarParaPlanilha))} />
               {M.lista.length > 1 ? (
                 <>
                   <DivisorSeda />
@@ -975,7 +990,6 @@ const s = StyleSheet.create({
   blocos: { gap: ESPACO_SEDA[4] },
   setas: { flexDirection: 'row', gap: ESPACO_SEDA[2] },
   seta: { width: 44, height: 44, borderRadius: tam(22), borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  cadeado: { position: 'absolute', right: -tam(2), top: -tam(2), width: tam(18), height: tam(18), borderRadius: tam(9), borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   linhaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   partes: { flexDirection: 'row', gap: ESPACO_SEDA[3], marginTop: ESPACO_SEDA[3], marginBottom: ESPACO_SEDA[2] },
   parte: { flex: 1, gap: ESPACO_SEDA[1] },

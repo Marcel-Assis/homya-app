@@ -12,7 +12,8 @@ import { CalendarDays, Target, Trophy } from 'lucide-react-native';
 
 import { Anel, Barras, Bloco, Blocos, CartaoVidro, Grupo, Linha, AbasSeda, Segmentado, Texto, Vazio } from '@/components/ui';
 import { tam } from '@/tema/escala';
-import { recorde } from '@/dados/regras/habitos/parar';
+import { marcoDeHoje, recorde } from '@/dados/regras/habitos/parar';
+import { CartaoDoMarco, MarcosParar } from '@/components/eu/MarcosParar';
 import { noHorario, noitesDaSemana } from '@/dados/regras/habitos/sono';
 import { Tela } from '@/components/ui/Tela';
 import { JanelaHabito, VerHabito } from '@/components/eu/JanelaHabito';
@@ -115,7 +116,7 @@ function PaginaHabito() {
     /* sem o primeiro número, "— de 75 kg" não se lê: o alvo vai para o detalhe */
     capa.de && P.val === '—' ? `meta ${capa.de}` : '',
     capa.resto && capa.resto.toLowerCase() !== rotuloCapa.toLowerCase() ? capa.resto : '',
-    g.kind === 'quit' ? P.falta.replace(/ para [\d.]+ dias/, '') : P.falta,
+    P.falta,
     g.kind === 'quit' ? `recorde ${recorde(g, ctx)} dias` : '',
     seq ? `${seq} ${seq === 1 ? (GPER[per] || GPER.week)[0].toLowerCase() : GPLU[per] || 'semanas'} seguid${seq === 1 ? 'a' : 'as'}` : '',
   ]
@@ -159,6 +160,9 @@ function PaginaHabito() {
         </View>
       </CartaoVidro>
       )}
+      {/* Parar de: os marcos no caminho e, no dia de um, o cartão com Compartilhar (DEC-M-212) */}
+      {g.kind === 'quit' ? <MarcosParar g={g} c={ctx} /> : null}
+      {g.kind === 'quit' && marcoDeHoje(g, ctx) ? <CartaoDoMarco g={g} c={ctx} m={marcoDeHoje(g, ctx)!} /> : null}
       {juntos || dupla?.partner === ctx.eu ? null : <LinhaFazerJunto g={g} c={ctx} />}
 
       {sec === 'hoje' ? (

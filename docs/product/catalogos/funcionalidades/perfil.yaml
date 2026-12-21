@@ -6,16 +6,16 @@ funcionalidades:
   - id: perfil
     mcp: {estado: coberto, blocos: [ver_perfil]}
     nome: Seu perfil
-    descricao: Abre pela foto no alto de toda aba; perfil, ajustes, aparência, ajuda, casas e conta.
-    onde: foto no alto (/voce)
+    descricao: 'Desde 21/12/2026 (print 2-perfil aprovado, DEC-M-213) abre pelo cartão Você no alto do Pessoal (foto, nome, nível e a barra) e por Ajustes no fim do Pessoal; a foto saiu do alto das abas e a Mya, maior, ficou no canto. Perfil, ajustes, aparência, ajuda, casas e conta.'
+    onde: Pessoal › cartão Você (/voce)
     arquivos: ["src/app/(abas)/voce.tsx", "src/app/(abas)/eu/perfil/index.tsx"]
-    simbolos: ["src/app/(abas)/voce.tsx#SeuPerfil", src/components/VoceTopo.tsx#VoceTopo, src/components/eu/Perfil.tsx#PaginaPerfil, src/components/eu/Perfil.tsx#JanelaEditarPerfil, src/dados/foto.ts#useTrocarFoto]
+    simbolos: ["src/app/(abas)/voce.tsx#SeuPerfil", src/components/eu/CartaoVoce.tsx#CartaoVoce, src/components/eu/Perfil.tsx#PaginaPerfil, src/components/eu/Perfil.tsx#JanelaEditarPerfil, src/dados/foto.ts#useTrocarFoto]
     regras_estado: nos-filhos
     estado: implementada
   - id: perfil.ajustes
     mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     nome: Seu perfil numa página só (o que era Ajustes)
-    descricao: 'Homya Seda, lote 2 (Gus aprovou em 04/12/2026 às 18:48Z): a página Ajustes saiu e o endereço antigo leva a Seu perfil, com os blocos Você, Ajuda e contato, Privacidade e dados (preços das notas, valores no widget) e Conta (sair e excluir cadastro no fim). Avisos junta a chave do aparelho e O que avisar; Personalizar virou O que aparece nas telas. A chave de toda lista é a ChaveSeda. Redesenho etapa 2 (Gus, 10/12/2026, print 17-perfil): no alto a foto, o nome e a casa (o selo do plano saiu no perfil compacto, DEC-M-178: o cartão do plano logo abaixo diz o plano); o cartão do Plus numa linha e o Sua Mya (Plus) ou Seu plano (Grátis); quatro grupos: Sua casa (Minhas casas, Quem mora aqui, Chamar alguém para a casa), Você, Ajuda e Privacidade e conta. O nível e os pontos foram para a página da Liga; o aviso de notificações bloqueadas saiu (é o ponto no sino); a chave IA do Homya virou A Mya pode ler seus dados; Privacidade e Termos viraram uma linha (a página da privacidade leva aos termos). Nenhuma função saiu.'
+    descricao: 'Homya Seda, lote 2 (Gus aprovou em 04/12/2026 às 18:48Z): a página Ajustes saiu e o endereço antigo leva a Seu perfil, com os blocos Você, Ajuda e contato, Privacidade e dados (preços das notas, valores no widget) e Conta (sair e excluir cadastro no fim). Avisos junta a chave do aparelho e O que avisar; Personalizar virou O que aparece nas telas. A chave de toda lista é a ChaveSeda. Redesenho etapa 2 (Gus, 10/12/2026, print 17-perfil): no alto a foto, o nome e a casa (o selo do plano saiu no perfil compacto, DEC-M-178: o cartão do plano logo abaixo diz o plano); o cartão do Plus numa linha e o Sua Mya (Plus) ou Seu plano (Grátis); quatro grupos: Sua casa (Minhas casas, Quem mora aqui, Chamar alguém para a casa), Você, Ajuda e Privacidade e conta. O nível e os pontos ficam na página do seu perfil (tocar na foto; saíram da Liga em 21/12/2026, DEC-M-208); o aviso de notificações bloqueadas saiu (é o ponto no sino); a chave IA do Homya virou A Mya pode ler seus dados; Privacidade e Termos viraram uma linha (a página da privacidade leva aos termos). Nenhuma função saiu.'
     arquivos: ["src/app/(abas)/eu/ajustes/index.tsx", "src/app/(abas)/voce.tsx", "src/app/(abas)/eu/ajustes/avisos.tsx"]
     simbolos: ["src/app/(abas)/voce.tsx#SeuPerfil", src/components/eu/CartaoSuaMya.tsx#CartaoSuaMya, src/dados/regras/perfilSeda.ts#quemMora, src/components/ui/SedaLista.tsx#ChaveSeda]
     regras_estado: nao-verificado
@@ -29,7 +29,8 @@ funcionalidades:
     estado: implementada
   - id: perfil.ajuda
     mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
-    nome: Ajuda, Novidades e Fale com a gente
+    nome: Ajuda, Novidades, Fale com a gente e Relatar um problema
+    descricao: 'Relatar um problema (Gus 21/12/2026, print 4 aprovado, DEC-M-213): no fim do Pessoal e no alto da conversa com a Mya, a mesma janela do Fale com a gente já no assunto problema, com "O que aconteceu?" e o lugar de onde foi aberta; a tela, a versão e o aparelho vão junto.'
     arquivos: ["src/app/(abas)/eu/ajuda.tsx", "src/app/(abas)/eu/novidades.tsx", "src/app/(abas)/eu/mensagens.tsx"]
     simbolos: [src/components/eu/Ajuda.tsx#Ajuda, src/components/eu/Ajuda.tsx#Novidades, src/components/eu/Ajuda.tsx#Mensagens, src/components/eu/Ajuda.tsx#JanelaFale, src/components/eu/Suporte.tsx#JanelaSuporte, src/dados/regras/ajuda.ts#FAQ, src/dados/regras/ajuda.ts#NOVIDADES]
     regras_estado: nao-verificado

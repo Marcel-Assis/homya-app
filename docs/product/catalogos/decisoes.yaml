@@ -2634,6 +2634,26 @@ decisoes:
   - ferramentas
   estado: aprovada pelo proprietário
   revisar_quando: Se o campo virar burocracia sem uso (ninguém olha a lista de pendentes).
+- id: DEC-M-215
+  quem: Gus
+  datas:
+  - 21/12/2026
+  fonte: 'thread "Revisar o produto e a experiência mobile": 07:32Z ("como já definimos a adição rápida pelo +, esse campo pode ser característico da Mya"), 07:33Z ("no grátis pode colocar um banner no estilo do campo, ofertando a funcionalidade e chamando pro plus") e 07:34Z ("ficou bom", print p1f-campo-so-da-mya em project-files/revisao-produto/simulacoes)'
+  texto: 'O campo do alto das 5 abas é só da Mya: não anota sozinho (sai o DEC-M-189); anotar rápido é pelo + (janela rápida). A Mya fica à esquerda do campo. No Grátis, no lugar do campo, um banner no mesmo formato oferece a Mya e chama para o Plus, com um exemplo da aba e quantas coisas a pessoa anotou à mão no mês.'
+  modulos:
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se quem está no Grátis sentir falta de escrever no alto, ou se o custo da Mya subir com frases curtas que antes eram anotadas sem pedido.
+- id: DEC-M-216
+  quem: Gus
+  datas:
+  - 21/12/2026
+  fonte: 'thread "Revisar o produto e a experiência mobile": cartão "Deixar a Finanças básica grátis (contas, gastos, pagar, total e histórico)?", opção "Sim, básico grátis" às 07:29Z'
+  texto: 'A Finanças básica é do Grátis: contas, gastos, pagar, o total do mês e os meses de antes. O plano do mês e os limites, as dívidas, os objetivos, o check-up, o imprevisto, a previsão do que sobra, as análises, conferir com o banco, colar o extrato e levar para a planilha seguem no Plus. Substitui "Finanças inteira no Plus" (Gus, 06/12/2026).'
+  modulos:
+  - dinheiro
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a conversão para o Plus cair depois da mudança, ou se o Grátis passar a gravar mais contas do que o limite de 3 recorrentes deixa.
 - id: DEC-M-205
   quem: Gus
   datas:
@@ -2684,3 +2704,67 @@ decisoes:
   - widgets
   estado: aprovada pelo proprietário
   revisar_quando: Se a casa reclamar de ver a tarefa ainda aberta depois que alguém marcou no widget (aí o widget passa a gravar direto, com código nativo).
+- id: DEC-M-208
+  quem: Gus
+  datas:
+  - 21/12/2026
+  fonte: 'thread "Resolver as anotações dos prints" (21/12/2026): notas do WhatsApp mandadas pelo Gus às 07:06Z ("A liga aparece dados do perfil como a barra de experiência, deveria ser só da casa"; "Quem mora sozinho não pontua na liga?")'
+  texto: 'A Liga mostra só a casa: o seu nível e a barra de pontos ficam na página do seu perfil. Tarefa da casa conta pontos também para quem mora sozinho(a): a Mya cria a tarefa da casa como da casa (so_minha=false), e a tarefa com cômodo nasce da casa a não ser que venha so_minha=true.'
+  modulos:
+  - gamificacao
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se quem mora sozinho(a) quiser tarefas da casa escondidas de quem vier morar junto depois.
+- id: DEC-M-209
+  quem: Gus
+  datas:
+  - 02/11/2026
+  - 21/12/2026
+  fonte: 'thread "Resolver as anotações dos prints" (21/12/2026): notas do WhatsApp mandadas pelo Gus às 07:06Z ("Aparecer no hoje as subtarefas"), repetindo o pedido de 02/11'
+  texto: 'Os passos da tarefa aparecem embaixo dela no Hoje: quadrado nos passos, recuo com a linha à esquerda, riscado ao fazer, contador "1 de 3" que abre e fecha, a tarefa em foco já aberta. Marcar e desmarcar na própria lista, com Desfazer; o passo não conta como outra tarefa.'
+  modulos:
+  - hoje
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o Hoje ficar comprido demais com várias tarefas de muitos passos.
+- id: DEC-M-210
+  quem: Gus
+  datas:
+  - 21/12/2026
+  fonte: 'thread "Resolver as anotações dos prints" (21/12/2026): notas do WhatsApp mandadas pelo Gus às 07:06Z ("Mya demorando muito pra pensar")'
+  texto: 'A Mya pensa no máximo só quando o pedido é de montar ou planejar; o pedido curto e direto pensa pouco, e o resto no meio (esforcoDoPedido). Desfaz a regra de 10/12 de pensar no máximo em todo pedido.'
+  modulos:
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se voltarem as queixas de que a Mya responde sem pensar nos pedidos curtos.
+- id: DEC-M-211
+  quem: Gus
+  datas:
+  - 21/12/2026
+  fonte: 'thread "Resolver as anotações dos prints" (21/12/2026): print 1-hoje aprovado pelo Gus às 07:25Z ("ok")'
+  texto: 'No alto do Hoje, uma barra de sete dias com hoje no meio: tocar escolhe o dia, deslizar muda a semana, tocar no mês abre o calendário, "Voltar a hoje" fora de hoje; o dia escolhido cheio e hoje contornado. Dia passado mostra o que foi feito; dia que vem, o que está marcado.'
+  modulos:
+  - hoje
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a barra empurrar o cartão Seu dia para baixo demais em celular pequeno.
+- id: DEC-M-212
+  quem: Gus
+  datas:
+  - 21/12/2026
+  fonte: 'thread "Resolver as anotações dos prints" (21/12/2026): print 5-parar-de aprovado pelo Gus às 07:25Z ("ok")'
+  texto: 'O "Parar de" ganha marcos (1, 3, 7, 15, 30, 60, 90 dias, 6 meses, 1 ano); o que falta aponta o próximo. No dia do marco, a página e o Hoje mostram o cartão com Compartilhar e "Mostrar o valor"; o hábito segue só seu.'
+  modulos:
+  - habitos
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas quiserem escolher os próprios marcos.
+- id: DEC-M-213
+  quem: Gus
+  datas:
+  - 21/12/2026
+  fonte: 'thread "Resolver as anotações dos prints" (21/12/2026): prints 2-perfil, 3-energia e 4-problema-nota aprovados pelo Gus às 07:25Z ("ok")'
+  texto: 'A Mya, maior, fica no canto do alto das abas e a foto sai dali: você (foto, nome, nível) fica no alto do Pessoal e o perfil abre por ali; o ícone do Pessoal vira uma pessoa. Relatar um problema no fim do Pessoal e na conversa com a Mya. Sua Mya explica o estado (o que deu energia, o que falta, as caras). Ler a nota fiscal no Novo gasto, de Finanças ou do +, e as notas na lista do que foi pago.'
+  modulos:
+  - perfil
+  - assistente
+  - dinheiro
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas não acharem o perfil sem a foto no alto.
