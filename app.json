@@ -392,7 +392,8 @@
             "Hoje",
             "Habito",
             "Compras",
-            "Dinheiro"
+            "Dinheiro",
+            "Adicionar"
           ]
         }
       ],
@@ -475,6 +476,23 @@
                   "systemMedium",
                   "accessoryRectangular",
                   "accessoryInline"
+                ],
+                "initialLayout": "./src/widgets/ios.tsx"
+              },
+              "android": {
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "resizeMode": "both",
+                "initialLayout": "./src/widgets/android.tsx"
+              }
+            },
+            {
+              "name": "Adicionar",
+              "displayName": "Adicionar",
+              "description": "Tarefa, gasto ou compra a um toque: abre o Homya já na janela de adicionar.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall"
                 ],
                 "initialLayout": "./src/widgets/ios.tsx"
               },

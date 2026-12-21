@@ -158,7 +158,7 @@ modulos:
     nome: Widgets da tela inicial
     doc: docs/product/modulos/widgets.md
     termos: [widget, widgets, tela inicial]
-    padroes: [src/widgets/**]
+    padroes: [src/widgets/**, "src/app/(abas)/adicionar.tsx"]
   - id: shell
     nome: Navegação, abas e menu
     doc: docs/product/modulos/shell.md

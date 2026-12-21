@@ -41,7 +41,7 @@ Estado das regras das 3 funcionalidades: 1 nos-filhos, 1 lido-no-codigo, 1 nao-v
 |---|---|---|---|
 | `I33` | busca → transversal | existente | O texto é separado e classificado (adivinhar) em compra, conta, gasto, compromisso, abastecimento, tarefa ou anotação, e cada parte grava no módulo dela, com Desfazer. |
 
-## Código (6 arquivos, 1133 linhas)
+## Código (6 arquivos, 1139 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -52,7 +52,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/busca.ts` | 218 | Buscar no Homya, dentro do Anotar (escolha do Gus, 21/10: | FUNCOES, buscar, GRUPOS_CRIAR, PRIMEIRO_DA_SECAO, gruposDaSecao, ORDEM_SUGERIDAS, sugeridas, secaoDaAba, ATALHOS, PRINCIPAIS_DO_CRIAR, principaisDoCriar |
 | `src/components/CriarJanela.tsx` | 148 | Criar (o + do menu, em qualquer tela). | useAbrirCriar, useCriarDireto, CriarProvider |
 | `src/components/Criar.tsx` | 94 | O que o Anotar abre por cima (escolha do Gus, 21/10): | useMostrar, useIrPara, JanelasDoCriar |
-| `src/dados/regras/adicionar.ts` | 38 | Adicionar a um toque (Gus 21/12/2026, DEC-M-205, prints em project-files/adicionar-um-clique): | TIPOS_RAPIDOS, TITULO_DO_TIPO, tipoDaAba, TIPOS_DE_GASTO_RAPIDOS, lerGastoRapido, SALVAR_DO_TIPO |
+| `src/dados/regras/adicionar.ts` | 44 | Adicionar a um toque (Gus 21/12/2026, DEC-M-205, prints em project-files/adicionar-um-clique): | TIPOS_RAPIDOS, TITULO_DO_TIPO, tipoDaAba, tipoDoEndereco, TIPOS_DE_GASTO_RAPIDOS, lerGastoRapido, SALVAR_DO_TIPO |
 
 ## Testes
 

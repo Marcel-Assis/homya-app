@@ -6,6 +6,11 @@
     "hoje"
    ]
   },
+  "/adicionar": {
+   "funcionalidades": [
+    "widgets"
+   ]
+  },
   "/analises": {
    "funcionalidades": [
     "dinheiro.analises"
@@ -3759,6 +3764,12 @@
     "shell"
    ]
   },
+  "src/app/(abas)/adicionar.tsx": {
+   "modulo": "widgets",
+   "funcionalidades": [
+    "widgets"
+   ]
+  },
   "src/app/(abas)/analises.tsx": {
    "modulo": "dinheiro",
    "funcionalidades": [
@@ -7288,6 +7299,12 @@
     "widgets"
    ]
   },
+  "src/widgets/marcadas.ts": {
+   "modulo": "widgets",
+   "funcionalidades": [
+    "widgets"
+   ]
+  },
   "src/widgets/preferencia.ts": {
    "modulo": "widgets",
    "funcionalidades": [
@@ -7309,8 +7326,8 @@
  },
  "totais": {
   "rotas": {
-   "total": 84,
-   "ligados": 84,
+   "total": 85,
+   "ligados": 85,
    "justificados": 0,
    "soPeloModulo": 0,
    "semClassificacao": 0
@@ -7337,8 +7354,8 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 796,
-   "ligados": 505,
+   "total": 798,
+   "ligados": 507,
    "justificados": 220,
    "soPeloModulo": 71,
    "semClassificacao": 0

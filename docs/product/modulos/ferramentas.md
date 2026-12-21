@@ -10,7 +10,7 @@ Palavras que levam aqui: script, ferramenta, índice, contexto, build. Consulta 
 _Sem notas escritas à mão ainda. O que vale a pena dizer aqui: o porquê das regras, o que costuma dar errado, o que a pessoa espera._
 <!-- /manual -->
 
-## Código (23 arquivos, 3083 linhas)
+## Código (23 arquivos, 3088 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -24,8 +24,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `scripts/contexto/lib/consulta.js` | 227 | O motor das consultas (npm run context e npm run impact): |  |
 | `scripts/contexto/impacto.js` | 191 |  |  |
 | `scripts/contexto/catalogo-testes.js` | 160 |  |  |
+| `scripts/widgets-android/gerar.js` | 148 | As imagens dos widgets do Android (Gus 08/12/2026): |  |
 | `scripts/contexto/verificar.js` | 147 |  |  |
-| `scripts/widgets-android/gerar.js` | 143 | As imagens dos widgets do Android (Gus 08/12/2026): |  |
 | `scripts/contexto/medir-contexto.js` | 110 | Medição de contexto (docs/product/medicao-contexto.md): |  |
 | `scripts/contexto/lib/base.js` | 101 | Peças comuns das ferramentas de contexto: |  |
 | `scripts/contexto/lib/verificacao.js` | 80 | Leitura dos resultados do npm run verificar (scripts/contexto/verificar.js), separada para ser testada sem ro… |  |

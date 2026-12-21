@@ -1,5 +1,5 @@
 diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetInteractionAction.kt b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetInteractionAction.kt
-index b0b6479..ec2e13a 100644
+index b0b6479..39adc32 100644
 --- a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetInteractionAction.kt
 +++ b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetInteractionAction.kt
 @@ -5,6 +5,7 @@ import android.content.Intent
@@ -10,7 +10,7 @@ index b0b6479..ec2e13a 100644
  import expo.modules.widgets.notifications.ExpoWidgetsNotificationReceiver
  
  internal const val WIDGET_INTERACTION_ACTION = "expo.modules.widgets.ACTION_WIDGET_INTERACTION"
-@@ -27,6 +28,14 @@ internal data class WidgetInteraction(
+@@ -27,9 +28,20 @@ internal data class WidgetInteraction(
  )
  
  internal fun WidgetInteraction.toGlanceAction(context: Context): Action {
@@ -25,3 +25,24 @@ index b0b6479..ec2e13a 100644
    val intent = when (source) {
      is InteractionSource.Widget -> Intent(WIDGET_INTERACTION_ACTION)
        .setComponent(widgetProviderComponentName(context, source.name))
++      // Homya (patch-package): cada botão com a sua identidade (os extras não contam no PendingIntent): sem isto, os círculos de
++      // marcar de linhas diferentes podiam virar o mesmo toque
++      .setData(Uri.Builder().scheme("expo-widgets").authority("widget").appendPath(source.name).appendPath(target).build())
+ 
+     is InteractionSource.Notification -> Intent(NOTIFICATION_INTERACTION_ACTION)
+       .setClass(context, ExpoWidgetsNotificationReceiver::class.java)
+diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetsModule.kt b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetsModule.kt
+index 05d6a9c..f3106b6 100644
+--- a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetsModule.kt
++++ b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetsModule.kt
+@@ -57,6 +57,10 @@ class WidgetsModule : Module() {
+         widget.reload()
+       }
+ 
++      // Homya (patch-package): o app lê a foto guardada do widget (as marcas feitas no próprio widget) antes de mandar outra
++      Function("getProps") { widget: WidgetObject ->
++        WidgetsLayoutRegistry.props(context, widget.name)
++      }
+       Function("updateSnapshot") { widget: WidgetObject, props: Map<String, Any?> ->
+         widget.updateSnapshot(props)
+       }

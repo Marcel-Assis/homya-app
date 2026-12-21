@@ -1121,7 +1121,7 @@ decisoes:
   modulos:
   - widgets
   estado: aprovada pelo proprietário
-  revisar_quando: Quando o widget puder marcar sem o app (gravação fora da fila) ou atualizar com o que outra pessoa da casa fez sem o app abrir.
+  revisar_quando: Quando o widget puder marcar sem o app (gravação fora da fila) ou atualizar com o que outra pessoa da casa fez sem o app abrir. O círculo de marcar voltou com a DEC-M-214.
 - id: DEC-M-033
   quem: Gus
   datas:
@@ -2643,3 +2643,13 @@ decisoes:
   - busca
   estado: aprovada pelo proprietário
   revisar_quando: Se as pessoas criarem pouco hábito, conta ou agenda pelo + depois que os quadrados saíram.
+- id: DEC-M-214
+  quem: Gus
+  datas:
+  - 21/12/2026
+  fonte: 'thread "Adicionar e marcar pelo widget" (projeto Homya): "da pra adicionar pelo widget?" e "o widget pode ficar com o circulo de marcar sim" às 07:46Z; às 07:50Z escolheu "Quando o Homya abrir" no cartão de decisão e deu ok aos prints (project-files/widget-adicionar-marcar)'
+  texto: 'O widget Hoje volta a ter o círculo de marcar, à direita e só nas tarefas (a conta e o compromisso não se marcam por ali). O toque risca na hora no widget, sem abrir o app, e o app grava pela fila quando abrir: a tarefa que outra pessoa da casa já fez não é marcada de novo (só avisa quem fez), e o toque de mais de 7 dias abre a tarefa para escolher o dia. Adicionar pelo widget abre o Homya na janela Adicionar já no tipo (o widget não deixa digitar): o + no Hoje médio, Tarefa, Gasto e Compra embaixo do Hoje grande (no lugar do "Peça à Mya…") e um widget pequeno novo, Adicionar, só com os três botões. Revê o "sem círculo de marcar" da DEC-M-032.'
+  modulos:
+  - widgets
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a casa reclamar de ver a tarefa ainda aberta depois que alguém marcou no widget (aí o widget passa a gravar direto, com código nativo).

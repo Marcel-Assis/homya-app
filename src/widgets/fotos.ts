@@ -4,12 +4,15 @@
    o progresso do hábito) e manda para o celular quando ela muda (Widgets.tsx). O widget roda separado do app e não lê o banco nem
    os tokens: tudo chega pronto aqui, as cores também (as da Seda, na cor da casa, nos dois modos), e o widget só desenha.
    Cada um responde uma pergunta: Hoje (o que eu faço hoje?), Contas da casa (quanto falta pagar e quem paga?), Mercado (o que
-   comprar?), Hábitos (quanto falta?). Nenhum tem o círculo de marcar: o toque abre o app no lugar, onde a gravação passa pela fila. */
+   comprar?), Hábitos (quanto falta?). O toque abre o app no lugar. Desde 21/12/2026 (Gus, DEC-M-214) as tarefas do Hoje têm o círculo
+   de marcar: o widget risca na hora e guarda a marca (marcadas.ts), e o app grava pela fila quando abrir. Os botões Tarefa, Gasto e
+   Compra (e o widget Adicionar) abrem a janela Adicionar no tipo (homya:///adicionar?tipo=..., a janela rápida do + rápido). */
 import { COR_DA_CASA_PADRAO, coresSeda, luzDoFundo, type CorDaCasa, type ModoSeda } from '@/tema/seda';
 import type { ItemHoje, Resumo } from '@/dados/regras/hoje';
 import type { Progresso } from '@/dados/regras/habitos/base';
 import { categoriaDoItem, colunaDaHora, segmentos, type CategoriaSeda, type TomSeda } from '@/dados/regras/hojeSeda';
-import { brl, hora } from '@/lib/datas';
+import { brl, hojeStr, hora } from '@/lib/datas';
+import type { MarcaW } from './marcadas';
 
 /* as cores que o widget usa, tiradas da Seda (nada de cor fixa): o widget escolhe o modo pelo celular.
    luz e brilho são a luz da cor da casa que vaza de um canto (só no iPhone: o Android não faz degradê no widget): luz é o corpo da
@@ -61,7 +64,11 @@ export const URL = {
   eu: 'homya:///eu',
   compras: 'homya:///compras',
   dinheiro: 'homya:///dinheiro',
+  /* a janela Adicionar já no tipo (src/app/(abas)/adicionar.tsx) */
+  adicionar: (tipo: 'tarefa' | 'gasto' | 'compra') => `homya:///adicionar?tipo=${tipo}`,
 };
+export type UrlsAdicionar = { tarefa: string; gasto: string; compra: string };
+export const URLS_ADICIONAR: UrlsAdicionar = { tarefa: URL.adicionar('tarefa'), gasto: URL.adicionar('gasto'), compra: URL.adicionar('compra') };
 
 /* a cor de cada categoria (a faixa da linha), pelo nome da cor do widget */
 export type CatW = 'casa' | 'limpeza' | 'compras' | 'servicos' | 'transporte' | 'saude' | 'lazer' | 'outros';
@@ -70,8 +77,9 @@ const CAT: Record<CategoriaSeda, CatW> = {
   'cat-transporte': 'transporte', 'cat-saude': 'saude', 'cat-lazer': 'lazer', 'cat-outros': 'outros',
 };
 /* a linha da agenda no widget: a coluna da esquerda (a hora, ou a sigla e o dia), a faixa da categoria, o nome e um detalhe só;
-   o detalhe vai em vermelho quando venceu */
-export type LinhaW = { semana: string; dia: string; cat: CatW; t: string; d: string; venceu: boolean };
+   o detalhe vai em vermelho quando venceu. id: a tarefa que o círculo marca (vazio na conta, no compromisso, na tarefa com tarefas
+   dentro e no resto, que não se marcam no widget) */
+export type LinhaW = { semana: string; dia: string; cat: CatW; t: string; d: string; venceu: boolean; id: string };
 
 /* "sex, 4 dez": o dia curto no alto do widget; "SEX 4" no pequeno */
 const SEM = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'],
@@ -85,6 +93,9 @@ export type FotoHoje = {
   cores: ParDeCores; dia: string; sigla: string; falta: number; feitas: number; total: number; rotulo: string; segs: boolean[];
   titulo: string; linha: string; venceu: string; proximo: string;
   linhas: LinhaW[]; mais: number; amanha: LinhaW[]; url: string; urlPedir: string;
+  /* o dia da foto (o toque no círculo guarda esse dia se o widget não souber a data) e as marcas feitas no widget que o app ainda não
+     gravou (o app manda vazio, ou as que ainda esperam o banco: o widget junta as novas aqui) */
+  data: string; marcadas: MarcaW[]; urlNovo: UrlsAdicionar;
 };
 const LINHAS_HOJE = 6,
   LINHAS_AMANHA = 2;
@@ -105,14 +116,14 @@ function linhaDe(i: ItemHoje, eu: string | null, comCasa: boolean, mostrar: bool
   const valor = i.tipo === 'conta' ? valorDaConta(i, mostrar) : null;
   const resto = i.detalhe.filter(d => !i.hora || (d !== i.hora && d !== hora(i.hora.slice(0, 5))));
   const d = [valor, minha && comCasa ? 'sua vez' : null, ...resto].filter(Boolean).slice(0, 2).join(' · ');
-  return { semana: col.semana, dia: col.dia, cat: CAT[categoriaDoItem(i)], t: i.titulo, d, venceu: i.estado === 'atrasado' };
+  return { semana: col.semana, dia: col.dia, cat: CAT[categoriaDoItem(i)], t: i.titulo, d, venceu: i.estado === 'atrasado', id: i.tipo === 'tarefa' ? i.t.id : '' };
 }
 export type AmanhaW = { titulo: string; tipo: 'tarefa' | 'conta' | 'compromisso'; detalhe: string; hora: string | null };
 const linhaAmanha = (a: AmanhaW): LinhaW => {
   const col = colunaDaHora(a.hora);
   /* a hora já está na coluna: sai do detalhe */
   const d = a.hora && a.detalhe === hora(a.hora.slice(0, 5)) ? '' : a.detalhe;
-  return { semana: col.semana, dia: col.dia, cat: a.tipo === 'conta' ? 'casa' : a.tipo === 'tarefa' ? 'limpeza' : 'servicos', t: a.titulo, d, venceu: false };
+  return { semana: col.semana, dia: col.dia, cat: a.tipo === 'conta' ? 'casa' : a.tipo === 'tarefa' ? 'limpeza' : 'servicos', t: a.titulo, d, venceu: false, id: '' };
 };
 
 /* o que ainda pede você, na ordem da agenda do Hoje (o que venceu primeiro); os feitos de hoje não entram */
@@ -121,6 +132,8 @@ export function fotoHoje(x: {
   eu?: string | null; comCasa?: boolean; amanha?: AmanhaW[]; comIA?: boolean;
   /* false com "Esconder valores no widget" ligada: o valor da conta na agenda vai escondido, como no widget das contas */
   mostrar?: boolean;
+  /* as marcas do widget que ainda esperam o banco (Widgets.tsx): seguem riscadas até o app gravar */
+  marcadas?: MarcaW[];
 }): FotoHoje {
   const { itens, resumo: R } = x;
   const linhas = itens.slice(0, LINHAS_HOJE).map(i => linhaDe(i, x.eu ?? null, !!x.comCasa, !!x.mostrar));
@@ -145,8 +158,15 @@ export function fotoHoje(x: {
     url: URL.hoje,
     /* o "Peça ao Homya…" do widget grande: só com a IA liberada para a pessoa (sem ela, a linha não aparece) */
     urlPedir: x.comIA ? URL.pedir : '',
+    data: hojeStr(x.agora),
+    marcadas: x.marcadas ?? [],
+    urlNovo: URLS_ADICIONAR,
   };
 }
+
+/* ---------- Adicionar (o widget pequeno só com os três botões) ---------- */
+export type FotoAdicionar = { cores: ParDeCores; urls: UrlsAdicionar };
+export const fotoAdicionar = (cores: ParDeCores): FotoAdicionar => ({ cores, urls: URLS_ADICIONAR });
 
 /* ---------- Hábito ---------- */
 export type HabitoW = { id: string; nome: string; texto: string; pct: number; feito: boolean; url: string };

@@ -1,5 +1,5 @@
 /* Adicionar a um toque (DEC-M-205): o tipo em que o + abre e a leitura do gasto da janela rápida */
-import { lerGastoRapido, tipoDaAba, TIPOS_DE_GASTO_RAPIDOS } from '@/dados/regras/adicionar';
+import { lerGastoRapido, tipoDaAba, tipoDoEndereco, TIPOS_DE_GASTO_RAPIDOS } from '@/dados/regras/adicionar';
 import { comEscolha, formDe, lerTarefaEscrita } from '@/dados/regras/tarefas';
 
 describe('tipoDaAba', () => {
@@ -57,5 +57,15 @@ describe('tarefa da janela rápida', () => {
   });
   it('a pílula tocada vale por cima do escrito', () => {
     expect(montar('Lavar o carro sexta', { dia: '2026-12-22' }, false)).toMatchObject({ dia: '2026-12-22', titulo: 'Lavar o carro' });
+  });
+});
+
+describe('tipoDoEndereco (os botões dos widgets, DEC-M-214)', () => {
+  it('abre no tipo do endereço; o resto abre em Tarefa', () => {
+    expect(tipoDoEndereco('gasto')).toBe('gasto');
+    expect(tipoDoEndereco('compra')).toBe('compra');
+    expect(tipoDoEndereco(['compra', 'gasto'])).toBe('compra');
+    expect(tipoDoEndereco('habito')).toBe('tarefa');
+    expect(tipoDoEndereco()).toBe('tarefa');
   });
 });

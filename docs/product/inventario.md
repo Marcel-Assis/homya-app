@@ -2,11 +2,12 @@
 
 > Gerado por `npm run docs:gerar` a partir do código (rotas do Expo Router e componentes Janela*, Pagina*, Form*, Escolher*, Montar*). Cada linha diz a funcionalidade do catálogo que a cita; "—" é lacuna de catalogação. O inventário com a árvore de navegação e as condições de exibição, feito à mão na auditoria, está em [docs/audit/INVENTORY.md](../audit/INVENTORY.md).
 
-## Rotas (84)
+## Rotas (85)
 
 | Rota | Arquivo | Módulo | Funcionalidades |
 |---|---|---|---|
 | `/` | `src/app/(abas)/index.tsx` | hoje | `hoje` |
+| `/adicionar` | `src/app/(abas)/adicionar.tsx` | widgets | `widgets` |
 | `/analises` | `src/app/(abas)/analises.tsx` | dinheiro | `dinheiro.analises` |
 | `/carro` | `src/app/(abas)/carro.tsx` | carro | `carro` |
 | `/casa` | `src/app/(abas)/casa.tsx` | casa | `casa`, `casa.seda` |

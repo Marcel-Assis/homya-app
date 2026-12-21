@@ -1,9 +1,14 @@
 /* Manda para os widgets da tela inicial do celular a foto do que cada um mostra (fotos.ts), sempre que ela muda: o app grava, a foto
    muda, o widget redesenha. O widget roda sem o app; o que outra pessoa da casa faz chega na próxima vez que o app abrir.
    No iPhone, à meia-noite o widget Hoje troca sozinho para "Abra o Homya", para não mostrar o dia de ontem como se fosse hoje.
-   Fica em todas as abas (o layout das abas), não desenha nada e não roda na web. */
-import { useEffect, useMemo, useRef } from 'react';
-import { Platform } from 'react-native';
+   Fica em todas as abas (o layout das abas), não desenha nada e não roda na web.
+   O círculo de marcar do widget Hoje (Gus 21/12/2026, DEC-M-214): o toque fica guardado na foto do widget (marcadas); aqui o app
+   lê essas marcas ao abrir, ao voltar para a frente e quando o toque chega com o app vivo, e, com os dados do banco na mão, grava
+   pela fila (marcadas.ts: não marca de novo o que outra pessoa da casa já fez, e abre a tarefa quando o toque é velho demais).
+   Antes de mandar uma foto nova do Hoje, relê as marcas: a foto nova não pode apagar um toque que ainda não foi gravado. */
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AppState, Platform } from 'react-native';
+import { useRouter } from 'expo-router';
 
 import { useHojeDoDia } from '@/components/hoje/useHojeDoDia';
 import { useDados } from '@/dados/dados';
@@ -17,7 +22,9 @@ import { meusAtivos, ordemDeHoje, progresso } from '@/dados/regras/habitos/progr
 import { vencimento } from '@/dados/regras/hoje';
 import { hojeStr, mesChave, nomeMes, somarDias } from '@/lib/datas';
 import { useTema } from '@/tema/TemaProvider';
-import { fotoCompras, fotoDinheiro, fotoHabito, fotoHoje, habitoW, paresDeCores, type QuemW } from './fotos';
+import { useAviso } from '@/components/ui';
+import { fotoAdicionar, fotoCompras, fotoDinheiro, fotoHabito, fotoHoje, habitoW, paresDeCores, type FotoHoje, type QuemW } from './fotos';
+import { ALVO_MARCAR, avisoDasMarcas, juntarMarcas, planoDasMarcas, type MarcaW } from './marcadas';
 import { useValoresNoWidget } from './preferencia';
 
 type Registro = typeof import('./ios');
@@ -31,14 +38,79 @@ function registro(): Registro | null {
   }
 }
 
+/* as marcas que o widget Hoje guardou sem o app: no iPhone, em cada momento da linha do tempo; no Android, na foto guardada
+   (patches/expo-widgets: getProps). Sem o módulo ou com erro: nenhuma (o widget nunca derruba o app) */
+async function lerMarcasDoWidget(W: Registro): Promise<MarcaW[]> {
+  try {
+    if (Platform.OS === 'ios') return juntarMarcas(...(await W.Hoje.getTimeline()).map(e => (e.props as Partial<FotoHoje> | undefined)?.marcadas));
+    const nativo = (W.Hoje as unknown as { nativeWidgetObject?: { getProps?: () => unknown } }).nativeWidgetObject;
+    return juntarMarcas((nativo?.getProps?.() as Partial<FotoHoje> | null | undefined)?.marcadas);
+  } catch {
+    return [];
+  }
+}
+
 export function Widgets() {
-  const { dados, eu, carregando } = useDados();
+  const { dados, eu, carregando, doBanco, concluir } = useDados();
+  const aviso = useAviso();
+  const router = useRouter();
   const { h, R, TR, ctxH } = useHojeDoDia();
   const d = useDadosDinheiro();
   const { corDaCasa } = useTema();
   const [mostrar] = useValoresNoWidget();
   const comIA = useIALiberada();
   const ocultos = dados.perfil.ocultos || [];
+
+  /* as marcas do widget que ainda esperam o banco (seguem riscadas na foto) e as já gravadas nesta abertura (não gravam duas vezes) */
+  const [pendentes, setPendentes] = useState<MarcaW[]>([]);
+  const gravadas = useRef(new Set<string>());
+  const pendentesAgora = useRef<MarcaW[]>([]);
+  useEffect(() => {
+    pendentesAgora.current = pendentes;
+  }, [pendentes]);
+  /* junta as marcas lidas do widget às que esperam; diz quantas eram novas de verdade */
+  const somarMarcas = useCallback((ms: MarcaW[]) => {
+    const novas = ms.filter(m => !gravadas.current.has(m.id) && !pendentesAgora.current.some(x => x.id === m.id));
+    if (novas.length) setPendentes(p => juntarMarcas(p, novas));
+    return novas.length;
+  }, []);
+  const reler = useCallback(() => {
+    const W = registro();
+    if (W) void lerMarcasDoWidget(W).then(somarMarcas);
+  }, [somarMarcas]);
+  /* ao abrir, ao voltar para a frente e quando o toque no círculo chega com o app vivo */
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    reler();
+    const estado = AppState.addEventListener('change', s => s === 'active' && reler());
+    let toque: { remove: () => void } | null = null;
+    try {
+      const { addUserInteractionListener } = require('expo-widgets') as typeof import('expo-widgets');
+      toque = addUserInteractionListener(e => {
+        if (e.source === 'Hoje' && typeof e.target === 'string' && e.target.startsWith(ALVO_MARCAR)) reler();
+      });
+    } catch {
+      // sem o módulo nativo (Expo Go, testes)
+    }
+    return () => {
+      estado.remove();
+      toque?.remove();
+    };
+  }, [reler]);
+  /* grava as marcas quando os dados do banco chegam: a tarefa ainda aberta é concluída no dia do toque; a que outra pessoa já fez não */
+  useEffect(() => {
+    if (!eu || carregando || !doBanco || !pendentes.length) return;
+    const hoje = hojeStr();
+    const nomeDe = (u: string) => (dados.membros.find(m => m.user_id === u)?.display_name ?? 'Alguém').split(' ')[0] || 'Alguém';
+    const plano = planoDasMarcas(pendentes, dados.tarefas, eu, hoje, nomeDe);
+    pendentes.forEach(m => gravadas.current.add(m.id));
+    setPendentes([]);
+    plano.concluir.forEach(({ t, dia }) => concluir(t, dia === hoje ? {} : { dia }));
+    const texto = avisoDasMarcas(plano);
+    if (texto) aviso(texto);
+    /* o toque velho demais para o banco: abre a tarefa, onde se escolhe o dia em que foi feita */
+    if (plano.abrir[0]) router.push({ pathname: '/tarefas', params: { tarefa: plano.abrir[0].id } });
+  }, [eu, carregando, doBanco, pendentes, dados.tarefas, dados.membros, concluir, aviso, router]);
 
   /* as cores da Seda na cor da casa que a pessoa escolheu em Aparência, nos dois modos (o celular escolhe) */
   const cores = useMemo(() => paresDeCores(corDaCasa), [corDaCasa]);
@@ -53,7 +125,7 @@ export function Widgets() {
     const quem = (u: string | null | undefined): QuemW | null => (comCasa && u && dados.membros.some(m => m.user_id === u) ? { nome: nome(u), n: u === eu ? 1 : 2 } : null);
 
     const amanha = montarAmanha(dados, eu, hoje).itens;
-    const hojeF = fotoHoje({ itens: h.itens, resumo: R, titulo: TR.titulo, linha: TR.linha, cores, agora, eu, comCasa, amanha, comIA, mostrar });
+    const hojeF = fotoHoje({ itens: h.itens, resumo: R, titulo: TR.titulo, linha: TR.linha, cores, agora, eu, comCasa, amanha, comIA, mostrar, marcadas: pendentes });
     const habs = ctxH && !ocultos.includes('goals') ? ordemDeHoje(meusAtivos(ctxH), ctxH).map(g => habitoW(g, progresso(g, ctxH))) : [];
     const faltaComprar = dados.compras.filter(i => !i.checked);
     const est = previsao(faltaComprar, ultimosPrecos(dados.itensIdas, dados.idas));
@@ -93,15 +165,19 @@ export function Widgets() {
       },
       cores,
     );
-    return { Hoje: hojeF, Habito: fotoHabito(habs, cores), Compras: fotoCompras(dados.compras, cores, est), Dinheiro: din };
-  }, [eu, carregando, h, R, TR, dados, ctxH, ocultos.join(), d, mostrar, cores, comIA]); // eslint-disable-line react-hooks/exhaustive-deps
+    return { Hoje: hojeF, Habito: fotoHabito(habs, cores), Compras: fotoCompras(dados.compras, cores, est), Dinheiro: din, Adicionar: fotoAdicionar(cores) };
+  }, [eu, carregando, h, R, TR, dados, ctxH, ocultos.join(), d, mostrar, cores, comIA, pendentes]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* manda só o que mudou, um segundo depois da última mudança (marcar várias coisas seguidas manda uma vez) */
   const enviadas = useRef<Record<string, string>>({});
   useEffect(() => {
     const W = fotos && registro();
     if (!fotos || !W) return;
-    const t = setTimeout(() => {
+    let vale = true;
+    const t = setTimeout(async () => {
+      /* um toque no círculo que ainda não chegou aqui: guarda primeiro (a foto refaz com ele) e manda depois */
+      if (enviadas.current.Hoje !== JSON.stringify(fotos.Hoje) && somarMarcas(await lerMarcasDoWidget(W))) return;
+      if (!vale) return;
       (Object.keys(fotos) as (keyof typeof fotos)[]).forEach(k => {
         const json = JSON.stringify(fotos[k]);
         if (enviadas.current[k] === json) return;
@@ -122,8 +198,11 @@ export function Widgets() {
         }
       });
     }, 1000);
-    return () => clearTimeout(t);
-  }, [fotos]);
+    return () => {
+      vale = false;
+      clearTimeout(t);
+    };
+  }, [fotos, somarMarcas]);
 
   return null;
 }
