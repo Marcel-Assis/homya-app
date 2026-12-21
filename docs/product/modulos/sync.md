@@ -57,14 +57,14 @@ Estado das regras das 3 funcionalidades: 3 lido-no-codigo (critérios em [cobert
 |---|---|---|---|
 | `I29` | sync → transversal | existente | gravarLinha e chamarFuncao (fila.ts) mudam a tela na hora, guardam no aparelho e enviam em ordem; RPC_TABELAS diz o que reler. |
 
-## Código (16 arquivos, 7965 linhas)
+## Código (16 arquivos, 7967 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/dados/banco.tipos.ts` | 5696 | Tipos do banco (Supabase homya-app), gerados. | Constants |
-| `src/dados/dados.tsx` | 669 | Os dados da casa aberta: | DadosProvider, useTemDados, useDados, daCasaHoje |
+| `src/dados/dados.tsx` | 671 | Os dados da casa aberta: | DadosProvider, useTemDados, useDados, daCasaHoje |
 | `src/dados/partes.ts` | 467 | A leitura da casa em partes (como PARTS em js/core.js do PWA): | PARTES, lerPerfil, lerPartes, lerContadores, LISTA_DA_TABELA |
 | `src/dados/fila.ts` | 350 | Fila de gravação por conta. | ouvirFila, quandoRecusar, quandoConflitar, carregarFila, gravarLinha, usarAMinha, chamarFuncao, tirarDaFila, anotarMinutos, novoId, reenvioSemDobro, enviar, ti… |
 | `src/dados/regras/leitura.ts` | 164 | Ler só o que mudou (como o PWA: | TABELA_PARTES, TODAS_AS_PARTES, RPC_TABELAS, tabelasDaOp, partesDe, SEM_CONTADOR, partesQueMudaram, mesmoValor, ehEco |

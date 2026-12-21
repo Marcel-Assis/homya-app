@@ -62,7 +62,7 @@ Estado das regras das 1 funcionalidades: 1 nao-verificado (critérios em [cobert
 |---|---|---|---|
 | `I38` | widgets → transversal | existente | Uma foto pelas mesmas regras da aba (fotoHoje com a agenda e o Amanhã, fotoCompras com a previsão do mercado, fotoDinheiro com a vista da casa, quem paga, quem pagou e o acerto de quemDeve) vai para … |
 
-## Código (7 arquivos, 1357 linhas)
+## Código (7 arquivos, 1360 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -74,7 +74,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/widgets/Widgets.tsx` | 209 | Manda para os widgets da tela inicial do celular a foto do que cada um mostra (fotos.ts), sempre que ela muda: | Widgets |
 | `src/widgets/marcadas.ts` | 66 | O círculo de marcar do widget Hoje (Gus 21/12/2026, DEC-M-214, prints em project-files/widget-adicionar-marca… | ALVO_MARCAR, DIAS_PARA_TRAS, juntarMarcas, planoDasMarcas, avisoDasMarcas |
 | `src/widgets/preferencia.ts` | 34 | Os valores no widget (Ajustes › Ajustes › Widgets): | useValoresNoWidget |
-| `src/app/(abas)/adicionar.tsx` | 22 | homya:///adicionar?tipo=tarefa\|gasto\|compra: | Adicionar |
+| `src/app/(abas)/adicionar.tsx` | 25 | homya:///adicionar?tipo=tarefa\|gasto\|compra: | Adicionar |
 
 ## Testes
 
