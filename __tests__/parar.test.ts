@@ -3,7 +3,7 @@
 import '../src/dados/regras/habitos';
 import type { Ctx, Habito } from '../src/dados/regras/habitos';
 import { progresso } from '../src/dados/regras/habitos/progresso';
-import { diasSem, economia, recorde } from '../src/dados/regras/habitos/parar';
+import { assuntoDoParar, cartaoDoMarco, diasSem, economia, marcoDeHoje, proximoMarco, recorde, rotuloDoMarco } from '../src/dados/regras/habitos/parar';
 import { montarHabito } from '../src/dados/regras/habitos/form';
 
 const g = { id: 'q', title: 'Parar de fumar', kind: 'quit', target: 30, created_by: 'eu', created_at: '2026-09-01T10:00:00Z', status: 'active', cfg: { since: '2026-09-12', cost: 15 } } as unknown as Habito;
@@ -48,4 +48,20 @@ test('o dia em que parou muda depois de criado; a recaída antes dele fica fora 
   expect(diasSem(depois, c)).toBe(12);
   expect(recorde(depois, c)).toBe(12);
   expect(economia(depois, c)?.total).toBe(12 * 15);
+});
+
+test('os marcos: o próximo, o do dia e o cartão para compartilhar (DEC-M-212)', () => {
+  expect([0, 1, 2, 14, 15, 100, 200, 400].map(proximoMarco)).toEqual([1, 3, 3, 15, 30, 182, 365, 730]);
+  expect(rotuloDoMarco(182)).toBe('6 meses');
+  expect(assuntoDoParar('Parar de fumar')).toBe('fumar');
+  /* parou em 12/09, hoje 22/10: 40 dias, sem marco; com a recaída em 06/10, 15 dias: marco */
+  expect(marcoDeHoje(g, ctx([]))).toBeNull();
+  const c = ctx([ent('a', '2026-10-06')]);
+  expect(marcoDeHoje(g, c)).toBe(15);
+  expect(progresso(g, c).falta).toContain('faltam 15 para 30 dias');
+  const k = cartaoDoMarco(g, c, 15);
+  expect(k.titulo).toBe('15 dias sem fumar!');
+  expect(k.frase).toContain('Metade do caminho até 30 dias.');
+  expect(k.texto).toContain('a mais no bolso');
+  expect(cartaoDoMarco(g, c, 15, false).texto).not.toContain('a mais no bolso');
 });

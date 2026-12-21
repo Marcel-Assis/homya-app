@@ -57,6 +57,8 @@ import { useIALiberada } from '@/dados/homya2';
 import { useHabitos } from '@/dados/habitos';
 import { useFinancas } from '@/dados/perfil';
 import { feitas as refeicoesFeitas } from '@/dados/regras/habitos/dieta';
+import { marcoDeHoje } from '@/dados/regras/habitos/parar';
+import { CartaoDoMarco } from '@/components/eu/MarcosParar';
 import { passosNoHoje, vencimento, type Conta, type ItemHoje } from '@/dados/regras/hoje';
 import { linhaDoMercado } from '@/dados/regras/hoje-mais';
 import { montarAmanha } from '@/dados/regras/amanha';
@@ -493,6 +495,12 @@ export default function Hoje() {
       </CartaoVidro>
       )}
       </AlvoPasseio>
+      {/* Parar de: no dia de um marco (1, 3, 7, 15, 30… dias), o cartão com Compartilhar também no Hoje (DEC-M-212) */}
+      {ctxH && diaEscolhido === hojeStr()
+        ? ctxH.habitos
+            .filter(g => g.kind === 'quit' && g.created_by === eu && g.status === 'active' && marcoDeHoje(g, ctxH))
+            .map(g => <CartaoDoMarco key={g.id} g={g} c={ctxH} m={marcoDeHoje(g, ctxH)!} />)
+        : null}
 
       {/* a Mya logo abaixo do cartão, uma linha por vez (Gus 14/12/2026, print 2 da coerência): o resumo pronto da semana ou do mês
           quando é dia dele (a mesma peça das outras sugestões, no lugar do cartão grande com botão preto) e, fora isso, a ideia da Mya
