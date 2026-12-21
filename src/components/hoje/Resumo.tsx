@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useRouter } from 'expo-router';
 
-import { PerguntaDaMya } from '@/components/seda/CartaoSugestaoIA';
+import { descansarLinhaDoHoje, PerguntaDaMya } from '@/components/seda/CartaoSugestaoIA';
 import { useTravas } from '@/components/eu/Plus';
 import { useDados } from '@/dados/dados';
 import { useJogo, useRanking } from '@/dados/pontos';
@@ -73,6 +73,8 @@ export function useLinhaDoResumo(): { linha: ReactNode | null } {
     const novo = [...vistos.filter(x => x !== k), k].slice(-30);
     setVistos(novo);
     void gravar(CHAVE_VISTOS, novo);
+    /* a ideia da Mya não entra no lugar do resumo no mesmo dia (Gus 21/12/2026: "depois de clicar, ela continua aparecendo") */
+    descansarLinhaDoHoje(eu);
   };
   const qual = r.resumo.periodo.tipo === 'semana' ? 'da semana' : `de ${r.resumo.rotulo}`;
   /* no Grátis, a linha mostra o que a pessoa está perdendo, com os números da casa, e leva ao Plus */
