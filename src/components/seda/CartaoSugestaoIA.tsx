@@ -23,7 +23,7 @@ import { tipoDoGasto, totalDoMes } from '@/dados/regras/dinheiro';
 import { useDadosDinheiro } from '@/dados/dinheiro';
 import { mesChave } from '@/lib/datas';
 import { comodosDe } from '@/dados/regras/casa';
-import { balaoDescansa, cartaoDaTela, casosDaTela, casosDoBloco, type BlocoDaMya, esconder, textoDoGratis, usarIdeia, type TelaDoCartao } from '@/dados/regras/cartaoDaIA';
+import { balaoDescansa, cartaoDaTela, casosDaTela, casosDoBloco, type BlocoDaMya, descansarVaga, textoDoGratis, usarIdeia, vagaDaLinha, type TelaDoCartao } from '@/dados/regras/cartaoDaIA';
 import { gravar, ler } from '@/lib/guardado';
 import { chamarFuncao } from '@/dados/fila';
 import { financasParaAviso } from '@/dados/regras/myaAvisos';
@@ -48,6 +48,18 @@ const porEscondidos = (chave: string, e: Record<string, string>) => {
   escondidosGuardados[chave] = e;
   ouvintesDosEscondidos.forEach(f => f());
 };
+/* a mudança vale na hora em todas as linhas e é gravada sobre o que está guardado agora (Codex #465) */
+const mudarEscondidosDe = (chave: string, mudar: (e: Record<string, string>) => Record<string, string>) => {
+  porEscondidos(chave, mudar(escondidosGuardados[chave] ?? {}));
+  ler<Record<string, string>>(chave, {}).then(atual => {
+    const novo = mudar(atual);
+    porEscondidos(chave, novo);
+    gravar(chave, novo);
+  });
+};
+const chaveDosEscondidos = (eu: string | null | undefined) => `homya-ia-cartao-fora-${eu ?? ''}`;
+/* o resumo do Hoje visto ou dispensado: a linha da Mya do Hoje não entra no lugar dele até amanhã (Gus 21/12/2026) */
+export const descansarLinhaDoHoje = (eu: string | null | undefined) => mudarEscondidosDe(chaveDosEscondidos(eu), e => descansarVaga(e, vagaDaLinha('hoje', undefined, true), hojeStr()));
 
 const tipoDoCaso = (id: string) => id.split('-').slice(0, 2).join('-');
 
@@ -105,7 +117,7 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes, bloco, todos }: {
   const dinheiro = useDadosDinheiro();
   const [planos, setPlanos] = useState(false);
   const [aberto, setAberto] = useState(false);
-  const chave = `homya-ia-cartao-fora-${eu ?? ''}`;
+  const chave = chaveDosEscondidos(eu);
   /* o que está escondido é um só para todas as linhas e abas montadas (Codex #477: fechar numa página deixava a mesma ideia na aba) */
   const escondidos = useSyncExternalStore(ouvirEscondidos, () => (eu ? (escondidosGuardados[chave] ?? null) : null));
   useEffect(() => {
@@ -159,13 +171,15 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes, bloco, todos }: {
       chamarFuncao('mya_guardar_financas', { p_dados: JSON.parse(finTexto) }, null);
     });
   }, [eu, finTexto]);
-  /* no balão, depois de usar uma ideia, nenhuma outra aparece naquela aba até amanhã (DEC-M-118) */
+  /* depois de usar ou fechar uma ideia, nenhuma outra aparece naquele lugar até amanhã (DEC-M-118; na linha em pergunta, cada bloco
+     é um lugar: Gus 21/12/2026, "depois de clicar na recomendação, ela continua aparecendo") */
+  const vaga = jeito === 'pergunta' ? vagaDaLinha(tela, bloco, todos) : tela;
   const c = !escondidos
+    ? null
+    : (jeito === 'pergunta' || jeito === 'balao') && balaoDescansa(escondidos, vaga, hoje)
     ? null
     : jeito === 'pergunta'
     ? cartaoDaTela(todos ? casos : casosDoBloco(casos, tela, bloco), escondidos, hoje)
-    : jeito === 'balao' && balaoDescansa(escondidos, tela, hoje)
-    ? null
     : cartaoDaTela(casos, escondidos, hoje);
   /* no balão, a Mya olha para ele só quando há uma ideia */
   const avisar = balao.avisar;
@@ -179,34 +193,29 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes, bloco, todos }: {
   const restam = uso && !uso.plus ? Math.max(0, uso.limite - uso.usados) : PLAN_IA.gratis;
   const G = semPlus ? textoDoGratis(c, restam, limite) : null;
   const frase = G?.frase ?? `${c.fato} ${c.oferta}`;
-  /* a mudança vale na hora em todas as linhas e é gravada sobre o que está guardado agora (Codex #465) */
-  const mudarEscondidos = (mudar: (e: Record<string, string>) => Record<string, string>) => {
-    porEscondidos(chave, mudar(escondidosGuardados[chave] ?? {}));
-    ler<Record<string, string>>(chave, {}).then(atual => {
-      const novo = mudar(atual);
-      porEscondidos(chave, novo);
-      gravar(chave, novo);
-    });
-  };
+  const mudarEscondidos = (mudar: (e: Record<string, string>) => Record<string, string>) => mudarEscondidosDe(chave, mudar);
   const tocar = () => {
     medir('ia_cartao', { tela, caso: tipoDoCaso(c.id), acao: G?.plus ? 'plus' : 'pedir' });
     if (G?.plus) return setPlanos(true);
     /* usada, a ideia sai (Gus 12/12/2026: ao voltar do chat o balão seguia lá): fecha o balão, esconde o caso por 30 dias e o balão
        da aba descansa até amanhã (para não surgir outra ideia no lugar ao voltar) */
     balao.fechar();
-    mudarEscondidos(e => usarIdeia(e, c.id, tela, hoje));
+    mudarEscondidos(e => usarIdeia(e, c.id, vaga, hoje));
     router.push({ pathname: '/pedir', params: { pedido: c.pedido, vez: String(Date.now()), ...(tela === 'pessoal' ? { de: 'eu' } : {}) } });
   };
   const agoraNao = () => {
     medir('ia_cartao', { tela, caso: tipoDoCaso(c.id), acao: 'agora_nao' });
     const id = c.id;
     const tinha = escondidos?.[id];
-    mudarEscondidos(e => esconder(e, id, hoje));
+    const lugar = `usada-${vaga}`;
+    const lugarTinha = escondidos?.[lugar];
+    /* fechar também deixa o lugar descansar até amanhã: senão outra ideia surgia ali na hora (Gus 21/12/2026) */
+    mudarEscondidos(e => usarIdeia(e, id, vaga, hoje));
     aviso('Sugestão escondida', {
       desfazer: () =>
         mudarEscondidos(e => {
-          const { [id]: _fora, ...resto } = e;
-          return tinha ? { ...resto, [id]: tinha } : resto;
+          const { [id]: _fora, [lugar]: _lugar, ...resto } = e;
+          return { ...resto, ...(tinha ? { [id]: tinha } : {}), ...(lugarTinha ? { [lugar]: lugarTinha } : {}) };
         }),
     });
   };
