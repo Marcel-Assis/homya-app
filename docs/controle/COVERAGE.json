@@ -774,7 +774,8 @@
   },
   "src/components/Criar.tsx#JanelasDoCriar": {
    "funcionalidades": [
-    "busca"
+    "busca",
+    "busca.adicionar"
    ]
   },
   "src/components/ui/JanelaSeda.tsx#JanelaSeda": {
@@ -2892,6 +2893,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/adicionar-rapido.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/agenda-habito.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -4289,6 +4294,12 @@
     "assistente.area-h2"
    ]
   },
+  "src/components/AdicionarRapido.tsx": {
+   "modulo": "busca",
+   "funcionalidades": [
+    "busca.adicionar"
+   ]
+  },
   "src/components/Avatar.tsx": {
    "modulo": "perfil",
    "soPeloModulo": true
@@ -4313,13 +4324,15 @@
   "src/components/Criar.tsx": {
    "modulo": "busca",
    "funcionalidades": [
-    "busca"
+    "busca",
+    "busca.adicionar"
    ]
   },
   "src/components/CriarJanela.tsx": {
    "modulo": "busca",
    "funcionalidades": [
     "busca",
+    "busca.adicionar",
     "design-system.computador"
    ]
   },
@@ -4334,6 +4347,7 @@
   "src/components/MenuBrilho.tsx": {
    "modulo": "shell",
    "funcionalidades": [
+    "busca.adicionar",
     "compras.seda",
     "design-system.computador",
     "design-system.seda",
@@ -6227,6 +6241,12 @@
     "casa.moradores"
    ]
   },
+  "src/dados/regras/adicionar.ts": {
+   "modulo": "busca",
+   "funcionalidades": [
+    "busca.adicionar"
+   ]
+  },
   "src/dados/regras/ajuda.ts": {
    "modulo": "perfil",
    "funcionalidades": [
@@ -7343,9 +7363,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 796,
-   "ligados": 505,
-   "justificados": 220,
+   "total": 799,
+   "ligados": 507,
+   "justificados": 221,
    "soPeloModulo": 71,
    "semClassificacao": 0
   }

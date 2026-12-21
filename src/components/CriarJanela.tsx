@@ -1,101 +1,62 @@
-/* Criar (o + do menu, em qualquer tela). Gus 16/11: sem o campo de escrever; só as opções prontas, e cada uma abre a janela ou a
-   página dela, com as opções de criar ali. Para não ser muita decisão, ficam à vista só as 4 que mais servem na criação rápida da
-   seção onde a pessoa está (PRIMEIRO_DA_SECAO); na Seda (Gus, 04/12) as outras ficam todas à vista, numa grade embaixo. */
+/* Criar (o + do menu, em qualquer tela). Desde 21/12/2026 (Gus, DEC-M-217) o + abre direto a janela rápida (AdicionarRapido):
+   Tarefa · Gasto · Compra no alto, já no tipo da aba, e os outros tipos num "Mais" embaixo. Antes eram 2 toques (a grade de
+   quadrados do Criar v2 e depois o formulário). */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { SlideInDown } from 'react-native-reanimated';
 import { useComputador } from '@/tema/largura';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { CalendarClock, CalendarDays, CircleCheck, ClipboardList, Dumbbell, FileText, Fuel, GraduationCap, Pill, PiggyBank, Plus, Receipt, Repeat, Salad, ShoppingCart, StickyNote, X, type LucideIcon } from 'lucide-react-native';
+import { X, type LucideIcon } from 'lucide-react-native';
 
+import { AdicionarRapido, type RascunhoRapido } from '@/components/AdicionarRapido';
 import { JanelasDoCriar, useIrPara, useMostrar } from '@/components/Criar';
-import { GradeLadrilhos, Ladrilho, MOV } from '@/components/ui';
-import { BotaoPilula } from '@/components/ui/SedaLista';
-import { GRUPOS_CRIAR, principaisDoCriar, type Destino, type OpcaoCriar, type SecaoCriar } from '@/dados/regras/busca';
+import { MOV } from '@/components/ui';
+import { useNasceSoMeu } from '@/dados/origem';
+import { TIPOS_RAPIDOS, tipoDaAba, type TipoRapido } from '@/dados/regras/adicionar';
+import { GRUPOS_CRIAR, type Destino, type SecaoCriar } from '@/dados/regras/busca';
 import { gravar, ler } from '@/lib/guardado';
 import { useSeda, useTema } from '@/tema/TemaProvider';
 import { tam } from '@/tema/escala';
 import { RAIO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 
-/* abrir(secao?): a seção escolhe as 4 à vista (Gus, 01/11); criar(id): abre direto a janela ou a página de uma opção
-   (o vazio de Tarefas abre a Nova tarefa, os Primeiros passos abrem o que cada um pede) */
-type Abrir = { abrir: (secao?: SecaoCriar) => void; criar: (id: string) => void };
+/* abrir(secao?, tipo?): a janela rápida abre no tipo da aba (tipoDaAba; sem tipo, o da seção) e, no Pessoal, com o hábito primeiro
+   no "Mais" (DEC-M-201); criar(id): abre direto a janela ou a página de uma opção (o vazio de Tarefas abre a Nova tarefa, os
+   Primeiros passos abrem o que cada um pede) */
+type Abrir = { abrir: (secao?: SecaoCriar, tipo?: TipoRapido) => void; criar: (id: string) => void };
 const Ctx = createContext<Abrir>({ abrir: () => {}, criar: () => {} });
 export const useAbrirCriar = () => useContext(Ctx).abrir;
 export const useCriarDireto = () => useContext(Ctx).criar;
 
-const ICONES_CRIAR: Record<string, LucideIcon> = {
-  tarefa: CircleCheck,
-  compromisso: CalendarDays,
-  projeto: ClipboardList,
-  compra: ShoppingCart,
-  habito: Repeat,
-  treino: Dumbbell,
-  estudo: GraduationCap,
-  dieta: Salad,
-  remedio: Pill,
-  notas: StickyNote,
-  gasto: Receipt,
-  conta: FileText,
-  juntar: PiggyBank,
-  abastecer: Fuel,
-  rotina: CalendarClock,
-};
-
-/* Criar v2 (Gus, 10/12/2026, redesenho etapa 2, print 20): os 6 tipos mais usados em quadradinhos da mesma altura, cada um com um exemplo; o resto
-   numa linha de pílulas ("Mais"), na ordem do uso deste aparelho. Ícones no tom do texto (sem cor: na Seda a cor fica em status,
-   categoria e morador). Uma tela só para todas as abas: o que muda é o que a pessoa desligou (useMostrar).
-   Sem o campo da Mya desde 12/12/2026 (Gus, DEC-M-123: foi criar uma tarefa, caiu na Mya e gastou pedidos): o + só cria; a Mya fica
-   no campo dela, no alto das abas (DEC-M-171). */
-/* o ícone Lucide com a cor da Seda (o Icone das peças antigas só aceita os tokens do Suave) */
-function IconeSeda({ icone: I, tamanho, cor }: { icone: LucideIcon; tamanho: number; cor: string }) {
-  return <I color={cor} size={tamanho} strokeWidth={(2 * 24) / tamanho} />;
-}
-
-function Quadrado({ o, exemplo, aoIr }: { o: OpcaoCriar; exemplo: string; aoIr: (d: Destino) => void }) {
-  return <Ladrilho icone={ICONES_CRIAR[o.id] ?? Plus} titulo={o.titulo} exemplo={exemplo} rotulo={`Criar: ${o.titulo}. ${exemplo}`} aoTocar={() => aoIr(o.ir)} />;
-}
-
-/* quantas vezes cada opção foi aberta pelo + neste aparelho: é o que põe as pílulas do "Mais" na ordem */
+/* o que a janela rápida abre: os tipos que esta pessoa vê no alto e, no "Mais", os outros na ordem do uso deste aparelho
+   (no Pessoal, o hábito primeiro, DEC-M-201) */
 const USOS = 'homya-criar-usos';
-function JanelaCriar({ aoIr, secao }: { aoIr: (d: Destino) => void; secao?: SecaoCriar }) {
+function JanelaCriar({ aoIr, secao, tipo, aoDetalhes, aoFechar }: { aoIr: (d: Destino) => void; secao?: SecaoCriar; tipo: TipoRapido; aoDetalhes: (t: TipoRapido, r: RascunhoRapido) => void; aoFechar: () => void }) {
   const mostrar = useMostrar();
-  const { cores } = useSeda();
+  const soMeu = useNasceSoMeu();
   const [usos, setUsos] = useState<Record<string, number>>({});
   useEffect(() => {
     void ler<Record<string, number>>(USOS, {}).then(setUsos);
   }, []);
   const todas = GRUPOS_CRIAR.flatMap(g => g.opcoes).filter(mostrar);
-  const principais = principaisDoCriar(secao).map(([id, ex]) => [todas.find(o => o.id === id), ex] as const).filter((x): x is readonly [OpcaoCriar, string] => !!x[0]);
-  const vistas = new Set(principais.map(([o]) => o.id));
-  const mais = todas.filter(o => !vistas.has(o.id)).sort((a, b) => (usos[b.id] ?? 0) - (usos[a.id] ?? 0));
+  const tipos = TIPOS_RAPIDOS.filter(t => todas.some(o => o.id === t));
+  const primeiro = secao === 'eu' ? 'habito' : null;
+  const outros = todas
+    .filter(o => !(TIPOS_RAPIDOS as string[]).includes(o.id))
+    .sort((a, b) => Number(b.id === primeiro) - Number(a.id === primeiro) || (usos[b.id] ?? 0) - (usos[a.id] ?? 0));
   const abrir = (d: Destino) => {
     const o = GRUPOS_CRIAR.flatMap(g => g.opcoes).find(x => x.ir === d);
     if (o) void gravar(USOS, { ...usos, [o.id]: (usos[o.id] ?? 0) + 1 });
     aoIr(d);
   };
   return (
-    <>
-      <GradeLadrilhos>
-        {principais.map(([o, ex]) => (
-          <Quadrado key={o.id} o={o} exemplo={ex} aoIr={abrir} />
-        ))}
-      </GradeLadrilhos>
-      {mais.length ? (
-        <>
-          <Text style={[s.rotulo, { color: cores['texto-suave'] }]} accessibilityRole="header">
-            Mais
-          </Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.pilulas}>
-            {mais.map(o => (
-              <BotaoPilula key={o.id} titulo={o.titulo} rotulo={`Criar: ${o.titulo}`} aoTocar={() => abrir(o.ir)} />
-            ))}
-          </ScrollView>
-        </>
-      ) : null}
-    </>
+    <AdicionarRapido inicial={tipos.includes(tipo) ? tipo : 'tarefa'} soMeu={soMeu} tipos={tipos} outros={outros} aoIr={abrir} aoDetalhes={aoDetalhes} aoFechar={aoFechar} />
   );
+}
+
+/* o ícone Lucide com a cor da Seda (o Icone das peças antigas só aceita os tokens do Suave) */
+function IconeSeda({ icone: I, tamanho, cor }: { icone: LucideIcon; tamanho: number; cor: string }) {
+  return <I color={cor} size={tamanho} strokeWidth={(2 * 24) / tamanho} />;
 }
 
 /* a folha do Criar só com a altura das opções (Gus 16/11), subindo de baixo sobre a tela escurecida: tocar fora ou no X fecha.
@@ -108,10 +69,11 @@ function FolhaCurta({ aberta, aoFechar, children }: { aberta: boolean; aoFechar:
   const computador = useComputador();
   return (
     <Modal visible={aberta} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={aoFechar}>
-      <View className="flex-1" style={[estilo, { justifyContent: computador ? 'center' : 'flex-end', padding: computador ? 32 : 0 }]}>
+      {/* o teclado abre junto (o campo da janela rápida): a folha sobe com ele no iPhone */}
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1" style={[estilo, { justifyContent: computador ? 'center' : 'flex-end', padding: computador ? 32 : 0 }]}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Fechar o Criar"
+          accessibilityLabel="Fechar o Adicionar"
           onPress={aoFechar}
           style={[StyleSheet.absoluteFill, { backgroundColor: modo === 'escuro' ? cores.fundo : cores.texto, opacity: modo === 'escuro' ? 0.75 : 0.4 }]}
         />
@@ -121,18 +83,18 @@ function FolhaCurta({ aberta, aoFechar, children }: { aberta: boolean; aoFechar:
             {computador ? null : <View style={[s.alca, { backgroundColor: cores.barra }]} />}
             <View style={s.topo}>
               <Text style={[s.titulo, { color: cores.texto }]} accessibilityRole="header">
-                Criar
+                Adicionar
               </Text>
               <Pressable accessibilityRole="button" accessibilityLabel="Fechar" onPress={aoFechar} style={s.fechar} hitSlop={4}>
                 <IconeSeda icone={X} tamanho={tam(22)} cor={cores['texto-suave']} />
               </Pressable>
             </View>
-            <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={s.rolagem}>
+            <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={s.rolagem} keyboardShouldPersistTaps="handled">
               {children}
             </ScrollView>
           </View>
         </Animated.View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
@@ -144,32 +106,42 @@ const s = StyleSheet.create({
   titulo: { flex: 1, fontFamily: FONTE.regular, fontSize: tam(26), letterSpacing: -0.4 },
   fechar: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   rolagem: { paddingHorizontal: tam(16), paddingBottom: tam(8) },
-  rotulo: { fontFamily: FONTE.media, fontSize: tam(15), marginBottom: tam(8), marginLeft: tam(4) },
-  pilulas: { gap: tam(8), paddingRight: tam(16) },
 });
 
 export function CriarProvider({ children }: { children: ReactNode }) {
   const [aberta, setAberta] = useState(false);
-  /* o Criar é o mesmo em todas as abas (DEC-M-123); só no Pessoal o hábito vem no 1º quadrado (DEC-M-201) */
+  /* a seção (no Pessoal, o hábito primeiro no "Mais", DEC-M-201) e o tipo em que a janela rápida abre (DEC-M-217) */
   const [secao, setSecao] = useState<SecaoCriar | undefined>();
-  const abrir = useCallback((x?: SecaoCriar) => (setSecao(x), setAberta(true)), []);
+  const [tipo, setTipo] = useState<TipoRapido>('tarefa');
+  const abrir = useCallback((x?: SecaoCriar, t?: TipoRapido) => (setSecao(x), setTipo(t ?? tipoDaAba(x)), setAberta(true)), []);
   const fechar = useCallback(() => setAberta(false), []);
   const { ir, janela, fechar: fecharJanela } = useIrPara(fechar);
+  /* "Mais detalhes": o formulário completo de antes, com o que já foi escrito na janela rápida */
+  const [rascunho, setRascunho] = useState<RascunhoRapido | null>(null);
+  const detalhes = useCallback(
+    (t: TipoRapido, r: RascunhoRapido) => {
+      setRascunho(r);
+      ir(t === 'gasto' ? { janela: 'gasto' } : { janela: 'tarefa' });
+    },
+    [ir],
+  );
   const criar = useCallback(
     (id: string) => {
+      setRascunho(null);
       const o = GRUPOS_CRIAR.flatMap(g => g.opcoes).find(x => x.id === id);
       if (o) ir(o.ir);
     },
     [ir],
   );
+  const irSemRascunho = useCallback((d: Destino) => (setRascunho(null), ir(d)), [ir]);
   const valor = useMemo(() => ({ abrir, criar }), [abrir, criar]);
   return (
     <Ctx.Provider value={valor}>
       {children}
       <FolhaCurta aberta={aberta} aoFechar={fechar}>
-        {aberta ? <JanelaCriar aoIr={ir} secao={secao} /> : null}
+        {aberta ? <JanelaCriar aoIr={irSemRascunho} secao={secao} tipo={tipo} aoDetalhes={detalhes} aoFechar={fechar} /> : null}
       </FolhaCurta>
-      <JanelasDoCriar janela={janela} aoFechar={fecharJanela} />
+      <JanelasDoCriar janela={janela} rascunho={rascunho} aoFechar={() => (setRascunho(null), fecharJanela())} />
     </Ctx.Provider>
   );
 }

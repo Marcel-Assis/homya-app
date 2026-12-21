@@ -142,8 +142,8 @@ modulos:
   - id: busca
     nome: Criar (+) e busca
     doc: docs/product/modulos/busca.md
-    termos: [criar, botão mais, +, novo, busca, buscar, anotar, atalho de criar, sugeridas]
-    padroes: [src/components/Criar.tsx, src/components/CriarJanela.tsx, src/dados/regras/busca.ts, src/dados/regras/anotar.ts]
+    termos: [criar, botão mais, +, novo, busca, buscar, anotar, atalho de criar, sugeridas, adicionar, janela rápida]
+    padroes: [src/components/Criar.tsx, src/components/CriarJanela.tsx, src/components/AdicionarRapido.tsx, src/dados/regras/adicionar.ts, src/dados/regras/busca.ts, src/dados/regras/anotar.ts]
   - id: sync
     nome: Dados, fila offline e sincronização
     doc: docs/product/modulos/sync.md
