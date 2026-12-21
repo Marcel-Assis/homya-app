@@ -222,7 +222,7 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
   const descer = useAnimatedStyle(() => ({ opacity: 1 - r.value, transform: [{ translateY: r.value * (ALTURA_MENU + MENU_SEDA.subidaDoHoje + 24) }] }));
   /* o + abre o Criar com os blocos da seção onde a pessoa está primeiro (Gus, 01/11) */
   /* (o carrinho redondo de Compras saiu em 10/12/2026: o "Começar compra" do cartão abre o modo mercado) */
-  /* desde 21/12/2026 (DEC-M-205) o + abre direto a janela rápida, no tipo da aba: Finanças em Gasto, Compras em Compra, o resto em Tarefa */
+  /* desde 21/12/2026 (DEC-M-217) o + abre direto a janela rápida, no tipo da aba: Finanças em Gasto, Compras em Compra, o resto em Tarefa */
   const mais = { rotulo: 'Adicionar', fn: () => criar(secaoDaAba(dona ?? atual), tipoDaAba(dona ?? atual)), icone: Plus, numero: 0 };
   /* o + no lugar de sempre, logo acima do menu, à direita, em todas as abas; a Mya e o campo dela ficam no alto das
      5 abas (Gus 13/12/2026, DEC-M-171) */

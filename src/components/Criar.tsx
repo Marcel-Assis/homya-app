@@ -63,7 +63,7 @@ export function useIrPara(fecharAnotar: () => void) {
   return { ir, janela, fechar: () => setJanela(null) };
 }
 
-/* rascunho: o que foi escrito na janela rápida do + antes de "Mais detalhes" (DEC-M-205) */
+/* rascunho: o que foi escrito na janela rápida do + antes de "Mais detalhes" (DEC-M-217) */
 export function JanelasDoCriar({ janela, aoFechar, rascunho }: { janela: Janela | null; aoFechar: () => void; rascunho?: RascunhoRapido | null }) {
   const { dados } = useDados();
   const carro = carroDe(dados.carros);

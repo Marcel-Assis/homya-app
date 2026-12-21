@@ -36,7 +36,9 @@ const hmIn = (d = new Date(), tz?: string | null) => { try { return d.toLocaleTi
 
 /** o aviso do navegador veio de um celular ou tablet (pelo navegador gravado em save_push_subscription) */
 const celular = (ua?: string | null) => /iPhone|iPad|iPod|Android|Mobile/i.test(String(ua ?? ""));
-type Msg = { title: string; body: string; tag?: string; url?: string; renotify?: boolean };
+// cat/acao (retenção 21/12/2026, print B, DEC-M-206): os botões do próprio aviso, só no app do celular (categorias em
+// src/dados/regras/acaoDoAviso.ts); acao leva a casa e o que o botão marca (t: tarefa; b, mes, v: conta, mês e valor)
+type Msg = { title: string; body: string; tag?: string; url?: string; renotify?: boolean; cat?: string; acao?: Record<string, string | number> };
 async function sendTo(userIds: string[], msg: Msg, ttl = 60 * 60 * 12) {
   if (!userIds.length) return 0;
   const { data: subs } = await sb.from("push_subscriptions").select("*").in("user_id", userIds);
@@ -70,7 +72,8 @@ async function sendApp(tokens: string[], msg: Msg, ttl = 60 * 60 * 12) {
     const lote = tokens.slice(i, i + 100);
     try {
       const r = await fetch(EXPO_PUSH, { method: "POST", headers, body: JSON.stringify(lote.map((to) => ({
-        to, title: msg.title, body: msg.body, data: { url: msg.url ?? "./", tag: msg.tag ?? null }, sound: "default", ttl, channelId: "default",
+        to, title: msg.title, body: msg.body, data: { url: msg.url ?? "./", tag: msg.tag ?? null, ...(msg.acao ? { acao: msg.acao } : {}) }, sound: "default", ttl, channelId: "default",
+        ...(msg.cat ? { categoryId: msg.cat } : {}),
       }))) });
       const j = await r.json().catch(() => null);
       if (!r.ok || !Array.isArray(j?.data)) { console.error("falha no envio ao app", r.status, JSON.stringify(j?.errors ?? j)); continue; }
@@ -680,12 +683,18 @@ async function morningDigest() {
       if (nm < at || nm >= at + 15) continue; // janela de 15 min (o agendamento roda a cada 5)
       const h = await houseOf(hid); if (!h) continue;
       const today = dayTz(tz), mem = await membersOf(hid), ids = mem.map((m) => m.user_id);
-      const { data: open0 } = await sb.from("tasks").select("due_date, assigned_to, private, created_by, opts").eq("household_id", hid).eq("status", "open").lte("due_date", today);
+      const { data: open0 } = await sb.from("tasks").select("id, title, due_date, assigned_to, private, created_by, opts").eq("household_id", hid).eq("status", "open").lte("due_date", today).order("due_date");
       const tasks = (open0 ?? []).filter((t) => !t.opts?.b && seesTask(t, u, ids)), late = tasks.filter((t) => t.due_date < today).length;
       const parts: string[] = [];
-      if (tasks.length) parts.push(`${plural(tasks.length, "tarefa", "tarefas")}${late ? ` (${late} de antes)` : ""}`);
+      // a primeira tarefa vai pelo nome, para o botão "Feito" do aviso saber qual é (retenção, print B); as de antes primeiro
+      const t1 = tasks[0] as any;
+      if (tasks.length) parts.push(`${X.limpo(String(t1.title)).slice(0, 40)}${tasks.length > 1 ? ` e mais ${plural(tasks.length - 1, "tarefa", "tarefas")}` : ""}${late ? ` (${late} de antes)` : ""}`);
+      let c1: { b: any; d: string } | null = null;
       if (!p.hide.includes("bills")) {
         const bills = (await billsDue(h, today)).filter((x) => billSees(x.b, u, mem)), bt = bills.filter((x) => x.d === today), bm = bills.filter((x) => x.d !== today);
+        // a conta do botão "Paguei": a única do dia (ou de amanhã), com valor
+        const so = bt.length === 1 ? bt[0] : !bt.length && bm.length === 1 ? bm[0] : null;
+        if (so && so.b.amount != null) c1 = so;
         if (bt.length === 1) parts.push(`${String(bt[0].b.title).trim()} vence hoje`);
         else if (bt.length) parts.push(`${plural(bt.length, "conta vence", "contas vencem")} hoje`);
         else if (bm.length === 1) parts.push(`${String(bm[0].b.title).trim()} vence amanhã`);
@@ -704,7 +713,9 @@ async function morningDigest() {
       if (ev) parts.push(`${String(ev.title).trim().slice(0, 40)}${ev.at_time ? ` às ${X.hora(ev.at_time)}` : ""}`);
       if (!parts.length) continue;
       const { data: eu } = await sb.from("members").select("display_name").eq("user_id", u).eq("household_id", hid).maybeSingle();
-      sent += await sendGated([u], h, { ...X.resumoDaManha(eu?.display_name, parts), tag: `morning-${hid}`, url: "./?aba=hoje" }, "resumo", "morning");
+      const acao = { ...(t1 ? { casa: hid, t: String(t1.id) } : {}), ...(c1 ? { casa: hid, b: String(c1.b.id), mes: today.slice(0, 8) + "01", v: Number(c1.b.amount) } : {}) };
+      const cat = t1 && c1 ? "homya_tarefa_conta" : t1 ? "homya_tarefa" : c1 ? "homya_conta" : undefined;
+      sent += await sendGated([u], h, { ...X.resumoDaManha(eu?.display_name, parts), tag: `morning-${hid}`, url: "./?aba=hoje", ...(cat ? { cat, acao } : {}) }, "resumo", "morning");
     }
   }
   return sent;
@@ -728,11 +739,14 @@ async function eveningClose() {
     if (fechou) continue;
     const h = await houseOf(hid); if (!h) continue;
     const mem = await membersOf(hid), ids = mem.map((m) => m.user_id);
-    const { data: open0 } = await sb.from("tasks").select("title, due_date, assigned_to, private, created_by, opts").eq("household_id", hid).eq("status", "open").eq("due_date", today);
-    const titulos = (open0 ?? []).filter((t) => !t.opts?.b && seesTask(t, u, ids)).map((t: any) => String(t.title));
+    const { data: open0 } = await sb.from("tasks").select("id, title, due_date, assigned_to, private, created_by, opts").eq("household_id", hid).eq("status", "open").eq("due_date", today);
+    const minhas = (open0 ?? []).filter((t) => !t.opts?.b && seesTask(t, u, ids));
+    const titulos = minhas.map((t: any) => String(t.title));
     if (!p.hide.includes("bills")) for (const x of (await billsDue(h, today)).filter((x) => x.d === today && billSees(x.b, u, mem))) titulos.push(String(x.b.title));
     if (!titulos.length) continue;
-    sent += await sendGated([u], h, { ...X.fecharODia(titulos), tag: `evening-${u.slice(0, 8)}`, url: "./?aba=hoje&fechar=1" }, "resumo", "evening");
+    // só uma coisa sobrou e é tarefa: os botões "Feita" e "Amanhã" no próprio aviso (retenção, print B)
+    const so = titulos.length === 1 && minhas.length === 1 ? { cat: "homya_tarefa", acao: { casa: hid, t: String((minhas[0] as any).id) } } : {};
+    sent += await sendGated([u], h, { ...X.fecharODia(titulos), tag: `evening-${u.slice(0, 8)}`, url: "./?aba=hoje&fechar=1", ...so }, "resumo", "evening");
   }
   return sent;
 }

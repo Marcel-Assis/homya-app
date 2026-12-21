@@ -1,4 +1,4 @@
-/* Adicionar a um toque (Gus 21/12/2026, DEC-M-205, prints em project-files/adicionar-um-clique): o + abre direto a janela rápida
+/* Adicionar a um toque (Gus 21/12/2026, DEC-M-217, prints em project-files/adicionar-um-clique): o + abre direto a janela rápida
    no tipo da aba (Finanças: Gasto; Compras: Compra; o resto: Tarefa), com Tarefa · Gasto · Compra no alto, um campo, pílulas
    prontas e Salvar. O formulário completo de antes fica em "Mais detalhes" e os outros tipos (hábito, conta, remédio…) no "Mais".
    Aqui ficam as regras sem tela (testadas em __tests__/adicionar-rapido.test.ts). */

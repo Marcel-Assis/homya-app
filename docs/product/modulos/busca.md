@@ -22,8 +22,8 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 
 ### O que cada uma faz
 
-- **Criar (o +) e Anotar** (`busca`): O + abre direto a janela rápida Adicionar (DEC-M-205), no tipo da aba, com Tarefa · Gasto · Compra no alto e os outros tipos em Mais; desde 12/12/2026 (DEC-M-123) sem o campo da Mya, que fica no alto das abas e das páginas (DEC-M-171). O Anotar separa texto em itens de vários módulos. _Também: criar, botão mais, anotar, busca._
-- **Adicionar a um toque (o +)** (`busca.adicionar`): Um toque no + abre a janela Adicionar (Gus 21/12/2026, DEC-M-205, prints em project-files/adicionar-um-clique): Tarefa · Gasto · Compra no alto, um campo com o teclado aberto, pílulas prontas (dia, quem faz, tipo do gasto, o que costuma acabar) e Salvar, que fecha e mostra o aviso com Desfazer. Antes eram 2 toques (a grade do Criar e o formulário). _Também: adicionar, janela rápida, um clique, um toque, mais._
+- **Criar (o +) e Anotar** (`busca`): O + abre direto a janela rápida Adicionar (DEC-M-217), no tipo da aba, com Tarefa · Gasto · Compra no alto e os outros tipos em Mais; desde 12/12/2026 (DEC-M-123) sem o campo da Mya, que fica no alto das abas e das páginas (DEC-M-171). O Anotar separa texto em itens de vários módulos. _Também: criar, botão mais, anotar, busca._
+- **Adicionar a um toque (o +)** (`busca.adicionar`): Um toque no + abre a janela Adicionar (Gus 21/12/2026, DEC-M-217, prints em project-files/adicionar-um-clique): Tarefa · Gasto · Compra no alto, um campo com o teclado aberto, pílulas prontas (dia, quem faz, tipo do gasto, o que costuma acabar) e Salvar, que fecha e mostra o aviso com Desfazer. Antes eram 2 toques (a grade do Criar e o formulário). _Também: adicionar, janela rápida, um clique, um toque, mais._
 
 ### Regras
 
@@ -48,11 +48,11 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/dados/regras/anotar.ts` | 370 | O Anotar (o + do menu), sem tela e sem rede (testado em __tests__/anotar.test.ts). | TIPOS, tiposDe, MAX_PARTES, dobrar, chaveProduto, PREFIXO_NOTA, ehNota, separar, lerQuando, lerConta, lerQtd, lerGasto, lerAbastecer, adivinhar, parte, faltaNa… |
-| `src/components/AdicionarRapido.tsx` | 265 | A janela rápida do + (Gus 21/12/2026, DEC-M-205, prints em project-files/adicionar-um-clique): | AdicionarRapido |
+| `src/components/AdicionarRapido.tsx` | 265 | A janela rápida do + (Gus 21/12/2026, DEC-M-217, prints em project-files/adicionar-um-clique): | AdicionarRapido |
 | `src/dados/regras/busca.ts` | 218 | Buscar no Homya, dentro do Anotar (escolha do Gus, 21/10: | FUNCOES, buscar, GRUPOS_CRIAR, PRIMEIRO_DA_SECAO, gruposDaSecao, ORDEM_SUGERIDAS, sugeridas, secaoDaAba, ATALHOS, PRINCIPAIS_DO_CRIAR, principaisDoCriar |
 | `src/components/CriarJanela.tsx` | 148 | Criar (o + do menu, em qualquer tela). | useAbrirCriar, useCriarDireto, CriarProvider |
 | `src/components/Criar.tsx` | 94 | O que o Anotar abre por cima (escolha do Gus, 21/10): | useMostrar, useIrPara, JanelasDoCriar |
-| `src/dados/regras/adicionar.ts` | 38 | Adicionar a um toque (Gus 21/12/2026, DEC-M-205, prints em project-files/adicionar-um-clique): | TIPOS_RAPIDOS, TITULO_DO_TIPO, tipoDaAba, TIPOS_DE_GASTO_RAPIDOS, lerGastoRapido, SALVAR_DO_TIPO |
+| `src/dados/regras/adicionar.ts` | 38 | Adicionar a um toque (Gus 21/12/2026, DEC-M-217, prints em project-files/adicionar-um-clique): | TIPOS_RAPIDOS, TITULO_DO_TIPO, tipoDaAba, TIPOS_DE_GASTO_RAPIDOS, lerGastoRapido, SALVAR_DO_TIPO |
 
 ## Testes
 
@@ -86,4 +86,4 @@ Estados: em análise 10. Nada aqui está aprovado só por estar listado. Arquivo
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
 - `DEC-007` Gus, 16/11/2026: abre o Criar (`CriarJanela.tsx`, Gus 16/11: sem campo de escrever; uma folha curta que sobe de baixo com as 4 opções da seção, `PRIMEIRO_DA_SECAO`, em pílulas duas por fileira, e o resto em Mais opções; cada opção abre a janela ou a página… (main:CLAUDE.md#L35)
-- `DEC-M-205` Gus, 21/12/2026: O + abre direto a janela rápida Adicionar, no tipo da aba (Finanças: Gasto; Compras: Compra; o resto: Tarefa), com Tarefa · Gasto · Compra no alto, um campo com o teclado já aberto, pílulas prontas no lugar de campos e Salvar com Desfazer.… (thread "Adicionar tarefas e gastos a um clique" (projeto Homya): pedido às 07:03Z ("quero que seja a um clique"); às 07:07Z escolheu "B: o + abre direto a janela" no cartão de decisão; prints em project-files/adicionar-um-clique)
+- `DEC-M-217` Gus, 21/12/2026: O + abre direto a janela rápida Adicionar, no tipo da aba (Finanças: Gasto; Compras: Compra; o resto: Tarefa), com Tarefa · Gasto · Compra no alto, um campo com o teclado já aberto, pílulas prontas no lugar de campos e Salvar com Desfazer.… (thread "Adicionar tarefas e gastos a um clique" (projeto Homya): pedido às 07:03Z ("quero que seja a um clique"); às 07:07Z escolheu "B: o + abre direto a janela" no cartão de decisão; prints em project-files/adicionar-um-clique)

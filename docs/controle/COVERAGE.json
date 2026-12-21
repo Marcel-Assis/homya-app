@@ -1167,6 +1167,7 @@
     "dinheiro.mercado",
     "dinheiro.plano",
     "dinheiro.renda",
+    "notificacoes.seudia",
     "sync",
     "sync.copia-por-pessoa",
     "tarefas.concluir"
@@ -1870,6 +1871,7 @@
     "habitos.registrar",
     "habitos.treino",
     "notas",
+    "notificacoes.seudia",
     "remedios",
     "remedios.parar",
     "sync",
@@ -2148,6 +2150,7 @@
   },
   "complete_task": {
    "funcionalidades": [
+    "notificacoes.seudia",
     "sync",
     "sync.copia-por-pessoa",
     "tarefas.concluir"
@@ -2634,6 +2637,9 @@
   "save_reward": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
+  "season_start_sp": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
   "seen_announcements": {
    "usadoPor": [
     "src/dados/equipe.ts#useEquipe",
@@ -2856,7 +2862,10 @@
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "touch_seen": {
-   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+   "usadoPor": [
+    "src/dados/uso.ts#marcarVisto"
+   ],
+   "soPeloModulo": true
   },
   "undo_complete": {
    "funcionalidades": [
@@ -2877,6 +2886,10 @@
  },
  "arquivos": {
   "__tests__/abrir-link.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/acao-do-aviso.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -5709,6 +5722,12 @@
    "modulo": "sync",
    "soPeloModulo": true
   },
+  "src/dados/acaoDoAviso.ts": {
+   "modulo": "notificacoes",
+   "funcionalidades": [
+    "notificacoes.seudia"
+   ]
+  },
   "src/dados/aceiteSaude.ts": {
    "modulo": "perfil",
    "funcionalidades": [
@@ -6208,6 +6227,12 @@
    "modulo": "sync",
    "funcionalidades": [
     "sync.versao"
+   ]
+  },
+  "src/dados/regras/acaoDoAviso.ts": {
+   "modulo": "notificacoes",
+   "funcionalidades": [
+    "notificacoes.seudia"
    ]
   },
   "src/dados/regras/acesso.ts": {
@@ -7159,6 +7184,7 @@
   "src/dados/uso.ts": {
    "modulo": "observabilidade",
    "funcionalidades": [
+    "notificacoes",
     "observabilidade",
     "perfil.admin"
    ]
@@ -7330,16 +7356,16 @@
    "semClassificacao": 0
   },
   "funcoesDoBanco": {
-   "total": 210,
+   "total": 211,
    "ligados": 55,
    "justificados": 126,
-   "soPeloModulo": 29,
+   "soPeloModulo": 30,
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 796,
-   "ligados": 505,
-   "justificados": 220,
+   "total": 799,
+   "ligados": 507,
+   "justificados": 221,
    "soPeloModulo": 71,
    "semClassificacao": 0
   }
