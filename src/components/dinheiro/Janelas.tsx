@@ -825,7 +825,8 @@ function Pagar({ c, k, aoFechar, aoAbrirConta }: { c: Conta; k: string; aoFechar
 
 /* ---------- gastos do dia a dia ---------- */
 /* o que já foi escrito passa de uma janela para a outra ao trocar Gasto | Conta mensal */
-type Rascunho = { titulo: string; valor: string; soEu: boolean; bolso?: string };
+/* dia e tipo: o que foi escolhido na janela rápida do + (DEC-M-217) e vale no Novo gasto aberto pelo "Mais detalhes" */
+export type Rascunho = { titulo: string; valor: string; soEu: boolean; bolso?: string; dia?: string; tipo?: string | null };
 type Pagina =
   | { tipo: 'lista' }
   | { tipo: 'novo'; r?: Rascunho }
@@ -855,19 +856,20 @@ function GastoOuConta({ valor, aoMudar }: { valor: 'g' | 'c'; aoMudar: (v: 'g' |
 /* so: os gastos que a linha de Finanças somou (a visão aberta: Seu, Da casa ou Tudo), para a lista bater com o número da linha;
    nota: uma frase sobre o que ficou de fora (em Seu, os da casa já estão na sua parte) */
 /* bolso: o Novo gasto aberto com um bolso à vista em Finanças (Empresa…) já vem nele */
-type Recorte = { vista?: Vista; inicio?: VistaExtrato; nota?: string; aoEntrada?: (x: Extra | null) => void; bolso?: string | null };
+/* rascunho: o Novo gasto já com o que foi escrito na janela rápida do + ("Mais detalhes", DEC-M-217) */
+type Recorte = { vista?: Vista; inicio?: VistaExtrato; nota?: string; aoEntrada?: (x: Extra | null) => void; bolso?: string | null; rascunho?: Rascunho };
 export function JanelaGastos({ aberta, mes, novo, aoFechar, ...r }: { aberta: boolean; mes: string; novo?: boolean; aoFechar: () => void } & Recorte) {
   return aberta ? <Gastos mes={mes} novo={!!novo} aoFechar={aoFechar} {...r} /> : null;
 }
 
 /* a janela monta aberta: começa na lista do mês ou direto no Novo gasto */
-function Gastos({ mes, novo, aoFechar, vista = 'tudo', inicio = 'saiu', nota, aoEntrada, bolso }: { mes: string; novo: boolean; aoFechar: () => void } & Recorte) {
+function Gastos({ mes, novo, aoFechar, vista = 'tudo', inicio = 'saiu', nota, aoEntrada, bolso, rascunho }: { mes: string; novo: boolean; aoFechar: () => void } & Recorte) {
   const { dados, eu } = useDados();
   const { cheio } = usePerfil();
   /* no limite de gastos do Grátis (60 por mês), o Novo gasto abre o Homya Plus no lugar; vale para toda porta (Finanças, o + e a Busca).
      Conta ao abrir, para o gasto que acabou de entrar não trocar a janela por baixo da pessoa */
   const [limite, setLimite] = useState(() => novo && cheio('gastos'));
-  const [pg, setPg] = useState<Pagina>({ tipo: novo ? 'novo' : 'lista' });
+  const [pg, setPg] = useState<Pagina>(novo ? { tipo: 'novo', r: rascunho } : { tipo: 'lista' });
   const salvarConta = useRef<() => boolean>(() => true);
   const dep = dados.membros.find(m => m.user_id === eu)?.role === 'dependent';
   const carro = dep ? null : carroDe(dados.carros);
@@ -1115,8 +1117,8 @@ function FormGasto({
   };
   const [valor, setValor] = useState(g ? escrito(g.amount) : (inicial?.valor ?? ''));
   const [titulo, setTitulo] = useState(g?.title ?? inicial?.titulo ?? '');
-  const [dia, setDia] = useState(g?.day ?? diaDoGastoNovo(mes, hoje));
-  const [tipo, setTipo] = useState<string | null>(g ? (g.category ?? null) : null); // no novo, sem escolha, vem do nome
+  const [dia, setDia] = useState(g?.day ?? inicial?.dia ?? diaDoGastoNovo(mes, hoje));
+  const [tipo, setTipo] = useState<string | null>(g ? (g.category ?? null) : (inicial?.tipo ?? null)); // no novo, sem escolha, vem do nome
   const [cartao, setCartao] = useState<string>(() => (g ? (g.bill_id ?? '') : ultimoCartao()));
   /* como pagou (lote 1b, Gus 12/12 10:15Z): Pix e Débito são na hora; Cartão leva o cartão e as vezes (número livre) */
   const [jeito, setJeito] = useState<'pix' | 'debito' | 'cartao'>(() => (cartao ? 'cartao' : 'pix'));

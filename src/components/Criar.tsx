@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 
+import type { RascunhoRapido } from '@/components/AdicionarRapido';
 import { JanelaAbastecer } from '@/components/dinheiro/Carro';
 import { JanelaConta, JanelaGastos, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
 import { JanelaHabito } from '@/components/eu/JanelaHabito';
@@ -14,7 +15,7 @@ import { JanelaTarefa } from '@/components/tarefas/JanelaTarefa';
 import { useDados } from '@/dados/dados';
 import { useFinancas } from '@/dados/perfil';
 import { useNasceSoMeu } from '@/dados/origem';
-import { BOLSO_PESSOAL } from '@/dados/regras/dinheiro';
+import { BOLSO_CASA, BOLSO_PESSOAL } from '@/dados/regras/dinheiro';
 import { carroDe } from '@/dados/regras/carro';
 import { planosLigados } from '@/dados/regras/planos';
 import type { Destino, Funcao, Janela } from '@/dados/regras/busca';
@@ -62,7 +63,8 @@ export function useIrPara(fecharAnotar: () => void) {
   return { ir, janela, fechar: () => setJanela(null) };
 }
 
-export function JanelasDoCriar({ janela, aoFechar }: { janela: Janela | null; aoFechar: () => void }) {
+/* rascunho: o que foi escrito na janela rápida do + antes de "Mais detalhes" (DEC-M-217) */
+export function JanelasDoCriar({ janela, aoFechar, rascunho }: { janela: Janela | null; aoFechar: () => void; rascunho?: RascunhoRapido | null }) {
   const { dados } = useDados();
   const carro = carroDe(dados.carros);
   const mes = hojeStr().slice(0, 8) + '01';
@@ -70,10 +72,17 @@ export function JanelasDoCriar({ janela, aoFechar }: { janela: Janela | null; ao
   const soMeu = useNasceSoMeu();
   return (
     <>
-      <JanelaTarefa alvo={janela === 'tarefa' ? { t: null } : null} aoFechar={aoFechar} />
+      <JanelaTarefa alvo={janela === 'tarefa' ? { t: null, inicial: rascunho?.tarefa } : null} aoFechar={aoFechar} />
       <JanelaRemedio alvo={janela === 'remedio' ? { hs: [] } : null} aoFechar={aoFechar} />
       <JanelaCompromisso alvo={janela === 'compromisso' ? { e: null } : null} aoFechar={aoFechar} />
-      <JanelaGastos aberta={janela === 'gasto'} mes={mes} novo aoFechar={aoFechar} bolso={soMeu ? BOLSO_PESSOAL : undefined} />
+      <JanelaGastos
+        aberta={janela === 'gasto'}
+        mes={mes}
+        novo
+        aoFechar={aoFechar}
+        bolso={soMeu ? BOLSO_PESSOAL : undefined}
+        rascunho={rascunho ? { titulo: rascunho.titulo, valor: rascunho.valor, soEu: rascunho.soEu, bolso: rascunho.soEu ? BOLSO_PESSOAL : BOLSO_CASA, dia: rascunho.dia, tipo: rascunho.tipo } : undefined}
+      />
       <JanelaConta aberta={janela === 'conta'} conta={null} mes={mes} aoFechar={aoFechar} inicial={soMeu ? { titulo: '', valor: null, soEu: true, bolso: BOLSO_PESSOAL } : undefined} />
       <JanelaHabito alvo={janela === 'habito' ? { novo: true } : janela === 'treino' ? { novo: true, kind: 'gym' } : janela === 'estudo' ? { novo: true, kind: 'study' } : janela === 'dieta' ? { novo: true, kind: 'diet' } : null} aoFechar={aoFechar} />
       {carro ? <JanelaAbastecer alvo={janela === 'abastecer' ? { l: null } : null} carro={carro} aoFechar={aoFechar} /> : null}
