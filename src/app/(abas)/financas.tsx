@@ -596,7 +596,7 @@ export default function Financas() {
                 <ListaOrdenar itens={paraOrdenar} aoMudar={ids => ordem.gravar(ids, id => dados.contas.some(c => c.id === id))} />
               </CartaoVidro>
             </SecaoSeda>
-          ) : aPagar.length || M.carroVenc.length || pagas.length ? (
+          ) : aPagar.length || M.carroVenc.length || pagas.length || notas.length ? (
             <SecaoSeda
               titulo="Contas a pagar"
               acao={dep ? undefined : { titulo: 'Nova conta ›', aoTocar: () => setConta({ c: null }), rotulo: 'Nova conta' }}>
