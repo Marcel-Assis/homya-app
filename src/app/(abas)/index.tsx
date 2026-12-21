@@ -318,7 +318,7 @@ export default function Hoje() {
       contexto={dia.charAt(0).toUpperCase() + dia.slice(1)}
       titulo={`${saudacao()}, ${nome}.`}
       alvoDaMya="hoje.mya"
-      ia={{ sugestoes, anota: { aba: 'hoje' }, dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push('/pedir')) : abrirCriar(secaoDaAba('index'))), aoFalar: comIA ? () => (pedirFalaNoChat(), router.push('/pedir')) : undefined }}>
+      ia={{ sugestoes, aba: 'hoje', dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push('/pedir')) : abrirCriar(secaoDaAba('index'))), aoFalar: comIA ? () => (pedirFalaNoChat(), router.push('/pedir')) : undefined }}>
       {/* abrindo pela primeira vez, sem nada guardado no aparelho: blocos com a forma da tela (print 21), não um cartão vazio */}
       {abrindo ? <CarregandoSeda frase="Abrindo o seu dia…" /> : (
       <>

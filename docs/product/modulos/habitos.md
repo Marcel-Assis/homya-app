@@ -31,7 +31,7 @@ Catálogo: [habitos.yaml](../catalogos/funcionalidades/habitos.yaml). Estado = o
 | `habitos` | Hábitos (aba Pessoal) | aba Pessoal (/eu) | implementada | Grátis: 3 hábitos ativos (PLAN_LIMITS) |
 | · `habitos.agenda` | Hábito com agenda em Tarefas | — | implementada | todos |
 | · `habitos.analise` | Análise de cada hábito e painel da semana | Pessoal › hábito › Evolução (/habito/[id]); Resumo › Pessoal (/resumo) | implementada (__tests__/analise-habito.test.ts; __tests__/analise-detalhes.test.ts; supabase/tests/41_a…) | todos |
-| · `habitos.anotar` | Anotar hábitos pelo texto | — | implementada | todos |
+| · `habitos.anotar` | Anotar hábitos pelo texto (pela Mya) | — | implementada | todos |
 | · `habitos.criar` | Novo hábito | Pessoal › O que você acompanha › Novo hábito; + › Hábito | implementada | todos |
 | · `habitos.dupla` | Fazer um hábito junto com alguém da casa | Pessoal › hábito › Fazer junto com alguém da casa (/habito/[id]); o convite no Pessoal (/eu) | implementada (__tests__/dupla.test.ts,supabase/tests/47_habitos_em_dupla.test.sql) | todos |
 | · `habitos.evolucao` | Sua evolução | aba Pessoal (/eu), cartão e "Sua evolução"; cartão Dia fechado do Hoje | implementada | todos |
@@ -102,7 +102,7 @@ Estado das regras das 15 funcionalidades: 1 nos-filhos, 8 nao-verificado, 6 lido
 | `I16` | plataforma → habitos | proposta | autorização por tipo, origem, sem duplicar, revogável |
 | `I24` | habitos → transversal | proposta | métricas separadas, sem porcentagem arbitrária |
 
-## Código (42 arquivos, 8680 linhas)
+## Código (41 arquivos, 8607 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -119,7 +119,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/habitos/progresso.ts` | 284 | O progresso de cada hábito (goalProgress) e o bloco Desempenho (perfHtml): | KIT, ehKit, progresso, pedeHoje, noAlvo, emDia, ordemDeHoje, FAIXAS, desempenho, perfDe, perfComum, vistos, meusAtivos, aba, rotuloDoAnel |
 | `src/dados/regras/habitos/base.ts` | 283 | Hábitos, sem tela e sem rede (js/goals.js do PWA): | FORA, ehHabito, SAIU_DO_APP, vaiEmHabitos, semOQueSaiu, GPER, GPLU, MERCADO, MAX_ATIVOS, fmt, lerNumero, num, chaveTarefa, mesmaTarefa, inicio, proximo, anteri… |
 | `src/dados/regras/habitos/analise.ts` | 263 | A análise de cada hábito (Gus, 10/12/2026, DEC-M-063): | fonteDe, SEM_PADRAO, DIAS_ANALISE, MINIMO_DE_DIAS, diasDe, comoEsta, diasDeRegistro, descobertas, ideiaDaSemana, fraseDaPerda, diasAteDescobrir |
-| `src/app/(abas)/eu.tsx` | 262 | Pessoal na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022): | Eu |
+| `src/app/(abas)/eu.tsx` | 260 | Pessoal na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022): | Eu |
 | `src/components/eu/SuaSemana.tsx` | 256 | Sua semana e Seu mês (js/mes.js do PWA), as partes da página /eu/semana: | Semana, Mes |
 | `src/components/eu/PainelEu.tsx` | 238 | O painel de Eu (o desenho aprovado do app novo, com a identidade Ticto): | PainelEu |
 | `src/dados/regras/habitos/dupla.ts` | 222 | Fazer um hábito junto com alguém da casa (Gus 12/12/2026, prints em project-files/habitos-juntos, DEC-M-121 e… | FORA_DA_DUPLA, podeFazerJunto, viva, naDupla, duplaDoHabito, contarDuplas, convitesParaMim, lados, evolucao, diasDaSemana, resumoParaDupla, mesmoResumo, partes… |
@@ -135,7 +135,6 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/habitos/tarefas.ts` | 88 | A ligação entre Hábitos e Tarefas (kitTaskDone, kitTaskUndo e goalTasksDone em js/goals-kits.js do PWA), sem … | marcasDaTarefa, marcaDoTreinoDeHoje, tarefasDoRegistro, tarefasParaConcluir, textoDasTarefas |
 | `src/components/eu/PaginaNumero.tsx` | 79 | As seções próprias de dois hábitos que caíam na Evolução comum (dias na semana e sequência, sem as métricas d… | EvolucaoNumero, EvolucaoJejum |
 | `src/components/eu/Desempenho.tsx` | 77 | O bloco Desempenho do hábito (perfHtml do PWA): | Desempenho |
-| `src/dados/anotarHabitos.ts` | 71 | A gravação do que o Anotar entendeu como registro de hábito (regras/habitos/anotar.ts), pelas mesmas gravaçõe… | useAnotarHabitos |
 | `src/dados/regras/habitos/agenda.ts` | 70 | A agenda dos hábitos prontos em Tarefas (kitAgenda do PWA): | itensDaAgenda, temAgenda, agendaEmTarefas, planoDaAgenda, CAMPOS_DA_AGENDA, irmasNaAgenda |
 | `src/dados/regras/habitos/tipos.ts` | 70 | Os tipos de hábito (GKINDS do PWA): | TIPOS, MAIS_COMUNS, OUTROS_TIPOS, tipoDoTexto, emojiDe |
 | `src/dados/regras/habitos/numero.ts` | 64 | A Evolução do peso e medidas (kind 'number'; como o Saúde, o Libra e o Happy Scale): | pontosDoNumero, evolucaoNumero, variacao |
@@ -148,7 +147,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/eu/CartaoNotas.tsx` | 35 | As suas anotações no Eu (Gus 31/10): | CartaoNotas |
 | `src/dados/regras/habitos/constancia.ts` | 31 | A Constância do Pessoal (Constancia.tsx): | dadosDaConstancia |
 | `src/components/eu/campos.tsx` | 23 | Pedaços dos formulários de Eu: | DIAS_FICHAS, alternar, Rotulo, Erro |
-| … | | +2 arquivos | |
+| `src/dados/regras/habitos/index.ts` | 16 | Hábitos: |  |
+| … | | +1 arquivos | |
 
 ## Banco (o que o código deste módulo lê e grava)
 

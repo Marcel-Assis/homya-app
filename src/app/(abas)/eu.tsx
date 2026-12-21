@@ -27,7 +27,6 @@ import { Luta } from '@/components/eu/Luta';
 import { Respirar } from '@/components/eu/Respirar';
 import { useDados } from '@/dados/dados';
 import { useHabitos } from '@/dados/habitos';
-import { useAnotarHabitos } from '@/dados/anotarHabitos';
 import { useIALiberada } from '@/dados/homya2';
 import type { Habito } from '@/dados/regras/habitos';
 import { aba, noAlvo } from '@/dados/regras/habitos/progresso';
@@ -52,7 +51,6 @@ export default function Eu() {
   const { dados, eu } = useDados();
   const { ctx } = useHabitos();
   /* o campo do alto registra nos hábitos ("2 copos de água", DEC-M-189) */
-  const anotarHabitos = useAnotarHabitos();
   const { cores } = useSeda();
   const abrirCriar = useAbrirCriar();
   const comIA = useIALiberada();
@@ -136,7 +134,7 @@ export default function Eu() {
     <TelaSeda
       contexto="Só você vê"
       titulo="Pessoal"
-      ia={{ sugestoes: sugestoesIA, anota: { aba: 'pessoal', habitos: anotarHabitos }, dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push({ pathname: '/pedir', params: { de: 'eu' } })) : abrirCriar(secaoDaAba('eu'))), aoFalar: comIA ? () => (pedirFalaNoChat(), router.push({ pathname: '/pedir', params: { de: 'eu' } })) : undefined }}>
+      ia={{ sugestoes: sugestoesIA, aba: 'pessoal', dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push({ pathname: '/pedir', params: { de: 'eu' } })) : abrirCriar(secaoDaAba('eu'))), aoFalar: comIA ? () => (pedirFalaNoChat(), router.push({ pathname: '/pedir', params: { de: 'eu' } })) : undefined }}>
       <GuiaDaAba aba="eu" controle={guia} />
 
       {/* o redesenho aprovado pelo Gus em 10/12/2026 (print 5-pessoal-v2): o cartão dos hábitos de hoje, a ideia da IA numa linha,

@@ -79,7 +79,7 @@ describe('tabela e venda do Só Eu (revisão do PR #392)', () => {
     const cancelar = PLAN_FAQ.find(([q]: [string]) => q === 'Como cancelo?')[1];
     expect(cancelar).not.toMatch(/site/);
     expect(TABELA_PLANOS).toHaveLength(16);
-    expect(TABELA_PLANOS[0]).toEqual(['Tarefas, lista do mercado e contas', '✓', '✓']);
+    expect(TABELA_PLANOS[0]).toEqual(['Tarefas, lista do mercado, contas e gastos', '✓', '✓']); // a Finanças básica é de todos (DEC-M-216)
     /* a Finanças primeiro entre o que é só do Plus (vender o Plus com a Finanças, Gus 12/12/2026) */
     const soPlus = TABELA_PLANOS.filter(([, g]: [string, string]) => g === '');
     expect(soPlus[0][0]).toBe('Seu plano do mês e limites por área');

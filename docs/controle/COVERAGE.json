@@ -2989,6 +2989,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/bannerDaMya.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/boasvindas.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3010,10 +3014,6 @@
    "justificativa": "Teste"
   },
   "__tests__/caminho.test.ts": {
-   "modulo": "testes",
-   "justificativa": "Teste"
-  },
-  "__tests__/campo-do-alto.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -4304,13 +4304,6 @@
    "modulo": "perfil",
    "soPeloModulo": true
   },
-  "src/components/CampoDoAlto.tsx": {
-   "modulo": "assistente",
-   "funcionalidades": [
-    "assistente.campo-que-anota",
-    "compras.lista.anotar"
-   ]
-  },
   "src/components/Captcha.tsx": {
    "modulo": "auth",
    "funcionalidades": [
@@ -4741,12 +4734,6 @@
     "dinheiro.contas.dividir"
    ]
   },
-  "src/components/dinheiro/FinancasNoPlus.tsx": {
-   "modulo": "dinheiro",
-   "funcionalidades": [
-    "dinheiro.plus"
-   ]
-  },
   "src/components/dinheiro/Guardar.tsx": {
    "modulo": "dinheiro",
    "funcionalidades": [
@@ -4801,7 +4788,6 @@
   "src/components/dinheiro/ResumoDoPlus.tsx": {
    "modulo": "dinheiro",
    "funcionalidades": [
-    "dinheiro.plus",
     "plus"
    ]
   },
@@ -5423,6 +5409,12 @@
    "modulo": "design-system",
    "soPeloModulo": true
   },
+  "src/components/ui/BannerDaMya.tsx": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.campo-que-anota"
+   ]
+  },
   "src/components/ui/Bloco.tsx": {
    "modulo": "design-system",
    "soPeloModulo": true
@@ -5648,6 +5640,7 @@
   "src/components/ui/TelaSeda.tsx": {
    "modulo": "design-system",
    "funcionalidades": [
+    "assistente.campo-que-anota",
     "assistente.chat-h2",
     "design-system.computador",
     "design-system.seda",
@@ -5744,12 +5737,6 @@
    "modulo": "habitos",
    "funcionalidades": [
     "habitos.agenda"
-   ]
-  },
-  "src/dados/anotarHabitos.ts": {
-   "modulo": "habitos",
-   "funcionalidades": [
-    "habitos.anotar"
    ]
   },
   "src/dados/aprovar.ts": {
@@ -6316,6 +6303,12 @@
     "notificacoes"
    ]
   },
+  "src/dados/regras/bannerDaMya.ts": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.campo-que-anota"
+   ]
+  },
   "src/dados/regras/boasvindas.ts": {
    "modulo": "onboarding",
    "funcionalidades": [
@@ -6348,12 +6341,6 @@
    "modulo": "dinheiro",
    "funcionalidades": [
     "dinheiro.caminho"
-   ]
-  },
-  "src/dados/regras/campoDoAlto.ts": {
-   "modulo": "assistente",
-   "funcionalidades": [
-    "assistente.campo-que-anota"
    ]
   },
   "src/dados/regras/cardapio.ts": {
@@ -6855,7 +6842,6 @@
   "src/dados/regras/myaBasica.ts": {
    "modulo": "plus",
    "funcionalidades": [
-    "assistente.campo-que-anota",
     "plus"
    ]
   },
@@ -7027,7 +7013,6 @@
   "src/dados/regras/resultadoPlus.ts": {
    "modulo": "plus",
    "funcionalidades": [
-    "dinheiro.plus",
     "plus"
    ]
   },
@@ -7363,8 +7348,8 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 799,
-   "ligados": 507,
+   "total": 797,
+   "ligados": 505,
    "justificados": 221,
    "soPeloModulo": 71,
    "semClassificacao": 0

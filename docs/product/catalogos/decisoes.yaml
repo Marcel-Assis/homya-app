@@ -2634,6 +2634,26 @@ decisoes:
   - ferramentas
   estado: aprovada pelo proprietário
   revisar_quando: Se o campo virar burocracia sem uso (ninguém olha a lista de pendentes).
+- id: DEC-M-215
+  quem: Gus
+  datas:
+  - 21/12/2026
+  fonte: 'thread "Revisar o produto e a experiência mobile": 07:32Z ("como já definimos a adição rápida pelo +, esse campo pode ser característico da Mya"), 07:33Z ("no grátis pode colocar um banner no estilo do campo, ofertando a funcionalidade e chamando pro plus") e 07:34Z ("ficou bom", print p1f-campo-so-da-mya em project-files/revisao-produto/simulacoes)'
+  texto: 'O campo do alto das 5 abas é só da Mya: não anota sozinho (sai o DEC-M-189); anotar rápido é pelo + (janela rápida). A Mya fica à esquerda do campo. No Grátis, no lugar do campo, um banner no mesmo formato oferece a Mya e chama para o Plus, com um exemplo da aba e quantas coisas a pessoa anotou à mão no mês.'
+  modulos:
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se quem está no Grátis sentir falta de escrever no alto, ou se o custo da Mya subir com frases curtas que antes eram anotadas sem pedido.
+- id: DEC-M-216
+  quem: Gus
+  datas:
+  - 21/12/2026
+  fonte: 'thread "Revisar o produto e a experiência mobile": cartão "Deixar a Finanças básica grátis (contas, gastos, pagar, total e histórico)?", opção "Sim, básico grátis" às 07:29Z'
+  texto: 'A Finanças básica é do Grátis: contas, gastos, pagar, o total do mês e os meses de antes. O plano do mês e os limites, as dívidas, os objetivos, o check-up, o imprevisto, a previsão do que sobra, as análises, conferir com o banco, colar o extrato e levar para a planilha seguem no Plus. Substitui "Finanças inteira no Plus" (Gus, 06/12/2026).'
+  modulos:
+  - dinheiro
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a conversão para o Plus cair depois da mudança, ou se o Grátis passar a gravar mais contas do que o limite de 3 recorrentes deixa.
 - id: DEC-M-205
   quem: Gus
   datas:
