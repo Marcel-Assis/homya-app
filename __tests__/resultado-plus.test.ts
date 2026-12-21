@@ -75,7 +75,7 @@ describe('variacoesDePreco (o preço desde a última vez, no Plus)', () => {
   });
 });
 
-describe('Finanças básica no Grátis (Gus, 21/12/2026, DEC-M-209)', () => {
+describe('Finanças básica no Grátis (Gus, 21/12/2026, DEC-M-216)', () => {
   const { financasLiberadas, linhaDoPresente } = require('@/dados/regras/planos');
   const { diasParaFecharOMes } = require('@/dados/regras/resultadoPlus');
   it('Finanças básica para todos, e nunca com Finanças desligado', () => {

@@ -21,7 +21,7 @@ export const PLAN_PITCH = 'Para todos que moram na casa';
 /* o presente de 14 dias, sem cartão (DEC-M-052, v202): o único "teste" que o app oferece (Gus 10/12/2026, DEC-M-064: sai o "7 dias
    grátis"). Uma vez por pessoa e por casa; o banco decide (abrir_presente) */
 export const PRESENTE_DIAS = 14;
-/* o Grátis vê só o mês atual (histórico de compras, semanas da Casa); os de antes ficam no Plus, e o dado continua guardado. Os meses de Finanças são da básica, abertos (DEC-M-209) */
+/* o Grátis vê só o mês atual (histórico de compras, semanas da Casa); os de antes ficam no Plus, e o dado continua guardado. Os meses de Finanças são da básica, abertos (DEC-M-216) */
 export const PLAN_HIST_MESES = 0;
 /* a frase da linha que leva ao Plus no lugar dos meses de antes */
 export const FRASE_HISTORICO = 'Os meses anteriores ficam no Homya Plus. Nada é apagado.';
@@ -68,7 +68,7 @@ export const PLAN_IA = { gratis: 0, teste: 10, plus: 300, eu: 100 } as const;
    em linguagem de leigo e sem número de pedidos. [o que, no Grátis, no Plus]: '✓' = tem, '' = não tem, ou uma palavra curta.
    No lugar das listas PLAN_GRATIS e PLAN_PLUS de antes. Toda análise é do Plus: no Grátis fica só o que a pessoa fez (a contagem do dia) */
 export const TABELA_PLANOS: [string, string, string][] = [
-  /* a Finanças básica é de todos (DEC-M-209) */
+  /* a Finanças básica é de todos (DEC-M-216) */
   ['Tarefas, lista do mercado, contas e gastos', '✓', '✓'],
   ['Anotar rápido pelo +', '✓', '✓'],
   ['Quantas tarefas, hábitos e listas', 'com limite', 'sem limite'],
@@ -112,7 +112,7 @@ export function linhaDoPresente(hoje: string, nomeMes: (k: string) => string, so
     [`${Number(d.slice(8, 10))} de ${nomeMes(d)}`, 'Volta ao Grátis sozinho, sem cobrar nada. Nada é apagado'],
   ];
 }
-/* A Finanças básica é do Grátis (Gus 21/12/2026, DEC-M-209, no lugar de "Finanças inteira no Plus" de 06/12/2026): contas, gastos,
+/* A Finanças básica é do Grátis (Gus 21/12/2026, DEC-M-216, no lugar de "Finanças inteira no Plus" de 06/12/2026): contas, gastos,
    pagar, o total e o histórico valem para todos; o plano, os limites, as dívidas, os objetivos, as análises e as ferramentas do banco
    seguem no Plus (a aba tranca cada um com o motivo). Só Finanças desligado em Personalizar tira as contas e os gastos do Hoje, do + e
    dos primeiros passos */

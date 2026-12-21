@@ -45,7 +45,7 @@ type Props = {
   /* a Mya das 5 abas (Gus 13/12/2026, DEC-M-171): a Mya pequena no alto, ao lado do troféu, abre a área dela (Sua Mya: o estado e a
      aparência); o campo fino abaixo do título abre o chat (aoTocar) e mostra as sugestões da aba; o microfone dele abre o chat já
      ouvindo (aoFalar, só com a Mya liberada). dica ficou de quando o campo também anotava e não aparece mais */
-  /* aba: o campo é só da Mya (DEC-M-208); no Grátis, no lugar dele, o banner da Mya com o exemplo da aba (ui/BannerDaMya.tsx) */
+  /* aba: o campo é só da Mya (DEC-M-215); no Grátis, no lugar dele, o banner da Mya com o exemplo da aba (ui/BannerDaMya.tsx) */
   ia?: { sugestoes: string[]; aoTocar: () => void; aoFalar?: () => void; dica?: string; aba?: AbaDoBanner };
   /* o nome do campo da Mya no passeio da aba (ui/Passeio.tsx), quando ele o mostra (o Hoje: "hoje.mya") */
   alvoDaMya?: string;

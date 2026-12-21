@@ -32,7 +32,7 @@ export default function PaginaGastos() {
   const hoje = hojeStr(),
     euU = eu ?? '';
   const desde = useDesdeDosGastos();
-  /* conferir com o banco é do Plus, nesta porta também (DEC-M-209) */
+  /* conferir com o banco é do Plus, nesta porta também (DEC-M-216) */
   const { gratis } = useTravas();
   const planos = useJanelaPlanos();
   const [k0, setK] = useState(mesChave());

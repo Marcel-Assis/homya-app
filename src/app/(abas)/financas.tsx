@@ -81,7 +81,7 @@ export default function Financas() {
   const hoje = hojeStr(),
     agora = mesChave();
   const [k0, setK] = useState(agora);
-  /* a Finanças básica é do Grátis (Gus 21/12/2026, DEC-M-209): contas, gastos, pagar, o total e o histórico dos meses; o plano, os
+  /* a Finanças básica é do Grátis (Gus 21/12/2026, DEC-M-216): contas, gastos, pagar, o total e o histórico dos meses; o plano, os
      limites, as dívidas, os objetivos, as análises e as ferramentas do banco seguem no Plus (noPlus, abaixo) */
   const { gratis } = useTravas();
   const k = k0;
@@ -476,7 +476,7 @@ export default function Financas() {
             accessibilityLabel="Mês anterior"
             onPress={() => setK(somarMeses(k, -1))}
             style={[s.seta, { borderColor: cores.borda }]}>
-            {/* os meses de antes são da Finanças básica, também no Grátis (DEC-M-209) */}
+            {/* os meses de antes são da Finanças básica, também no Grátis (DEC-M-216) */}
             <ChevronLeft color={cores.texto} size={tam(20)} strokeWidth={2} />
           </Pressable>
           <Pressable

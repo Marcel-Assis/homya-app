@@ -36,7 +36,7 @@ export function CapaNumero({ rotulo, numero, frase }: { rotulo: string; numero: 
   );
 }
 
-/* o mês aberto, com o anterior e o próximo; desde: o primeiro mês que dá para abrir. Os meses de antes são da Finanças básica, também no Grátis (DEC-M-209) */
+/* o mês aberto, com o anterior e o próximo; desde: o primeiro mês que dá para abrir. Os meses de antes são da Finanças básica, também no Grátis (DEC-M-216) */
 export function MesDaPagina({ k, aoMudar, desde }: { k: string; aoMudar: (k: string) => void; desde: string }) {
   const agora = mesChave();
   const antes = k > desde,
@@ -56,7 +56,7 @@ export function MesDaPagina({ k, aoMudar, desde }: { k: string; aoMudar: (k: str
   );
 }
 
-/* o primeiro mês dos gastos que a pessoa abre: os que o app guarda, também no Grátis (os meses de antes são da Finanças básica, DEC-M-209) */
+/* o primeiro mês dos gastos que a pessoa abre: os que o app guarda, também no Grátis (os meses de antes são da Finanças básica, DEC-M-216) */
 export function useDesdeDosGastos() {
   return somarMeses(mesChave(), -MESES_DOS_GASTOS);
 }

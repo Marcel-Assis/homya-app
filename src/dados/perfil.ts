@@ -31,7 +31,7 @@ export function useEscolhaDoAnel(uid: string | null | undefined): number | null 
   return (dados.membros.find(m => m.user_id === uid) as { border?: number | null } | undefined)?.border ?? null;
 }
 
-/* Finanças ligada em Personalizar (a básica é de todos, DEC-M-209); leve, para o Hoje, o + e as compras */
+/* Finanças ligada em Personalizar (a básica é de todos, DEC-M-216); leve, para o Hoje, o + e as compras */
 export function useFinancas() {
   const { dados } = useDados();
   return financasLiberadas(dados.perfil.ocultos);

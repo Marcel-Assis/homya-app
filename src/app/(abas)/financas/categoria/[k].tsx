@@ -31,7 +31,7 @@ function PaginaCategoria() {
     euU = eu ?? '';
   const cat = String(q.k ?? 'Outros');
   const desde = useDesdeDosGastos();
-  /* os limites são do Plus (DEC-M-209) */
+  /* os limites são do Plus (DEC-M-216) */
   const { gratis } = useTravas();
   const planos = useJanelaPlanos();
   const [k0, setK] = useState(mesChave());

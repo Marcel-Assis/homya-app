@@ -33,8 +33,8 @@ describe('o cartão da liga na Casa', () => {
     const c = cartaoDaLiga(D, new Date('2026-12-04T12:00:00Z'));
     expect(c.nome).toBe('Liga Ouro');
     expect(c.lugar).toBe('3º lugar entre 12 casas');
-    expect(c.subir?.texto).toBe('180 para subir à Esmeralda');
-    expect(c.frase).toBe('Faltam 15 pts para passar a Casa 2. Fecha em 27 dias.');
+    expect(c.subir?.texto).toBe('45 para subir à Esmeralda');
+    expect(c.frase).toBe('Faltam 15 pts para passar a Casa 2. Fecha domingo à noite.');
     expect(c.vizinhas.map(r => r.pos)).toEqual([2, 3, 4]);
   });
   test('em primeiro, lidera; as vizinhas ficam nas três de cima', () => {
@@ -46,7 +46,7 @@ describe('o cartão da liga na Casa', () => {
   test('sozinha no ranking: sem lista e com o convite a pontuar', () => {
     const c = cartaoDaLiga({ ...D, rows: [casa(1, 10, true)], houses: 1, pts: 10 }, new Date('2026-12-04T12:00:00Z'));
     expect(c.vizinhas).toEqual([]);
-    expect(c.lugar).toBe('A casa entra no ranking ao concluir uma tarefa');
+    expect(c.lugar).toBe('A casa entra no grupo ao fazer uma tarefa ou pagar uma conta');
   });
 });
 

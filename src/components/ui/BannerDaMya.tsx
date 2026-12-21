@@ -1,4 +1,4 @@
-/* O banner da Mya no Grátis (Gus 21/12/2026, DEC-M-208; versão "A, cartão ilustrado", escolhida às 08:00Z): no lugar do campo da
+/* O banner da Mya no Grátis (Gus 21/12/2026, DEC-M-215; versão "A, cartão ilustrado", escolhida às 08:00Z): no lugar do campo da
    Mya, um cartão com a Mya grande e o brilho dela, e uma conversa desenhada (a frase da aba virando o que a Mya faz, "paguei a luz
    180" → "Luz paga"). Embaixo, a perda com dado real (PLUS MOSTRA A PERDA, Gus 06/12/2026): quantas coisas a pessoa anotou à mão no
    mês, e o "Ver o Plus". Anotar rápido, no Grátis, é pelo +. Regras em dados/regras/bannerDaMya.ts. */

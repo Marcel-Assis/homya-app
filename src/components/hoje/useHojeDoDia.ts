@@ -30,7 +30,7 @@ export function useHojeDoDia() {
   const ctxH = useCtxHabitos();
   const diaDeHoje = useDia();
   /* o Editar Hoje saiu (limpeza, Gus 04/12): os hábitos de hoje e as contas que vencem sempre entram */
-  /* as contas só com Finanças ligada em Personalizar (a básica é de todos, DEC-M-209) */
+  /* as contas só com Finanças ligada em Personalizar (a básica é de todos, DEC-M-216) */
   const comHabitos = true,
     comContas = useFinancas();
   const h = useMemo(() => {

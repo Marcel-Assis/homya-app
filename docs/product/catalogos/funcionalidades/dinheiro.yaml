@@ -342,7 +342,7 @@ funcionalidades:
     mcp: {estado: fora, motivo: "Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202)."}
     nome: Finanças básica no Grátis (o resto no Plus)
     aliases: [finanças no plus, finanças grátis, trava de finanças, finanças básica]
-    descricao: 'A Finanças básica é de todos (Gus 21/12/2026, DEC-M-209, no lugar de "Finanças inteira no Plus" de 06/12/2026): contas, gastos, pagar, o total do mês e os meses de antes. No Grátis, o plano do mês e os limites, as dívidas, os objetivos, o check-up, o imprevisto, a previsão do que sobra, as análises, conferir com o banco, colar o extrato e levar para a planilha mostram "Plus" e abrem a janela do Plus com o motivo; o cartão "Seu próximo passo", o "Seu plano" e o do mês que fechou ficam de fora.'
+    descricao: 'A Finanças básica é de todos (Gus 21/12/2026, DEC-M-216, no lugar de "Finanças inteira no Plus" de 06/12/2026): contas, gastos, pagar, o total do mês e os meses de antes. No Grátis, o plano do mês e os limites, as dívidas, os objetivos, o check-up, o imprevisto, a previsão do que sobra, as análises, conferir com o banco, colar o extrato e levar para a planilha mostram "Plus" e abrem a janela do Plus com o motivo; o cartão "Seu próximo passo", o "Seu plano" e o do mês que fechou ficam de fora.'
     onde: aba Finanças no Grátis
     simbolos: [src/dados/perfil.ts#useFinancas, src/dados/regras/planos.ts#financasLiberadas]
     regras:

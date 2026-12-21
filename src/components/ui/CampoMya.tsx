@@ -1,7 +1,7 @@
 /* O campo da Mya no alto das 5 abas (Gus 13/12/2026, DEC-M-171, prints em project-files/mya-no-topo): uma linha fina logo abaixo do
    título, que rola junto com a tela. Mostra só as sugestões da aba ou da página, uma de cada vez, como quem chama: "Mya, o que falta
    hoje?" (Gus 13/12/2026). Sem convite fixo (Gus 14/12/2026, DEC-M-177); cada aba monta as dela com o que a casa já tem.
-   O campo é só da Mya (Gus 21/12/2026, DEC-M-208: "como já definimos a adição rápida pelo +, esse campo pode ser característico da
+   O campo é só da Mya (Gus 21/12/2026, DEC-M-215: "como já definimos a adição rápida pelo +, esse campo pode ser característico da
    Mya"): anotar rápido é pelo +, e o campo deixou de anotar sozinho (o DEC-M-189 ficou para trás). À esquerda, a Mya; o toque no
    campo abre o chat pronto para escrever; o microfone (quando o aparelho transcreve a fala e a aba passa aoFalar) abre o chat já
    ouvindo. No Grátis, no lugar do campo, fica o BannerDaMya (TelaSeda). */
