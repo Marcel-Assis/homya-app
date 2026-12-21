@@ -25,7 +25,7 @@ Catálogo: [compras.yaml](../catalogos/funcionalidades/compras.yaml). Estado = o
 | · `compras.finalizar` | Finalizar compra | /mercado › Finalizar | implementada | todos |
 | · `compras.historico` | Histórico de compras | Compras › Histórico (/historico) › /compras/compra/[id] | implementada | Grátis: mês atual; Plus: meses anteriores (histDesde) |
 | · `compras.lista` | Lista do mercado | Compras | implementada | todos |
-| · · `compras.lista.anotar` | Anotar item | Compras › campo "Anotar item"; Compras › campo do alto | implementada | todos |
+| · · `compras.lista.anotar` | Anotar item | Compras › campo "Anotar item" | implementada | todos |
 | · · `compras.lista.emcasa` | Em casa (estoque) | Compras › Em casa | implementada | todos |
 | · · `compras.lista.frequentes` | Costuma acabar | — | implementada | todos |
 | · · `compras.lista.item` | Janela do item | Compras › tocar no nome do item | implementada (F-001/IA-001 corrigido (24/11): a janela abre com e sem preço e com e sem histórico; regr…) | todos |
@@ -55,7 +55,7 @@ Catálogo: [compras.yaml](../catalogos/funcionalidades/compras.yaml). Estado = o
 - **Finalizar compra** (`compras.finalizar`): Grava a ida (purchases e purchase_items), tira os itens do carrinho, mostra o resumo (o que subiu, a economia e os pontos) e permite ler a nota fiscal. _Também: fechar compra, terminar compra, erro ao finalizar compra._
 - **Histórico de compras** (`compras.historico`): As idas ao mercado, com total, itens e quem foi; abre a compra para corrigir.
 - **Lista do mercado** (`compras.lista`): A lista da casa por seção do mercado, com o que costuma acabar, a previsão do gasto e a verba.
-- **Anotar item** (`compras.lista.anotar`): Campo no alto da lista; separa vários itens por vírgula ou linha, lê quantidade e medida e não repete o que já está na lista. Fino como o campo do alto (DEC-M-189): a pílula de 48 px, o + à esquerda, o botão de pôr só com texto e, dentro, o botão de ler a nota fiscal (a leitura por código de barras saiu). O campo do alto de Compras também põe itens na lista, pela mesma gravação. _Também: adicionar item, colar lista._
+- **Anotar item** (`compras.lista.anotar`): Campo no alto da lista; separa vários itens por vírgula ou linha, lê quantidade e medida e não repete o que já está na lista. Fino como o campo do alto (DEC-M-189): a pílula de 48 px, o + à esquerda, o botão de pôr só com texto e, dentro, o botão de ler a nota fiscal (a leitura por código de barras saiu). _Também: adicionar item, colar lista._
 - **Em casa (estoque)** (`compras.lista.emcasa`): Marca o que ainda tem em casa e tira do estoque ao acabar.
 - **Costuma acabar** (`compras.lista.frequentes`): Sugere o que a casa compra com frequência e ainda não está na lista; dá para não sugerir mais.
 - **Janela do item** (`compras.lista.item`): Nome, quantidade, medida, seção, quem vê e os preços por mercado do produto.

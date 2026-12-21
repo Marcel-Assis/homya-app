@@ -8,6 +8,7 @@ import { FileText, Fuel, Gauge, Plus, Receipt, ShoppingCart, Trash2 } from 'luci
 import { AbasSeda, Botao, Grupo, Linha, LinhaItem, Troca, useAviso, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { CapaNumero, EvolucaoDosGastos, MesDaPagina, useDesdeDosGastos } from '@/components/dinheiro/Paginas';
+import { useJanelaPlanos, useTravas } from '@/components/eu/Plus';
 import { JanelaGasto, JanelaGastos } from '@/components/dinheiro/Janelas';
 import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
@@ -30,6 +31,9 @@ function PaginaCategoria() {
     euU = eu ?? '';
   const cat = String(q.k ?? 'Outros');
   const desde = useDesdeDosGastos();
+  /* os limites são do Plus (DEC-M-216) */
+  const { gratis } = useTravas();
+  const planos = useJanelaPlanos();
   const [k0, setK] = useState(mesChave());
   useEffect(() => {
     if (q.mes && /^\d{4}-\d{2}-01$/.test(q.mes)) setK(q.mes);
@@ -101,7 +105,7 @@ function PaginaCategoria() {
                   icone={Gauge}
                   valor={L ? brl(L.L) : 'Sem limite'}
                   detalhe={L ? limiteTxt(L, brl) : 'avisa antes de passar'}
-                  aoTocar={() => router.push({ pathname: '/plano', params: { k, vista } })}
+                  aoTocar={() => (gratis ? planos.abrir('O plano do mês e os limites ficam no Homya Plus.') : router.push({ pathname: '/plano', params: { k, vista } }))}
                 />
               </Grupo>
             ) : null}

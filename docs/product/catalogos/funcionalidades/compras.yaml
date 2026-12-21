@@ -60,9 +60,9 @@ funcionalidades:
     mcp: {estado: coberto, blocos: [adicionar_compras, mudar_item_compra, tirar_da_lista]}
     nome: Anotar item
     aliases: [adicionar item, colar lista]
-    descricao: 'Campo no alto da lista; separa vários itens por vírgula ou linha, lê quantidade e medida e não repete o que já está na lista. Fino como o campo do alto (DEC-M-189): a pílula de 48 px, o + à esquerda, o botão de pôr só com texto e, dentro, o botão de ler a nota fiscal (a leitura por código de barras saiu). O campo do alto de Compras também põe itens na lista, pela mesma gravação.'
-    onde: Compras › campo "Anotar item"; Compras › campo do alto
-    simbolos: [src/components/compras/CampoAnotar.tsx#CampoAnotar, src/components/CampoDoAlto.tsx#useCampoDoAlto, src/dados/compras.ts#useCompras.anotarItem, src/dados/compras.ts#useCompras.anotarColada, src/dados/regras/compras.ts#jaNaLista, src/dados/regras/medidas.ts#lerMedida]
+    descricao: 'Campo no alto da lista; separa vários itens por vírgula ou linha, lê quantidade e medida e não repete o que já está na lista. Fino como o campo do alto (DEC-M-189): a pílula de 48 px, o + à esquerda, o botão de pôr só com texto e, dentro, o botão de ler a nota fiscal (a leitura por código de barras saiu).'
+    onde: Compras › campo "Anotar item"
+    simbolos: [src/components/compras/CampoAnotar.tsx#CampoAnotar, src/dados/compras.ts#useCompras.anotarItem, src/dados/compras.ts#useCompras.anotarColada, src/dados/regras/compras.ts#jaNaLista, src/dados/regras/medidas.ts#lerMedida]
     regras:
     - regra: 'O mesmo produto não entra duas vezes na lista: a comparação ignora acento, maiúscula e plural, e devolve o que já está.'
       evidencia: src/dados/regras/compras.ts#jaNaLista

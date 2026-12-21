@@ -31,7 +31,7 @@ Catálogo: [habitos.yaml](../catalogos/funcionalidades/habitos.yaml). Estado = o
 | `habitos` | Hábitos (aba Pessoal) | aba Pessoal (/eu) | implementada | Grátis: 3 hábitos ativos (PLAN_LIMITS) |
 | · `habitos.agenda` | Hábito com agenda em Tarefas | — | implementada | todos |
 | · `habitos.analise` | Análise de cada hábito e painel da semana | Pessoal › hábito › Evolução (/habito/[id]); Resumo › Pessoal (/resumo) | implementada (__tests__/analise-habito.test.ts; __tests__/analise-detalhes.test.ts; supabase/tests/41_a…) | todos |
-| · `habitos.anotar` | Anotar hábitos pelo texto | — | implementada | todos |
+| · `habitos.anotar` | Anotar hábitos pelo texto (pela Mya) | — | implementada | todos |
 | · `habitos.criar` | Novo hábito | Pessoal › O que você acompanha › Novo hábito; + › Hábito | implementada | todos |
 | · `habitos.dupla` | Fazer um hábito junto com alguém da casa | Pessoal › hábito › Fazer junto com alguém da casa (/habito/[id]); o convite no Pessoal (/eu) | implementada (__tests__/dupla.test.ts,supabase/tests/47_habitos_em_dupla.test.sql) | todos |
 | · `habitos.evolucao` | Sua evolução | aba Pessoal (/eu), cartão e "Sua evolução"; cartão Dia fechado do Hoje | implementada | todos |
@@ -48,7 +48,7 @@ Catálogo: [habitos.yaml](../catalogos/funcionalidades/habitos.yaml). Estado = o
 
 - **Hábitos (aba Pessoal)** (`habitos`): O que se repete ou se acompanha; o cartão Você hoje, um hábito por linha com o toque do dia e Também seu (Sua semana, Minhas listas, Anotações). _Também: pessoal, eu, objetivos, rotina pessoal, metas pessoais._
 - **Análise de cada hábito e painel da semana** (`habitos.analise`): A Evolução de cada hábito responde em linguagem simples a "como você está" (a frase com a comparação e o gráfico), "o que a gente percebeu" (padrões dos registros) e "uma ideia para esta semana" (ou a sugestão da IA de domingo). A Sua semana vira o painel de produtividade (a semana em dia, o seu ritmo e o que se liga com o quê) e o Seu mês ganha o mês em dia. _Também: como você está, o que a gente percebeu, descobertas, semana em dia, seu ritmo, o que se liga com o quê, produtividade._
-- **Novo hábito** (`habitos.criar`): Criar um hábito em 3 toques (Gus 14/12/2026, DEC-M-201, prints em project-files/habito-facil): a linha Novo hábito no fim de O que você acompanha (ou o 1º quadrado do + no Pessoal) abre o Novo hábito com os 8 mais comuns em quadrados, os outros em pílulas e um campo para escrever; o hábito simples escolhe quantas vezes em pílulas prontas.
+- **Novo hábito** (`habitos.criar`): Criar um hábito em 3 toques (Gus 14/12/2026, DEC-M-201, prints em project-files/habito-facil): a linha Novo hábito no fim de O que você acompanha (ou o Hábito no Mais do + no Pessoal) abre o Novo hábito com os 8 mais comuns em quadrados, os outros em pílulas e um campo para escrever; o hábito simples escolhe quantas vezes em pílulas prontas.
 - **Fazer um hábito junto com alguém da casa** (`habitos.dupla`): Um hábito do Pessoal vira dupla com alguém da casa: cada um com o próprio hábito e o próprio alvo, os dois veem no mesmo cartão o caminho de cada um até o próprio alvo e a evolução de cada um comparada com ela mesma, o dia a dia com um ponto de cada um e o "Dar força". O convite chega numa linha no Pessoal de quem foi chamado. _Também: fazer junto, dupla, hábito em dupla, correr junto, academia junto, dieta junto, dar força, convite de hábito._
 - **Sua evolução** (`habitos.evolucao`): Cada pessoa comparada só com ela mesma (Gus, 12/12/2026: sem competição entre moradores; prints aprovados em project-files/voltar-todo-dia, DEC-M-126). Uma frase no cartão principal do Pessoal ("12% mais água que na semana passada") e no Dia fechado do Hoje ("2 a mais que no sábado passado"); abaixo do cartão do Pessoal, a lista Sua evolução (Só você vê). A frase é do Grátis; a lista completa é do Plus: no Grátis a primeira linha à vista, as outras apagadas e "Ver as outras no Plus". _Também: evolução pessoal, você contra você, melhor que a semana passada, progresso pessoal._
 - **Página do hábito** (`habitos.pagina`): Capa com o progresso, constância, calendário, desempenho (gráfico com meta e média) e o histórico.
@@ -71,7 +71,7 @@ Estado das regras das 15 funcionalidades: 1 nos-filhos, 7 nao-verificado, 6 lido
 - O campo O que você quer fazer? acende o quadrado do tipo que o texto diz ("beber água") e Continuar abre esse tipo; texto que não bate com nenhum vira um hábito simples com esse nome ("alongar"), que já é o título da janela e fica em Mais detalhes. No Parar de, o texto vira o nome ("Parar de fumar"). (`habitos.criar`; evidência: `src/dados/regras/habitos/tipos.ts#tipoDoTexto`)
 - O hábito simples escolhe quantas vezes em pílulas: Todo dia (já marcado), 5x, 3x ou 1x na semana. O número livre e o por mês ficam em Mais detalhes, que abre sozinho quando o hábito tem outra frequência. (`habitos.criar`; evidência: `src/components/eu/FormHabito.tsx#FormHabito`)
 - O formulário não pede mais a cor do cartão nem Por que isso importa (Gus 14/12/2026): ao salvar, a cor e o porquê antigos saem da configuração, e a página do hábito não mostra mais o Por quê. (`habitos.criar`; evidência: `src/dados/regras/habitos/form.ts#montarHabito`)
-- No Pessoal, o + mostra o Hábito no 1º quadrado, no lugar da Conta; nas outras abas o + fica igual. (`habitos.criar`; evidência: `src/dados/regras/busca.ts#principaisDoCriar`)
+- No Pessoal, o Hábito vem primeiro no Mais da janela rápida do + (DEC-M-217); nas outras abas o Mais segue a ordem do uso. (`habitos.criar`; evidência: `src/components/CriarJanela.tsx#CriarProvider`)
 - Privacidade (Gus 12/12/2026, DEC-M-121): cada um continua dono do próprio hábito, que segue Só eu. O banco nunca abre os registros de uma pessoa para a outra: cada aparelho manda só um resumo curto (quanto do alvo, a frase do progresso, a evolução, os dias da semana, se fez hoje) e o banco aceita só essas chaves. Peso, dieta, sono e jejum mostram só os dias, nunca o número; ciclo e humor não entram. (`habitos.dupla`; evidência: `src/dados/regras/habitos/dupla.ts#resumoParaDupla`)
 - Sem competição (Gus 12/12/2026 19:10, DEC-M-122): cada pessoa é comparada só consigo mesma ("12% mais que na semana passada", "mais hidratado que ontem", "1 dia a mais que na semana passada"); os dois veem juntos a evolução de cada um. Nada de quem fez mais. (`habitos.dupla`; evidência: `src/dados/regras/habitos/dupla.ts#evolucao`)
 - O resumo do outro de outra semana não vale (a pessoa não abriu o app): a barra dele fica zerada; de outro dia, perde o "fez hoje". (`habitos.dupla`; evidência: `src/dados/regras/habitos/dupla.ts#vistaValida`)
@@ -103,7 +103,7 @@ Estado das regras das 15 funcionalidades: 1 nos-filhos, 7 nao-verificado, 6 lido
 | `I16` | plataforma → habitos | proposta | autorização por tipo, origem, sem duplicar, revogável |
 | `I24` | habitos → transversal | proposta | métricas separadas, sem porcentagem arbitrária |
 
-## Código (42 arquivos, 8694 linhas)
+## Código (41 arquivos, 8621 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -119,7 +119,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/habitos/form.ts` | 339 | O formulário do hábito (saveGoal_ e o save de cada pronto no PWA), sem tela: | PADRAO_FORM, SO_EU_SEMPRE, SO_EU_PADRAO, soEuPadrao, montarHabito, formDe |
 | `src/dados/regras/habitos/progresso.ts` | 284 | O progresso de cada hábito (goalProgress) e o bloco Desempenho (perfHtml): | KIT, ehKit, progresso, pedeHoje, noAlvo, emDia, ordemDeHoje, FAIXAS, desempenho, perfDe, perfComum, vistos, meusAtivos, aba, rotuloDoAnel |
 | `src/dados/regras/habitos/base.ts` | 283 | Hábitos, sem tela e sem rede (js/goals.js do PWA): | FORA, ehHabito, SAIU_DO_APP, vaiEmHabitos, semOQueSaiu, GPER, GPLU, MERCADO, MAX_ATIVOS, fmt, lerNumero, num, chaveTarefa, mesmaTarefa, inicio, proximo, anteri… |
-| `src/app/(abas)/eu.tsx` | 272 | Pessoal na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022): | Eu |
+| `src/app/(abas)/eu.tsx` | 270 | Pessoal na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022): | Eu |
 | `src/dados/regras/habitos/analise.ts` | 263 | A análise de cada hábito (Gus, 10/12/2026, DEC-M-063): | fonteDe, SEM_PADRAO, DIAS_ANALISE, MINIMO_DE_DIAS, diasDe, comoEsta, diasDeRegistro, descobertas, ideiaDaSemana, fraseDaPerda, diasAteDescobrir |
 | `src/components/eu/SuaSemana.tsx` | 256 | Sua semana e Seu mês (js/mes.js do PWA), as partes da página /eu/semana: | Semana, Mes |
 | `src/components/eu/PainelEu.tsx` | 238 | O painel de Eu (o desenho aprovado do app novo, com a identidade Ticto): | PainelEu |
@@ -136,7 +136,6 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/habitos/tarefas.ts` | 88 | A ligação entre Hábitos e Tarefas (kitTaskDone, kitTaskUndo e goalTasksDone em js/goals-kits.js do PWA), sem … | marcasDaTarefa, marcaDoTreinoDeHoje, tarefasDoRegistro, tarefasParaConcluir, textoDasTarefas |
 | `src/components/eu/PaginaNumero.tsx` | 79 | As seções próprias de dois hábitos que caíam na Evolução comum (dias na semana e sequência, sem as métricas d… | EvolucaoNumero, EvolucaoJejum |
 | `src/components/eu/Desempenho.tsx` | 77 | O bloco Desempenho do hábito (perfHtml do PWA): | Desempenho |
-| `src/dados/anotarHabitos.ts` | 71 | A gravação do que o Anotar entendeu como registro de hábito (regras/habitos/anotar.ts), pelas mesmas gravaçõe… | useAnotarHabitos |
 | `src/dados/regras/habitos/agenda.ts` | 70 | A agenda dos hábitos prontos em Tarefas (kitAgenda do PWA): | itensDaAgenda, temAgenda, agendaEmTarefas, planoDaAgenda, CAMPOS_DA_AGENDA, irmasNaAgenda |
 | `src/dados/regras/habitos/tipos.ts` | 70 | Os tipos de hábito (GKINDS do PWA): | TIPOS, MAIS_COMUNS, OUTROS_TIPOS, tipoDoTexto, emojiDe |
 | `src/dados/regras/habitos/numero.ts` | 64 | A Evolução do peso e medidas (kind 'number'; como o Saúde, o Libra e o Happy Scale): | pontosDoNumero, evolucaoNumero, variacao |
@@ -149,7 +148,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/eu/CartaoNotas.tsx` | 35 | As suas anotações no Eu (Gus 31/10): | CartaoNotas |
 | `src/dados/regras/habitos/constancia.ts` | 31 | A Constância do Pessoal (Constancia.tsx): | dadosDaConstancia |
 | `src/components/eu/campos.tsx` | 23 | Pedaços dos formulários de Eu: | DIAS_FICHAS, alternar, Rotulo, Erro |
-| … | | +2 arquivos | |
+| `src/dados/regras/habitos/index.ts` | 16 | Hábitos: |  |
+| … | | +1 arquivos | |
 
 ## Banco (o que o código deste módulo lê e grava)
 

@@ -54,7 +54,7 @@ funcionalidades:
   - id: habitos.criar
     mcp: {estado: coberto, blocos: [ver_habitos, anotar_habito, criar_habito, editar_habito]}
     nome: Novo hábito
-    descricao: 'Criar um hábito em 3 toques (Gus 14/12/2026, DEC-M-201, prints em project-files/habito-facil): a linha Novo hábito no fim de O que você acompanha (ou o 1º quadrado do + no Pessoal) abre o Novo hábito com os 8 mais comuns em quadrados, os outros em pílulas e um campo para escrever; o hábito simples escolhe quantas vezes em pílulas prontas.'
+    descricao: 'Criar um hábito em 3 toques (Gus 14/12/2026, DEC-M-201, prints em project-files/habito-facil): a linha Novo hábito no fim de O que você acompanha (ou o Hábito no Mais do + no Pessoal) abre o Novo hábito com os 8 mais comuns em quadrados, os outros em pílulas e um campo para escrever; o hábito simples escolhe quantas vezes em pílulas prontas.'
     onde: Pessoal › O que você acompanha › Novo hábito; + › Hábito
     simbolos: [src/components/eu/FormHabito.tsx#FormHabito, src/components/eu/JanelaHabito.tsx#JanelaHabito, src/components/eu/JanelaHabito.tsx#EscolherTipo, src/dados/regras/habitos/form.ts#montarHabito, src/dados/regras/habitos/tipos.ts#TIPOS, src/dados/regras/habitos/tipos.ts#tipoDoTexto, src/dados/regras/busca.ts#principaisDoCriar, src/components/ui/Ladrilho.tsx#Ladrilho, src/dados/habitos.ts#useHabitos.criar]
     regras:
@@ -66,8 +66,8 @@ funcionalidades:
       evidencia: src/components/eu/FormHabito.tsx#FormHabito
     - regra: 'O formulário não pede mais a cor do cartão nem Por que isso importa (Gus 14/12/2026): ao salvar, a cor e o porquê antigos saem da configuração, e a página do hábito não mostra mais o Por quê.'
       evidencia: src/dados/regras/habitos/form.ts#montarHabito
-    - regra: 'No Pessoal, o + mostra o Hábito no 1º quadrado, no lugar da Conta; nas outras abas o + fica igual.'
-      evidencia: src/dados/regras/busca.ts#principaisDoCriar
+    - regra: 'No Pessoal, o Hábito vem primeiro no Mais da janela rápida do + (DEC-M-217); nas outras abas o Mais segue a ordem do uso.'
+      evidencia: src/components/CriarJanela.tsx#CriarProvider
     regras_estado: lido-no-codigo
     estado: implementada
   - id: habitos.registrar
@@ -173,8 +173,8 @@ funcionalidades:
     validacao: "__tests__/analise-habito.test.ts; __tests__/analise-detalhes.test.ts; supabase/tests/41_agua_hora.test.sql; __tests__/semana-ia.test.ts; prints em project-files/metricas-paginas (formato aprovado pelo Gus em 10/12/2026 às 02:52Z)"
   - id: habitos.anotar
     mcp: {estado: coberto, blocos: [ver_habitos, anotar_habito, criar_habito, editar_habito]}
-    nome: Anotar hábitos pelo texto
-    simbolos: [src/dados/anotarHabitos.ts#useAnotarHabitos, src/dados/regras/habitos/anotar.ts#lerHabito]
+    nome: Anotar hábitos pelo texto (pela Mya)
+    simbolos: [src/dados/regras/habitos/anotar.ts#lerHabito]
     regras_estado: nao-verificado
     estado: implementada
   - id: habitos.numero

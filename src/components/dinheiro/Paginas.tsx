@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 import { ChevronRight, Search } from 'lucide-react-native';
 
 import { Barras, Bloco, Blocos, Capa, Grupo, Icone, Texto, EntradaDeTexto } from '@/components/ui';
-import { PreviaPlus, SetaMesAnterior, useTravas } from '@/components/eu/Plus';
+import { PreviaPlus, SetaMesAnterior } from '@/components/eu/Plus';
 import { useDadosDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import type { Vista } from '@/dados/regras/dinheiro';
@@ -36,16 +36,15 @@ export function CapaNumero({ rotulo, numero, frase }: { rotulo: string; numero: 
   );
 }
 
-/* o mês aberto, com o anterior e o próximo; desde: o primeiro mês que dá para abrir. No Grátis, os de antes ficam no Plus (a linha) */
+/* o mês aberto, com o anterior e o próximo; desde: o primeiro mês que dá para abrir. Os meses de antes são da Finanças básica, também no Grátis (DEC-M-216) */
 export function MesDaPagina({ k, aoMudar, desde }: { k: string; aoMudar: (k: string) => void; desde: string }) {
-  const { histDesde } = useTravas();
   const agora = mesChave();
   const antes = k > desde,
     depois = k < agora;
   return (
     <>
       <View className="mb-3 flex-row items-center justify-between">
-        <SetaMesAnterior trancado={!!histDesde && k <= histDesde} pode={antes} aoTocar={() => aoMudar(somarMeses(k, -1))} />
+        <SetaMesAnterior trancado={false} pode={antes} aoTocar={() => aoMudar(somarMeses(k, -1))} />
         <Pressable accessibilityRole="button" accessibilityLabel="Voltar ao mês de hoje" disabled={k === agora} onPress={() => aoMudar(agora)} className="min-h-toque justify-center px-3">
           <Texto className="font-semi">{`${Maiuscula(nomeMes(k))} ${k.slice(0, 4)}`}</Texto>
         </Pressable>
@@ -57,11 +56,9 @@ export function MesDaPagina({ k, aoMudar, desde }: { k: string; aoMudar: (k: str
   );
 }
 
-/* o primeiro mês dos gastos que a pessoa abre: os que o app guarda e, no Grátis, só o atual */
+/* o primeiro mês dos gastos que a pessoa abre: os que o app guarda, também no Grátis (os meses de antes são da Finanças básica, DEC-M-216) */
 export function useDesdeDosGastos() {
-  const { histDesde } = useTravas();
-  const guardados = somarMeses(mesChave(), -MESES_DOS_GASTOS);
-  return histDesde && histDesde > guardados ? histDesde : guardados;
+  return somarMeses(mesChave(), -MESES_DOS_GASTOS);
 }
 
 /* a evolução (★ Plus): o que saiu mês a mês, a comparação com o mês passado, onde mais subiu e a média por dia.
