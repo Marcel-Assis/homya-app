@@ -61,7 +61,7 @@ Catálogo: [hoje.yaml](../catalogos/funcionalidades/hoje.yaml). Estado = o que e
 - **Hoje** (`hoje`): A tela inicial na Homya Seda (Gus, 04/12/2026, DEC-M-020): só o dia. O campo da Mya no alto e o cartão Seu dia, que é a lista do dia (DEC-M-183, 14/12/2026): a barra de quantas de hoje foram feitas, o que venceu (check à direita e "Amanhã" numa pílula) e as coisas de hoje com a hora à esquerda, a faixa da categoria e o check à direita (conclui ou paga, com Desfazer); no pé, uma linha só com as feitas e o amanhã, que abre e leva à agenda da semana e do mês. Abaixo do cartão, uma linha da Mya por vez (o resumo pronto ou a melhor ideia do dia). Só o que é seu. _Também: início, tela inicial, home, meu dia._
 - **Editar o Hoje (endereço antigo)** (`hoje.editar`): Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza).
 - **Linha do tempo do dia** (`hoje.linhadotempo`): Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza). O Hoje usa a agenda da Seda; feitosDoHoje segue em uso.
-- **Barra de sete dias (ver outro dia)** (`hoje.outrodia`): Volta na Seda (Gus 21/12/2026, print 1-hoje aprovado, DEC-M-211): no alto do Hoje, sete dias com hoje no meio. Tocar escolhe o dia; deslizar muda a semana (até 10 para cada lado); tocar no mês abre o calendário do mês. O dia escolhido fica cheio e hoje, contornado; fora de hoje aparece "Voltar a hoje". Num dia que passou, a lista mostra o que foi feito; num dia que vem, o que está marcado (só para ver). _Também: carrossel de dias, ontem, outro dia, semana no alto, voltar a hoje._
+- **Barra de sete dias (ver outro dia)** (`hoje.outrodia`): Volta na Seda (Gus 21/12/2026, print 1-hoje aprovado, DEC-M-211): no alto do Hoje, logo abaixo da saudação (Marcel 21/12/2026, DEC-M-219), sete dias com hoje no meio. Tocar escolhe o dia; deslizar muda a semana (até 10 para cada lado); tocar no mês abre o calendário do mês. O dia escolhido fica cheio e hoje, contornado; fora de hoje aparece "Voltar a hoje". Num dia que passou, a lista mostra o que foi feito; num dia que vem, o que está marcado (só para ver). _Também: carrossel de dias, ontem, outro dia, semana no alto, voltar a hoje._
 - **Pílulas do Hoje (surpresa e avisos de uma vez)** (`hoje.pilulas`): Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza).
 - **Capa Próxima** (`hoje.proxima`): Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza). As regras da próxima seguem em linhaDoTempo.ts.
 - **Resumo do Hoje** (`hoje.resumo`): Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza).
@@ -74,7 +74,7 @@ Estado das regras das 10 funcionalidades: 4 lido-no-codigo, 6 nao-verificado (cr
 
 - O cartão Seu dia conta como feito o que saiu da lista hoje sem virar conclusão: a conta paga por você, a etapa marcada à mão e a refeição com horário já marcada (assim a barra não encolhe ao marcar). (`hoje`; evidência: `src/dados/regras/hoje-mais.ts#refeicoesFeitasHoje`)
 - Amanhã segue o Hoje: sem Finanças liberada (Grátis), as contas ficam de fora; o que é de amanhã só abre, não se marca. As feitas e o amanhã dividem a linha do pé do cartão ("1 feita · Amanhã: regar as plantas"); aberta, mostra as feitas, o amanhã e "Abrir a agenda" (DEC-M-183). (`hoje`; evidência: `src/dados/regras/amanha.ts#montarAmanha`)
-- Os passos da tarefa ficam embaixo dela na lista do dia (Gus 02/11 e de novo 21/12/2026, DEC-M-209; tinham sumido na Seda): quadrado em cada passo, recuados até o nome, com a linha à esquerda; o feito fica riscado; o contador "1 de 3" abre e fecha; a primeira tarefa com passos por fazer já abre com eles. Marcar e desmarcar têm Desfazer; o passo não conta como outra tarefa. (`hoje`; evidência: `src/components/hoje/PassosSeda.tsx#PassosSeda`)
+- Os passos da tarefa ficam embaixo dela na lista do dia (Gus 02/11 e de novo 21/12/2026, DEC-M-209; tinham sumido na Seda): quadrado em cada passo, à direita, na coluna do círculo da tarefa (Marcel 21/12/2026, DEC-M-219), com o nome recuado e a linha à esquerda; o feito fica riscado; o contador "1 de 3" abre e fecha; a primeira tarefa com passos por fazer já abre com eles. Marcar e desmarcar têm Desfazer; o passo não conta como outra tarefa. (`hoje`; evidência: `src/components/hoje/PassosSeda.tsx#PassosSeda`)
 - A barra tem sete dias por página, de segunda a domingo, com a semana de hoje no meio e até 10 semanas para cada lado; o dia escolhido é cheio, hoje é contornado, e "Voltar a hoje" só aparece fora de hoje. (`hoje.outrodia`; evidência: `src/dados/regras/barraDeDias.ts#semanaDaBarra`)
 - Num dia que passou, a lista é o que foi feito nele (as conclusões da pessoa); num dia que vem, a agenda daquele dia, só para ver. (`hoje.outrodia`; evidência: `src/dados/regras/barraDeDias.ts#feitasNoDia`)
 - A semana vai de segunda a domingo: no domingo, a que termina hoje; na segunda, a que fechou. O mês é o que passou. (`hoje.resumodasemana`; evidência: `src/dados/regras/resumo.ts#periodoDoResumo`)
@@ -97,7 +97,7 @@ Estado das regras das 10 funcionalidades: 4 lido-no-codigo, 6 nao-verificado (cr
 | `I19` | filmes → hoje | existente | A sessão marcada (quando, quem vai) aparece no Hoje (filmesNoHoje). |
 | `I34` | hoje → transversal | existente | montarHoje e linhaDoHoje juntam tarefas, contas, hábitos, refeições, remédios, compromissos, carro, filmes, etapas de projeto e a rotina numa linha do tempo; só o que é seu (forMe). |
 
-## Código (20 arquivos, 3428 linhas)
+## Código (20 arquivos, 3435 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -112,12 +112,12 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/voltar.ts` | 183 | Dar vontade de voltar ao app todo dia (Gus aprovou os prints em 12/12/2026, project-files/voltar-todo-dia; DE… | juntar, contaDaPessoa, novidadesDaCasa, linhaDasNovidades, sobrouDoDia, diaFechado, HORA_DO_FECHAR, mostrarFechar, rotuloDoFechado, diaPassado, hojeContraSeman… |
 | `src/dados/regras/hojeSeda.ts` | 162 | O Hoje na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): | corDoTipo, colunaDaHora, categoriaDoItem, ordemDaAgenda, segmentos, cartaoSeuDia, resumoDaFrase, sugestoesDoHoje, pedeAtencao, separarDoDia, nomesJuntos, rotul… |
 | `src/dados/regras/hoje-mais.ts` | 138 | O que entra no Hoje além das tarefas, contas e compromissos (testado em __tests__/ligacoes.test.tsx): | carroNoHoje, habitosNoHoje, filmesNoHoje, refeicoesNoHoje, refeicoesFeitasHoje, habitosFeitosHoje, contasPagasHoje, linhaDoMercado, etapasNoHoje, etapasFeitasH… |
-| `src/components/hoje/BarraDeDias.tsx` | 133 | A barra de sete dias no alto do Hoje (Gus 21/12/2026, print 1-hoje aprovado). | BarraDeDias |
+| `src/components/hoje/BarraDeDias.tsx` | 135 | A barra de sete dias no alto do Hoje (Gus 21/12/2026, print 1-hoje aprovado). | BarraDeDias |
 | `src/dados/regras/linhaDoTempo.ts` | 127 | A linha do tempo do Hoje (Gus 16/11: | temHora, sefaz, linhaDoHoje, proximaDoDia, quandoFalta, semAHora, feitosDoHoje, progressoPlanoHoje, proximoPlanoHoje, agruparLinhaHoje, filtrarVisaoHoje |
 | `src/components/hoje/Instalar.tsx` | 116 | O aviso de instalar, no alto do Hoje, só na web do celular (as regras em src/dados/regras/instalar.ts): | AvisoInstalar, JanelaInstalar |
 | `src/components/hoje/Resumo.tsx` | 100 | O resumo da semana (domingo e segunda) e do mês (dia 1 ao 3), montado por regra fixa, sem IA (P2 da avaliação… | useResumo, useResumoDo, useLinhaDoResumo, previaDoGratis |
 | `src/components/hoje/Blocos.tsx` | 96 | Os primeiros passos do Hoje (casa nova neste aparelho). | usePrimeirosPassos, PrimeirosPassos |
-| `src/components/hoje/PassosSeda.tsx` | 84 | Os passos da tarefa embaixo dela no Hoje, na Seda (Gus 21/12/2026: | PassosSeda |
+| `src/components/hoje/PassosSeda.tsx` | 89 | Os passos da tarefa embaixo dela no Hoje, na Seda (Gus 21/12/2026: | PassosSeda |
 | `src/components/hoje/PedirAvisos.tsx` | 84 | Avisos depois da 1ª coisa feita (Gus 12/12/2026, P0 da avaliação, print a1, na Homya Seda; retenção 21/12, pr… | JanelaPedirAvisos |
 | `src/components/hoje/DiaEscolhido.tsx` | 79 | Outro dia escolhido na barra do alto do Hoje (Gus 21/12/2026, print 1-hoje aprovado): | DiaEscolhido |
 | `src/components/hoje/useHojeDoDia.ts` | 69 | O seu dia, montado uma vez só para o Hoje e para o widget Hoje da tela inicial do celular (os dois mostram o … | minAgora, useDia, useHojeDoDia |
@@ -162,7 +162,7 @@ Estados: em análise 12. Nada aqui está aprovado só por estar listado. Arquivo
 - `EVO-PROGRESS-009` [em análise] - Próxima passagem 2B: aprofundar Hoje, turnos/rotina/links, cômodos, mural, convites, perfis, faxina,…
 - `EVO-PROGRESS-014` [em análise] - Consolidação documental concluída: FINDINGS (106 IA + 44 F, 150 referências, 15 frentes, sem…
 
-## Decisões do proprietário (17)
+## Decisões do proprietário (18)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -183,3 +183,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-190` Gus, 14/12/2026: Um Resumo só (/resumo) no lugar das 4 portas que contavam a semana e o mês cada uma do seu jeito: Semana \| Mês no alto, as setas do período na linha da data e uma parte por aba, na ordem do menu (Casa com em dia, quem fez o quê e a liga; C… (thread "Um campo só para anotar e um Resumo só" (projeto Homya): ok do Gus às 10:23Z ao print 3-resumo de project-files/campo-e-resumo)
 - `DEC-M-209` Gus, 02/11/2026, 21/12/2026: Os passos da tarefa aparecem embaixo dela no Hoje: quadrado nos passos, recuo com a linha à esquerda, riscado ao fazer, contador "1 de 3" que abre e fecha, a tarefa em foco já aberta. Marcar e desmarcar na própria lista, com Desfazer; o pa… (thread "Resolver as anotações dos prints" (21/12/2026): notas do WhatsApp mandadas pelo Gus às 07:06Z ("Aparecer no hoje as subtarefas"), repetindo o pedido de 02/11)
 - `DEC-M-211` Gus, 21/12/2026: No alto do Hoje, uma barra de sete dias com hoje no meio: tocar escolhe o dia, deslizar muda a semana, tocar no mês abre o calendário, "Voltar a hoje" fora de hoje; o dia escolhido cheio e hoje contornado. Dia passado mostra o que foi feit… (thread "Resolver as anotações dos prints" (21/12/2026): print 1-hoje aprovado pelo Gus às 07:25Z ("ok"))
+- `DEC-M-219` Marcel, 21/12/2026: No alto do Hoje, a saudação vem logo abaixo do "homya." e a barra de sete dias fica embaixo dela, com o mês junto dos dias (sem o vão de antes); o "homya." passa de 22 para 26 px. A caixinha de cada passo da tarefa vai para a direita, na c… (thread "Arrumar topo da tela Hoje" (projeto Homya): "Arrume esse layout do boa tarde e do carrossel de dias, e do homya escrito" e "O checkbox das subtarefas precisa estar do lado direito tbm" às 20:02Z; "Aprovado" às 20:26Z sobre os prints project-files/topo-hoje)

@@ -1,6 +1,6 @@
 /* Os passos da tarefa embaixo dela no Hoje, na Seda (Gus 21/12/2026: "aparecer no hoje as subtarefas"; já tinha pedido em 02/11, e os
    passos sumiram quando o Hoje passou para a Seda). Como ele descreveu: círculo na tarefa, quadrado nos passos, recuados até o nome,
-   com uma linha à esquerda; o feito fica riscado; o contador "1 de 3" abre e fecha. A tarefa em foco (a primeira aberta com passos)
+   com uma linha à esquerda e a caixinha à direita, na coluna do círculo (Marcel 21/12/2026); o feito fica riscado; o contador "1 de 3" abre e fecha. A tarefa em foco (a primeira aberta com passos)
    já abre com eles. Marcar e desmarcar gravam na hora, com Desfazer, e o passo não conta como outra tarefa (marcarPasso).
    Só os seus e os de ninguém (passosNoHoje). Cores só por token da Seda. */
 import { useState } from 'react';
@@ -60,8 +60,11 @@ export function PassosSeda({ t: t0, aberto: abertoDeInicio }: { t: Tarefa; abert
                 accessibilityState={{ checked: !!p.done }}
                 accessibilityLabel={p.done ? `Desmarcar o passo ${p.t}` : `Marcar o passo ${p.t}`}
                 style={({ pressed }) => [s.passo, pressed && { opacity: 0.6 }]}>
-                <Ic color={p.done ? cores.ok : cores['texto-suave']} size={tam(20)} strokeWidth={2} />
                 <Text style={[s.passoTexto, { color: p.done ? cores['texto-suave'] : cores.texto }, p.done && s.riscado]}>{p.t}</Text>
+                {/* a caixinha à direita, na coluna do círculo da tarefa (Marcel 21/12/2026), onde o polegar alcança */}
+                <View style={s.caixa}>
+                  <Ic color={p.done ? cores.ok : cores['texto-suave']} size={tam(24)} strokeWidth={1.75} />
+                </View>
               </Pressable>
             );
           })}
@@ -78,6 +81,8 @@ const s = StyleSheet.create({
   contadorTexto: { fontSize: tam(13), fontFamily: FONTE.regular },
   passos: { borderLeftWidth: 2, paddingLeft: ESPACO_SEDA[3] },
   passo: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], minHeight: ESPACO_SEDA.toque },
+  /* a mesma caixa de toque do check da LinhaAgenda (44 px, 10 px para fora), para os dois ficarem na mesma coluna */
+  caixa: { width: ESPACO_SEDA.toque, height: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center', marginRight: -tam(10) },
   passoTexto: { flex: 1, fontSize: tam(16), fontFamily: FONTE.regular },
   riscado: { textDecorationLine: 'line-through' },
 });
