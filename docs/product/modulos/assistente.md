@@ -138,7 +138,7 @@ Estado das regras das 7 funcionalidades: 1 nos-filhos, 6 lido-no-codigo (critér
 |---|---|---|---|---|---|
 | `P-APARENCIA-MYA` | Sua Mya (a cara da IA) | Seixo, olhos em traço, sem bochechas, sem enfeite, brilho em cima, cor da casa, estouro, calma, direta | aparelho, chave homya-mya | aparelho | não |
 
-## Código (29 arquivos, 5883 linhas)
+## Código (29 arquivos, 5887 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -164,7 +164,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/seda/ConsentimentoIA.tsx` | 66 | A janela de consentimento da IA (regra 5.1.2(i) da Apple, Gus 05/12/2026): | ConsentimentoIA |
 | `src/components/eu/CartaoSuaMya.tsx` | 65 | O cartão "Sua Mya" do alto do Seu perfil (Gus, 10/12/2026, redesenho etapa 2, print 17-perfil): | CartaoSuaMya |
 | `src/dados/consentimentoIA.ts` | 64 | Consentimento da IA (regra 5.1.2(i) da Apple, Gus 05/12/2026): | VERSAO_CONSENTIMENTO_IA, lerConsentimentoIA, aceitarConsentimentoIA, retirarConsentimentoIA |
-| `src/components/ui/BannerDaMya.tsx` | 47 | O banner da Mya no Grátis (Gus 21/12/2026, DEC-M-208): | BannerDaMya |
+| `src/components/ui/BannerDaMya.tsx` | 51 | O banner da Mya no Grátis (Gus 21/12/2026, DEC-M-208): | BannerDaMya |
 | `src/dados/regras/bannerDaMya.ts` | 37 | O banner da Mya no Grátis (Gus 21/12/2026, thread "Revisar o produto e a experiência mobile"): | EXEMPLO_DO_BANNER, anotadasNoMes, detalheDoBanner |
 | `src/dados/usoIA.ts` | 37 | O último uso da IA que o servidor mandou, guardado no aparelho para o contador do campo das abas (regras em r… | guardarUso, useUsoGuardado |
 | `src/dados/regras/usoIA.ts` | 36 | O contador de pedidos da IA no campo de baixo das abas (varredura de UX, Gus 06/12/2026): | AVISO_DO_USO, usoEmPorcento, contadorDoCampo |

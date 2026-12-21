@@ -202,7 +202,7 @@
 | `PaginaDividirGasto` | `src/components/dinheiro/Dividir.tsx:432` | `dinheiro.contas.dividir` |
 | `PaginaDoFilme` | `src/components/casa/Filmes.tsx:52` | `filmes` |
 | `PaginaFilmes` | `src/components/casa/Filmes.tsx:42` | `filmes` |
-| `PaginaGastos` | `src/app/(abas)/financas/gastos.tsx:26` | `dinheiro.gastos` |
+| `PaginaGastos` | `src/app/(abas)/financas/gastos.tsx:27` | `dinheiro.gastos` |
 | `PaginaHomya2` | `src/app/(abas)/eu/homya2.tsx:26` | `assistente.area-h2` |
 | `PaginaImprevisto` | `src/app/(abas)/financas/imprevisto.tsx:29` | `dinheiro.mes-flexivel` |
 | `PaginaLimites` | `src/app/(abas)/financas/limites.tsx:9` | `dinheiro.limites-por-area` |

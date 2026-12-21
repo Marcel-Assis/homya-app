@@ -28,19 +28,23 @@ export function BannerDaMya({ aba }: { aba: AbaDoBanner }) {
       accessibilityRole="button"
       accessibilityLabel={`Escreva e a Mya faz por você. ${detalhe} Ver o Plus`}
       style={[s.banner, { backgroundColor: cores.superficie, borderColor: cores['mya-1'] }]}>
-      <View style={s.linha}>
+      <View style={s.mya}>
         <MarcaIA tamanho={14} />
-        <Text style={[s.titulo, { color: cores.texto }]}>Escreva e a Mya faz por você</Text>
-        <BotaoPilula titulo="Ver o Plus" principal aoTocar={abrir} />
       </View>
-      <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>{detalhe}</Text>
+      <View style={s.textos}>
+        <Text style={[s.titulo, { color: cores.texto }]}>Escreva e a Mya faz por você</Text>
+        <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>{detalhe}</Text>
+      </View>
+      <BotaoPilula titulo="Ver o Plus" principal aoTocar={abrir} />
     </Pressable>
   );
 }
 
+/* o vão de dentro igual ao do CartaoVidro (16) e a Mya na mesma coluna de 36 px do campo da Mya; o texto ao lado, o botão no meio da altura */
 const s = StyleSheet.create({
-  banner: { borderRadius: RAIO_SEDA.cartao, borderWidth: 1, paddingVertical: ESPACO_SEDA[3], paddingHorizontal: ESPACO_SEDA[3] },
-  linha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3] },
-  titulo: { flex: 1, fontSize: tam(16), fontFamily: FONTE.semi },
-  detalhe: { fontSize: tam(14), lineHeight: tam(19), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[1], marginLeft: tam(28) + ESPACO_SEDA[3] },
+  banner: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], borderRadius: RAIO_SEDA.cartao, borderWidth: 1, paddingVertical: ESPACO_SEDA[4], paddingLeft: ESPACO_SEDA[3], paddingRight: ESPACO_SEDA[4] },
+  mya: { width: 36, alignItems: 'center', alignSelf: 'flex-start' },
+  textos: { flex: 1, gap: ESPACO_SEDA[1] },
+  titulo: { fontSize: tam(16), lineHeight: tam(21), fontFamily: FONTE.semi },
+  detalhe: { fontSize: tam(14), lineHeight: tam(19), fontFamily: FONTE.regular },
 });

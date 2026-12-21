@@ -12,6 +12,7 @@ import { CampoBusca, CapaNumero, EvolucaoDosGastos, MesDaPagina, useDesdeDosGast
 import { Extrato, JanelaEntrada, JanelaGasto, JanelaGastos, type VistaExtrato } from '@/components/dinheiro/Janelas';
 import { iconeDaLinha } from '@/components/dinheiro/iconesDosTipos';
 import { JanelaBanco } from '@/components/dinheiro/Banco';
+import { useJanelaPlanos, useTravas } from '@/components/eu/Plus';
 import { useDadosDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { mesDinheiro, totalDoMes, type Extra, type Gasto, type Vista } from '@/dados/regras/dinheiro';
@@ -31,6 +32,9 @@ export default function PaginaGastos() {
   const hoje = hojeStr(),
     euU = eu ?? '';
   const desde = useDesdeDosGastos();
+  /* conferir com o banco é do Plus, nesta porta também (DEC-M-209) */
+  const { gratis } = useTravas();
+  const planos = useJanelaPlanos();
   const [k0, setK] = useState(mesChave());
   useEffect(() => {
     if (q.mes && /^\d{4}-\d{2}-01$/.test(q.mes)) setK(q.mes);
@@ -91,7 +95,7 @@ export default function PaginaGastos() {
             titulo="Conferir com o banco"
             icone={Landmark}
             detalhe={`o Homya conta ${brl(centavos(S.E.totalEntrou - S.E.totalSaiu))} hoje`}
-            aoTocar={() => setBanco(true)}
+            aoTocar={() => (gratis ? planos.abrir('Conferir com o banco fica no Homya Plus.') : setBanco(true))}
           />
         </Grupo>
       ) : null}
