@@ -8,7 +8,7 @@ import { pedirFalaNoChat, pedirFocoNoChat } from '@/dados/focoDoChat';
 import { constancia } from '@/dados/regras/resultadoPlus';
 import { hojeStr, mesChave } from '@/lib/datas';
 import { GuiaDaAba, useGuiaDaAba } from '@/components/previas/GuiasSeda';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Archive, Bug, CalendarDays, CircleHelp, ListChecks, ListTodo, NotebookPen, Plus, SlidersHorizontal, Sprout, Wind } from 'lucide-react-native';
@@ -16,7 +16,7 @@ import { CartaoVoce } from '@/components/eu/CartaoVoce';
 import { JanelaFale } from '@/components/eu/Ajuda';
 
 import { useAbrirCriar } from '@/components/CriarJanela';
-import { AlvoPasseio, CartaoVidro, DivisorSeda, JanelaSeda, LinhaRecolhida, LinhaSeda, SecaoSeda, VazioSeda } from '@/components/ui';
+import { AlvoPasseio, CartaoVidro, DivisorSeda, JanelaSeda, LinhaRecolhida, LinhaSeda, MarcaIA, SecaoSeda, VazioSeda } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { JanelaPlanos } from '@/components/eu/Planos';
@@ -102,13 +102,15 @@ export default function Eu() {
   const T = tarefasDeHoje(dados.tarefas, dados.conclusoes, eu ?? '', t => !!eu && ehMinha(t, eu, dados.membros));
   const tarefasDetalhe = T.atrasadas ? `${T.atrasadas} ${T.atrasadas === 1 ? 'atrasada' : 'atrasadas'}` : T.proxima ? `Próxima: ${T.proxima}` : T.total ? 'Tudo feito hoje' : 'Nada para hoje';
   const temCalma = !!ctx?.habitos.some(g => g.kind === 'calm' && g.status === 'active');
-  const mais: { k: string; icone: typeof NotebookPen; titulo: string; detalhe?: string; valor?: string; tom?: 'erro'; aoTocar: () => void }[] = [
+  const mais: { k: string; icone?: typeof NotebookPen; marca?: ReactNode; titulo: string; detalhe?: string; valor?: string; tom?: 'erro'; aoTocar: () => void }[] = [
     { k: 'notas', icone: NotebookPen, titulo: 'Anotações', detalhe: notaPrimeira ? tituloDa(notaPrimeira) : 'Ideias, senhas, presentes', valor: minhasNotas.length ? String(minhasNotas.length) : undefined, aoTocar: () => router.push({ pathname: '/notas', params: { v: 'mine', de: 'eu' } }) },
     { k: 'tarefas', icone: ListChecks, titulo: 'Tarefas só suas', detalhe: tarefasDetalhe, valor: T.total ? `${T.feitas} de ${T.total}` : undefined, aoTocar: () => router.push({ pathname: '/tarefas', params: { de: 'eu', ver: String(Date.now()) } }) },
     { k: 'listas', icone: ListTodo, titulo: 'Minhas listas', valor: faltaListas ? `${faltaListas} para comprar` : undefined, aoTocar: () => router.navigate('/eu/listas') },
     /* Respirar só aqui quando não há o hábito de respirar: com ele, a linha dele em "O que você acompanha" já abre (Gus 14/12/2026,
        coerência: Respirar aparecia 2 vezes) */
     ...(A && !temCalma ? [{ k: 'respirar', icone: Wind, titulo: 'Respirar', detalhe: 'um minuto para acalmar', aoTocar: () => respirar(null) }] : []),
+    /* Sua Mya (o estado e a aparência) mora aqui desde que a Mya do alto passou a abrir a conversa (Marcel 21/12/2026, DEC-M-222) */
+    ...(comIA ? [{ k: 'mya', marca: <MarcaIA tamanho={tam(20)} />, titulo: 'Sua Mya', detalhe: 'como ela está e a aparência', aoTocar: () => router.push('/eu/mya') }] : []),
     /* o que morava atrás da sua foto no canto (Gus 21/12/2026, print 2-perfil) e o relatar à vista (print 4-problema-nota) */
     { k: 'ajustes', icone: SlidersHorizontal, titulo: 'Ajustes', detalhe: 'avisos, aparência, privacidade e conta', aoTocar: () => router.navigate('/voce') },
     { k: 'ajuda', icone: CircleHelp, titulo: 'Ajuda', aoTocar: () => router.push('/eu/ajuda') },
@@ -131,7 +133,7 @@ export default function Eu() {
       {L.map((l, i) => (
         <View key={l.k}>
           {i ? <DivisorSeda /> : null}
-          <LinhaSeda icone={l.icone} titulo={l.titulo} detalhe={l.detalhe} valor={l.valor} tomValor="texto-suave" aoTocar={() => (setJanela(''), l.aoTocar())} />
+          <LinhaSeda icone={l.icone} marca={l.marca} titulo={l.titulo} detalhe={l.detalhe} valor={l.valor} tomValor="texto-suave" aoTocar={() => (setJanela(''), l.aoTocar())} />
         </View>
       ))}
     </CartaoVidro>
@@ -169,12 +171,12 @@ export default function Eu() {
           </CartaoVidro>
         ) : null}
         </AlvoPasseio>
+        {/* o convite para fazer um hábito junto (DEC-M-121) pede resposta: logo abaixo do cartão dos hábitos, antes de Sua evolução
+            (DEC-M-222: dentro da evolução ele parecia só um registro) */}
+        {ctx ? <ConvitesDaDupla c={ctx} /> : null}
         <SuaEvolucao itens={evo} />
 
-        {/* o convite para fazer um hábito junto (DEC-M-121), numa linha só, logo abaixo do cartão dos hábitos */}
-        {ctx ? <ConvitesDaDupla c={ctx} /> : null}
-
-        {comIA ? <CartaoSugestaoIA tela="pessoal" jeito="pergunta" /> : null}
+        {comIA ? <CartaoSugestaoIA tela="pessoal" jeito="pergunta" todos /> : null}
 
         {/* só o que falta hoje à vista; o que já bateu a meta (do dia, da semana ou do mês) recolhe numa linha
             embaixo (DEC-M-120, Gus 12/12/2026) */}
@@ -202,7 +204,6 @@ export default function Eu() {
           </AlvoPasseio>
         ) : null}
         {/* a Mya logo abaixo do que você acompanha (DEC-M-140) */}
-        {comIA && A && ctx && lista.length ? <CartaoSugestaoIA tela="pessoal" jeito="pergunta" bloco="pessoal-habitos" /> : null}
         {A && ctx && passado && A.pausados.length ? (
           <SecaoSeda titulo={`Pausados · ${A.pausados.length}`}>
             <CartaoVidro>{A.pausados.map(linhaDoEspaco)}</CartaoVidro>

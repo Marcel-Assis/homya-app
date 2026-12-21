@@ -2814,3 +2814,17 @@ decisoes:
   - assistente
   estado: aprovada pelo proprietário
   revisar_quando: Se o nome da casa ao lado do título ficar cortado demais em celular estreito, ou se a pessoa não notar que o campo da Mya tem outras ideias.
+- id: DEC-M-222
+  quem: Marcel
+  datas:
+  - 21/12/2026
+  fonte: 'thread "Melhorar design geral do app" (projeto Homya): "Pode resolver todos menos o troféu, quero que ele seja um dos incentivos pro usuário entrar e usar" às 23:24Z, sobre a análise de onde fica cada coisa (heurísticas e vieses)'
+  texto: 'Onde fica cada coisa: (1) a Mya do alto abre a conversa, como o campo, e Sua Mya passa a morar em Pessoal › Mais do Pessoal (no Grátis o botão segue abrindo Sua Mya); uma ideia da Mya só por aba, a melhor da tela inteira, logo abaixo do cartão principal; (2) em Compras sai o campo da Mya e o Anotar item fica sozinho no alto; (3) o acerto que é seu em Finanças e o convite para um hábito junto no Pessoal sobem para logo abaixo do cartão principal; (4) "Próximas" da Casa passa a se chamar "Tarefas", o lugar fixo das tarefas da casa. O troféu da liga continua no alto de todas as abas, como incentivo para entrar e usar. Substitui, na DEC-M-171, o destino do botão da Mya do alto.'
+  modulos:
+  - assistente
+  - shell
+  - casa
+  - dinheiro
+  - compras
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas não acharem Sua Mya no Pessoal, ou se a ideia única da Mya por aba esconder uma que importava num bloco.

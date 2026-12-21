@@ -33,7 +33,7 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
   O degradê dela (`mya-1..3`, três tons da cor da casa) é só dela e do campo da IA. Guia completo, partes trocáveis e como liberar uma nova: [mya.md](mya.md).
 - **A Mya no alto e o campo dela** (Gus, 13/12/2026, DEC-M-171; substitui a Mya flutuante da DEC-M-073, DEC-M-079 e DEC-M-098): nas
   5 abas, a `TelaSeda` (`ia`) põe a Mya pequena num botão redondo no alto, ao lado do troféu e do sino (`MyaDoAlto`); ela mostra o humor do
-  momento sozinha (a peça `Mya`), fica apagada no Grátis e abre Sua Mya (`/eu/mya`: o estado e a aparência). Logo abaixo do título fica o
+  momento sozinha (a peça `Mya`), fica apagada no Grátis e abre a conversa, como o campo (DEC-M-222; no Grátis, Sua Mya). Sua Mya (`/eu/mya`: o estado e a aparência) mora em Pessoal › Mais do Pessoal. Logo abaixo do título fica o
   **campo da Mya** (`CampoMya`): uma linha fina de 48 px, de pílula, com a Mya pequena à esquerda (`MarcaIA`, DEC-M-215), sem convite fixo, só as sugestões da aba montadas com o que a casa já tem (DEC-M-177), uma de cada vez:
   a frase não troca sozinha, muda a cada vez que a aba ou a página abre, e só entram as que cabem numa linha (`frasesDoCampo` e `CABE_NO_CAMPO` em `dados/regras/myaDasPaginas.ts`; DEC-M-221), e o microfone à direita quando o aparelho transcreve a fala. O campo rola junto
   com a tela. O toque abre o chat já pronto para escrever (`pedirFocoNoChat`); o microfone abre o chat já ouvindo (`pedirFalaNoChat`); a
@@ -45,6 +45,9 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
   botão próprio embaixo tira o + com `tirarOMais` (`ui/rolagem.ts`).
 - **Topo enxuto** (DEC-M-033): no alto da aba só o "homya." com a Mya, o troféu, o sino e a foto, o título (30) com a linha pequena ao lado, em cinza, na mesma fileira (DEC-M-221), o campo
   da Mya e as abas (`abas` da `TelaSeda`); logo depois, o cartão principal. Avisos e sugestões da IA vêm abaixo do cartão principal, nunca antes.
+- **Onde fica cada coisa** (Marcel 21/12/2026, DEC-M-222): uma ideia da Mya só por aba (`CartaoSugestaoIA todos`, logo abaixo do cartão principal); o que pede a
+  resposta da pessoa (o acerto que é seu em Finanças, o convite para um hábito junto no Pessoal) fica logo abaixo do cartão; aba com campo próprio de escrever no
+  alto (Compras, o Anotar item) tira o da Mya (`ia.semCampo`); as tarefas da casa moram em Casa › Tarefas (eram "Próximas").
 - **Sem internet** (`SeloRede`, DEC-M-221): o aviso fica sempre logo abaixo do título, nas abas e nas páginas, com o canto e o contorno dos cartões e numa
   linha só ("Sem internet · 3 mudanças esperam a conexão"). Toda mensagem de erro diz o que fazer em seguida (heurística 9).
 - **Valor e status na mesma linha** (a pílula ao lado do número, alinhada pela base); pílulas nunca em duas linhas.

@@ -51,6 +51,8 @@ export function DivisorSeda() {
 
 type LinhaSedaProps = {
   icone?: LucideIcon;
+  /* no lugar do ícone, uma peça (a Mya na linha de Sua Mya: onde a IA aparece, aparece a Mya, DEC-M-069) */
+  marca?: ReactNode;
   titulo: string;
   detalhe?: string;
   valor?: string;
@@ -62,7 +64,7 @@ type LinhaSedaProps = {
   fim?: ReactNode;
 };
 
-export function LinhaSeda({ icone: I, titulo, detalhe, valor, tomValor, aoTocar, rotulo, fim }: LinhaSedaProps) {
+export function LinhaSeda({ icone: I, marca, titulo, detalhe, valor, tomValor, aoTocar, rotulo, fim }: LinhaSedaProps) {
   const { cores } = useSeda();
   return (
     <View style={s.linha}>
@@ -72,7 +74,7 @@ export function LinhaSeda({ icone: I, titulo, detalhe, valor, tomValor, aoTocar,
         accessibilityRole={aoTocar ? 'button' : undefined}
         accessibilityLabel={rotulo ?? [titulo, detalhe, valor].filter(Boolean).join(', ')}
         style={({ pressed }) => [s.linhaToque, pressed && { opacity: 0.6 }]}>
-        {I ? <I color={cores['texto-suave']} size={tam(20)} strokeWidth={traco(tam(20))} /> : null}
+        {marca ?? (I ? <I color={cores['texto-suave']} size={tam(20)} strokeWidth={traco(tam(20))} /> : null)}
         <View style={s.linhaTexto}>
           <Text style={[s.titulo, { color: cores.texto }]} numberOfLines={2}>
             {titulo}
