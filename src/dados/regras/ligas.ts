@@ -49,7 +49,7 @@ export type Ranking = {
   pts?: number;
   marks?: number[];
   since?: string | null;
-  /* v212 (DEC-M-084): a liga em grupos de até 20 casas da mesma liga; up e down = quantas sobem e descem no fim do mês */
+  /* v212 (DEC-M-084): a liga em grupos (desde a v238, de até 5 casas de todas as ligas); up e down = quantas sobem e descem no fim do mês */
   grupos?: boolean;
   /* v236 (DEC-M-207): a temporada é a semana */
   semana?: boolean;
@@ -163,8 +163,8 @@ export function fraseDaLiga(D: Ranking | null, ligaDaCasa = 0): FraseDaLiga {
 export function dicaDaLiga(D: Ranking) {
   const g = noGrupo(D);
   if (g) {
-    const sobe = D.league >= LIGA_TOPO ? '' : `as ${D.up} primeiras do grupo sobem para a ${nomeDaLiga(g.prox)}`;
-    const desce = D.down > 0 ? `as ${D.down} últimas descem para a ${nomeDaLiga(g.ant)}` : '';
+    const sobe = `${D.up === 1 ? 'a primeira' : `as ${D.up} primeiras`} do grupo ${D.up === 1 ? 'sobe' : 'sobem'} uma liga`;
+    const desce = D.down > 0 ? `${D.down === 1 ? 'a última desce' : `as ${D.down} últimas descem`} uma` : '';
     const regra = [sobe, desce].filter(Boolean).join(' e ');
     return `${regra ? `No domingo à noite, ${regra}. ` : ''}${O_QUE_PONTUA}`;
   }
@@ -190,9 +190,10 @@ export function zonas(D: Ranking, perto = false): Zona[] {
     const sobe = rows.filter(r => r.pos <= D.up),
       desce = D.down > 0 ? rows.filter(r => r.pos > n - D.down) : [],
       fica = rows.filter(r => !sobe.includes(r) && !desce.includes(r));
-    if (sobe.length) zs.push({ k: 'sobe', texto: cur >= LIGA_TOPO ? 'O topo do grupo' : `Sobem para a ${nomeDaLiga(cur + 1)}`, casas: sobe });
-    if (fica.length) zs.push({ k: 'fica', texto: `Ficam na ${nomeDaLiga(cur)}`, casas: fica });
-    if (desce.length) zs.push({ k: 'desce', texto: `Descem para a ${nomeDaLiga(cur - 1)}`, casas: desce });
+    /* (Marcel 21/12, v238) o grupo junta todas as ligas: cada casa sobe ou desce a partir da própria liga */
+    if (sobe.length) zs.push({ k: 'sobe', texto: cur >= LIGA_TOPO && sobe.every(r => (r.lg ?? cur) >= LIGA_TOPO) ? 'O topo do grupo' : 'Sobem uma liga', casas: sobe });
+    if (fica.length) zs.push({ k: 'fica', texto: 'Ficam na mesma liga', casas: fica });
+    if (desce.length) zs.push({ k: 'desce', texto: 'Descem uma liga', casas: desce });
     return zs;
   }
   const titulo = `Ranking da semana · ${n} ${n === 1 ? 'casa' : 'casas'}`;
