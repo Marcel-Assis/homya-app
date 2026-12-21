@@ -61,14 +61,14 @@ Estado das regras das 2 funcionalidades: 2 lido-no-codigo (critérios em [cobert
 - A liga das casas abre pelo troféu ao lado do sino, no alto das 5 abas (DEC-M-099; antes ficava em destaque na Casa, DEC-M-029): liga do mês, lugar, quanto falta para subir e o ranking do grupo. (`design-system.seda`; evidência: `src/components/casa/Liga.tsx#PaginaDaLiga`)
 - O anel de luz tem dez cores para escolher desde o começo e Cobre, Prata e Ouro pelo nível; sem escolha, segue o tom do nível (DEC-M-029). (`design-system.seda`; evidência: `src/components/bordas/anel.ts#anelDe`)
 
-## Código (67 arquivos, 8076 linhas)
+## Código (67 arquivos, 8091 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
+| `src/components/ui/mya/Mya.tsx` | 502 | A Mya, a cara da IA do Homya (Gus, 10/12/2026: | FORMAS_MYA, coresDoBrilho, misturarCor, useMenosMovimentoMya, Mya, Desenho |
 | `src/components/ui/Seda.tsx` | 494 | As peças da identidade Homya Seda (Gus, 04/12/2026, DEC-M-020). | CartaoVidro, ContornoNeon, CampoIA, BotaoSeda, Pilula, LinhaAgenda, MenuVidro |
-| `src/components/ui/mya/Mya.tsx` | 490 | A Mya, a cara da IA do Homya (Gus, 10/12/2026: | FORMAS_MYA, coresDoBrilho, useMenosMovimentoMya, Mya, Desenho |
 | `src/components/ui/Graficos.tsx` | 426 | Gráficos de Finanças, como no PWA (js/charts.js): | corDaFatia, Rosca, Barras, PrecoNoTempo, Barra, ArcoQueEnche, Anel, BarraDividida |
 | `src/components/ui/SedaLista.tsx` | 344 | Peças de lista da Homya Seda (Gus, 04/12/2026, DEC-M-020), nascidas com Finanças e para as próximas telas: | SecaoSeda, DivisorSeda, LinhaSeda, BotaoPilula, LinhaAtencao, LinhaRecolhida, BarraSeda, FichasSeda, AbasSeda, ChaveSeda |
 | `src/components/ui/Lista.tsx` | 332 | Lista agrupada, como nos Ajustes do iPhone: | Grupo, SecaoDoGrupo, Divisoria, AcaoNoPe, CaixaDoIcone, IconeTile, Linha, LinhaChave, Escolha, useAberta, QuemVe |
@@ -79,7 +79,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/Passeio.tsx` | 225 | O passeio da aba (Gus 12/12/2026, prints ambientar-abas: | AlvoPasseio, ondeEsta, Passeio |
 | `src/components/ui/Comemorar.tsx` | 206 | O retorno de concluir (Gus 02/11: | vibrar, Estouro, ComemorarProvider, useComemorar |
 | `src/components/ui/Previa.tsx` | 202 | A prévia da seção (Gus, 31/10): | Previa, usePrevia, BotaoComoFunciona |
-| `src/tema/seda.ts` | 190 | Homya Seda: | COR_DA_CASA_PADRAO, FUNDO_SEDA_PADRAO, FUNDOS_SEDA, VERSAO_DO_FUNDO, MODO_SEDA_PADRAO, CORES_SEDA, CORES_DA_CASA, paletaDaCor, corDaPaleta, coresSeda, DOBRA_PR… |
+| `src/tema/seda.ts` | 193 | Homya Seda: | COR_DA_CASA_PADRAO, FUNDO_SEDA_PADRAO, FUNDOS_SEDA, VERSAO_DO_FUNDO, MODO_SEDA_PADRAO, CORES_SEDA, CORES_DA_CASA, paletaDaCor, corDaPaleta, coresSeda, DOBRA_PR… |
 | `src/components/ui/PortasSeda.tsx` | 185 | Peças da Finanças completa (Gus, 12/12/2026), na Homya Seda: | LinhaPorta, EtapasSeda, DeslizarSeda, VezesSeda |
 | `src/components/ui/mya/pose.ts` | 165 | A Mya (Gus, 10/12/2026): | MOMENTOS_MYA, NOME_DO_MOMENTO, MISTURA_S, DURACAO_DO_PRONTO_S, suave, piscar, misturar, pose, PULINHO_S, comJeito, comHumor |
 | `src/components/ui/Fichas.tsx` | 161 | Fichas de um toque, em pílula (as sugestões, os dias da semana, o que pesou): | Fichas, FiltroFichas, Atalhos |

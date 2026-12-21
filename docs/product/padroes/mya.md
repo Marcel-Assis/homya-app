@@ -53,11 +53,12 @@ Trocar a paleta = mudar só esses valores; nenhuma tela muda.
 ## O corpo
 
 Tudo num quadro de 200 × 200 (abaixo de 40 px, o desenho corta as sobras em volta para ela não ficar minúscula):
-- **Seixo**: vidro escuro (#26262C → #17171B → #101013; no claro, #FFFFFF → #F6F4F8 → #ECE8F0), com a borda de luz que "vaza" por baixo
-  (branco fraco no alto, os tons da casa embaixo).
-- **Seda por dentro**: três fitas de luz nas cores do brilho, cortadas pelo corpo, ondulando devagar.
+- **Seixo cheio, a Bala** (Gus 21/12/2026, DEC-M-218, no lugar do vidro escuro, que "não estava ficando legal"): o corpo é cheio com as três cores
+  do brilho na diagonal (sempre os tons vivos, os do escuro, nos dois temas), uma sombra suave embaixo para dar volume, o reflexo de bala no alto
+  (uma mancha de luz, um ponto) e um risco de luz embaixo, com a borda branca fina. No Grátis (apagada), um véu deixa o corpo mais fosco.
+  Os números ficam em `MYA_CORPO.bala` (`src/tema/seda.ts`).
 - **Luz embaixo e sombra no chão**: degradês redondos (fazem o papel do desfoque, que o celular não desenha igual em todo lugar).
-- **Olhos**: dois traços arredondados de 9 × 22, separados por 30 (claros no escuro, roxo escuro no claro). Felizes = arcos ^ ^.
+- **Olhos**: dois traços arredondados de 9 × 22, separados por 30, na cor do corpo quase preta (82% de preto), nos dois temas. Felizes = arcos ^ ^.
 - **Brilho**: a estrela de 4 pontas em traço, como os ícones Lucide, em (100, 36), com uma cópia larga e transparente atrás (a luz).
 
 ## Os momentos

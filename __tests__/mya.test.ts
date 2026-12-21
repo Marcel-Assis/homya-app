@@ -179,3 +179,28 @@ describe('a escrita da Mya (Gus 10/12/2026: crescendo, como no ChatGPT)', () => 
     expect(passoDaEscrita(600)).toBeGreaterThan(ESCRITA_LETRAS);
   });
 });
+
+import { misturarCor } from '@/components/ui/mya/Mya';
+import { MYA_CORPO, CORES_DA_CASA } from '@/tema/seda';
+describe('a Bala (Gus 21/12/2026, DEC-M-218): os olhos se leem sobre o corpo cheio', () => {
+  const lum = (h: string) => {
+    const [r, g, b] = [0, 1, 2].map(i => parseInt(h.slice(1 + 2 * i, 3 + 2 * i), 16) / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contraste = (a: string, b: string) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+  it('em toda cor do brilho e toda cor da casa, os olhos passam 3:1 sobre os três tons do corpo', () => {
+    const fracos: string[] = [];
+    for (const casa of CORES_DA_CASA)
+      for (const p of PARTES_MYA.cor.partes) {
+        const corpo = coresDoBrilho(p.id, coresSeda('escuro', casa.id));
+        const olho = misturarCor(corpo[0], MYA_CORPO.bala.sombraDosOlhos, MYA_CORPO.bala.olho);
+        for (const t of corpo) if (contraste(olho, t) < 3) fracos.push(`${casa.id}/${p.id} ${olho} × ${t}`);
+      }
+    expect(fracos).toEqual([]);
+  });
+  it('misturarCor vai de uma cor à outra', () => {
+    expect(misturarCor('#FF0000', '#000000', 0)).toBe('#FF0000');
+    expect(misturarCor('#FF0000', '#000000', 1)).toBe('#000000');
+    expect(misturarCor('#FFFFFF', '#000000', 0.5)).toBe('#808080');
+  });
+});
