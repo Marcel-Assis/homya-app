@@ -94,7 +94,7 @@ Estado das regras das 10 funcionalidades: 3 lido-no-codigo, 7 nao-verificado (cr
 | `I19` | filmes → hoje | existente | A sessão marcada (quando, quem vai) aparece no Hoje (filmesNoHoje). |
 | `I34` | hoje → transversal | existente | montarHoje e linhaDoHoje juntam tarefas, contas, hábitos, refeições, remédios, compromissos, carro, filmes, etapas de projeto e a rotina numa linha do tempo; só o que é seu (forMe). |
 
-## Código (16 arquivos, 2999 linhas)
+## Código (16 arquivos, 3020 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -113,8 +113,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/hoje/Instalar.tsx` | 116 | O aviso de instalar, no alto do Hoje, só na web do celular (as regras em src/dados/regras/instalar.ts): | AvisoInstalar, JanelaInstalar |
 | `src/components/hoje/Resumo.tsx` | 98 | O resumo da semana (domingo e segunda) e do mês (dia 1 ao 3), montado por regra fixa, sem IA (P2 da avaliação… | useResumo, useResumoDo, useLinhaDoResumo, previaDoGratis |
 | `src/components/hoje/Blocos.tsx` | 96 | Os primeiros passos do Hoje (casa nova neste aparelho). | usePrimeirosPassos, PrimeirosPassos |
+| `src/components/hoje/PedirAvisos.tsx` | 84 | Avisos depois da 1ª coisa feita (Gus 12/12/2026, P0 da avaliação, print a1, na Homya Seda; retenção 21/12, pr… | JanelaPedirAvisos |
 | `src/components/hoje/useHojeDoDia.ts` | 69 | O seu dia, montado uma vez só para o Hoje e para o widget Hoje da tela inicial do celular (os dois mostram o … | minAgora, useDia, useHojeDoDia |
-| `src/components/hoje/PedirAvisos.tsx` | 63 | Avisos depois do 1º "pagou" (Gus 12/12/2026, P0 da avaliação, print a1, na Homya Seda): | JanelaPedirAvisos |
 | `src/dados/diaDois.ts` | 21 | O aviso do dia 2 (curadoria 01/11): | marcarAvisoDoDia2 |
 
 ## Banco (o que o código deste módulo lê e grava)

@@ -151,7 +151,7 @@
 | `JanelaObjetivo` | `src/components/dinheiro/Guardar.tsx:72` | `dinheiro.guardar` |
 | `JanelaPagar` | `src/components/dinheiro/Janelas.tsx:666` | `dinheiro.contas.pagar` |
 | `JanelaParte` | `src/components/dinheiro/Plano.tsx:167` | `dinheiro.plano` |
-| `JanelaPedirAvisos` | `src/components/hoje/PedirAvisos.tsx:16` | `notificacoes` |
+| `JanelaPedirAvisos` | `src/components/hoje/PedirAvisos.tsx:18` | `notificacoes` |
 | `JanelaPet` | `src/components/casa/Pets.tsx:704` | sem uso (possível código morto) |
 | `JanelaPix` | `src/components/dinheiro/Janelas.tsx:1685` | `dinheiro.contas.dividir` |
 | `JanelaPlanos` | `src/components/eu/Planos.tsx:60` | `plus` |

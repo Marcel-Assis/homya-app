@@ -4,7 +4,7 @@
 
 export type Texto = { title: string; body: string };
 
-const limpo = (s: unknown) => String(s ?? "").replace(/\s+/g, " ").trim();
+export const limpo = (s: unknown) => String(s ?? "").replace(/\s+/g, " ").trim();
 /** "19:00" → "19h"; "19:30" → "19h30" */
 export const hora = (t: unknown) => {
   const [h, m] = limpo(t).slice(0, 5).split(":");

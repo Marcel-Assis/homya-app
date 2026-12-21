@@ -33,7 +33,7 @@ test('as três zonas do grupo', () => {
   ]);
 });
 test('a dica explica a regra e que ninguém volta ao Bronze', () => {
-  expect(dicaDaLiga(grupo(8))).toBe('No fim do mês, as 5 primeiras do grupo sobem para a Safira e as 5 últimas descem para a Ouro. Ninguém volta ao Bronze: a casa começa o mês seguinte na liga que conquistou.');
+  expect(dicaDaLiga(grupo(8))).toBe('No domingo à noite, as 5 primeiras do grupo sobem para a Safira e as 5 últimas descem para a Ouro. Tarefa, conta paga, compra e hábito dão pontos.');
 });
 test('a casa que passou vocês aparece no cartão', () => {
   const D = grupo(8);
@@ -42,7 +42,7 @@ test('a casa que passou vocês aparece no cartão', () => {
 });
 test('a trilha das ligas sem marcas de pontos', () => {
   const t = trilha({ ...grupo(8), since: null }, d => d);
-  expect(t.find(l => l.i === 4)?.sub).toBe('Próxima: fique entre as 5 primeiras do grupo no fim do mês');
+  expect(t.find(l => l.i === 4)?.sub).toBe('Próxima: fique entre as 5 primeiras do grupo no domingo');
 });
 test('sem a v212 (grupos ausente), as regras antigas continuam', () => {
   expect(noGrupo(grupo(8, { grupos: undefined }))).toBeNull();

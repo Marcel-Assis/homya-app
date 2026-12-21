@@ -1,9 +1,9 @@
--- v212: a Liga em grupos de até 20 casas da mesma liga; no fechamento sobem as primeiras (com ponto) e descem as últimas,
--- sem voltar ao Bronze. Banco descartável.
+-- v212 + v236 (DEC-M-207): a Liga da semana em grupos de até 5 casas da mesma liga e do mesmo tamanho; tudo dá ponto (tarefa,
+-- conta paga, hábito); no fechamento da semana sobem as 2 primeiras (com ponto) e desce a última, sem voltar ao Bronze. Banco descartável.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(9);
+select plan(14);
 
 create function pg_temp.entrar(u uuid) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', u, 'role', 'authenticated')::text, true),
@@ -18,43 +18,72 @@ grant all on rk to authenticated;
 
 insert into auth.users (id, instance_id, aud, role, email)
 select ('00000000-0000-4000-a212-00000000000' || i)::uuid, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'c' || i || '@teste.invalid'
-from generate_series(1, 6) i;
-insert into casas (n, u) select i, ('00000000-0000-4000-a212-00000000000' || i)::uuid from generate_series(1, 6) i;
+from generate_series(1, 7) i;
+insert into casas (n, u) select i, ('00000000-0000-4000-a212-00000000000' || i)::uuid from generate_series(1, 7) i;
 
 do $$
 declare c record;
 begin
-  for c in select * from casas order by n loop
+  for c in select * from casas where n <= 6 order by n loop
     perform pg_temp.entrar(c.u);
     update casas set id = (public.create_household('Casa ' || c.n, 'P' || c.n)).id where n = c.n;
     reset role;
   end loop;
 end $$;
+-- a pessoa 7 mora na casa 6: a casa 6 tem 2 pessoas e não entra no grupo de quem mora sozinho
+insert into members (household_id, user_id, display_name, role) select id, (select u from casas where n = 7), 'P7', 'admin' from casas where n = 6;
 update households set rank_public = true, league = 3 where id in (select id from casas);
+
+-- pontos da semana: a casa 1 pagou uma conta e registrou um hábito; a casa 2 só registrou um hábito
+insert into bills (household_id, title, amount, due_day, recurring, active, private, variable, created_by)
+select id, 'Luz', 100, 10, true, true, false, false, u from casas where n = 1;
+insert into bill_payments (household_id, bill_id, month, amount, paid, paid_by, paid_on)
+select c.id, b.id, date_trunc('month', current_date)::date, 100, true, c.u, season_start_sp() from casas c join bills b on b.household_id = c.id where c.n = 1;
+insert into goals (household_id, created_by, title, kind, private) select id, u, 'Água', 'habit', true from casas where n in (1, 2);
+insert into goal_entries (goal_id, household_id, user_id, amount, on_day)
+select g.id, g.household_id, g.created_by, 1, season_start_sp() from goals g where g.household_id in (select id from casas where n in (1, 2));
+
+select is((select pts from private.liga_placar(season_start_sp(), season_start_sp() + 7) where household_id = (select id from casas where n = 1)), 15,
+          'conta paga (10) e hábito registrado (5) dão pontos na Liga');
+select is((select pts from private.liga_placar(season_start_sp(), season_start_sp() + 7) where household_id = (select id from casas where n = 2)), 5,
+          'o hábito "só eu" também conta (só o fato de ter feito)');
+
+-- só a casa 3 abre a Liga: as casas que pontuaram (1 e 2) entram sozinhas no grupo da semana
+do $$ begin perform pg_temp.entrar((select u from casas where n = 3)); insert into rk values (3, public.house_ranking()); reset role; end $$;
+select is((select count(*)::int from private.liga_grupos where mes = season_start_sp() and household_id in (select id from casas where n in (1, 2))), 2,
+          'quem pontuou entra no grupo sem abrir a Liga');
 
 do $$
 declare c record;
 begin
-  for c in select * from casas order by n loop
+  for c in select * from casas where n <= 6 and n <> 3 order by n loop
     perform pg_temp.entrar(c.u);
     insert into rk values (c.n, public.house_ranking());
     reset role;
   end loop;
 end $$;
 
-select is((select count(distinct grp)::int from private.liga_grupos where household_id in (select id from casas)), 1, 'as 6 casas da mesma liga caem no mesmo grupo');
-select is((select (r->>'houses')::int from rk where n = 6), 6, 'o ranking mostra as 6 casas do grupo');
-select is((select (r->>'up')::int from rk where n = 6), 2, 'num grupo de 6, sobem 2');
-select is((select (r->>'down')::int from rk where n = 6), 1, 'num grupo de 6, desce 1');
-select is((select count(*)::int from households where id in (select id from casas) and league = 3), 6, 'a liga não muda durante o mês');
+select is((select count(*)::int from private.liga_grupos where mes = season_start_sp() and solo and household_id in (select id from casas)), 5,
+          'as 5 casas de uma pessoa ficam no grupo de quem mora sozinho');
+select is((select count(distinct grp)::int from private.liga_grupos where mes = season_start_sp() and solo and household_id in (select id from casas)), 1,
+          'num grupo só, de até 5');
+select isnt((select grp from private.liga_grupos where mes = season_start_sp() and household_id = (select id from casas where n = 6)),
+            (select grp from private.liga_grupos where mes = season_start_sp() and household_id = (select id from casas where n = 1)),
+            'a casa de 2 pessoas fica noutro grupo');
+select is((select (r->>'houses')::int from rk where n = 5), 5, 'o ranking mostra as 5 casas do grupo');
+select is((select (r->>'up')::int from rk where n = 5), 2, 'num grupo de 5, sobem 2');
+select is((select (r->>'down')::int from rk where n = 5), 1, 'num grupo de 5, desce 1');
+select ok((select (r->>'semana')::boolean from rk where n = 5), 'o ranking diz que a temporada é a semana');
+select is((select (r->'rows'->0->>'id')::uuid from rk where n = 1), (select id from casas where n = 1), 'a casa com mais pontos lidera');
 
--- o fechamento do mês passado: ninguém pontuou, então ninguém sobe; a última desce uma liga
-update private.liga_grupos set mes = (month_start_sp() - interval '1 month')::date where household_id in (select id from casas);
-select lives_ok($$select public.close_house_month()$$, 'fecha o mês');
-select is((select count(*)::int from households where id in (select id from casas) and league = 2), 1, 'a última do grupo desce para a liga de baixo');
-select is((select count(*)::int from households where id in (select id from casas) and league = 0), 0, 'ninguém volta ao Bronze');
+-- o fechamento da semana passada: sobem as 2 primeiras com ponto, desce a última
+update private.liga_grupos set mes = season_start_sp() - 7 where household_id in (select id from casas);
+update bill_payments set paid_on = season_start_sp() - 7 where household_id in (select id from casas);
+update goal_entries set on_day = season_start_sp() - 7 where household_id in (select id from casas);
+select lives_ok($$select public.close_house_month()$$, 'fecha a semana');
+select is((select count(*)::int from households where id in (select id from casas where n in (1, 2)) and league = 4), 2, 'as 2 primeiras do grupo sobem');
 select public.close_house_month();
-select is((select count(*)::int from households where id in (select id from casas) and league = 2), 1, 'fechar de novo não desce outra vez');
+select is((select count(*)::int from households where id in (select id from casas) and league = 2), 1, 'a última desce uma vez só, mesmo fechando de novo');
 
 select * from finish();
 rollback;

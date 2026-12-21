@@ -35,7 +35,8 @@ export function usePedidos(visto: string): Pedido[] {
   /* o ranking só nos 3 últimos dias do mês, quando a temporada vai fechar (uma leitura por abertura) */
   const { liga } = useJogo();
   const hj = new Date(),
-    fimDoMes = new Date(hj.getFullYear(), hj.getMonth() + 1, 0).getDate() - hj.getDate() <= 2;
+    /* a temporada da liga é a semana (v236): sexta, sábado e domingo são os 3 últimos dias */
+    fimDoMes = hj.getDay() === 0 || hj.getDay() >= 5;
   const { D: ranking } = useRanking(liga && fimDoMes);
   const fin = useFinancas();
   return useMemo(() => {
