@@ -2791,3 +2791,14 @@ decisoes:
   - hoje
   estado: aprovada pelo proprietário
   revisar_quando: Se a barra de dias abaixo da saudação empurrar o cartão Seu dia para baixo demais em celular pequeno.
+- id: DEC-M-220
+  quem: Marcel
+  datas:
+  - 21/12/2026
+  fonte: 'thread "Arrumar topo da tela Hoje" (projeto Homya): "Deixa fixo no topo a primeira faixa independente da rolagem" às 21:02Z, com o print do alto do Hoje'
+  texto: 'Nas 5 abas, a primeira faixa do alto (o "homya.", o troféu, o sino e a Mya) fica parada no alto, independente da rolagem. Parada no alto da aba, ela não tem fundo; quando o conteúdo passa por baixo, ganha o vidro do menu (desfoque e a cor vidro-menu) e um fio fino embaixo, como a barra do iPhone. O título, a barra de dias e o campo da Mya continuam rolando.'
+  modulos:
+  - hoje
+  - design-system
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a faixa parada tirar espaço demais da lista em celular pequeno.

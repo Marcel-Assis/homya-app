@@ -4,9 +4,10 @@
    Como a Tela do Suave: guarda a rolagem, volta ao alto no toque da aba aberta e mostra o selo de sem internet.
    Fica fora do index.ts pelo mesmo motivo da Tela (o sino usa as peças de lá). */
 import { createContext, useContext, useEffect, useImperativeHandle, type ComponentRef, type ReactNode, type Ref } from 'react';
-import { Pressable, StyleSheet, Text, View, useWindowDimensions, type ScrollView } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type ScrollView } from 'react-native';
 import { Bell, Trophy } from 'lucide-react-native';
-import Animated, { useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Extrapolation, interpolate, useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { BlurView } from 'expo-blur';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useNavigation, useRouter } from 'expo-router';
 import { useJogo } from '@/dados/pontos';
@@ -15,7 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SeloRede } from '@/components/SeloRede';
 import { useSino } from '@/components/Sino';
 import { useSeda } from '@/tema/TemaProvider';
-import { ALTURA_DO_CAMPO_EMBAIXO, ALTURA_DOS_FLUTUANTES, BAIXO_DO_CAMPO_IA, ESPACO_SEDA, MENU_SEDA } from '@/tema/seda';
+import { ALTURA_DO_CAMPO_EMBAIXO, ALTURA_DOS_FLUTUANTES, BAIXO_DO_CAMPO_IA, DESFOQUE, ESPACO_SEDA, MENU_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 
 import { FundoLuz } from './FundoLuz';
@@ -68,6 +69,9 @@ const ContextoDoBalao = createContext<BalaoDaMya>({ aberto: false, fechar: () =>
 export const useBalaoDaMya = () => useContext(ContextoDoBalao);
 
 
+/* o desfoque do vidro (o Android não desfoca bem: fica só a cor translúcida), como no MenuVidro */
+const TEM_DESFOQUE = Platform.OS !== 'android';
+
 export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, aoTocarTitulo, ia, abas, fixo, aoRolarTela, alvoDaMya, faixa }: Props) {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -80,7 +84,11 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
   const gratis = ligados && plano === 'free';
   const sv = useAnimatedRef<Animated.ScrollView>();
   useImperativeHandle(rolagem, () => sv.current as unknown as ComponentRef<typeof ScrollView>, [sv]);
+  /* a rolagem, para o vidro da faixa do alto aparecer quando algo passa por baixo dela */
+  const y = useSharedValue(0);
+  const vidroDoAlto = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [0, 12], [0, 1], Extrapolation.CLAMP) }));
   const aoRolarNaTela = useAnimatedScrollHandler(e => {
+    y.value = e.contentOffset.y;
     scheduleOnRN(aoRolar, e.contentOffset.y);
     if (aoRolarTela) scheduleOnRN(aoRolarTela);
   });
@@ -118,19 +126,8 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
           paddingHorizontal: computador ? ESPACO_SEDA[8] : ESPACO_SEDA[6],
         }}>
         <View style={computador ? s.coluna : undefined}>
-        <View style={[s.topo, computador && s.topoComputador]}>
-          {computador ? null : (
-            <Text style={[s.marca, { color: cores.texto }]} accessibilityRole="header" accessibilityLabel="Homya">
-              homya<Text style={{ color: cores.marca }}>.</Text>
-            </Text>
-          )}
-          <View style={s.botoes}>
-            {/* a Mya maior no canto, no lugar da sua foto (Gus 21/12/2026, print 2-perfil aprovado); você mora no alto do Pessoal */}
-            <TrofeuDaLiga />
-            <SinoSeda />
-            {ia ? <MyaDoAlto /> : null}
-          </View>
-        </View>
+        {/* o lugar da faixa do alto, que fica parada por cima da rolagem (abaixo) */}
+        <View style={s.lugarDoTopo} />
         {/* com a faixa (a barra de dias do Hoje), o título vem logo abaixo do alto e a faixa embaixo dele (Marcel 21/12/2026: a saudação
             colada na barra e longe do "homya."); sem ela, a linha pequena fica acima do título */}
         {faixa ? null : (
@@ -165,6 +162,29 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
         </View>
       </Animated.ScrollView>
       </SobeComTeclado>
+      {/* a primeira faixa (o "homya.", o troféu, o sino e a Mya) fica parada no alto, independente da rolagem (Marcel 21/12/2026, DEC-M-220);
+          o vidro por trás dela só aparece quando o conteúdo passa por baixo, como a barra do iPhone */}
+      <View style={[s.alto, { paddingTop: insets.top + ESPACO_SEDA[2], paddingHorizontal: computador ? ESPACO_SEDA[8] : ESPACO_SEDA[6] }]} pointerEvents="box-none">
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, vidroDoAlto]}>
+          {TEM_DESFOQUE ? <BlurView intensity={DESFOQUE.menu * 2} tint={modo === 'escuro' ? 'dark' : 'light'} style={StyleSheet.absoluteFill} /> : null}
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: cores['vidro-menu'], borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: cores.borda }]} />
+        </Animated.View>
+        <View style={computador ? s.coluna : undefined} pointerEvents="box-none">
+          <View style={[s.topo, computador && s.topoComputador]}>
+            {computador ? null : (
+              <Text style={[s.marca, { color: cores.texto }]} accessibilityRole="header" accessibilityLabel="Homya">
+                homya<Text style={{ color: cores.marca }}>.</Text>
+              </Text>
+            )}
+            <View style={s.botoes}>
+              {/* a Mya maior no canto, no lugar da sua foto (Gus 21/12/2026, print 2-perfil aprovado); você mora no alto do Pessoal */}
+              <TrofeuDaLiga />
+              <SinoSeda />
+              {ia ? <MyaDoAlto /> : null}
+            </View>
+          </View>
+        </View>
+      </View>
       {/* o botão fixo de baixo só nas telas sem a Mya (no celular); com ela, o lugar de baixo é do + (o fim da aba rola até acima dele) */}
       {ia && !computador ? null : fixo ? (
         <Embaixo baixo={computador ? ESPACO_SEDA[6] : insets.bottom + BAIXO_DO_CAMPO_IA}>
@@ -243,6 +263,9 @@ function SinoSeda() {
 const s = StyleSheet.create({
   tela: { flex: 1 },
   luz: { position: 'absolute', top: 0, left: 0, right: 0 },
+  alto: { position: 'absolute', top: 0, left: 0, right: 0, paddingBottom: ESPACO_SEDA[2] },
+  /* a altura da faixa do alto (o mínimo dela e a margem de cima), para o título ficar onde sempre esteve */
+  lugarDoTopo: { height: 48 + ESPACO_SEDA[2] },
   topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, marginTop: ESPACO_SEDA[2] },
   topoComputador: { justifyContent: 'flex-end' },
   coluna: { width: '100%', maxWidth: LARGURA_DO_CONTEUDO, alignSelf: 'center' },
