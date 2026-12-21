@@ -2781,3 +2781,13 @@ decisoes:
   - personalizacao
   estado: aprovada pelo proprietário
   revisar_quando: 'Se a Mya pequena (botão do alto) perder leitura em alguma cor da casa ou cor do brilho.'
+- id: DEC-M-219
+  quem: Marcel
+  datas:
+  - 21/12/2026
+  fonte: 'thread "Arrumar topo da tela Hoje" (projeto Homya): "Arrume esse layout do boa tarde e do carrossel de dias, e do homya escrito" e "O checkbox das subtarefas precisa estar do lado direito tbm" às 20:02Z; "Aprovado" às 20:26Z sobre os prints project-files/topo-hoje'
+  texto: 'No alto do Hoje, a saudação vem logo abaixo do "homya." e a barra de sete dias fica embaixo dela, com o mês junto dos dias (sem o vão de antes); o "homya." passa de 22 para 26 px. A caixinha de cada passo da tarefa vai para a direita, na coluna do círculo da tarefa. Muda só a posição da barra da DEC-M-211.'
+  modulos:
+  - hoje
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a barra de dias abaixo da saudação empurrar o cartão Seu dia para baixo demais em celular pequeno.

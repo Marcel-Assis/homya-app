@@ -16,7 +16,7 @@ funcionalidades:
       evidencia: src/dados/regras/hoje-mais.ts#refeicoesFeitasHoje
     - regra: 'Amanhã segue o Hoje: sem Finanças liberada (Grátis), as contas ficam de fora; o que é de amanhã só abre, não se marca. As feitas e o amanhã dividem a linha do pé do cartão ("1 feita · Amanhã: regar as plantas"); aberta, mostra as feitas, o amanhã e "Abrir a agenda" (DEC-M-183).'
       evidencia: src/dados/regras/amanha.ts#montarAmanha
-    - regra: 'Os passos da tarefa ficam embaixo dela na lista do dia (Gus 02/11 e de novo 21/12/2026, DEC-M-209; tinham sumido na Seda): quadrado em cada passo, recuados até o nome, com a linha à esquerda; o feito fica riscado; o contador "1 de 3" abre e fecha; a primeira tarefa com passos por fazer já abre com eles. Marcar e desmarcar têm Desfazer; o passo não conta como outra tarefa.'
+    - regra: 'Os passos da tarefa ficam embaixo dela na lista do dia (Gus 02/11 e de novo 21/12/2026, DEC-M-209; tinham sumido na Seda): quadrado em cada passo, à direita, na coluna do círculo da tarefa (Marcel 21/12/2026, DEC-M-219), com o nome recuado e a linha à esquerda; o feito fica riscado; o contador "1 de 3" abre e fecha; a primeira tarefa com passos por fazer já abre com eles. Marcar e desmarcar têm Desfazer; o passo não conta como outra tarefa.'
       evidencia: src/components/hoje/PassosSeda.tsx#PassosSeda
     regras_estado: lido-no-codigo
     estado: implementada
@@ -99,7 +99,7 @@ funcionalidades:
     mcp: {estado: coberto, blocos: [ver_dia]}
     nome: Barra de sete dias (ver outro dia)
     aliases: [carrossel de dias, ontem, outro dia, semana no alto, voltar a hoje]
-    descricao: 'Volta na Seda (Gus 21/12/2026, print 1-hoje aprovado, DEC-M-211): no alto do Hoje, sete dias com hoje no meio. Tocar escolhe o dia; deslizar muda a semana (até 10 para cada lado); tocar no mês abre o calendário do mês. O dia escolhido fica cheio e hoje, contornado; fora de hoje aparece "Voltar a hoje". Num dia que passou, a lista mostra o que foi feito; num dia que vem, o que está marcado (só para ver).'
+    descricao: 'Volta na Seda (Gus 21/12/2026, print 1-hoje aprovado, DEC-M-211): no alto do Hoje, logo abaixo da saudação (Marcel 21/12/2026, DEC-M-219), sete dias com hoje no meio. Tocar escolhe o dia; deslizar muda a semana (até 10 para cada lado); tocar no mês abre o calendário do mês. O dia escolhido fica cheio e hoje, contornado; fora de hoje aparece "Voltar a hoje". Num dia que passou, a lista mostra o que foi feito; num dia que vem, o que está marcado (só para ver).'
     onde: aba Hoje (/), no alto, abaixo do título
     arquivos: [src/components/hoje/BarraDeDias.tsx, src/components/hoje/DiaEscolhido.tsx, src/dados/regras/barraDeDias.ts]
     simbolos: [src/components/hoje/BarraDeDias.tsx#BarraDeDias, src/components/hoje/DiaEscolhido.tsx#DiaEscolhido, src/dados/regras/barraDeDias.ts#semanaDaBarra, src/dados/regras/barraDeDias.ts#feitasNoDia, src/dados/regras/barraDeDias.ts#fraseDoDiaPassado]
