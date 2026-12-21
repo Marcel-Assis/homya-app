@@ -7,7 +7,7 @@ import { progresso, type Lancamento, type Objetivo } from '../src/dados/regras/g
 import type { Conta, Pagamento } from '../src/dados/regras/hoje';
 import { caiNoDia, colunasDe, formDe, optsAoAdiar, proximaData, quandoVolta } from '../src/dados/regras/tarefas';
 import type { Tarefa } from '../src/dados/regras/hoje';
-import { assuntosDoPedido, avisoDeLimite, comCacheNoFim, LETRAS_FORA_DO_ASSUNTO, partesNoAssunto } from '../supabase/functions/homya-mcp/chat';
+import { assuntosDoPedido, avisoDeLimite, esforcoDoPedido, comCacheNoFim, LETRAS_FORA_DO_ASSUNTO, partesNoAssunto } from '../supabase/functions/homya-mcp/chat';
 
 /* ---------- IA-018: previsão do mercado ---------- */
 const item = (title: string, quantity: string | null): ItemLista => ({ id: title, title, quantity, checked: false });
@@ -170,4 +170,15 @@ test('o assunto do pedido encurta as partes dos outros assuntos; pergunta solta 
 
 test('o teto da casa tem aviso próprio, sem número de pedidos', () => {
   expect(avisoDeLimite({ id: null, usados: 120, limite: 300, plus: true, motivo: 'casa' })).toMatch(/sua casa já usou bastante a Mya neste mês/);
+});
+
+it('a Mya pensa no máximo só para montar e planejar (Gus 21/12/2026: "demorando muito pra pensar")', () => {
+  expect(esforcoDoPedido('anota pão')).toBe('low');
+  expect(esforcoDoPedido('o que tenho hoje?')).toBe('low');
+  expect(esforcoDoPedido('monta uma rotina de limpeza para a casa')).toBe('high');
+  expect(esforcoDoPedido('como faço para gastar menos no mercado?')).toBe('high');
+  expect(esforcoDoPedido('x'.repeat(120))).toBe('medium');
+  // o segredo, quando definido, vale para todos, como antes
+  expect(esforcoDoPedido('anota pão', 'high')).toBe('high');
+  expect(esforcoDoPedido('anota pão', 'qualquer')).toBe('low');
 });

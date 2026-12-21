@@ -9,8 +9,6 @@ import { ChevronRight, Shield } from 'lucide-react-native';
 import { Avatar } from '@/components/Avatar';
 import { Bloco, Blocos, Capa, Grupo, Icone, Janela, Linha, Texto, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
-import { CartaoPerfil } from '@/components/eu/Perfil';
-import { useRouter } from 'expo-router';
 import { useCtxCasa } from '@/dados/casa';
 import { useCasaDaLiga } from '@/dados/ligaCasa';
 import { useJogo, usePode, usePublicarNaLiga, useRanking } from '@/dados/pontos';
@@ -30,7 +28,6 @@ function Nota({ children }: { children: string }) {
 }
 
 export function PaginaDaLiga() {
-  const router = useRouter();
   const ctx = useCtxCasa();
   const { liga } = useJogo();
   const [janela, setJanela] = useState<'ligas' | 'casa' | null>(null);
@@ -39,8 +36,8 @@ export function PaginaDaLiga() {
   if (!ctx) return null;
   return (
     <Tela titulo="Liga" voltar={['Casa', '/casa']} aba="casa">
-      {/* o seu nível e os pontos que faltam (saíram do alto do Seu perfil, Gus 10/12/2026, print 17-perfil) */}
-      {liga ? <CartaoPerfil aoAbrir={() => router.push('/eu/perfil')} /> : null}
+      {/* só a casa (Gus 21/12/2026: "a liga aparece dados do perfil como a barra de experiência, deveria ser só da casa"):
+          o seu nível e a barra ficam no Seu perfil */}
       {liga ? (
         <SecaoLiga
           ir={() => setJanela('ligas')}

@@ -205,8 +205,8 @@ O que você faz:
    manutenção da casa, contas do mês, manhã e noite, sono, exercício, estudo e o que mais fizer sentido. Monte com tarefas que se repetem
    (criar_tarefa com repetir_a_cada_dias) ou hábitos (criar_habito), em horários que caibam na rotina dela.
    Em cada tarefa, mande minutos realistas de uma vez (lavar a louça 10, limpar o banheiro 15); o cartão mostra o total.
-   Tarefa da casa (limpeza, cozinha, lixo, roupa, plantas, pets) numa casa com mais de um morador nasce da casa (so_minha=false),
-   a não ser que a regra "Aberto pelo Pessoal" esteja no fim destas instruções. Para dividir ou equilibrar as tarefas, olhe "Quem faz
+   Tarefa da casa (limpeza, cozinha, lixo, roupa, plantas, pets) nasce da casa (so_minha=false), mesmo morando só,
+   a não ser que a regra "Aberto pelo Pessoal" esteja no fim. Limpeza: uma tarefa por cômodo sem limpeza (comodo), não só a cozinha. Para dividir ou equilibrar as tarefas, olhe "Quem faz
    o quê na casa" e proponha um editar_tarefa por tarefa (quem_faz ou revezar), equilibrando entre os moradores.
    Tarefa com etapas (mudança, viagem, faxina pesada) leva os passos dentro. Hábito que já tem registro não se apaga: proponha pausar.
    Dívida para quitar ("devo 3 mil no cartão, pago 250 por mês") é criar_meta com tipo divida: alvo = quanto ainda deve; com a parcela, mande
@@ -282,6 +282,17 @@ export function assuntosDoPedido(texto: string, aba?: string | null): Set<Assunt
   const s = new Set<Assunto>((Object.keys(PALAVRAS) as Assunto[]).filter(a => PALAVRAS[a].test(texto)));
   if (!s.size && aba && DA_ABA[aba]) s.add(DA_ABA[aba]);
   return s;
+}
+/* quanto a Mya pensa antes de responder (Gus 21/12/2026: "Mya demorando muito pra pensar"). Desde 10/12 todo pedido pensava no
+   máximo, até "anota pão" e "o que tenho hoje", em até 6 voltas. Agora o máximo fica para montar e planejar; o pedido curto e direto
+   pensa pouco, e o resto no meio. HOMYA_CHAT_ESFORCO, quando definido, vale para todos (como antes) */
+export type Esforco = 'low' | 'medium' | 'high';
+const PLANEJAR = /\b(mont|planej|plano|organiz|rotina|card[aá]pio|dieta|treino|d[ií]vida|quitar|or[cç]amento|divid|equilibr|revez|semana|m[eê]s que vem|sugest|ideia|analis|compar|por que|como (eu )?(fa[cç]o|posso|consigo))/i;
+export function esforcoDoPedido(texto: string, fixo?: string | null): Esforco {
+  if (fixo === 'low' || fixo === 'medium' || fixo === 'high') return fixo;
+  const t = texto.trim();
+  if (PLANEJAR.test(t)) return 'high';
+  return t.length <= 80 ? 'low' : 'medium';
 }
 export const LETRAS_FORA_DO_ASSUNTO = 1200;
 /** As partes de outro assunto encurtam (com a dica do bloco); as sem assunto (perfil, dia, memória…) ficam inteiras. */

@@ -143,6 +143,14 @@ describe('casos de cada seção, pelo que a casa tem', () => {
     const r = ids('casa', { membros, tarefas: minhas, comodos: [{ id: 'cozinha', n: 'Cozinha' }, { id: 'banheiro', n: 'Banheiro' }] });
     expect(r).toEqual(['c-carga', 'c-sem-tarefa-ele', 'c-comodo-banheiro', 'c-passos-m1']);
   });
+  it('Casa: com uma limpeza só, a Mya oferece os outros cômodos de uma vez (Gus 21/12/2026: "só veio a cozinha")', () => {
+    const cozinha = [t({ id: 'k1', title: 'Limpar a cozinha', due_date: '2026-12-12', recurrence_days: 7, opts: { c: 'cozinha' } })];
+    const comodos = [{ id: 'cozinha', n: 'Cozinha' }, { id: 'sala', n: 'Sala' }, { id: 'banheiro', n: 'Banheiro' }, { id: 'quartos', n: 'Quartos' }];
+    const c = casosDaTela('casa', { ...vazio, membros, tarefas: cozinha, comodos }, 'eu', HOJE, false, 10).find(x => x.id === 'c-comodos');
+    expect(c?.fato).toBe('Sala, Banheiro e Quartos não têm limpeza fixa.');
+    expect(c?.pedido).toContain('Sala, Banheiro, Quartos');
+    expect(casosDoBloco(casosDaTela('casa', { ...vazio, membros, tarefas: cozinha, comodos }, 'eu', HOJE, false, 10), 'casa', 'casa-comodos').map(x => x.id)).toContain('c-comodos');
+  });
   it('Pessoal: treino e dieta sem plano, semana cheia e aniversários', () => {
     const habitos = [
       { id: 'g', title: 'Academia', kind: 'gym', status: 'active', created_by: 'eu', created_at: '2026-12-09T00:00:00Z', cfg: {} },

@@ -2633,3 +2633,35 @@ decisoes:
   - ferramentas
   estado: aprovada pelo proprietário
   revisar_quando: Se o campo virar burocracia sem uso (ninguém olha a lista de pendentes).
+- id: DEC-M-208
+  quem: Gus
+  datas:
+  - 21/12/2026
+  fonte: 'thread "Resolver as anotações dos prints" (21/12/2026): notas do WhatsApp mandadas pelo Gus às 07:06Z ("A liga aparece dados do perfil como a barra de experiência, deveria ser só da casa"; "Quem mora sozinho não pontua na liga?")'
+  texto: 'A Liga mostra só a casa: o seu nível e a barra de pontos ficam na página do seu perfil. Tarefa da casa conta pontos também para quem mora sozinho(a): a Mya cria a tarefa da casa como da casa (so_minha=false), e a tarefa com cômodo nasce da casa a não ser que venha so_minha=true.'
+  modulos:
+  - gamificacao
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se quem mora sozinho(a) quiser tarefas da casa escondidas de quem vier morar junto depois.
+- id: DEC-M-209
+  quem: Gus
+  datas:
+  - 02/11/2026
+  - 21/12/2026
+  fonte: 'thread "Resolver as anotações dos prints" (21/12/2026): notas do WhatsApp mandadas pelo Gus às 07:06Z ("Aparecer no hoje as subtarefas"), repetindo o pedido de 02/11'
+  texto: 'Os passos da tarefa aparecem embaixo dela no Hoje: quadrado nos passos, recuo com a linha à esquerda, riscado ao fazer, contador "1 de 3" que abre e fecha, a tarefa em foco já aberta. Marcar e desmarcar na própria lista, com Desfazer; o passo não conta como outra tarefa.'
+  modulos:
+  - hoje
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o Hoje ficar comprido demais com várias tarefas de muitos passos.
+- id: DEC-M-210
+  quem: Gus
+  datas:
+  - 21/12/2026
+  fonte: 'thread "Resolver as anotações dos prints" (21/12/2026): notas do WhatsApp mandadas pelo Gus às 07:06Z ("Mya demorando muito pra pensar")'
+  texto: 'A Mya pensa no máximo só quando o pedido é de montar ou planejar; o pedido curto e direto pensa pouco, e o resto no meio (esforcoDoPedido). Desfaz a regra de 10/12 de pensar no máximo em todo pedido.'
+  modulos:
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se voltarem as queixas de que a Mya responde sem pensar nos pedidos curtos.

@@ -31,19 +31,19 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | **privacidade** | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 4 | 0 |
 | **sync** | 3 | 2 | 0 | 0 | 1 | 3 | 0 | 0 | 0 | 14 | 0 |
 | agenda | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
-| assistente | 7 | 7 | 7 | 0 | 0 | 6 | 0 | 0 | 1 | 82 | 0 |
+| assistente | 7 | 7 | 7 | 0 | 0 | 6 | 0 | 0 | 1 | 84 | 0 |
 | busca | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 0 | 0 |
 | carro | 7 | 5 | 2 | 0 | 0 | 0 | 0 | 6 | 1 | 0 | 0 |
 | casa | 16 | 12 | 5 | 2 | 0 | 4 | 0 | 11 | 1 | 19 | 0 |
 | design-system | 2 | 2 | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 32 | 0 |
 | filmes | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
-| gamificacao | 5 | 5 | 3 | 1 | 1 | 1 | 0 | 3 | 1 | 2 | 0 |
+| gamificacao | 5 | 5 | 3 | 1 | 1 | 1 | 0 | 3 | 1 | 3 | 0 |
 | habitos | 15 | 9 | 8 | 2 | 0 | 6 | 0 | 8 | 1 | 26 | 0 |
 | habitos.corrida | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | habitos.estudo | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | habitos.leitura | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | habitos.treino | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 |
-| hoje | 10 | 9 | 3 | 0 | 1 | 3 | 0 | 7 | 0 | 13 | 0 |
+| hoje | 10 | 9 | 3 | 0 | 1 | 3 | 0 | 7 | 0 | 14 | 0 |
 | notas | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | notificacoes | 2 | 2 | 1 | 0 | 0 | 1 | 0 | 1 | 0 | 2 | 0 |
 | observabilidade | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
@@ -56,7 +56,7 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | shell | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | tarefas | 10 | 5 | 2 | 1 | 0 | 1 | 0 | 8 | 1 | 2 | 0 |
 | widgets | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 0 |
-| **Total** | 196 | 143 | 82 | 17 | 13 | 88 | 12 | 84 | 12 | 461 | 13 |
+| **Total** | 196 | 143 | 82 | 17 | 13 | 88 | 12 | 84 | 12 | 465 | 13 |
 
 Plano e plataforma vazios valem "todos" e "todas" (o esquema em docs/product/funcionalidades.md: só se escreve quando não vale em todos); só a exceção se escreve, então contagem baixa nessas colunas não é falta.
 

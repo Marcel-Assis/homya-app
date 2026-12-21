@@ -157,6 +157,10 @@ funcionalidades:
         evidencia: src/components/ui/JanelaSeda.tsx#FolhaSeda
       - regra: 'As frases que giram no campo da IA de cada aba seguem o que a casa já tem (Gus 10/12/2026: "mesmo que eu já tenha feito algo ela continua aparecendo?"): o que já existe (hábito da água, treino, lixo revezando, louça, conta de luz, lista cheia, faxina fora de hoje) sai e vira uma pergunta sobre ele.'
         evidencia: src/dados/regras/hojeSeda.ts#sugestoesDoHoje
+      - regra: 'Quanto a Mya pensa (Gus 21/12/2026: "demorando muito pra pensar", DEC-M-210): o máximo só para montar e planejar (rotina, cardápio, dívida, dividir, comparar, "como faço"); o pedido curto e direto pensa pouco e o resto no meio. O segredo HOMYA_CHAT_ESFORCO, quando definido, vale para todos.'
+        evidencia: supabase/functions/homya-mcp/chat.ts#esforcoDoPedido
+      - regra: 'Cômodos sem limpeza (Gus 21/12/2026: "só veio a cozinha"): com uma ou duas limpezas fixas, a ideia da Mya embaixo dos cômodos oferece montar a limpeza de todos os que estão sem, num pedido só; ao montar a limpeza, a Mya faz uma tarefa por cômodo, com o cômodo, e tarefa com cômodo nasce da casa.'
+        evidencia: src/dados/regras/cartaoDaIA.ts#casosDaTela
       - regra: 'O que a pessoa lê no chat não mostra id do banco (teste de 10/12/2026: "id 9aa9…" no cartão aplicado): semIds tira o id da resposta e da nota do cartão; a IA continua recebendo o id, para mudar ou desfazer.'
         evidencia: src/dados/chatH2.ts#semIds
       - regra: 'A Mya usa também os blocos dos módulos do conector (Gus 13/12/2026, DEC-M-167): o index.ts passa BLOCOS_DO_CONECTOR_NA_MYA ao chat (usarBlocosDoConector) e lê e aplica por chamarNaMya; fazer_varios, desfazer e o criar_habito do conector ficam fora, porque o cartão já junta as mudanças e tem o Desfazer.'

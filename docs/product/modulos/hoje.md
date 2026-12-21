@@ -74,6 +74,7 @@ Estado das regras das 10 funcionalidades: 3 lido-no-codigo, 7 nao-verificado (cr
 
 - O cartão Seu dia conta como feito o que saiu da lista hoje sem virar conclusão: a conta paga por você, a etapa marcada à mão e a refeição com horário já marcada (assim a barra não encolhe ao marcar). (`hoje`; evidência: `src/dados/regras/hoje-mais.ts#refeicoesFeitasHoje`)
 - Amanhã segue o Hoje: sem Finanças liberada (Grátis), as contas ficam de fora; o que é de amanhã só abre, não se marca. As feitas e o amanhã dividem a linha do pé do cartão ("1 feita · Amanhã: regar as plantas"); aberta, mostra as feitas, o amanhã e "Abrir a agenda" (DEC-M-183). (`hoje`; evidência: `src/dados/regras/amanha.ts#montarAmanha`)
+- Os passos da tarefa ficam embaixo dela na lista do dia (Gus 02/11 e de novo 21/12/2026, DEC-M-209; tinham sumido na Seda): quadrado em cada passo, recuados até o nome, com a linha à esquerda; o feito fica riscado; o contador "1 de 3" abre e fecha; a primeira tarefa com passos por fazer já abre com eles. Marcar e desmarcar têm Desfazer; o passo não conta como outra tarefa. (`hoje`; evidência: `src/components/hoje/PassosSeda.tsx#PassosSeda`)
 - A semana vai de segunda a domingo: no domingo, a que termina hoje; na segunda, a que fechou. O mês é o que passou. (`hoje.resumodasemana`; evidência: `src/dados/regras/resumo.ts#periodoDoResumo`)
 - Em dia = tarefas da casa feitas no prazo sobre feitas mais as que ficaram para trás no período; o "só eu" nunca entra. Comparação com o período de antes, o dia mais cheio e as tarefas por dia (ou por semana, no mês). (`hoje.resumodasemana`; evidência: `src/dados/regras/resumo.ts#emDiaNoPeriodo`)
 - Quem fez o quê: por pessoa (feitas, no prazo, contas pagas e a tarefa que mais fez) e as 3 mais feitas. "Quase meio a meio" quando a diferença é de até 20% do total. (`hoje.resumodasemana`; evidência: `src/dados/regras/resumo.ts#quemFezNoPeriodo`)
@@ -94,13 +95,13 @@ Estado das regras das 10 funcionalidades: 3 lido-no-codigo, 7 nao-verificado (cr
 | `I19` | filmes → hoje | existente | A sessão marcada (quando, quem vai) aparece no Hoje (filmesNoHoje). |
 | `I34` | hoje → transversal | existente | montarHoje e linhaDoHoje juntam tarefas, contas, hábitos, refeições, remédios, compromissos, carro, filmes, etapas de projeto e a rotina numa linha do tempo; só o que é seu (forMe). |
 
-## Código (16 arquivos, 2999 linhas)
+## Código (17 arquivos, 3095 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/app/(abas)/index.tsx` | 532 | Hoje, na Homya Seda (Gus, 04/12/2026, DEC-M-020; prints v13 aprovados: | Hoje |
+| `src/app/(abas)/index.tsx` | 544 | Hoje, na Homya Seda (Gus, 04/12/2026, DEC-M-020; prints v13 aprovados: | Hoje |
 | `src/dados/regras/hoje.ts` | 452 | O que entra no Hoje, sem tela e sem rede (testado em __tests__/hoje.test.ts). | ehFreq, venceu, textoVenceu, ehMinha, deixada, MESES_ATRASADA, vencimento, inicioDaConta, contaNoMes, guardarDe, compromissoHoje, maesComDentro, blocosDoHoje, … |
 | `src/dados/regras/resumo.ts` | 309 | O resumo da semana (no domingo e na segunda) e do mês (do dia 1 ao 3), sem IA (P2 da avaliação crítica, 12/12… | resumoDeHoje, periodoDoResumo, rotuloDoPeriodo, chaveDoResumo, periodoAnterior, proximoPeriodo, textoDoMercado, emDiaNoPeriodo, quemFezNoPeriodo, contasNoPerio… |
 | `src/app/(abas)/resumo.tsx` | 231 | Um Resumo só (Gus aprovou os prints em 14/12/2026, DEC-M-190, project-files/campo-e-resumo/3-resumo): | PaginaResumo |
@@ -113,6 +114,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/hoje/Instalar.tsx` | 116 | O aviso de instalar, no alto do Hoje, só na web do celular (as regras em src/dados/regras/instalar.ts): | AvisoInstalar, JanelaInstalar |
 | `src/components/hoje/Resumo.tsx` | 98 | O resumo da semana (domingo e segunda) e do mês (dia 1 ao 3), montado por regra fixa, sem IA (P2 da avaliação… | useResumo, useResumoDo, useLinhaDoResumo, previaDoGratis |
 | `src/components/hoje/Blocos.tsx` | 96 | Os primeiros passos do Hoje (casa nova neste aparelho). | usePrimeirosPassos, PrimeirosPassos |
+| `src/components/hoje/PassosSeda.tsx` | 84 | Os passos da tarefa embaixo dela no Hoje, na Seda (Gus 21/12/2026: | PassosSeda |
 | `src/components/hoje/useHojeDoDia.ts` | 69 | O seu dia, montado uma vez só para o Hoje e para o widget Hoje da tela inicial do celular (os dois mostram o … | minAgora, useDia, useHojeDoDia |
 | `src/components/hoje/PedirAvisos.tsx` | 63 | Avisos depois do 1º "pagou" (Gus 12/12/2026, P0 da avaliação, print a1, na Homya Seda): | JanelaPedirAvisos |
 | `src/dados/diaDois.ts` | 21 | O aviso do dia 2 (curadoria 01/11): | marcarAvisoDoDia2 |
@@ -155,7 +157,7 @@ Estados: em análise 12. Nada aqui está aprovado só por estar listado. Arquivo
 - `EVO-PROGRESS-009` [em análise] - Próxima passagem 2B: aprofundar Hoje, turnos/rotina/links, cômodos, mural, convites, perfis, faxina,…
 - `EVO-PROGRESS-014` [em análise] - Consolidação documental concluída: FINDINGS (106 IA + 44 F, 150 referências, 15 frentes, sem…
 
-## Decisões do proprietário (15)
+## Decisões do proprietário (16)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -174,3 +176,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-169` Gus, 13/12/2026: O cardápio da semana segue morando em Compras (o que ele produz é a lista do mercado), e o prato de hoje também aparece no Hoje: uma linha por refeição escolhida para hoje (na hora da refeição: 8h, 12h, 16h ou 20h; "Jantar" e, embaixo, "St… (thread "Avaliar o lugar das receitas no app" (projeto Homya): pedido do Gus às 15:02Z ("Avaliar se o local atual das receitas está coerente"), recomendação "Compras + linha no Hoje" e print em project-files/receitas-no-hoje aprovado às 15:07Z ("perfeito"))
 - `DEC-M-183` Gus, 14/12/2026: No Hoje, o dia fica num bloco só: o cartão Seu dia é a lista do dia. Dentro dele, o progresso, depois o que venceu (com o check à direita, como em toda lista, e "Amanhã" numa pílula na tarefa; saíram os botões "Feito" e "Já paguei"), depoi… (thread "Melhorar a coerência do app inteiro" (projeto Homya), mensagem do Gus às 10:18Z ("Gostei do design proposto do menu e das tarefas agrupadas"), sobre o print 2-hoje de project-files/coerencia-app ("Hoje: o dia num bloco só"))
 - `DEC-M-190` Gus, 14/12/2026: Um Resumo só (/resumo) no lugar das 4 portas que contavam a semana e o mês cada uma do seu jeito: Semana \| Mês no alto, as setas do período na linha da data e uma parte por aba, na ordem do menu (Casa com em dia, quem fez o quê e a liga; C… (thread "Um campo só para anotar e um Resumo só" (projeto Homya): ok do Gus às 10:23Z ao print 3-resumo de project-files/campo-e-resumo)
+- `DEC-M-209` Gus, 02/11/2026, 21/12/2026: Os passos da tarefa aparecem embaixo dela no Hoje: quadrado nos passos, recuo com a linha à esquerda, riscado ao fazer, contador "1 de 3" que abre e fecha, a tarefa em foco já aberta. Marcar e desmarcar na própria lista, com Desfazer; o pa… (thread "Resolver as anotações dos prints" (21/12/2026): notas do WhatsApp mandadas pelo Gus às 07:06Z ("Aparecer no hoje as subtarefas"), repetindo o pedido de 02/11)

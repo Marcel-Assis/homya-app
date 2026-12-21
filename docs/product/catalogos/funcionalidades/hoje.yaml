@@ -9,13 +9,15 @@ funcionalidades:
     descricao: 'A tela inicial na Homya Seda (Gus, 04/12/2026, DEC-M-020): só o dia. O campo da Mya no alto e o cartão Seu dia, que é a lista do dia (DEC-M-183, 14/12/2026): a barra de quantas de hoje foram feitas, o que venceu (check à direita e "Amanhã" numa pílula) e as coisas de hoje com a hora à esquerda, a faixa da categoria e o check à direita (conclui ou paga, com Desfazer); no pé, uma linha só com as feitas e o amanhã, que abre e leva à agenda da semana e do mês. Abaixo do cartão, uma linha da Mya por vez (o resumo pronto ou a melhor ideia do dia). Só o que é seu.'
     onde: aba Hoje (/)
     arquivos: ["src/app/(abas)/index.tsx"]
-    simbolos: ["src/app/(abas)/index.tsx#Hoje", src/components/hoje/useHojeDoDia.ts#useHojeDoDia, src/dados/regras/hoje.ts#montarHoje, src/dados/regras/hojeSeda.ts#cartaoSeuDia, src/dados/regras/hojeSeda.ts#ordemDaAgenda, src/dados/regras/hojeSeda.ts#colunaDaHora, src/dados/regras/hojeSeda.ts#resumoDaFrase, src/dados/regras/hojeSeda.ts#sugestoesDoHoje, src/dados/regras/amanha.ts#montarAmanha, src/components/ui/TelaSeda.tsx#TelaSeda]
+    simbolos: ["src/app/(abas)/index.tsx#Hoje", src/components/hoje/useHojeDoDia.ts#useHojeDoDia, src/dados/regras/hoje.ts#montarHoje, src/dados/regras/hojeSeda.ts#cartaoSeuDia, src/dados/regras/hojeSeda.ts#ordemDaAgenda, src/dados/regras/hojeSeda.ts#colunaDaHora, src/dados/regras/hojeSeda.ts#resumoDaFrase, src/dados/regras/hojeSeda.ts#sugestoesDoHoje, src/dados/regras/amanha.ts#montarAmanha, src/components/ui/TelaSeda.tsx#TelaSeda, src/components/hoje/PassosSeda.tsx#PassosSeda]
     integracoes: [I34]
     regras:
     - regra: 'O cartão Seu dia conta como feito o que saiu da lista hoje sem virar conclusão: a conta paga por você, a etapa marcada à mão e a refeição com horário já marcada (assim a barra não encolhe ao marcar).'
       evidencia: src/dados/regras/hoje-mais.ts#refeicoesFeitasHoje
     - regra: 'Amanhã segue o Hoje: sem Finanças liberada (Grátis), as contas ficam de fora; o que é de amanhã só abre, não se marca. As feitas e o amanhã dividem a linha do pé do cartão ("1 feita · Amanhã: regar as plantas"); aberta, mostra as feitas, o amanhã e "Abrir a agenda" (DEC-M-183).'
       evidencia: src/dados/regras/amanha.ts#montarAmanha
+    - regra: 'Os passos da tarefa ficam embaixo dela na lista do dia (Gus 02/11 e de novo 21/12/2026, DEC-M-209; tinham sumido na Seda): quadrado em cada passo, recuados até o nome, com a linha à esquerda; o feito fica riscado; o contador "1 de 3" abre e fecha; a primeira tarefa com passos por fazer já abre com eles. Marcar e desmarcar têm Desfazer; o passo não conta como outra tarefa.'
+      evidencia: src/components/hoje/PassosSeda.tsx#PassosSeda
     regras_estado: lido-no-codigo
     estado: implementada
   - id: hoje.voltartododia

@@ -467,9 +467,11 @@ export function lerNovaTarefa(a: Json, hoje: string, moradores: Morador[] = [], 
   if (ehErro(vez)) return vez;
   /* quem faz ou revezar já dizem que é da casa; "só minha" com alguém fazendo seria uma contradição */
   if (vez && a.so_minha === true && (vez.rot || vez.quem)) return { erro: 'Tarefa só sua não tem quem faz nem revezamento: mande so_minha=false.' };
-  const soMinha = vez ? false : a.so_minha !== false;
   const comodo = a.comodo === undefined || a.comodo === null || a.comodo === '' ? null : lerComodo(a.comodo, comodos);
   if (ehErro(comodo)) return comodo;
+  /* tarefa com cômodo é da casa (a limpeza da sala não é "só minha"), a não ser que venha so_minha=true de propósito: quem mora
+     sozinho(a) ficava sem pontos na Liga, porque a tarefa "Só eu" não conta (Gus 21/12/2026: "quem mora sozinho não pontua na liga?") */
+  const soMinha = vez ? false : comodo ? a.so_minha === true : a.so_minha !== false;
   const passos = a.passos === undefined || a.passos === null ? null : lerPassos(a.passos);
   if (ehErro(passos)) return passos;
   return { titulo, dia: dia ?? hoje, hora: hora ?? null, repetir, soMinha, quem: vez?.quem ?? null, revezar: vez?.rot ?? null, comodo, passos };

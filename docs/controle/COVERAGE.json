@@ -5217,6 +5217,12 @@
     "hoje.instalar"
    ]
   },
+  "src/components/hoje/PassosSeda.tsx": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "hoje"
+   ]
+  },
   "src/components/hoje/PedirAvisos.tsx": {
    "modulo": "hoje",
    "funcionalidades": [
@@ -7317,8 +7323,8 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 793,
-   "ligados": 503,
+   "total": 794,
+   "ligados": 504,
    "justificados": 219,
    "soPeloModulo": 71,
    "semClassificacao": 0

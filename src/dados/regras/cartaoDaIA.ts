@@ -530,9 +530,26 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         });
     }
     /* o cômodo que nenhuma tarefa fixa cuida */
-    if (d.comodos && repetemDaCasa.length >= 3) {
+    /* com 1 ou 2 limpezas fixas nem a "rotina de limpeza" nem esta apareciam, e a Casa ficava com a Cozinha e o resto parado
+       (Gus 21/12/2026: "só veio a cozinha", "podia abrir pela Mya os cômodos"). Vários sem nada viram um pedido só */
+    if (d.comodos && repetemDaCasa.length >= 1) {
       const cuidados = new Set(repetemDaCasa.flatMap(comodoDe));
-      const sem = d.comodos.find(c => !cuidados.has(c.id) && !cuidados.has(c.n));
+      const semTodos = d.comodos.filter(c => !cuidados.has(c.id) && !cuidados.has(c.n));
+      const sem = semTodos.length === 1 ? semTodos[0] : null;
+      if (semTodos.length > 1) {
+        const nomes = semTodos.map(c => c.n);
+        const lista = nomes.length > 3 ? `${nomes.slice(0, 2).join(', ')} e mais ${nomes.length - 2}` : `${nomes.slice(0, -1).join(', ')} e ${nomes[nomes.length - 1]}`;
+        add({
+          id: 'c-comodos',
+          urgencia: 60,
+          titulo: 'Organize com a Mya',
+          fato: `${lista} não têm limpeza fixa.`,
+          oferta: 'A Mya monta a limpeza de cada cômodo e encaixa na rotina.',
+          botao: 'Montar limpeza',
+          pergunta: `${lista} estão sem limpeza. Quer que eu monte a de cada um?`,
+          pedido: `Monta uma limpeza fixa para cada um destes cômodos, com o cômodo em cada tarefa, e encaixa na rotina da casa: ${nomes.join(', ')}`,
+        });
+      }
       if (sem)
         add({
           id: `c-comodo-${sem.id}`,
@@ -1071,7 +1088,7 @@ export const balaoDescansa = (escondidos: Record<string, string>, tela: TelaDoCa
 export const BLOCOS_DA_MYA = {
   'hoje-lista': ['h-atrasadas', 'h-lotado', 'h-sem-hora', 'h-adiantar', 'h-amanha', 'h-feito', 'h-compromisso'],
   'casa-tarefas': ['c-sem-dono', 'c-parada', 'c-atrasos', 'c-passos', 'c-revezar', 'c-carga', 'c-desigual', 'c-sem-tarefa', 'c-crianca', 'c-revisar'],
-  'casa-comodos': ['c-limpeza', 'c-comodo'],
+  'casa-comodos': ['c-limpeza', 'c-comodo', 'c-comodos'],
   'financas-contas': ['f-atrasadas', 'f-quem-paga', 'f-variavel', 'f-anual', 'f-sem-contas', 'f-assinaturas', 'f-proximo'],
   'financas-gastos': ['f-repete', 'f-subiu', 'f-limite', 'f-sem-limites', 'f-resumo', 'f-divida'],
   'compras-lista': ['co-organizar', 'co-vazia', 'co-lojas', 'co-preco', 'co-acabando', 'co-semana', 'co-receitas', 'co-carrinho', 'co-verba'],

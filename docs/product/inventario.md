@@ -123,7 +123,7 @@
 | `JanelaDivisao` | `src/components/dinheiro/Plano.tsx:65` | `dinheiro.plano` |
 | `JanelaEditarCasa` | `src/components/casa/EditarCasa.tsx:16` | `P-CASA-VISUAL`, `casa.editar` |
 | `JanelaEditarObjetivo` | `src/components/dinheiro/Guardar.tsx:250` | `dinheiro.guardar` |
-| `JanelaEditarPerfil` | `src/components/eu/Perfil.tsx:137` | `perfil` |
+| `JanelaEditarPerfil` | `src/components/eu/Perfil.tsx:93` | `perfil` |
 | `JanelaEmCasa` | `src/components/compras/EmCasa.tsx:16` | `compras.lista.emcasa` |
 | `JanelaEntrada` | `src/components/dinheiro/Janelas.tsx:1579` | `dinheiro.renda` |
 | `JanelaEtapa` | `src/components/tarefas/Etapa.tsx:15` | `projetos` |
@@ -189,13 +189,13 @@
 | `Pagina` | `src/app/(abas)/eu/perfil/titulo.tsx:5` | corpo da rota (gamificacao.bordas) |
 | `Pagina` | `src/app/(abas)/eu/personalizar/index.tsx:11` | corpo da rota (personalizacao) |
 | `PaginaBolsos` | `src/app/(abas)/financas/bolsos.tsx:21` | `dinheiro.bolsos` |
-| `PaginaBordas` | `src/components/eu/Perfil.tsx:281` | `gamificacao.bordas` |
+| `PaginaBordas` | `src/components/eu/Perfil.tsx:237` | `gamificacao.bordas` |
 | `PaginaCalendario` | `src/app/(abas)/financas/calendario.tsx:22` | `dinheiro.mes-flexivel` |
 | `PaginaCardapio` | `src/components/compras/Cardapio.tsx:139` | `compras.cardapio` |
 | `PaginaCheckup` | `src/app/(abas)/financas/checkup.tsx:31` | `dinheiro.checkup` |
 | `PaginaCoach` | `src/app/(abas)/financas/coach.tsx:36` | `dinheiro.coach-negociar` |
 | `PaginaCompra` | `src/components/compras/UmaCompra.tsx:21` | `compras.historico` |
-| `PaginaDaLiga` | `src/components/casa/Liga.tsx:32` | `gamificacao.liga` |
+| `PaginaDaLiga` | `src/components/casa/Liga.tsx:30` | `gamificacao.liga` |
 | `PaginaDaNota` | `src/components/casa/Notas.tsx:112` | `notas` |
 | `PaginaDividas` | `src/app/(abas)/financas/dividas.tsx:38` | `dinheiro.dividas-rota` |
 | `PaginaDividir` | `src/components/dinheiro/Dividir.tsx:115` | `dinheiro.contas.dividir` |
@@ -215,7 +215,7 @@
 | `PaginaObjetivos` | `src/app/(abas)/financas/objetivos.tsx:20` | `dinheiro.caminho` |
 | `PaginaParcelas` | `src/app/(abas)/financas/parcelas.tsx:25` | `dinheiro.parcelas-cartao` |
 | `PaginaPassos` | `src/components/compras/Cardapio.tsx:825` | `compras.cardapio.detalhes`, `compras.cardapio.passos` |
-| `PaginaPerfil` | `src/components/eu/Perfil.tsx:79` | `perfil` |
+| `PaginaPerfil` | `src/components/eu/Perfil.tsx:35` | `perfil` |
 | `PaginaPets` | `src/components/casa/Pets.tsx:236` | `casa.pets` |
 | `PaginaPontos` | `src/components/casa/Pontos.tsx:54` | `gamificacao` |
 | `PaginaProduto` | `src/components/compras/Produto.tsx:13` | `compras.precos` |
@@ -228,5 +228,5 @@
 | `PaginaRitmoItem` | `src/components/compras/Ritmo.tsx:244` | `compras.ritmo` |
 | `PaginaRotina` | `src/app/(abas)/rotina.tsx:40` | `rotina` |
 | `PaginaSemana` | `src/app/(abas)/eu/semana.tsx:5` | `habitos.semana` |
-| `PaginaTitulo` | `src/components/eu/Perfil.tsx:263` | `gamificacao.bordas` |
+| `PaginaTitulo` | `src/components/eu/Perfil.tsx:219` | `gamificacao.bordas` |
 | `PaginaVirada` | `src/app/(abas)/financas/virada.tsx:28` | `dinheiro.mes-flexivel` |

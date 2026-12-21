@@ -25,6 +25,7 @@ import { useCardapioDeHoje } from '@/components/compras/Cardapio';
 import { HORA_DA_REFEICAO, juntarComADieta, lugarNaLista, type Prato } from '@/dados/regras/cardapio';
 import { FolhaFecharODia, LinhaDaCasa } from '@/components/hoje/VoltarTodoDia';
 import { LinhaOntemDaMya } from '@/components/eu/EnergiaDaMya';
+import { PassosSeda } from '@/components/hoje/PassosSeda';
 import { diaFechado, evolucao, hojeContraSemanaPassada, mostrarFechar, rotuloDoFechado, sobrouDoDia } from '@/dados/regras/voltar';
 import { pedirFalaNoChat, pedirFocoNoChat } from '@/dados/focoDoChat';
 import { useResultadoDaLiga } from '@/dados/liga';
@@ -53,7 +54,7 @@ import { useIALiberada } from '@/dados/homya2';
 import { useHabitos } from '@/dados/habitos';
 import { useFinancas } from '@/dados/perfil';
 import { feitas as refeicoesFeitas } from '@/dados/regras/habitos/dieta';
-import { vencimento, type Conta, type ItemHoje } from '@/dados/regras/hoje';
+import { passosNoHoje, vencimento, type Conta, type ItemHoje } from '@/dados/regras/hoje';
 import { linhaDoMercado } from '@/dados/regras/hoje-mais';
 import { montarAmanha } from '@/dados/regras/amanha';
 import type { ItemCarro } from '@/dados/regras/carro';
@@ -239,6 +240,8 @@ export default function Hoje() {
   const faxinaHoje = dados.tarefas.some(t => t.status === 'open' && t.due_date === hojeStr() && /faxina|limpeza/.test(semAcento(t.title)));
   const sugestoes = useMemo(() => sugestoesDoHoje({ conta: cartao.conta, mercado: !!mercado, lixo, faxinaHoje }), [cartao.conta, mercado, lixo, faxinaHoje]);
 
+  /* a tarefa em foco (a primeira da agenda com passos por fazer) já abre com os passos; as outras abrem no contador (PassosSeda) */
+  const emFoco = agenda.find(i => i.tipo === 'tarefa' && passosNoHoje(i.t, eu).some(x => !x.done))?.id;
   const linha = (i: ItemHoje) => {
     const venceuEm = i.estado === 'atrasado' && (i.tipo === 'tarefa' || i.tipo === 'bloco') ? i.t.due_date : null;
     const col = colunaDaHora(i.hora, venceuEm);
@@ -249,9 +252,11 @@ export default function Hoje() {
       /* a hora já está na coluna da esquerda: sai do detalhe */
       /* o remédio mostra a dose e como tomar, antes de marcar que tomou */
       i.tipo === 'tarefa' && ehRemedio(i.t) ? detalheDoRemedio(i.t) : null,
-      ...i.detalhe.filter(d => (!i.hora || (d !== i.hora && d !== hora(i.hora.slice(0, 5)))) && !(i.tipo === 'compromisso' && d === 'compromisso')),
+      /* "1 de 3 passos" sai do detalhe: o contador mora embaixo, nos passos (PassosSeda) */
+      ...i.detalhe.filter(d => (!i.hora || (d !== i.hora && d !== hora(i.hora.slice(0, 5)))) && !(i.tipo === 'compromisso' && d === 'compromisso') && !/^\d+ de \d+ passos?$/.test(d)),
     ].filter(Boolean);
-    return (
+    const comPassos = i.tipo === 'tarefa' && passosNoHoje(i.t, eu).length > 0;
+    const l = (
       <LinhaAgenda
         key={i.id}
         semana={col.semana}
@@ -265,6 +270,13 @@ export default function Hoje() {
         aoTocar={abrir(i)}
         rotuloTocar={i.tipo === 'conta' ? `Abrir ${i.titulo}` : undefined}
       />
+    );
+    if (!comPassos || i.tipo !== 'tarefa') return l;
+    return (
+      <View key={i.id}>
+        {l}
+        <PassosSeda t={i.t} aberto={i.id === emFoco} />
+      </View>
     );
   };
 
