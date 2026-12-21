@@ -57,7 +57,7 @@ type Props = {
   fixo?: ReactNode;
   /* a cada passo da rolagem (para a tela saber o que está à vista) */
   aoRolarTela?: () => void;
-  /* no lugar da linha pequena de cima: a barra de sete dias do Hoje (Gus 21/12/2026, print 1-hoje) */
+  /* no lugar da linha pequena de cima, logo abaixo do título: a barra de sete dias do Hoje (Gus 21/12/2026, print 1-hoje; abaixo do título, Marcel 21/12/2026) */
   faixa?: ReactNode;
 };
 
@@ -131,12 +131,14 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
             {ia ? <MyaDoAlto /> : null}
           </View>
         </View>
-        {faixa ?? (
+        {/* com a faixa (a barra de dias do Hoje), o título vem logo abaixo do alto e a faixa embaixo dele (Marcel 21/12/2026: a saudação
+            colada na barra e longe do "homya."); sem ela, a linha pequena fica acima do título */}
+        {faixa ? null : (
           <Text style={[s.contexto, { color: cores['texto-suave'] }]} numberOfLines={1}>
             {contexto}
           </Text>
         )}
-        <View style={s.tituloLinha}>
+        <View style={[s.tituloLinha, faixa ? s.tituloComFaixa : null]}>
           <Pressable
             disabled={!aoTocarTitulo}
             onPress={aoTocarTitulo?.aoTocar}
@@ -149,6 +151,7 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
           </Pressable>
           {aoLadoDoTitulo}
         </View>
+        {faixa}
         {ia ? (
           <View style={s.campoMya}>
             <AlvoPasseio nome={alvoDaMya}>
@@ -247,7 +250,7 @@ const s = StyleSheet.create({
   fixo: { flex: 1 },
   abas: { marginTop: ESPACO_SEDA[3] },
   campoMya: { marginTop: ESPACO_SEDA[4] },
-  marca: { fontSize: tam(22), fontFamily: FONTE.forte, letterSpacing: -tam(0.5) },
+  marca: { fontSize: tam(26), lineHeight: tam(32), fontFamily: FONTE.forte, letterSpacing: -tam(0.8) },
   botoes: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3] },
   mya: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   redondo: { width: 44, height: 44, borderRadius: tam(22), borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
@@ -256,6 +259,7 @@ const s = StyleSheet.create({
   novo: { position: 'absolute', right: tam(2), top: tam(2), width: tam(10), height: tam(10), borderRadius: tam(5), borderWidth: 2 },
   contexto: { marginTop: ESPACO_SEDA[6], fontSize: tam(15), fontFamily: FONTE.regular },
   tituloLinha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], marginTop: ESPACO_SEDA[1] },
+  tituloComFaixa: { marginTop: ESPACO_SEDA[6] },
   tituloToque: { flex: 1 },
   titulo: { fontSize: tam(34), lineHeight: tam(40), letterSpacing: -tam(1), fontFamily: FONTE.regular },
   conteudo: { marginTop: ESPACO_SEDA[4], gap: ESPACO_SEDA[4] },

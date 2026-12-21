@@ -53,6 +53,7 @@ export function BarraDeDias({
           onPress={aoAbrirCalendario}
           accessibilityRole="button"
           accessibilityLabel={`${mesDaBarra(dias)}. Abrir o calendário`}
+          hitSlop={4}
           style={({ pressed }) => [s.mes, pressed && { opacity: 0.6 }]}>
           <Text style={[s.mesTexto, { color: cores.texto }]}>{mesDaBarra(dias)}</Text>
           <ChevronDown color={cores.texto} size={tam(16)} strokeWidth={2} />
@@ -117,9 +118,10 @@ export function BarraDeDias({
 }
 
 const s = StyleSheet.create({
-  bloco: { marginTop: ESPACO_SEDA[4] },
-  linhaMes: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: ESPACO_SEDA.toque },
-  mes: { flexDirection: 'row', alignItems: 'center', gap: tam(2), minHeight: ESPACO_SEDA.toque },
+  bloco: { marginTop: ESPACO_SEDA[3] },
+  /* a linha do mês mais baixa (36 + 4 de folga em cada lado = 44 de toque), para o mês ficar junto dos dias */
+  linhaMes: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: tam(36), marginBottom: ESPACO_SEDA[1] },
+  mes: { flexDirection: 'row', alignItems: 'center', gap: tam(2), minHeight: tam(36) },
   mesTexto: { fontSize: tam(16), fontFamily: FONTE.media },
   voltar: { borderWidth: 1, borderRadius: RAIO_SEDA.pilula, paddingHorizontal: ESPACO_SEDA[3], minHeight: tam(34), justifyContent: 'center' },
   voltarTexto: { fontSize: tam(14), fontFamily: FONTE.media },
