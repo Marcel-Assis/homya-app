@@ -1,5 +1,5 @@
 /* A Mya, a cara da IA do Homya (Gus, 10/12/2026: "a Mya aparecerá sempre que a IA aparecer, seja no chat, nos cards, nas sugestões").
-   Uma peça só: o Seixo de vidro escuro com a borda de luz na cor da casa embaixo, a seda por dentro e o brilho de 4 pontas em traço.
+   Uma peça só: o Seixo cheio das cores vivas da casa, com reflexo de bala (Gus 21/12/2026), a luz embaixo e o brilho de 4 pontas em traço.
    - `momento`: Esperando, Ouvindo, Pensando, Respondendo ou Pronto (pose.ts dá a pose de cada instante; a troca é suave).
    - `aparencia`: as partes trocáveis (partes.ts); sem ela, a que a pessoa escolheu em Sua Mya (useAparenciaMya).
    - `tamanho` em px; abaixo de 40 px o desenho corta as sobras em volta, para ela não ficar minúscula.
@@ -13,7 +13,7 @@ import { AccessibilityInfo, View, type StyleProp, type ViewStyle } from 'react-n
 import Svg, { Circle, ClipPath, Defs, Ellipse, G, Line, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { useSeda } from '@/tema/TemaProvider';
-import { MYA_CORPO, type CoresSeda } from '@/tema/seda';
+import { coresSeda, MYA_CORPO, type CoresSeda } from '@/tema/seda';
 import { comHumor, comJeito, DURACAO_DO_PRONTO_S, pose as poseDe, type HumorMya, type MomentoMya, type Pose } from './pose';
 import { semPartesDoPlus, type AparenciaMya, type CorMya } from './partes';
 import { useAparenciaMya, useHumorMya, useMyaAcesa, usePulosMya } from './aparencia';
@@ -69,6 +69,12 @@ export function coresDoBrilho(cor: CorMya, c: CoresSeda): [string, string, strin
     case 'arco': return [c['anel-vermelho'], c['anel-lima'], c['anel-azul']];
     default: return [c['mya-1'], c['mya-2'], c['mya-3']];
   }
+}
+
+/* mistura uma cor #RRGGBB com outra (f = 0 fica a primeira, 1 a segunda): o corpo e os olhos da Mya saem da cor do brilho */
+export function misturarCor(a: string, b: string, f: number) {
+  const n = (h: string, i: number) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16);
+  return `#${[0, 1, 2].map(i => Math.round(n(a, i) + (n(b, i) - n(a, i)) * f).toString(16).padStart(2, '0')).join('')}`.toUpperCase();
 }
 
 /* o relógio da animação: segundos desde que o momento começou, e o momento anterior (para a passagem suave) */
@@ -184,7 +190,7 @@ export function Mya({ tamanho, momento: pedido = 'esperando', aparencia, parada,
   const momento: MomentoMya = festa ? 'pronto' : pedido;
   /* no Grátis (apagada), as partes do Plus que ficaram guardadas (quem cancelou o Plus) voltam às da marca */
   const a = aparencia ?? (acesa ? escolhida : semPartesDoPlus(escolhida));
-  const { cores, modo } = useSeda();
+  const { cores, modo, cor: corDaCasa } = useSeda();
   const menos = useMenosMovimentoMya();
   const ativo = (!parada || festa) && !menos;
   const { t, antes } = useRelogio(momento, ativo);
@@ -196,13 +202,15 @@ export function Mya({ tamanho, momento: pedido = 'esperando', aparencia, parada,
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   const claro = clara || modo === 'claro';
   const cor = useMemo(() => coresDoBrilho(a.cor, cores), [a.cor, cores]);
+  /* o corpo usa sempre os tons vivos (os do escuro), nos dois temas: a Bala é igual no claro e no escuro */
+  const corpo = useMemo(() => coresDoBrilho(a.cor, coresSeda('escuro', corDaCasa)), [a.cor, corDaCasa]);
   /* abaixo de 40 px corta as sobras; com enfeite na cabeça (ou fone), o corte deixa o alto à vista */
   const corte = tamanho < 40;
   const alto = NA_CABECA.has(a.enfeite) || a.enfeite === 'fone';
   return (
     <View style={[{ width: tamanho, height: tamanho }, estilo]} pointerEvents="none" {...SEM_LEITOR}>
       <Svg width={tamanho} height={tamanho} viewBox={corte ? (alto ? '22 0 156 176' : '30 14 140 160') : '0 0 200 200'}>
-        <Desenho p={p} a={a} id={id} claro={claro} cor={cor} paleta={cores} t={ativo ? t : 1} acesa={acesa} />
+        <Desenho p={p} a={a} id={id} claro={claro} cor={cor} corpo={corpo} paleta={cores} t={ativo ? t : 1} acesa={acesa} />
       </Svg>
     </View>
   );
@@ -213,8 +221,8 @@ const ZE = (x: number, y: number, s: number) => `M${x} ${y}h${6 * s}l${-6 * s} $
 
 /* o desenho de uma pose: separado para a página Sua Mya e os testes desenharem sem relógio */
 export function Desenho({
-  p, a, id, claro, cor, paleta, t, acesa = true,
-}: { p: Pose; a: AparenciaMya; id: string; claro: boolean; cor: [string, string, string]; paleta: CoresSeda; t: number; acesa?: boolean }) {
+  p, a, id, claro, cor, corpo, paleta, t, acesa = true,
+}: { p: Pose; a: AparenciaMya; id: string; claro: boolean; cor: [string, string, string]; corpo?: [string, string, string]; paleta: CoresSeda; t: number; acesa?: boolean }) {
   const F = FORMAS_MYA[a.forma] ?? FORMAS_MYA.seixo;
   const d = F.d;
   const tr = `translate(100 154) translate(0 ${p.by}) rotate(${p.inclina}) scale(${p.sx} ${p.sy}) translate(-100 -154)`;
@@ -234,7 +242,13 @@ export function Desenho({
     bt = p.bt * 0.55;
   }
   const tons = claro ? MYA_CORPO.claro : MYA_CORPO.escuro;
-  const olho = tons.olho;
+  /* a Bala (Gus 21/12/2026: preenchimento brilhante no lugar do vidro): o corpo cheio com as cores vivas do brilho (`corpo`, os tons do
+     escuro nos dois temas; sem ele, no claro os tons fundos clareiam). Os olhos são a cor do corpo quase preta */
+  const bala = MYA_CORPO.bala;
+  const vivas = corpo ?? (claro ? (cor.map(c => misturarCor(c, bala.reflexo, bala.clareiaNoClaro)) as [string, string, string]) : cor);
+  const olhoEscuro = misturarCor(vivas[0], bala.sombraDosOlhos, bala.olho);
+  const olho = [olhoEscuro, olhoEscuro] as const;
+  const luz = bala.reflexo;
   const sombra = tons.sombra ?? cor[1];
   const feliz = a.olhos === 'felizes' ? 1 : p.feliz;
   const forma = FORMA_DO_BRILHO[a.brilho] ?? ESTRELA;
@@ -279,13 +293,13 @@ export function Desenho({
         aberto = (
           <G>
             <Rect x={x - 7} y={y - hb / 2} width={14} height={hb} rx={Math.min(7, hb / 2)} fill={`url(#ey${id})`} />
-            {fecha > 0.6 ? <Circle cx={x + 2} cy={y - 6} r={3.2} fill={tons.furo} /> : null}
+            {fecha > 0.6 ? <Circle cx={x + 2} cy={y - 6} r={3.2} fill={luz} /> : null}
           </G>
         );
         break;
       }
       case 'coracoes':
-        aberto = <Path transform={`translate(${x} ${y}) scale(${0.62} ${0.62 * Math.min(1, h / 22)})`} d={CORACAO} fill={acesa ? traco : `url(#ey${id})`} />;
+        aberto = <Path transform={`translate(${x} ${y}) scale(${0.62} ${0.62 * Math.min(1, h / 22)})`} d={CORACAO} fill={`url(#ey${id})`} />;
         break;
       default:
         aberto = <Rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={Math.min(w / 2, h / 2)} fill={`url(#ey${id})`} />;
@@ -407,10 +421,20 @@ export function Desenho({
   return (
     <>
       <Defs>
-        <RadialGradient id={`gb${id}`} cx="0.36" cy="0.28" r="0.85">
-          <Stop offset="0" stopColor={tons.vidro[0]} />
-          <Stop offset={String(tons.meioDoVidro)} stopColor={tons.vidro[1]} />
-          <Stop offset="1" stopColor={tons.vidro[2]} />
+        {/* a Bala: as três cores do brilho na diagonal e uma sombra suave embaixo, que dá o volume */}
+        <LinearGradient id={`gb${id}`} x1="0.15" y1="0" x2="0.85" y2="1">
+          <Stop offset="0" stopColor={vivas[2]} />
+          <Stop offset="0.5" stopColor={vivas[0]} />
+          <Stop offset="1" stopColor={vivas[1]} />
+        </LinearGradient>
+        <RadialGradient id={`volume${id}`} cx="0.5" cy="1" r="0.75">
+          <Stop offset="0.55" stopColor={olhoEscuro} stopOpacity={0} />
+          <Stop offset="1" stopColor={olhoEscuro} stopOpacity={bala.sombra} />
+        </RadialGradient>
+        <RadialGradient id={`reflexo${id}`} cx="0.5" cy="0.5" r="0.5">
+          <Stop offset="0" stopColor={luz} stopOpacity={0.95} />
+          <Stop offset="0.6" stopColor={luz} stopOpacity={0.35} />
+          <Stop offset="1" stopColor={luz} stopOpacity={0} />
         </RadialGradient>
         <LinearGradient id={`ey${id}`} x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor={olho[0]} />
@@ -422,10 +446,8 @@ export function Desenho({
           <Stop offset="1" stopColor={cor[2]} />
         </LinearGradient>
         <LinearGradient id={`rim${id}`} x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor={tons.aro} stopOpacity={tons.aroForca[0]} />
-          <Stop offset="0.55" stopColor={tons.aro} stopOpacity={tons.aroForca[1]} />
-          <Stop offset="0.8" stopColor={cor[1]} stopOpacity={0.55} />
-          <Stop offset="1" stopColor={cor[0]} />
+          <Stop offset="0" stopColor={luz} stopOpacity={bala.aro[0]} />
+          <Stop offset="1" stopColor={luz} stopOpacity={bala.aro[1]} />
         </LinearGradient>
         {/* a luz embaixo dela e a sombra no chão: degradês redondos (fazem o papel do desfoque) */}
         <RadialGradient id={`halo${id}`} cx="0.5" cy="0.5" r="0.5">
@@ -454,25 +476,15 @@ export function Desenho({
       {atras ? estrelas : null}
       <G transform={tr}>
         <Path d={d} fill={`url(#gb${id})`} />
-        {/* a seda por dentro do vidro: três fitas de luz que ondulam devagar */}
-        <G clipPath={`url(#cp${id})`} opacity={(claro ? 0.3 : 0.42) * forca}>
-          {[0, 1, 2].map(i => {
-            const ph = t * 0.9 + i * 1.7;
-            const y = 122 + i * 11;
-            return (
-              <Path
-                key={`s${i}`}
-                d={`M30 ${y + 8 * Math.sin(ph)}C70 ${y - 14 + 6 * Math.sin(ph + 1)} 110 ${y + 16 + 6 * Math.cos(ph)} 170 ${y - 4 + 8 * Math.sin(ph + 2)}`}
-                stroke={traco}
-                strokeWidth={14 - i * 4}
-                strokeLinecap="round"
-                fill="none"
-                opacity={0.55 - i * 0.15}
-              />
-            );
-          })}
+        <Path d={d} fill={`url(#volume${id})`} />
+        {/* o reflexo de bala: a mancha de luz no alto, um ponto e um risco de luz embaixo; apagada (Grátis), o corpo fica mais fosco */}
+        <G clipPath={`url(#cp${id})`}>
+          <Ellipse cx={80} cy={80} rx={30} ry={13} transform="rotate(-18 80 80)" fill={`url(#reflexo${id})`} />
+          <Circle cx={122} cy={76} r={4} fill={luz} opacity={0.8} />
+          <Path d="M52 132C70 150 130 150 148 132" stroke={luz} strokeWidth={3} fill="none" opacity={0.35} strokeLinecap="round" />
+          {acesa ? null : <Path d={d} fill={tons.vidro[1]} opacity={0.35} />}
         </G>
-        <Path d={d} fill="none" stroke={`url(#rim${id})`} strokeWidth={1.8} />
+        <Path d={d} fill="none" stroke={`url(#rim${id})`} strokeWidth={1.6} />
         {dentro && acesa ? <G clipPath={`url(#cp${id})`}>{estrela(bx, by, bt * 2.2, bg, 0.35 * p.luz, 'eg')}</G> : null}
         {dentro ? estrelas : null}
         {bochechas}
