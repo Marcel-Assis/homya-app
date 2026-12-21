@@ -82,20 +82,20 @@ flowchart LR
 
 Quantos imports de arquivos de um módulo (linha) apontam para arquivos de outro (coluna). Só os 12 módulos com mais ligações; o resto em `docs/index/DEPENDENCIES.json` (chave `modulos`).
 
-| de \ para | design-system | dinheiro | sync | habitos | perfil | casa | compras | plus | hoje | assistente | tarefas | onboarding |
+| de \ para | design-system | dinheiro | sync | habitos | perfil | casa | compras | hoje | plus | assistente | tarefas | onboarding |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **design-system** | · |  | 4 |  | 3 |  |  |  | 1 | 9 | 1 | 3 |
-| **dinheiro** | 195 | · | 62 |  | 10 | 1 | 20 | 24 | 16 | 7 | 1 | 1 |
-| **sync** | 5 | 8 | · | 7 | 3 | 5 | 4 |  | 3 |  | 2 |  |
-| **habitos** | 78 | 2 | 14 | · | 9 | 1 | 7 | 20 | 9 | 4 |  | 1 |
-| **perfil** | 119 | 4 | 30 | 14 | · | 7 | 3 | 16 | 3 | 5 |  | 3 |
-| **casa** | 74 | 6 | 41 | 3 | 15 | · | 3 | 8 | 12 | 4 | 7 | 2 |
-| **compras** | 82 | 4 | 30 | 3 | 2 | 6 | · | 12 | 2 | 3 |  | 1 |
-| **plus** | 64 | 6 | 10 |  | 5 |  | 1 | · | 1 | 1 |  | 1 |
-| **hoje** | 38 | 3 | 15 | 10 | 4 | 7 | 6 | 3 | · | 6 | 3 | 9 |
-| **assistente** | 66 | 4 | 18 | 4 | 5 | 2 | 3 | 12 | 5 | · |  |  |
-| **tarefas** | 17 |  | 6 | 4 | 3 | 5 | 2 | 4 | 7 | 1 | · |  |
-| **onboarding** | 27 | 3 | 12 |  | 2 | 3 |  | 1 | 2 |  | 1 | · |
+| **design-system** | · |  | 4 |  | 4 |  |  | 1 |  | 9 | 1 | 3 |
+| **dinheiro** | 186 | · | 61 |  | 9 | 1 | 20 | 16 | 20 | 7 | 1 | 1 |
+| **sync** | 5 | 8 | · | 7 | 3 | 5 | 4 | 3 |  |  | 2 |  |
+| **habitos** | 77 | 2 | 14 | · | 9 | 1 | 7 | 9 | 20 | 4 |  | 1 |
+| **perfil** | 119 | 4 | 30 | 14 | · | 7 | 3 | 3 | 16 | 5 |  | 3 |
+| **casa** | 74 | 6 | 41 | 3 | 15 | · | 3 | 12 | 8 | 4 | 7 | 2 |
+| **compras** | 82 | 4 | 30 | 3 | 2 | 6 | · | 2 | 12 | 3 |  | 1 |
+| **hoje** | 38 | 3 | 15 | 10 | 4 | 7 | 6 | · | 3 | 6 | 3 | 9 |
+| **plus** | 64 | 6 | 10 |  | 5 |  | 1 | 1 | · | 1 |  | 1 |
+| **assistente** | 70 | 5 | 18 | 2 | 4 | 2 | 3 | 6 | 9 | · |  |  |
+| **tarefas** | 17 |  | 6 | 4 | 3 | 5 | 2 | 7 | 4 | 1 | · |  |
+| **onboarding** | 27 | 3 | 12 |  | 2 | 3 |  | 2 | 1 |  | 1 | · |
 
 ## Ciclos
 

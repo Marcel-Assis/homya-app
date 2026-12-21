@@ -21,7 +21,7 @@ export const PLAN_PITCH = 'Para todos que moram na casa';
 /* o presente de 14 dias, sem cartão (DEC-M-052, v202): o único "teste" que o app oferece (Gus 10/12/2026, DEC-M-064: sai o "7 dias
    grátis"). Uma vez por pessoa e por casa; o banco decide (abrir_presente) */
 export const PRESENTE_DIAS = 14;
-/* o Grátis vê só o mês atual (histórico de compras, meses de Finanças); os de antes ficam no Plus, e o dado continua guardado */
+/* o Grátis vê só o mês atual (histórico de compras, semanas da Casa); os de antes ficam no Plus, e o dado continua guardado. Os meses de Finanças são da básica, abertos (DEC-M-209) */
 export const PLAN_HIST_MESES = 0;
 /* a frase da linha que leva ao Plus no lugar dos meses de antes */
 export const FRASE_HISTORICO = 'Os meses anteriores ficam no Homya Plus. Nada é apagado.';
@@ -68,8 +68,9 @@ export const PLAN_IA = { gratis: 0, teste: 10, plus: 300, eu: 100 } as const;
    em linguagem de leigo e sem número de pedidos. [o que, no Grátis, no Plus]: '✓' = tem, '' = não tem, ou uma palavra curta.
    No lugar das listas PLAN_GRATIS e PLAN_PLUS de antes. Toda análise é do Plus: no Grátis fica só o que a pessoa fez (a contagem do dia) */
 export const TABELA_PLANOS: [string, string, string][] = [
-  ['Tarefas, lista do mercado e contas', '✓', '✓'],
-  ['Anotar rápido: “leite, pão, luz dia 10”', '✓', '✓'],
+  /* a Finanças básica é de todos (DEC-M-209) */
+  ['Tarefas, lista do mercado, contas e gastos', '✓', '✓'],
+  ['Anotar rápido pelo +', '✓', '✓'],
   ['Quantas tarefas, hábitos e listas', 'com limite', 'sem limite'],
   /* a Finanças primeiro entre o que é só do Plus (Gus 12/12/2026 11:42, "vender o Plus com a Finanças") */
   ['Seu plano do mês e limites por área', '', '✓'],
@@ -78,10 +79,10 @@ export const TABELA_PLANOS: [string, string, string][] = [
   ['O que se repete volta sozinho', 'até 3', 'tudo'],
   ['O Homya percebe e resolve', 'só avisa', '✓'],
   ['Você pede, ele monta', '', '✓'],
-  ['O dinheiro da casa e quem pagou o quê', '', '✓'],
+  ['Quem deve para quem na casa', '', '✓'],
   ['Resumo da semana', '', '✓'],
   ['Preço de cada coisa do mercado', '', '✓'],
-  ['Meses anteriores e gráficos', '', '✓'],
+  ['Gráficos e análises', '', '✓'],
   ['Quem fez o quê', '', '✓'],
   ['Bolsos além de Pessoal e Casa', '', '✓'],
   ['Como vão os seus hábitos', '', '✓'],
@@ -111,9 +112,11 @@ export function linhaDoPresente(hoje: string, nomeMes: (k: string) => string, so
     [`${Number(d.slice(8, 10))} de ${nomeMes(d)}`, 'Volta ao Grátis sozinho, sem cobrar nada. Nada é apagado'],
   ];
 }
-/* Finanças inteira fica no Plus (Gus, 06/12/2026): no Grátis com os planos ligados, ou com Finanças desligado em Personalizar, as contas e
-   os gastos saem do Hoje, do + e dos primeiros passos, e a compra não vira gasto. A aba continua, com a prévia (FinancasNoPlus) */
-export const financasLiberadas = (ocultos: string[] | null | undefined, ligados: boolean, plano: Nivel) => !(ocultos || []).includes('bills') && !(ligados && plano === 'free');
+/* A Finanças básica é do Grátis (Gus 21/12/2026, DEC-M-209, no lugar de "Finanças inteira no Plus" de 06/12/2026): contas, gastos,
+   pagar, o total e o histórico valem para todos; o plano, os limites, as dívidas, os objetivos, as análises e as ferramentas do banco
+   seguem no Plus (a aba tranca cada um com o motivo). Só Finanças desligado em Personalizar tira as contas e os gastos do Hoje, do + e
+   dos primeiros passos */
+export const financasLiberadas = (ocultos: string[] | null | undefined) => !(ocultos || []).includes('bills');
 export const economiaDoAnual = (t: TipoPlus = 'plus') => Math.round((1 - PLAN_MONEY[t].ano / (PLAN_MONEY[t].mes * 12)) * 100);
 /* quantos meses de graça o anual dá, inteiros (plano do Plus, 06/12/2026: "mais de 3 meses grátis" se entende melhor que "−26%") */
 export const mesesGratisNoAnual = (t: TipoPlus = 'plus') => Math.floor((PLAN_MONEY[t].mes * 12 - PLAN_MONEY[t].ano) / PLAN_MONEY[t].mes);
@@ -212,7 +215,7 @@ export function resumoDoPlano(a: {
     return {
       /* um nome só para o período grátis: "presente" (DEC-M-163; antes saía "teste grátis" aqui e "presente" no resto) */
       titulo: teste ? 'Presente de Homya Plus' : 'Homya Plus',
-      detalhe: teste ? 'Tudo do Plus liberado enquanto durar o presente.' : 'Tudo liberado: Finanças, tarefas e hábitos sem limite e a Mya.',
+      detalhe: teste ? 'Tudo do Plus liberado enquanto durar o presente.' : 'Tudo liberado: o plano do mês, tarefas e hábitos sem limite e a Mya.',
       linhas: ia,
       botao: 'Ver o seu plano',
     };
@@ -224,7 +227,7 @@ export function resumoDoPlano(a: {
   });
   return {
     titulo: PLAN_NAME.free,
-    detalhe: 'Finanças e a Mya ficam no Plus. Veja quanto você já usou do Grátis.',
+    detalhe: 'O plano do mês, as análises e a Mya ficam no Plus. Veja quanto você já usou do Grátis.',
     linhas,
     botao: 'Ver o Homya Plus',
   };

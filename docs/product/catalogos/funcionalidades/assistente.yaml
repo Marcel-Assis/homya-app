@@ -224,22 +224,18 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: escondida
   - id: assistente.campo-que-anota
-    mcp: {estado: coberto, blocos: [anotar]}
-    nome: Campo do alto que anota
-    aliases: [campo da mya, anotar sem a mya, escrever no alto, um lugar só para escrever]
-    descricao: 'O campo da Mya das 5 abas é de escrever ali mesmo (DEC-M-189): o simples entra na hora, sem a Mya e sem gastar pedido, no Grátis e no Plus, pela leitura do Anotar; pergunta ou pedido vai para a conversa com a Mya já escrito. Parado, começa pelo exemplo de anotar da aba e depois as sugestões da Mya.'
+    mcp: {estado: fora, motivo: "É a porta do app para o chat da Mya; o conector já é a conversa."}
+    nome: Campo do alto só da Mya (banner do Plus no Grátis)
+    aliases: [campo da mya, escrever no alto, banner da mya, mya no grátis]
+    descricao: 'O campo do alto das 5 abas é só da Mya (Gus 21/12/2026, DEC-M-208: "como já definimos a adição rápida pelo +, esse campo pode ser característico da Mya"): a Mya à esquerda, as sugestões da aba trocando, o microfone à direita; o toque abre a conversa pronta para escrever. Anotar rápido é pelo + (janela rápida). No Grátis, no lugar do campo, um banner no mesmo formato oferece a Mya e chama para o Plus, com a perda à vista. O campo que anotava sozinho (DEC-M-189) saiu: gravava sem perguntar e errava frases ambíguas ("2 cadernos" virava gasto de R$ 2).'
     onde: campo no alto do Hoje, da Casa, de Compras, de Finanças e do Pessoal
-    arquivos: [src/components/ui/CampoMya.tsx, src/components/CampoDoAlto.tsx, src/dados/regras/campoDoAlto.ts]
-    simbolos: [src/components/ui/CampoMya.tsx#CampoMya, src/components/CampoDoAlto.tsx#useCampoDoAlto, src/dados/regras/campoDoAlto.ts#lerNoCampo, src/dados/regras/campoDoAlto.ts#fraseDoEnter, src/dados/regras/campoDoAlto.ts#avisoDoAnotado, src/dados/regras/myaBasica.ts#pedeOPlus]
-    testes: [__tests__/campo-do-alto.test.ts]
+    arquivos: [src/components/ui/CampoMya.tsx, src/components/ui/BannerDaMya.tsx, src/dados/regras/bannerDaMya.ts, src/components/ui/TelaSeda.tsx]
+    simbolos: [src/components/ui/CampoMya.tsx#CampoMya, src/components/ui/BannerDaMya.tsx#BannerDaMya, src/dados/regras/bannerDaMya.ts#anotadasNoMes, src/dados/regras/bannerDaMya.ts#detalheDoBanner]
+    testes: [__tests__/bannerDaMya.test.ts]
     regras:
-      - regra: 'Cada aba entende o simples dela: em Compras o que não tem dia vira item da lista (com o nome do frequente e a lista colada do WhatsApp); em Finanças o número solto vira gasto; no Pessoal o registro entra no hábito e o resto nasce só seu; Casa e Hoje usam a leitura geral do Anotar.'
-        evidencia: src/dados/regras/campoDoAlto.ts#lerNoCampo
-      - regra: 'Escrevendo, a linha de baixo diz o que o Enter faz ("Põe 3 itens na lista · sem a Mya", "Pergunta à Mya"); o que falta para gravar fica embaixo, no tom do erro, e o Enter não grava.'
+      - regra: 'No Plus o campo não grava nada sozinho: tudo o que se escreve vai para a Mya, que pergunta o que faltar.'
         evidencia: src/components/ui/CampoMya.tsx#CampoMya
-      - regra: 'Anotar nunca gasta pedido. O limite do Grátis vale como no Anotar (o que passa fica de fora e o aviso diz); o aviso tem Desfazer de tudo o que entrou.'
-        evidencia: src/components/CampoDoAlto.tsx#useCampoDoAlto
-      - regra: 'Pergunta, "monta", "organiza" ou frase comprida (pedeOPlus) abrem a conversa com o pedido já enviado; no Grátis, a conversa mostra a prévia do Plus.'
-        evidencia: src/dados/regras/myaBasica.ts#pedeOPlus
+      - regra: 'No Grátis (planos ligados), o banner mostra um exemplo do que a Mya faria na aba e, com 2 ou mais, quantas coisas a pessoa anotou à mão no mês (gastos, tarefas e itens da lista dela); o toque abre a página do Plus.'
+        evidencia: src/dados/regras/bannerDaMya.ts#detalheDoBanner
     regras_estado: lido-no-codigo
     estado: implementada

@@ -340,18 +340,14 @@ funcionalidades:
     estado: implementada
   - id: dinheiro.plus
     mcp: {estado: fora, motivo: "Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202)."}
-    nome: Finanças no Plus (prévia do módulo no Grátis)
-    aliases: [finanças no plus, prévia de finanças, trava de finanças]
-    descricao: No Grátis a aba mostra a prévia do módulo inteiro, com os dados da casa quando há e exemplo quando não há, e o convite do teste; contas e gastos saem do Hoje, do +, das compras e dos pedidos. Nada é apagado (DEC-M-043); depois do presente, quem montou dívidas ou o plano vê no alto "O seu plano está guardado" com o mês livre das dívidas (ou o Seu plano) e "Voltar ao Plus" (DEC-M-117).
-    onde: aba Dinheiro no Grátis
-    simbolos: [src/components/dinheiro/FinancasNoPlus.tsx#FinancasNoPlus, src/components/dinheiro/ResumoDoPlus.tsx#CartaoSeuPlano, src/dados/perfil.ts#useFinancas, src/dados/regras/planos.ts#financasLiberadas, src/dados/regras/resultadoPlus.ts#textoGuardados, src/dados/regras/resultadoPlus.ts#guardadoDaCasa, src/dados/regras/resultadoPlus.ts#quemPagouNoMes]
+    nome: Finanças básica no Grátis (o resto no Plus)
+    aliases: [finanças no plus, finanças grátis, trava de finanças, finanças básica]
+    descricao: 'A Finanças básica é de todos (Gus 21/12/2026, DEC-M-209, no lugar de "Finanças inteira no Plus" de 06/12/2026): contas, gastos, pagar, o total do mês e os meses de antes. No Grátis, o plano do mês e os limites, as dívidas, os objetivos, o check-up, o imprevisto, a previsão do que sobra, as análises, conferir com o banco, colar o extrato e levar para a planilha mostram "Plus" e abrem a janela do Plus com o motivo; o cartão "Seu próximo passo", o "Seu plano" e o do mês que fechou ficam de fora.'
+    onde: aba Finanças no Grátis
+    simbolos: [src/dados/perfil.ts#useFinancas, src/dados/regras/planos.ts#financasLiberadas]
     regras:
-    - regra: Finanças fica liberada quando a pessoa não escondeu as contas e a casa não está no Grátis com os planos ligados (na web, tudo liberado).
+    - regra: Finanças fica ligada para todos; só a escolha de esconder as contas em Personalizar tira as contas e os gastos do Hoje, do + e dos primeiros passos.
       evidencia: src/dados/regras/planos.ts#financasLiberadas
-    - regra: 'No Grátis, a aba explica em linguagem simples o que o Homya faz sozinho (contas que se repetem, aviso de quem pagou, quem deve para quem, o mês que fecha), compara com a planilha e diz quantas contas e gastos já estão guardados (DEC-M-053). A prévia com os gráficos vem primeiro e o cartão "O que o Homya faz sozinho" logo depois (DEC-M-109).'
-      evidencia: src/dados/regras/resultadoPlus.ts#textoGuardados
-    - regra: 'Depois do presente, com algo anotado, a aba mostra o dinheiro da casa guardado e inteiro: contas guardadas, valor anotado, contas pagas e um exemplo real de quem pagou o quê no mês (até 3 pessoas) (DEC-M-081).'
-      evidencia: src/dados/regras/resultadoPlus.ts#guardadoDaCasa
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.mes
