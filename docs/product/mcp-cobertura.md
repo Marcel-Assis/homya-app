@@ -7,7 +7,7 @@
 | coberto | 81 |
 | parcial | 38 |
 | pendente | 6 |
-| fora | 56 |
+| fora | 57 |
 | sem o campo | 0 |
 
 ## Pendentes (a fazer)
@@ -157,6 +157,7 @@
 - `assistente.conector` Conector do Homya para a IA da pessoa (Homya 2): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `assistente.mya` Mya, a cara da IA (peça, momentos, partes trocáveis, fala e uso em %): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `auth` Entrar (e-mail e senha, Google, Apple, captcha): Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202).
+- `busca.adicionar` Adicionar a um toque (o +): É a janela do + na tela; criar tarefa, gasto e item da lista por conversa já está nos blocos de cada módulo.
 - `busca.funcoes` Buscar funções (Ajuda): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `casa.convidar` Convidar para a casa: Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202).
 - `casa.editar` Editar casa (nome, emoji, título, moldura): Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202).
