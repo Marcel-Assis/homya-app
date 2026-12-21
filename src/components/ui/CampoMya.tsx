@@ -4,18 +4,21 @@
    O campo é só da Mya (Gus 21/12/2026, DEC-M-215: "como já definimos a adição rápida pelo +, esse campo pode ser característico da
    Mya"): anotar rápido é pelo +, e o campo deixou de anotar sozinho (o DEC-M-189 ficou para trás). À esquerda, a Mya; o toque no
    campo abre o chat pronto para escrever; o microfone (quando o aparelho transcreve a fala e a aba passa aoFalar) abre o chat já
-   ouvindo. No Grátis, no lugar do campo, fica o BannerDaMya (TelaSeda). */
+   ouvindo. No Grátis, no lugar do campo, fica o BannerDaMya (TelaSeda).
+   A frase não troca sozinha (Marcel 21/12/2026, DEC-M-221, heurística 8: o texto mexendo no ponto mais visível da tela disputa a atenção):
+   muda a cada vez que a aba ou a página abre, e só entram as que cabem numa linha (`frasesDoCampo`). */
 
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Mic } from 'lucide-react-native';
 
 import { useSeda } from '@/tema/TemaProvider';
-import { ESPACO_SEDA, RAIO_SEDA, TROCA_DA_SUGESTAO_MS } from '@/tema/seda';
+import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 import { falaDisponivel } from '@/dados/fala';
-import { chamandoAMya } from '@/dados/regras/myaDasPaginas';
+import { frasesDoCampo } from '@/dados/regras/myaDasPaginas';
 import { MarcaIA } from './MarcaIA';
 import { useMenosMovimento } from './Movimento';
 
@@ -25,16 +28,13 @@ export const ALTURA_DO_CAMPO_MYA = 48;
 export function CampoMya({ sugestoes, aoTocar, aoFalar }: { sugestoes: string[]; aoTocar: () => void; aoFalar?: () => void }) {
   const { cores } = useSeda();
   const menos = useMenosMovimento();
-  const [i, setI] = useState(0);
+  const [i, setI] = useState(-1);
   const [fala] = useState(falaDisponivel);
-  const frases = sugestoes.length ? sugestoes.map(chamandoAMya) : ['Mya, o que eu faço agora?'];
+  const frases = frasesDoCampo(sugestoes);
   const n = frases.length;
-  useEffect(() => {
-    if (menos || n < 2) return;
-    const t = setInterval(() => setI(x => (x + 1) % n), TROCA_DA_SUGESTAO_MS);
-    return () => clearInterval(t);
-  }, [menos, n]);
-  const atual = frases[i % n];
+  /* uma frase nova a cada vez que a tela ganha o foco (abrir a aba ou voltar a ela); com "reduzir movimento", fica a primeira */
+  useFocusEffect(useCallback(() => setI(x => (menos ? 0 : x + 1)), [menos]));
+  const atual = frases[Math.max(0, i) % n];
   const tamIcone = tam(20);
   return (
     <View style={[s.campo, { backgroundColor: cores.superficie, borderColor: cores['mya-1'] }]}>

@@ -34,9 +34,8 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
 - **A Mya no alto e o campo dela** (Gus, 13/12/2026, DEC-M-171; substitui a Mya flutuante da DEC-M-073, DEC-M-079 e DEC-M-098): nas
   5 abas, a `TelaSeda` (`ia`) põe a Mya pequena num botão redondo no alto, ao lado do troféu e do sino (`MyaDoAlto`); ela mostra o humor do
   momento sozinha (a peça `Mya`), fica apagada no Grátis e abre Sua Mya (`/eu/mya`: o estado e a aparência). Logo abaixo do título fica o
-  **campo da Mya** (`CampoMya`): uma linha fina de 48 px, de pílula, com a estrelinha da IA à esquerda (`Sparkle` do Lucide, traço 2, no
-  `texto-suave`; a Mya não se repete dentro do campo), sem convite fixo, só as sugestões da aba montadas com o que a casa já tem (DEC-M-177), uma de cada vez
-  (`TROCA_DA_SUGESTAO_MS`; parados com "reduzir movimento"), e o microfone à direita quando o aparelho transcreve a fala. O campo rola junto
+  **campo da Mya** (`CampoMya`): uma linha fina de 48 px, de pílula, com a Mya pequena à esquerda (`MarcaIA`, DEC-M-215), sem convite fixo, só as sugestões da aba montadas com o que a casa já tem (DEC-M-177), uma de cada vez:
+  a frase não troca sozinha, muda a cada vez que a aba ou a página abre, e só entram as que cabem numa linha (`frasesDoCampo` e `CABE_NO_CAMPO` em `dados/regras/myaDasPaginas.ts`; DEC-M-221), e o microfone à direita quando o aparelho transcreve a fala. O campo rola junto
   com a tela. O toque abre o chat já pronto para escrever (`pedirFocoNoChat`); o microfone abre o chat já ouvindo (`pedirFalaNoChat`); a
   última conversa continua se foi há menos de 1 hora, senão começa uma nova. Não há botão de IA no menu. O `CampoIA` segue como peça
   (guias e prévias). No computador fica igual, no alto da coluna do meio, e o atalho / abre o chat (o "Falar com a Mya" saiu do menu da
@@ -44,11 +43,13 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
   (`TAMANHO_DO_MAIS`), sempre à vista ao rolar (DEC-M-085; só sai enquanto um campo tem o foco, `aoDigitar`); o fim de cada aba rola até
   acima dele (`ALTURA_DOS_FLUTUANTES`). Nas outras páginas o + segue redondo e cheio, logo acima do menu; uma tela sem o que criar e com
   botão próprio embaixo tira o + com `tirarOMais` (`ui/rolagem.ts`).
-- **Topo enxuto** (DEC-M-033): no alto da aba só o "homya." com a Mya, o troféu, o sino e a foto, a linha pequena, o título (30), o campo
+- **Topo enxuto** (DEC-M-033): no alto da aba só o "homya." com a Mya, o troféu, o sino e a foto, o título (30) com a linha pequena ao lado, em cinza, na mesma fileira (DEC-M-221), o campo
   da Mya e as abas (`abas` da `TelaSeda`); logo depois, o cartão principal. Avisos e sugestões da IA vêm abaixo do cartão principal, nunca antes.
+- **Sem internet** (`SeloRede`, DEC-M-221): o aviso fica sempre logo abaixo do título, nas abas e nas páginas, com o canto e o contorno dos cartões e numa
+  linha só ("Sem internet · 3 mudanças esperam a conexão"). Toda mensagem de erro diz o que fazer em seguida (heurística 9).
 - **Valor e status na mesma linha** (a pílula ao lado do número, alinhada pela base); pílulas nunca em duas linhas.
 - **Agenda** (`LinhaAgenda`): data à esquerda, faixa de 3 px da categoria, nome e detalhe, e o check à direita, onde o polegar alcança.
-- **Menu** (`MenuVidro`): Casa · Compras · Hoje · Finanças · Pessoal (DEC-M-179, 14/12/2026; Finanças era Dinheiro até 06/12/2026), ícones poltrona, cesta, linha do tempo, carteira e broto, flutuante, de vidro, com o Hoje no meio num botão redondo que sobe.
+- **Menu** (`MenuVidro`): Casa · Compras · Hoje · Finanças · Pessoal (DEC-M-179, 14/12/2026; Finanças era Dinheiro até 06/12/2026), ícones poltrona, cesta, linha do tempo, carteira e a pessoa sem círculo (`UserRound`, DEC-M-221), flutuante, de vidro, com o Hoje no meio num botão redondo que sobe.
   Ícones Lucide de contorno, traço 2 (os ícones cheios do Suave saem); aba ligada em `texto`, as outras em `texto-suave`.
 - **Letras**: Hanken Grotesk; saudação e números grandes leves (300); campo com 17 px; rótulo de cartão em maiúsculas espaçadas, `texto-suave`.
 - **Cada aba mostra o que é dela** (Gus 04/12): o Hoje mostra só o dia (cartão "Hoje na casa", resumo da IA do dia, agenda Hoje e Amanhã com a hora à
@@ -80,7 +81,7 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
   principal que responde uma pergunta, a ideia da Mya numa linha (`CartaoSugestaoIA` jeito `linha`: marca, frase, um botão e o X), "Precisa da sua
   atenção" só quando há (`LinhaAtencao`, com a ação na linha), a lista e "Mais de <aba>". O feito recolhe numa `LinhaRecolhida`; as contas pagas de Finanças recolhem em "N pagas" no fim de "Contas a pagar" (DEC-M-120). A ação da
   linha é uma pílula (`BotaoPilula`, ou `LinhaAgenda` com `acao`). O + é o botão redondo flutuante; nas cinco abas, de vidro, embaixo à direita, e a Mya fica no alto, com o campo dela abaixo do título (DEC-M-171); o ? e o calendário saem do alto (o guia abre sozinho na 1ª vez); o aviso de notificações vira o ponto do sino e
-  o pedido fica na janela Avisos. A marca da IA é sempre a `MarcaIA` (a Mya entra no lugar dela, por dentro). As frases do campo trocam a cada 3 s.
+  o pedido fica na janela Avisos. A marca da IA é sempre a `MarcaIA` (a Mya entra no lugar dela, por dentro). A frase do campo muda a cada vez que a aba abre (DEC-M-221).
   Pessoal = "Seu espaço" (registro rápido na linha: `LinhaDoEspaco`, folhas `JanelaComida`, `JanelaLeitura`); Compras abre o modo
   mercado em "Começar compra"; Finanças põe "Falta pagar" em destaque; Casa põe o estado e a liga no cartão do alto e o mural logo abaixo.
 - **A luz do fundo fica parada** atrás da rolagem, como papel de parede (Gus 04/12).
@@ -190,7 +191,7 @@ Regra do Gus: "tudo precisa estar conciso, nada pode estar diferente de outra co
   `tituloBarra` quando difere do título), translúcida com desfoque e fio fino, como a do iPhone; na web, a barra de status do celular segue o tema do app (`corDaBarraDoSistema`). Linha "Novo X" só com a lista vazia. Página de acompanhar entra em `SEM_MAIS` (o + cobria o valor
   à direita). Tela que passa de duas rolagens ganha página: Casa › Quem fez o quê (`/casa/quem-fez`, com o bloco Na casa), Casa › Quem mora (`/casa/moradores`),
   Compras › Mercado da casa (`/compras/mercado-da-casa`); a Aparência mora em Ajustes e Minhas casas no alto do Seu perfil.
-- **Tamanhos de letra, um por papel** (Gus 16/11: "algumas páginas estão com a fonte maior que outras"): o título de toda aba e página é `tituloGrande` (34; a saudação do Hoje também);
+- **Tamanhos de letra, um por papel** (Gus 16/11: "algumas páginas estão com a fonte maior que outras"): o título de toda aba e página é `tituloGrande` (34, regular, o mesmo peso fino nas abas e nas páginas, DEC-M-221; a saudação do Hoje também);
   o número grande de toda `Capa` é `numero` (28), em todas as seções e páginas; o do `Cartao` também (diminui sozinho só quando é longo). `tituloGrande` nunca dentro de capa ou cartão.
 - **O que vem antes do nome numa linha** (ícone, foto, número; Gus 31/10) vai em `CaixaDoIcone` (`ui/Lista.tsx`; o `IconeTile` já usa): 44 px a partir de 8 px da borda,
   como o círculo da `LinhaItem`, para o ícone e o nome ficarem na mesma coluna em todo cartão; o fio entre as linhas começa no nome (`ml-16`). Nada de `w-6` solto.

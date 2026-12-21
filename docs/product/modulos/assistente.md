@@ -141,7 +141,7 @@ Estado das regras das 7 funcionalidades: 1 nos-filhos, 6 lido-no-codigo (critér
 |---|---|---|---|---|---|
 | `P-APARENCIA-MYA` | Sua Mya (a cara da IA) | Seixo, olhos em traço, sem bochechas, sem enfeite, brilho em cima, cor da casa, estouro, calma, direta | aparelho, chave homya-mya | aparelho | não |
 
-## Código (29 arquivos, 5967 linhas)
+## Código (29 arquivos, 5976 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -159,7 +159,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/app/(abas)/eu/homya2.tsx` | 147 | Homya 2 — a área fechada (só com a flag homya_2): | PaginaHomya2 |
 | `src/dados/homya2.ts` | 127 | Homya 2 — a área fechada dentro do app (ADR 0005): | ENDERECO_CONECTOR, useHomya2Liberado, useIALiberada, lerAcessos, desconectar, lerRegistro, apagarRegistro, lerMemoria, esquecerMemoria, voltarMemoria, consenti… |
 | `src/dados/energiaMya.ts` | 126 | A energia da Mya no app (DEC-M-172 a 174; regras em src/dados/regras/energiaMya.ts). | carregarDiasDaMya, definirEnergiaDeHoje, useEnergiaDaMya |
-| `src/dados/regras/myaDasPaginas.ts` | 95 | Os exemplos do campo da Mya nas páginas de dentro (Gus 13/12/2026, DEC-M-171: | exemplosDoHabito, exemplosDoTipoDeDia, exemplosDaPagina, chamandoAMya |
+| `src/dados/regras/myaDasPaginas.ts` | 104 | Os exemplos do campo da Mya nas páginas de dentro (Gus 13/12/2026, DEC-M-171: | exemplosDoHabito, exemplosDoTipoDeDia, exemplosDaPagina, chamandoAMya, CABE_NO_CAMPO, frasesDoCampo |
 | `src/components/ui/BannerDaMya.tsx` | 84 | O banner da Mya no Grátis (Gus 21/12/2026, DEC-M-215; versão "A, cartão ilustrado", escolhida às 08:00Z): | BannerDaMya |
 | `src/app/oauth/consent.tsx` | 81 | Homya 2 — a tela onde a pessoa permite (ou não) que a IA dela use o Homya. | Consentimento |
 | `src/dados/regras/sugestoesIA.ts` | 79 | Sugestões no Hoje (Gus 04/12, próximo lote da IA): | sugestoesDaIA, sugestoesDoChat, tipoDaSugestao |
@@ -187,7 +187,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/bannerDaMya.test.ts`, `__tests__/cartao-da-ia.test.ts`, `__tests__/chat-pedido.test.ts`, `__tests__/consentimento-ia.test.ts`, `__tests__/energiaMya.test.ts`, `__tests__/escolhas-do-cartao.test.ts`, `__tests__/foco-do-chat.test.ts`, `__tests__/mya-das-paginas.test.ts`, `__tests__/mya.test.ts`, `__tests__/redesenho-etapa1.test.ts`, `__tests__/rodape-do-chat.test.ts`, `__tests__/sugestoes-ia.test.ts`, `__tests__/uso-ia-campo.test.ts`. Rodar: `npx jest __tests__/bannerDaMya.test.ts __tests__/cartao-da-ia.test.ts __tests__/chat-pedido.test.ts __tests__/consentimento-ia.test.ts __tests__/energiaMya.test.ts __tests__/escolhas-do-cartao.test.ts __tests__/foco-do-chat.test.ts __tests__/mya-das-paginas.test.ts __tests__/mya.test.ts __tests__/redesenho-etapa1.test.ts __tests__/rodape-do-chat.test.ts __tests__/sugestoes-ia.test.ts __tests__/uso-ia-campo.test.ts`.
+`__tests__/bannerDaMya.test.ts`, `__tests__/cartao-da-ia.test.ts`, `__tests__/chat-pedido.test.ts`, `__tests__/consentimento-ia.test.ts`, `__tests__/design-geral.test.ts`, `__tests__/energiaMya.test.ts`, `__tests__/escolhas-do-cartao.test.ts`, `__tests__/foco-do-chat.test.ts`, `__tests__/mya-das-paginas.test.ts`, `__tests__/mya.test.ts`, `__tests__/redesenho-etapa1.test.ts`, `__tests__/rodape-do-chat.test.ts`, `__tests__/sugestoes-ia.test.ts`, `__tests__/uso-ia-campo.test.ts`. Rodar: `npx jest __tests__/bannerDaMya.test.ts __tests__/cartao-da-ia.test.ts __tests__/chat-pedido.test.ts __tests__/consentimento-ia.test.ts __tests__/design-geral.test.ts __tests__/energiaMya.test.ts __tests__/escolhas-do-cartao.test.ts __tests__/foco-do-chat.test.ts __tests__/mya-das-paginas.test.ts __tests__/mya.test.ts __tests__/redesenho-etapa1.test.ts __tests__/rodape-do-chat.test.ts __tests__/sugestoes-ia.test.ts __tests__/uso-ia-campo.test.ts`.
 
 ## Decisões do proprietário (39)
 

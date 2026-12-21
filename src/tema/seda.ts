@@ -173,7 +173,7 @@ export const ALTURA_DO_MENU_COM_FOLGA = MENU_SEDA.altura + 8 + 16;
 /* do pé da tela até o alto do + das 5 abas (o menu, o vão e o +): o + fica sempre à vista (Gus 11/12/2026), então o fim de cada aba rola
    até acima dele, para não cobrir o check da última linha. A Mya é arrastável (DEC-M-098) e não entra na conta */
 export const ALTURA_DOS_FLUTUANTES = ALTURA_DO_MENU_COM_FOLGA + TAMANHO_DO_MAIS;
-/* as sugestões do campo da IA trocam a cada 3 s (era 1,5 s; redesenho da etapa 1 aprovado pelo Gus em 10/12/2026) */
+/* as sugestões do CampoIA (a peça dos guias e prévias) trocam a cada 3 s (era 1,5 s; Gus 10/12/2026); o CampoMya das abas não troca sozinho (DEC-M-221) */
 export const TROCA_DA_SUGESTAO_MS = 3000;
 /* o contorno neon do campo da IA: 1 px, translúcido para ficar sutil (no claro um pouco menos, porque o fundo claro realça a cor) */
 export const NEON = { traco: 1, opacidade: { escuro: 0.65, claro: 0.55 } } as const;

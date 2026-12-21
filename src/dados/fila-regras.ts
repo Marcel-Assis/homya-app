@@ -117,3 +117,11 @@ export function fraseDaRecusa(msg: string): string {
   if (m && m.length <= 120 && DO_BANCO.test(m) && !/violates|duplicate|syntax|column|relation/i.test(m)) return `Não foi salvo: ${m.charAt(0).toLowerCase()}${m.slice(1)}.`;
   return 'Não deu para salvar uma mudança. Ela voltou ao que estava.';
 }
+
+/* a frase do selo: curta, numa linha (o que espera e por quê); sem armazenamento é a exceção, que pede uma ação */
+export function fraseDoSelo({ pendentes: n, semLogin, semArmazenamento }: { pendentes: number; semLogin: boolean; semArmazenamento: boolean }) {
+  if (semArmazenamento) return 'Não deu para guardar o que você mudou neste celular. Deixe o app aberto.';
+  const esperam = n ? `${n} ${n === 1 ? 'mudança espera' : 'mudanças esperam'}` : '';
+  if (semLogin) return esperam ? `Entre de novo · ${esperam} o envio` : 'Entre de novo para enviar o que mudou';
+  return esperam ? `Sem internet · ${esperam} a conexão` : 'Sem internet · o que mudar fica guardado';
+}

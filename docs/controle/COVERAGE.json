@@ -3134,6 +3134,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/design-geral.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/dicas.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -7406,9 +7410,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 806,
+   "total": 807,
    "ligados": 513,
-   "justificados": 222,
+   "justificados": 223,
    "soPeloModulo": 71,
    "semClassificacao": 0
   }

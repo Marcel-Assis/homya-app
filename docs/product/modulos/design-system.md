@@ -61,7 +61,7 @@ Estado das regras das 2 funcionalidades: 2 lido-no-codigo (critérios em [cobert
 - A liga das casas abre pelo troféu ao lado do sino, no alto das 5 abas (DEC-M-099; antes ficava em destaque na Casa, DEC-M-029): liga do mês, lugar, quanto falta para subir e o ranking do grupo. (`design-system.seda`; evidência: `src/components/casa/Liga.tsx#PaginaDaLiga`)
 - O anel de luz tem dez cores para escolher desde o começo e Cobre, Prata e Ouro pelo nível; sem escolha, segue o tom do nível (DEC-M-029). (`design-system.seda`; evidência: `src/components/bordas/anel.ts#anelDe`)
 
-## Código (67 arquivos, 8118 linhas)
+## Código (67 arquivos, 8121 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -73,7 +73,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/SedaLista.tsx` | 344 | Peças de lista da Homya Seda (Gus, 04/12/2026, DEC-M-020), nascidas com Finanças e para as próximas telas: | SecaoSeda, DivisorSeda, LinhaSeda, BotaoPilula, LinhaAtencao, LinhaRecolhida, BarraSeda, FichasSeda, AbasSeda, ChaveSeda |
 | `src/components/ui/Lista.tsx` | 332 | Lista agrupada, como nos Ajustes do iPhone: | Grupo, SecaoDoGrupo, Divisoria, AcaoNoPe, CaixaDoIcone, IconeTile, Linha, LinhaChave, Escolha, useAberta, QuemVe |
 | `src/components/ui/Tela.tsx` | 324 | Tela de seção: | Tela |
-| `src/components/ui/TelaSeda.tsx` | 290 | A tela de aba na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): | useBalaoDaMya, TelaSeda |
+| `src/components/ui/TelaSeda.tsx` | 293 | A tela de aba na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): | useBalaoDaMya, TelaSeda |
 | `src/tema/tokens.ts` | 282 | Tokens do design system do Homya: | PALETA_PADRAO, PALETAS, CORES, DEGRADE, COR_DO_ASSUNTO, CORES_DO_HABITO, corDoHabito, degradeDe, BRILHO_DO_BOTAO, NOMES_DO_HABITO, DALTONISMO, coresDe, FONTE, … |
 | `src/components/ui/LinhaItem.tsx` | 271 | A linha de um item (itemRowHtml do PWA): | LinhaItem, CirculoDoItem |
 | `src/components/ui/Passeio.tsx` | 225 | O passeio da aba (Gus 12/12/2026, prints ambientar-abas: | AlvoPasseio, ondeEsta, Passeio |
@@ -153,7 +153,7 @@ Estados: em análise 18, rejeitada 1. Nada aqui está aprovado só por estar lis
 - `EVO-IA-088` [em análise; P2] Resolver IA-088: tokens.ts 98,111,118,127 e Campo.tsx 38,43: exemplo claro #86869A sobre card #F5F2F0 = 3,20:1; escuro #7A7F98 sobre…
 - … +7 (veja o arquivo)
 
-## Decisões do proprietário (23)
+## Decisões do proprietário (24)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -180,3 +180,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-158` Gus, 13/12/2026: Uma versão só de cada peça no app todo. Janela: o nome à esquerda e o X à direita, sem "Salvar" no alto; Quem vê logo abaixo (A casa \| Só eu, também na conta, no gasto e na entrada); um botão cheio embaixo ("Criar" quando é novo, "Salvar" … (thread "Revisar a UX do app por heurísticas" (projeto Homya): regra do Gus às 11:13Z ("tudo precisa estar conciso, nada pode estar diferente de outra coisa por algum motivo"), prints 1 a 5 em project-files/pente-fino-ux, aprovados às 11:47Z ("ok aprovado"))
 - `DEC-M-186` Gus, 14/12/2026: O cartão principal das 5 abas segue um molde só: rótulo em maiúsculas pequenas, o número grande com a palavra pequena ao lado (peça NumeroDoCartao, letra NUMERO_DO_CARTAO), a barra e uma linha. Hoje ("3 de 6 feitas") e Pessoal ("2 de 10 no… (thread "Melhorar a coerência do app inteiro" (projeto Homya), print 3 "O cartão do alto igual nas 5 abas" (project-files/coerencia-app/3-cartao.png) e mensagem do Gus às 10:18Z ("começe pelo A, mas ja faça as threads pro B, C e D"); aplicado na thread "Deixar as peças iguais no app todo", onde o Gus aprovou o print 3 às 10:35Z (cartão de decisão: "Aprovo o print 3"))
 - `DEC-M-187` Gus, 14/12/2026: No máximo um botão preto cheio por tela, só para a ação principal (Começar compra, Informar a renda, Montar a casa). O resto vira pílula na linha, como "Pôr na lista": o acerto da Finanças é uma linha (quem deve e quanto, a quem e o mês) c… (thread "Melhorar a coerência do app inteiro" (projeto Homya), print 3 (a regra do botão preto) e print 5 ("Acerto vira linha com pílula, sem botão preto"), aprovado pelo Gus às 10:18Z ("Gostei do design proposto do menu"))
+- `DEC-M-221` Marcel, 21/12/2026: Revisão geral pelas heurísticas de Nielsen: (1) o título das páginas usa o mesmo peso fino do título das abas; (2) o aviso de sem internet fica sempre logo abaixo do título, com o canto e o contorno dos cartões e numa linha só; (3) nas aba… (thread "Melhorar design geral do app" (projeto Homya): "Aprovado tudo, pode começar a fazer" às 21:33Z, sobre a página de prints antes e depois (artifact Homya: design geral, antes e depois); "Pode trocar o ícone do pessoal pra um que combine melhor com os outros?" às 21:35Z)
