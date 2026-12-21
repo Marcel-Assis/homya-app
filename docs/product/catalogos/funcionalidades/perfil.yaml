@@ -348,11 +348,36 @@ funcionalidades:
     modulo: busca
     nome: Criar (o +) e Anotar
     aliases: [criar, botão mais, anotar, busca]
-    descricao: O + abre o Criar, igual em todas as abas, com os 6 tipos mais usados em quadradinhos e o resto em Mais; desde 12/12/2026 (DEC-M-123) sem o campo da Mya, que fica no alto das abas e das páginas (DEC-M-171). O Anotar separa texto em itens de vários módulos.
+    descricao: O + abre direto a janela rápida Adicionar (DEC-M-205), no tipo da aba, com Tarefa · Gasto · Compra no alto e os outros tipos em Mais; desde 12/12/2026 (DEC-M-123) sem o campo da Mya, que fica no alto das abas e das páginas (DEC-M-171). O Anotar separa texto em itens de vários módulos.
     simbolos: [src/components/CriarJanela.tsx#CriarProvider, src/components/Criar.tsx#JanelasDoCriar, src/dados/regras/busca.ts#GRUPOS_CRIAR, src/dados/regras/busca.ts#PRIMEIRO_DA_SECAO, src/dados/regras/busca.ts#sugeridas, src/dados/regras/anotar.ts#separar]
     integracoes: [I33]
     regras_estado: nos-filhos
     estado: implementada
+  - id: busca.adicionar
+    mcp: {estado: fora, motivo: "É a janela do + na tela; criar tarefa, gasto e item da lista por conversa já está nos blocos de cada módulo."}
+    modulo: busca
+    nome: Adicionar a um toque (o +)
+    aliases: [adicionar, janela rápida, um clique, um toque, mais]
+    descricao: 'Um toque no + abre a janela Adicionar (Gus 21/12/2026, DEC-M-205, prints em project-files/adicionar-um-clique): Tarefa · Gasto · Compra no alto, um campo com o teclado aberto, pílulas prontas (dia, quem faz, tipo do gasto, o que costuma acabar) e Salvar, que fecha e mostra o aviso com Desfazer. Antes eram 2 toques (a grade do Criar e o formulário).'
+    onde: + (embaixo à direita) nas abas e páginas; no computador, o Adicionar do menu da lateral e a tecla N
+    simbolos: [src/components/AdicionarRapido.tsx#AdicionarRapido, src/components/CriarJanela.tsx#CriarProvider, src/dados/regras/adicionar.ts#tipoDaAba, src/dados/regras/adicionar.ts#lerGastoRapido, src/components/Criar.tsx#JanelasDoCriar]
+    arquivos: [src/components/AdicionarRapido.tsx, src/components/CriarJanela.tsx, src/dados/regras/adicionar.ts, src/components/Criar.tsx, src/components/MenuBrilho.tsx]
+    regras:
+    - regra: 'A janela abre no tipo da aba: Finanças no Gasto, Compras na Compra, o resto (Hoje, Casa, Pessoal e as páginas) na Tarefa; sem Finanças ligado, o Gasto some do alto.'
+      evidencia: src/dados/regras/adicionar.ts#tipoDaAba
+    - regra: 'O gasto pede só o valor; sem nome, o nome é o tipo tocado (Mercado); sem tipo tocado, o nome escolhe o tipo, como no Novo gasto.'
+      evidencia: src/dados/regras/adicionar.ts#lerGastoRapido
+    - regra: 'A tarefa lê o que foi escrito ("lavar o carro sexta 18h") como o formulário completo; a pílula de dia vale quando não há dia escrito. Quem vê fica no alto (DEC-M-124) quando há com quem dividir; aberta do Pessoal nasce Só eu.'
+      evidencia: src/components/AdicionarRapido.tsx#AdicionarRapido
+    - regra: 'Mais detalhes abre o formulário completo de antes com o nome, o dia, o valor e o Quem vê já escolhidos (a compra não tem: o resto fica na lista de Compras); no limite do Grátis, Salvar abre o formulário, que mostra o Plus.'
+      evidencia: src/components/CriarJanela.tsx#CriarProvider
+    - regra: 'Os outros tipos (agenda, anotação, hábito, remédio, conta…) ficam numa fileira Mais, na ordem do uso deste aparelho; no Pessoal, o Hábito vem primeiro (DEC-M-201).'
+      evidencia: src/components/CriarJanela.tsx#CriarProvider
+    regras_estado: lido-no-codigo
+    plano: todos
+    plataforma: todas
+    estado: implementada
+    validacao: __tests__/adicionar-rapido.test.ts
   - id: busca.funcoes
     mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     modulo: busca

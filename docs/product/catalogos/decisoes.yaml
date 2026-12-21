@@ -2633,3 +2633,13 @@ decisoes:
   - ferramentas
   estado: aprovada pelo proprietário
   revisar_quando: Se o campo virar burocracia sem uso (ninguém olha a lista de pendentes).
+- id: DEC-M-205
+  quem: Gus
+  datas:
+  - 21/12/2026
+  fonte: 'thread "Adicionar tarefas e gastos a um clique" (projeto Homya): pedido às 07:03Z ("quero que seja a um clique"); às 07:07Z escolheu "B: o + abre direto a janela" no cartão de decisão; prints em project-files/adicionar-um-clique'
+  texto: 'O + abre direto a janela rápida Adicionar, no tipo da aba (Finanças: Gasto; Compras: Compra; o resto: Tarefa), com Tarefa · Gasto · Compra no alto, um campo com o teclado já aberto, pílulas prontas no lugar de campos e Salvar com Desfazer. O formulário completo fica em "Mais detalhes", com o que já foi escrito, e os outros tipos numa fileira "Mais". Sai a grade de quadrados do Criar (DEC-M-123 segue: o + só cria, a Mya fica no campo do alto).'
+  modulos:
+  - busca
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas criarem pouco hábito, conta ou agenda pelo + depois que os quadrados saíram.
