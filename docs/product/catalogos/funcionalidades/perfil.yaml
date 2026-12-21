@@ -6,10 +6,10 @@ funcionalidades:
   - id: perfil
     mcp: {estado: coberto, blocos: [ver_perfil]}
     nome: Seu perfil
-    descricao: Abre pela foto no alto de toda aba; perfil, ajustes, aparência, ajuda, casas e conta.
-    onde: foto no alto (/voce)
+    descricao: 'Desde 21/12/2026 (print 2-perfil aprovado, DEC-M-213) abre pelo cartão Você no alto do Pessoal (foto, nome, nível e a barra) e por Ajustes no fim do Pessoal; a foto saiu do alto das abas e a Mya, maior, ficou no canto. Perfil, ajustes, aparência, ajuda, casas e conta.'
+    onde: Pessoal › cartão Você (/voce)
     arquivos: ["src/app/(abas)/voce.tsx", "src/app/(abas)/eu/perfil/index.tsx"]
-    simbolos: ["src/app/(abas)/voce.tsx#SeuPerfil", src/components/eu/Perfil.tsx#PaginaPerfil, src/components/eu/Perfil.tsx#JanelaEditarPerfil, src/dados/foto.ts#useTrocarFoto]
+    simbolos: ["src/app/(abas)/voce.tsx#SeuPerfil", src/components/eu/CartaoVoce.tsx#CartaoVoce, src/components/eu/Perfil.tsx#PaginaPerfil, src/components/eu/Perfil.tsx#JanelaEditarPerfil, src/dados/foto.ts#useTrocarFoto]
     regras_estado: nos-filhos
     estado: implementada
   - id: perfil.ajustes
@@ -29,7 +29,8 @@ funcionalidades:
     estado: implementada
   - id: perfil.ajuda
     mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
-    nome: Ajuda, Novidades e Fale com a gente
+    nome: Ajuda, Novidades, Fale com a gente e Relatar um problema
+    descricao: 'Relatar um problema (Gus 21/12/2026, print 4 aprovado, DEC-M-213): no fim do Pessoal e no alto da conversa com a Mya, a mesma janela do Fale com a gente já no assunto problema, com "O que aconteceu?" e o lugar de onde foi aberta; a tela, a versão e o aparelho vão junto.'
     arquivos: ["src/app/(abas)/eu/ajuda.tsx", "src/app/(abas)/eu/novidades.tsx", "src/app/(abas)/eu/mensagens.tsx"]
     simbolos: [src/components/eu/Ajuda.tsx#Ajuda, src/components/eu/Ajuda.tsx#Novidades, src/components/eu/Ajuda.tsx#Mensagens, src/components/eu/Ajuda.tsx#JanelaFale, src/components/eu/Suporte.tsx#JanelaSuporte, src/dados/regras/ajuda.ts#FAQ, src/dados/regras/ajuda.ts#NOVIDADES]
     regras_estado: nao-verificado

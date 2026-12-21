@@ -112,6 +112,8 @@ funcionalidades:
     regras:
       - regra: 'A meta do dia é o que está marcado para hoje no Seu dia, de 1 a 5. Conta o que a pessoa marcou do Seu dia e o que fez fora dele: um por hábito anotado (a dieta e os projetos já contam pelas refeições e etapas), compra registrada e conta paga antes de vencer. O que outra pessoa da casa fez não conta para a sua Mya.'
         evidencia: src/dados/regras/energiaMya.ts#feitasForaDoDia
+      - regra: 'Sua Mya explica o estado (Gus 21/12/2026, print 3 aprovado, DEC-M-213): o que deu energia hoje, o que falta para ficar Radiante (com o check ali mesmo) e a régua das quatro caras.'
+        evidencia: src/components/eu/DetalheDaEnergia.tsx#DetalheDaEnergia
       - regra: 'A cara: nada feito = Sonolenta; até a metade da meta = Acordou; mais da metade = Animada; meta feita = Radiante; das 23h às 5h, Dormindo. Só muda a cara enquanto ela espera (falando, ela fala como sempre); nunca triste.'
         evidencia: src/components/ui/mya/pose.ts#comHumor
       - regra: 'Sem sequência: a cada 5 dias cheios (seguidos ou não), uma parte nova (PREMIOS_MYA). A parte de prêmio não ganha fica trancada com os dias que faltam; a que a pessoa já usava continua dela. No Grátis, a parte do Plus fica guardada com a prévia.'

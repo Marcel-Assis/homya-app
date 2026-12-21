@@ -96,10 +96,20 @@ funcionalidades:
     regras_estado: nao-verificado
     estado: implementada
   - id: hoje.outrodia
-    nome: Ver outro dia
-    descricao: 'Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza).'
-    regras_estado: nao-verificado
-    estado: removida
+    mcp: {estado: coberto, blocos: [ver_dia]}
+    nome: Barra de sete dias (ver outro dia)
+    aliases: [carrossel de dias, ontem, outro dia, semana no alto, voltar a hoje]
+    descricao: 'Volta na Seda (Gus 21/12/2026, print 1-hoje aprovado, DEC-M-211): no alto do Hoje, sete dias com hoje no meio. Tocar escolhe o dia; deslizar muda a semana (até 10 para cada lado); tocar no mês abre o calendário do mês. O dia escolhido fica cheio e hoje, contornado; fora de hoje aparece "Voltar a hoje". Num dia que passou, a lista mostra o que foi feito; num dia que vem, o que está marcado (só para ver).'
+    onde: aba Hoje (/), no alto, abaixo do título
+    arquivos: [src/components/hoje/BarraDeDias.tsx, src/components/hoje/DiaEscolhido.tsx, src/dados/regras/barraDeDias.ts]
+    simbolos: [src/components/hoje/BarraDeDias.tsx#BarraDeDias, src/components/hoje/DiaEscolhido.tsx#DiaEscolhido, src/dados/regras/barraDeDias.ts#semanaDaBarra, src/dados/regras/barraDeDias.ts#feitasNoDia, src/dados/regras/barraDeDias.ts#fraseDoDiaPassado]
+    regras:
+    - regra: 'A barra tem sete dias por página, de segunda a domingo, com a semana de hoje no meio e até 10 semanas para cada lado; o dia escolhido é cheio, hoje é contornado, e "Voltar a hoje" só aparece fora de hoje.'
+      evidencia: src/dados/regras/barraDeDias.ts#semanaDaBarra
+    - regra: 'Num dia que passou, a lista é o que foi feito nele (as conclusões da pessoa); num dia que vem, a agenda daquele dia, só para ver.'
+      evidencia: src/dados/regras/barraDeDias.ts#feitasNoDia
+    regras_estado: lido-no-codigo
+    estado: implementada
   - id: hoje.pedidos
     mcp: {estado: parcial, blocos: [ver_dia], motivo: "Os pedidos do Hoje saem em ver_dia; a lista própria não."}
     nome: Pedidos para você responder

@@ -84,9 +84,12 @@ funcionalidades:
     descricao: Capa com o progresso, constância, calendário, desempenho (gráfico com meta e média) e o histórico.
     onde: /habito/[id]
     arquivos: ["src/app/(abas)/habito/[id]/index.tsx"]
-    simbolos: ["src/app/(abas)/habito/[id]/index.tsx#PaginaHabito", src/components/eu/Calendario.tsx#CalendarioHabito, src/components/eu/Desempenho.tsx#Desempenho, src/components/eu/Constancia.tsx#ConstanciaNaCapa, src/dados/regras/habitos/constancia.ts#dadosDaConstancia]
+    simbolos: ["src/app/(abas)/habito/[id]/index.tsx#PaginaHabito", src/components/eu/MarcosParar.tsx#MarcosParar, src/components/eu/MarcosParar.tsx#CartaoDoMarco, src/dados/regras/habitos/parar.ts#marcoDeHoje, src/components/eu/Calendario.tsx#CalendarioHabito, src/components/eu/Desempenho.tsx#Desempenho, src/components/eu/Constancia.tsx#ConstanciaNaCapa, src/dados/regras/habitos/constancia.ts#dadosDaConstancia]
     plano: "Gráficos e meses anteriores no Plus"
-    regras_estado: nao-verificado
+    regras:
+    - regra: 'Parar de (Gus 21/12/2026, print 5 aprovado, DEC-M-213): os marcos 1, 3, 7, 15, 30, 60 e 90 dias, 6 meses e 1 ano numa fileira que rola; o que falta aponta o próximo marco. No dia de um marco, a página e o Hoje mostram "15 dias sem fumar!" com Compartilhar (imagem no celular, texto na web) e "Mostrar o valor"; nada vai para a casa nem para a Liga.'
+      evidencia: src/dados/regras/habitos/parar.ts#cartaoDoMarco
+    regras_estado: parcial
     estado: implementada
   - id: habitos.agenda
     mcp: {estado: parcial, blocos: [ver_habitos, anotar_habito, criar_habito, editar_habito], motivo: "Os horários do hábito não têm bloco próprio."}

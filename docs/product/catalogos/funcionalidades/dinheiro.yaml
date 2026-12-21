@@ -192,6 +192,8 @@ funcionalidades:
     - regra: No Grátis, até 60 gastos por mês.
       evidencia: src/dados/regras/planos.ts#PLAN_LIMITS
     - A busca da página de gastos ignora acento e maiúscula (comentário do Extrato; não lido o filtro).
+    - regra: 'Nota fiscal pelo gasto (Gus 21/12/2026, print 4 aprovado, DEC-M-213): o Novo gasto, venha de Finanças ou do +, tem "Ler a nota fiscal", que abre a leitura da nota; a compra da nota entra como mercado e aparece na lista do que foi pago no mês, em Finanças, com a loja, o valor e os itens.'
+      evidencia: src/dados/regras/dinheiro.ts#notasDoMes
     regras_estado: parcial
     estado: implementada
   - id: dinheiro.renda

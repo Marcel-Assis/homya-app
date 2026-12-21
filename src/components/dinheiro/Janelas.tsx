@@ -1223,7 +1223,7 @@ function FormGasto({
       {aoTrocar ? <GastoOuConta valor="g" aoMudar={x => x === 'c' && aoTrocar(rasc())} /> : null}
       {/* Quem vê no alto (DEC-M-124): antes ficava dentro de Mais detalhes */}
       <ChaveBolso valor={bolso} bolsos={meusBolsos} aoMudar={setBolso} nota={notaDoBolso(bolso, sozinho)} />
-      {/* nota fiscal pelo gasto (DEC-M-211): venha de Finanças ou do +, o QR da nota anota a compra com os itens e cai nos pagos do mês */}
+      {/* nota fiscal pelo gasto (DEC-M-213): venha de Finanças ou do +, o QR da nota anota a compra com os itens e cai nos pagos do mês */}
       {!g ? <Botao titulo="Ler a nota fiscal" icone={QrCode} tipo="texto" className="-mt-1 mb-2" onPress={() => setLerNota(true)} /> : null}
       {lerNota ? <JanelaNota aberta aoFechar={() => (setLerNota(false), aoFim())} /> : null}
       <Campo
