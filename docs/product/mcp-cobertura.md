@@ -7,7 +7,7 @@
 | coberto | 82 |
 | parcial | 38 |
 | pendente | 6 |
-| fora | 56 |
+| fora | 57 |
 | sem o campo | 0 |
 
 ## Pendentes (a fazer)
@@ -67,7 +67,6 @@
 ## Cobertas
 
 - `agenda` Agenda (compromissos): criar_compromisso, editar_compromisso, ver_dia
-- `assistente.campo-que-anota` Campo do alto que anota: anotar
 - `busca` Criar (o +) e Anotar: buscar
 - `carro` Carro ou moto: ver_carro, abastecer
 - `carro.abastecer` Abastecer: ver_carro, abastecer
@@ -108,7 +107,7 @@
 - `dinheiro.resumo` Falta pagar e sobra do mês: ver_contas, ver_gastos, anotar_gasto, pagar_conta
 - `filmes` Para assistir (filmes e séries): ver_filmes, adicionar_filme, marcar_filme_visto
 - `habitos` Hábitos (aba Pessoal): ver_habitos, anotar_habito, criar_habito, editar_habito
-- `habitos.anotar` Anotar hábitos pelo texto: ver_habitos, anotar_habito, criar_habito, editar_habito
+- `habitos.anotar` Anotar hábitos pelo texto (pela Mya): ver_habitos, anotar_habito, criar_habito, editar_habito
 - `habitos.corrida` Corrida: ver_habitos, anotar_habito, criar_habito, editar_habito
 - `habitos.criar` Novo hábito: ver_habitos, anotar_habito, criar_habito, editar_habito
 - `habitos.dieta` Dieta: ver_treino_e_dieta, montar_dieta, anotar_comida
@@ -127,6 +126,7 @@
 - `habitos.treino` Treino (musculação): montar_treino, anotar_treino
 - `habitos.treino.luta` Luta (rounds): montar_treino, anotar_treino
 - `hoje` Hoje: ver_dia, ver_resumo
+- `hoje.outrodia` Barra de sete dias (ver outro dia): ver_dia
 - `hoje.resumodasemana` Resumo da semana e do mês: ver_dia, ver_resumo
 - `hoje.voltartododia` Desde ontem na casa e Fechar o dia: fechar_o_dia, ver_resumo
 - `notas` Anotações: ver_anotacoes, anotar, editar_anotacao
@@ -153,6 +153,7 @@
 
 - `assistente` IA do Homya (blocos, conector e chat): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `assistente.area-h2` Área do Homya 2 e permissão da IA: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
+- `assistente.campo-que-anota` Campo do alto só da Mya (banner do Plus no Grátis): É a porta do app para o chat da Mya; o conector já é a conversa.
 - `assistente.chat-h2` Chat com a IA do Homya: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `assistente.conector` Conector do Homya para a IA da pessoa (Homya 2): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `assistente.mya` Mya, a cara da IA (peça, momentos, partes trocáveis, fala e uso em %): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
@@ -175,7 +176,7 @@
 - `dinheiro.conferir` Conferir com o banco: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `dinheiro.cotacoes` Dólar e euro: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `dinheiro.planilha` Levar para a planilha e colar o extrato: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
-- `dinheiro.plus` Finanças no Plus (prévia do módulo no Grátis): Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202).
+- `dinheiro.plus` Finanças básica no Grátis (o resto no Plus): Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202).
 - `dinheiro.seda` Dinheiro na Homya Seda (cartão do mês e acerto): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `gamificacao.bordas` Anel de luz (borda do perfil e da casa) e títulos: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `gamificacao.liga` Liga da casa: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
@@ -188,7 +189,7 @@
 - `onboarding.guias-seda` Passeio de cada aba (o ponto de verdade aceso, uma vez) e a novidade para quem já usava: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `onboarding.previas` Como funciona (prévia de cada seção): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `perfil.admin` Só para o admin (chaves de teste e painel): Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202).
-- `perfil.ajuda` Ajuda, Novidades e Fale com a gente: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
+- `perfil.ajuda` Ajuda, Novidades, Fale com a gente e Relatar um problema: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `perfil.ajustes` Seu perfil numa página só (o que era Ajustes): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `perfil.atualizar` Atualize o Homya (build antigo do app instalado): Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202).
 - `perfil.avaliar` Pedir avaliação nas lojas: Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202).

@@ -1,5 +1,5 @@
 /* Finanças: o valor de cada conta no mês, as atrasadas, a sobra e o livre para gastar. Hoje é quarta, 21/10/2026. */
-import { aPagarDoMes, atrasadas, extratoDoMes, dividasDaConta, emReal, faltaPagar, fixoEm, guardarValorAntigo, livreHoje, linhaDaConta, mesDinheiro, pagaNumToque, partesDaConta, tipoDoGasto, totalDoMes, valorDoMes, type DadosDinheiro } from '../src/dados/regras/dinheiro';
+import { aPagarDoMes, atrasadas, notasDoMes, extratoDoMes, dividasDaConta, emReal, faltaPagar, fixoEm, guardarValorAntigo, livreHoje, linhaDaConta, mesDinheiro, pagaNumToque, partesDaConta, tipoDoGasto, totalDoMes, valorDoMes, type DadosDinheiro } from '../src/dados/regras/dinheiro';
 import { atualizarPrevisao, fontesParaPrevisao, movimentosPessoais, parcelasSimuladas, preverSaldo, testarCompra, type PlanoLocal } from '../src/dados/regras/previsaoPessoal';
 import { carroVence } from '../src/dados/regras/carro';
 import type { Conta, Pagamento } from '../src/dados/regras/hoje';
@@ -264,4 +264,12 @@ describe('reserva e compras na previsão pessoal', () => {
     expect(testarCompra(H, 1200, 0, 1200, 12, [{ dia: '2027-07-01', nome: 'Seguro', v: -1 }])).toBeNull();
     expect(testarCompra(H, 1200, 0, 1200, 12, [])).toMatchObject({ inicio: H, menor: 0, fim: '2027-09-30' });
   });
+});
+
+test('as notas fiscais do mês aparecem nos pagos: só as com CNPJ, do mês, a mais nova em cima, e na vista certa', () => {
+  const n = (id: string, dia: string, o: object = {}) => ({ ...ida(id, 50, dia), cnpj: '12345678000199', private: false, ...o });
+  const d = base({ idas: [n('a', '2026-10-03'), n('b', '2026-10-15'), n('set', '2026-09-28'), { ...ida('sem', 20, '2026-10-10'), cnpj: null, private: false }, n('minha', '2026-10-12', { private: true })] as never });
+  expect(notasDoMes(d, '2026-10-01', 'casa', EU).map(p => p.id)).toEqual(['b', 'a']);
+  expect(notasDoMes(d, '2026-10-01', 'tudo', EU).map(p => p.id)).toEqual(['b', 'minha', 'a']);
+  expect(notasDoMes(d, '2026-10-01', 'tudo', ELA).map(p => p.id)).toEqual(['b', 'a']);
 });

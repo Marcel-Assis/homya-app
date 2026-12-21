@@ -47,6 +47,7 @@ Estado das regras das 5 funcionalidades: 1 nos-filhos, 3 nao-verificado, 1 lido-
 
 - Liga da semana em grupos (DEC-M-207, v236): até 5 casas da mesma liga e do mesmo tamanho; sobem as 2 primeiras (com ponto na semana) e desce a última (nunca abaixo do Bronze); grupo com 3 casas sobe a primeira e ninguém desce; com menos de 3, sobe pela marca. A página mostra as zonas "Sobem", "Ficam" e "Descem", quanto falta para subir ou sair da descida, e o cartão avisa quando uma casa passou a sua. (`gamificacao.liga`; evidência: `src/dados/regras/ligas.ts#noGrupo`)
 - O elo de cada liga é o cristal de vidro da Seda (opção B, Gus 11/12/2026): o mesmo cristal alto, mais facetas a cada 2 ligas, a cor e o brilho dizem o nível. (`gamificacao.liga`; evidência: `src/components/casa/Escudo.tsx#Escudo`)
+- A página da Liga é só da casa (Gus 21/12/2026, DEC-M-208): o seu nível e a barra de pontos saíram dela e ficam na página do seu perfil. Só a tarefa da casa conta pontos (a "Só eu" não conta), também para quem mora sozinho(a): a tarefa com cômodo que a Mya cria nasce da casa. (`gamificacao.liga`; evidência: `src/components/casa/Liga.tsx#PaginaDaLiga`)
 
 ## Personalizações (2)
 
@@ -62,7 +63,7 @@ Estado das regras das 5 funcionalidades: 1 nos-filhos, 3 nao-verificado, 1 lido-
 | `I11` | tarefas → gamificacao | existente | complete_task (banco) grava a conclusão e os pontos; a meta da semana, o ranking e a liga somam no banco (league_of_pts, close_house_month). |
 | `I32` | gamificacao → plus | removida | As moedas são contadas de madrugada no banco (coin_award, cron homya-moedas) e trocadas por coin_redeem; a tela e o código do app saíram na limpeza de 04/12/2026 (Gus); o banco fica até o ok do Gus o… |
 
-## Código (18 arquivos, 2541 linhas)
+## Código (18 arquivos, 2538 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -72,7 +73,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/pontos.ts` | 404 | Pontos e prêmios e Quem fez o quê, sem tela e sem rede (testado em __tests__/pontos-pwa.test.ts, conferido co… | DUO_TITULO, DUO_BONUS, LIVRES_MAX, DIAS_DA_SEQUENCIA, ehBonusDupla, fmtPct, pontosPorSemana, semanasBatidas, historicoDeSemanas, PAUSA_MAX, pausaDeAgora, novaP… |
 | `src/dados/regras/ligas.ts` | 342 | As ligas entre casas, sem tela e sem rede (testado em __tests__/liga-mensal.test.ts). | LIGA_TOPO, MARCAS, corDaLiga, O_QUE_PONTUA, ligaLigada, minhaCasa, comMinhaCasa, ptsDoMes, rankingAVista, noGrupo, paraSubir, diasAteFechar, pedidoDaLiga, cont… |
 | `src/dados/pontos.ts` | 323 | Pontos e prêmios, Mural e Quem fez o quê: | usePode, useJogo, useSemanas, useSequencia, useHarmonia, useRanking, lugarNaLiga, usePublicarNaLiga, useLoja, valorDaLoja, useResponderMissao, useDupla, regras… |
-| `src/components/casa/Liga.tsx` | 238 | Casa › Liga, uma página só da liga (Gus 08/11: | PaginaDaLiga |
+| `src/components/casa/Liga.tsx` | 235 | Casa › Liga, uma página só da liga (Gus 08/11: | PaginaDaLiga |
 | `src/components/casa/Escudo.tsx` | 132 | O elo de uma liga: | fimDaCoroa, Escudo, NaCoroa |
 | `src/components/bordas/arte.ts` | 70 | O desenho de cada borda: | ARTE |
 | `src/components/bordas/Borda.tsx` | 62 | A borda do avatar na Homya Seda: | nomeDoAnel, FAIXAS_DO_ANEL, ComBorda |
@@ -133,7 +134,7 @@ Estados: em análise 16, rejeitada 5. Nada aqui está aprovado só por estar lis
 - `EVO-IA-069` [em análise; P1] Resolver IA-069: dados/pontos.ts 143–161 cache da loja global por casa, saldo potencialmente individual; não usa uid, hook depende de…
 - … +9 (veja o arquivo)
 
-## Decisões do proprietário (10)
+## Decisões do proprietário (11)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -147,3 +148,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-129` Gus, 12/12/2026: O painel do admin ganha a aba Testar a Liga: o admin dá ou tira pontos de Liga do mês, põe a casa noutra liga na hora e apaga os pontos de teste, sempre só na casa dele. O banco confere que é admin (is_app_admin) e grava tudo no admin_log;… (thread "Dar pontos de Liga a mim mesmo pelo painel" (projeto Homya): pedido do Gus às 20:46Z ("coloque uma opcao no painel adm no pwa pra eu me dar pontos de ranking das ligas pra poder testar"))
 - `DEC-M-160` Gus, 13/12/2026: Saem os avisos de desafio, meta da semana, ranking e sequência (o push não manda mais week, goal, goalclose, rank e streak, e a escolha "Desafio da semana" sai dos Avisos). Os 6 títulos que pediam sequência ou desafio passam a pedir metas … (thread "Revisar a UX do app por heurísticas" (projeto Homya): print 8 (decisão B), Gus às 11:47Z ("decido tudo o que voce recomendou"))
 - `DEC-M-207` Gus, 21/12/2026: A Liga vira semanal (v236): segunda a domingo, fecha na segunda às 0h. Grupos de até 5 casas da mesma liga e do mesmo tamanho (quem mora sozinho só com quem mora sozinho); num grupo de 4 ou 5 sobem as 2 primeiras e desce a última, com 3 so… (thread "Melhorar a retenção do Homya": cartão "A, B e C" às 07:17Z; print project-files/retencao/1-tres-mudancas.png (C))
+- `DEC-M-208` Gus, 21/12/2026: A Liga mostra só a casa: o seu nível e a barra de pontos ficam na página do seu perfil. Tarefa da casa conta pontos também para quem mora sozinho(a): a Mya cria a tarefa da casa como da casa (so_minha=false), e a tarefa com cômodo nasce da… (thread "Resolver as anotações dos prints" (21/12/2026): notas do WhatsApp mandadas pelo Gus às 07:06Z ("A liga aparece dados do perfil como a barra de experiência, deveria ser só da casa"; "Quem mora sozinho não pontua na liga?"))

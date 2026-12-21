@@ -31,7 +31,7 @@ Catálogo: [habitos.yaml](../catalogos/funcionalidades/habitos.yaml). Estado = o
 | `habitos` | Hábitos (aba Pessoal) | aba Pessoal (/eu) | implementada | Grátis: 3 hábitos ativos (PLAN_LIMITS) |
 | · `habitos.agenda` | Hábito com agenda em Tarefas | — | implementada | todos |
 | · `habitos.analise` | Análise de cada hábito e painel da semana | Pessoal › hábito › Evolução (/habito/[id]); Resumo › Pessoal (/resumo) | implementada (__tests__/analise-habito.test.ts; __tests__/analise-detalhes.test.ts; supabase/tests/41_a…) | todos |
-| · `habitos.anotar` | Anotar hábitos pelo texto | — | implementada | todos |
+| · `habitos.anotar` | Anotar hábitos pelo texto (pela Mya) | — | implementada | todos |
 | · `habitos.criar` | Novo hábito | Pessoal › O que você acompanha › Novo hábito; + › Hábito | implementada | todos |
 | · `habitos.dupla` | Fazer um hábito junto com alguém da casa | Pessoal › hábito › Fazer junto com alguém da casa (/habito/[id]); o convite no Pessoal (/eu) | implementada (__tests__/dupla.test.ts,supabase/tests/47_habitos_em_dupla.test.sql) | todos |
 | · `habitos.evolucao` | Sua evolução | aba Pessoal (/eu), cartão e "Sua evolução"; cartão Dia fechado do Hoje | implementada | todos |
@@ -58,7 +58,7 @@ Catálogo: [habitos.yaml](../catalogos/funcionalidades/habitos.yaml). Estado = o
 
 ### Regras
 
-Estado das regras das 15 funcionalidades: 1 nos-filhos, 8 nao-verificado, 6 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+Estado das regras das 15 funcionalidades: 1 nos-filhos, 7 nao-verificado, 6 lido-no-codigo, 1 parcial (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
 - Tudo o que é análise é do Plus (Gus 10/12/2026, DEC-M-063): no Grátis a página do hábito mostra o que a pessoa fez (o progresso de hoje, o calendário e o Histórico) e a análise de verdade fica apagada embaixo, com a faixa dizendo quantas descobertas já estão prontas com os dados dela. (`habitos.analise`; evidência: `src/dados/regras/habitos/analise.ts#fraseDaPerda`)
 - As descobertas são regras, sem IA: fim de semana contra os outros dias, o melhor e o pior dia da semana, a tendência de 4 semanas e o que anda junto com outro hábito ou com as noites de 7h. Só com 14 dias de registro, dias suficientes dos dois lados e uma diferença que se nota (menor no sono e no humor); no máximo 3. (`habitos.analise`; evidência: `src/dados/regras/habitos/analise.ts#descobertas`)
@@ -78,6 +78,7 @@ Estado das regras das 15 funcionalidades: 1 nos-filhos, 8 nao-verificado, 6 lido
 - Grátis: 1 dupla (PLAN_LIMITS duplas); Plus sem limite. "Como vocês estão" (a pessoa contra ela mesma antes da dupla, só com 2 semanas) é análise, do Plus; no Grátis aparece apagado com a perda. Dar força: uma vez por dia por pessoa (o banco confere); recusar o convite não avisa ninguém. (`habitos.dupla`; evidência: `src/dados/regras/habitos/dupla.ts#desdeADupla`)
 - Só entra o que melhorou ou ficou igual; o que piorou não aparece. Água: % a mais que a semana passada até o mesmo dia (5% ou mais). Corrida, leitura, estudo e contador: o que cresceu da semana passada. Contas: meses seguidos, para trás a partir do mês passado, com tudo o que a pessoa pagou até o vencimento (2 ou mais). Tarefas da semana contra a passada. Dias fechados no mês. (`habitos.evolucao`; evidência: `src/dados/regras/voltar.ts#evolucao`)
 - Ninguém da casa vê a evolução de outra pessoa; na dupla de hábitos, os dois veem a de cada um (thread "Fazer hábitos junto com alguém da casa"). (`habitos.evolucao`; evidência: `src/components/eu/SuaEvolucao.tsx#SuaEvolucao`)
+- Parar de (Gus 21/12/2026, print 5 aprovado, DEC-M-213): os marcos 1, 3, 7, 15, 30, 60 e 90 dias, 6 meses e 1 ano numa fileira que rola; o que falta aponta o próximo marco. No dia de um marco, a página e o Hoje mostram "15 dias sem fumar!" com Compartilhar (imagem no celular, texto na web) e "Mostrar o valor"; nada vai para a casa nem para a Liga. (`habitos.pagina`; evidência: `src/dados/regras/habitos/parar.ts#cartaoDoMarco`)
 - O cartão Seus hábitos hoje segue o molde das 5 abas (DEC-M-186): o número grande "2 de 10 no alvo", a barra e uma linha sobre os hábitos ("Beber água e Meditar já foram"; "Nenhum ainda hoje"; "Todos em dia hoje"). (`habitos.seda`; evidência: `src/dados/regras/pessoalSeda.ts#fraseDosHabitos`)
 - O toque da direita registra sem abrir a página. A água soma um copo na hora, com Desfazer; a comida abre a folha "O que você comeu?" (refeições de hoje e o que comeu fora do plano); a leitura abre "Quantas páginas hoje?" (− e +, 5, 10, 20 e Terminei o livro); o hábito simples marca o dia; o contador soma 1; respirar e luta começam; treino, sono e o resto abrem a página. (`habitos.seda`; evidência: `src/dados/regras/pessoalSeda.ts#toqueDoEspaco`)
 - A linha "Como você está hoje?" saiu, com o humor (DEC-M-200). (`habitos.seda`; evidência: `src/app/(abas)/eu.tsx#Eu`)
@@ -102,7 +103,7 @@ Estado das regras das 15 funcionalidades: 1 nos-filhos, 8 nao-verificado, 6 lido
 | `I16` | plataforma → habitos | proposta | autorização por tipo, origem, sem duplicar, revogável |
 | `I24` | habitos → transversal | proposta | métricas separadas, sem porcentagem arbitrária |
 
-## Código (42 arquivos, 8680 linhas)
+## Código (41 arquivos, 8621 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -110,7 +111,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 |---|---|---|---|
 | `src/components/eu/Registrar.tsx` | 1498 | O toque do dia de cada hábito, dentro da janela dele (o detail de cada pronto no PWA): | Registrar, SeriesDoExercicio, ForaDoPlano |
 | `src/components/eu/FormHabito.tsx` | 952 | O formulário do hábito (objSheet e o form de cada pronto no PWA): | FormHabito |
-| `src/app/(abas)/habito/[id]/index.tsx` | 423 | A página do hábito (no lugar da janela longa, Gus 25/10; o padrão no documento "Páginas dedicadas"): |  |
+| `src/app/(abas)/habito/[id]/index.tsx` | 427 | A página do hábito (no lugar da janela longa, Gus 25/10; o padrão no documento "Páginas dedicadas"): |  |
 | `src/components/eu/Dupla.tsx` | 421 | Fazer um hábito junto com alguém da casa (Gus 12/12/2026, prints aprovados em project-files/habitos-juntos, D… | Rosto, RostosDaDupla, CartaoDupla, DiaADia, ComoVocesEstao, SairDaDupla, LinhaFazerJunto, ConvitesDaDupla |
 | `src/components/eu/JanelaHabito.tsx` | 377 | A janela do hábito (objDetailHtml e o objSheet do PWA). | JanelaHabito, VerHabito |
 | `src/dados/habitos.ts` | 372 | As gravações dos Hábitos, como no PWA (addGoalEntry, kitSetDay, saveGoal_, goalPauseSet e objAct em js/goals.… | ctxDe, useCtxHabitos, useHabitos |
@@ -118,8 +119,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/habitos/form.ts` | 339 | O formulário do hábito (saveGoal_ e o save de cada pronto no PWA), sem tela: | PADRAO_FORM, SO_EU_SEMPRE, SO_EU_PADRAO, soEuPadrao, montarHabito, formDe |
 | `src/dados/regras/habitos/progresso.ts` | 284 | O progresso de cada hábito (goalProgress) e o bloco Desempenho (perfHtml): | KIT, ehKit, progresso, pedeHoje, noAlvo, emDia, ordemDeHoje, FAIXAS, desempenho, perfDe, perfComum, vistos, meusAtivos, aba, rotuloDoAnel |
 | `src/dados/regras/habitos/base.ts` | 283 | Hábitos, sem tela e sem rede (js/goals.js do PWA): | FORA, ehHabito, SAIU_DO_APP, vaiEmHabitos, semOQueSaiu, GPER, GPLU, MERCADO, MAX_ATIVOS, fmt, lerNumero, num, chaveTarefa, mesmaTarefa, inicio, proximo, anteri… |
+| `src/app/(abas)/eu.tsx` | 270 | Pessoal na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022): | Eu |
 | `src/dados/regras/habitos/analise.ts` | 263 | A análise de cada hábito (Gus, 10/12/2026, DEC-M-063): | fonteDe, SEM_PADRAO, DIAS_ANALISE, MINIMO_DE_DIAS, diasDe, comoEsta, diasDeRegistro, descobertas, ideiaDaSemana, fraseDaPerda, diasAteDescobrir |
-| `src/app/(abas)/eu.tsx` | 262 | Pessoal na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022): | Eu |
 | `src/components/eu/SuaSemana.tsx` | 256 | Sua semana e Seu mês (js/mes.js do PWA), as partes da página /eu/semana: | Semana, Mes |
 | `src/components/eu/PainelEu.tsx` | 238 | O painel de Eu (o desenho aprovado do app novo, com a identidade Ticto): | PainelEu |
 | `src/dados/regras/habitos/dupla.ts` | 222 | Fazer um hábito junto com alguém da casa (Gus 12/12/2026, prints em project-files/habitos-juntos, DEC-M-121 e… | FORA_DA_DUPLA, podeFazerJunto, viva, naDupla, duplaDoHabito, contarDuplas, convitesParaMim, lados, evolucao, diasDaSemana, resumoParaDupla, mesmoResumo, partes… |
@@ -135,7 +136,6 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/habitos/tarefas.ts` | 88 | A ligação entre Hábitos e Tarefas (kitTaskDone, kitTaskUndo e goalTasksDone em js/goals-kits.js do PWA), sem … | marcasDaTarefa, marcaDoTreinoDeHoje, tarefasDoRegistro, tarefasParaConcluir, textoDasTarefas |
 | `src/components/eu/PaginaNumero.tsx` | 79 | As seções próprias de dois hábitos que caíam na Evolução comum (dias na semana e sequência, sem as métricas d… | EvolucaoNumero, EvolucaoJejum |
 | `src/components/eu/Desempenho.tsx` | 77 | O bloco Desempenho do hábito (perfHtml do PWA): | Desempenho |
-| `src/dados/anotarHabitos.ts` | 71 | A gravação do que o Anotar entendeu como registro de hábito (regras/habitos/anotar.ts), pelas mesmas gravaçõe… | useAnotarHabitos |
 | `src/dados/regras/habitos/agenda.ts` | 70 | A agenda dos hábitos prontos em Tarefas (kitAgenda do PWA): | itensDaAgenda, temAgenda, agendaEmTarefas, planoDaAgenda, CAMPOS_DA_AGENDA, irmasNaAgenda |
 | `src/dados/regras/habitos/tipos.ts` | 70 | Os tipos de hábito (GKINDS do PWA): | TIPOS, MAIS_COMUNS, OUTROS_TIPOS, tipoDoTexto, emojiDe |
 | `src/dados/regras/habitos/numero.ts` | 64 | A Evolução do peso e medidas (kind 'number'; como o Saúde, o Libra e o Happy Scale): | pontosDoNumero, evolucaoNumero, variacao |
@@ -148,7 +148,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/eu/CartaoNotas.tsx` | 35 | As suas anotações no Eu (Gus 31/10): | CartaoNotas |
 | `src/dados/regras/habitos/constancia.ts` | 31 | A Constância do Pessoal (Constancia.tsx): | dadosDaConstancia |
 | `src/components/eu/campos.tsx` | 23 | Pedaços dos formulários de Eu: | DIAS_FICHAS, alternar, Rotulo, Erro |
-| … | | +2 arquivos | |
+| `src/dados/regras/habitos/index.ts` | 16 | Hábitos: |  |
+| … | | +1 arquivos | |
 
 ## Banco (o que o código deste módulo lê e grava)
 
@@ -199,7 +200,7 @@ Estados: em análise 30, rejeitada 1. Nada aqui está aprovado só por estar lis
 - `EVO-CREADME-001` [em análise; P0] `PRE-LAUNCH.md`
 - … +19 (veja o arquivo)
 
-## Decisões do proprietário (15)
+## Decisões do proprietário (16)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -218,3 +219,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-184` Gus, 14/12/2026: No Pessoal, cada coisa aparece uma vez só: "Só você vê" fica só no alto da aba (saiu do lado de Sua evolução) e Respirar fica só na linha do hábito de respirar quando ele existe (a linha de Mais do Pessoal aparece só sem o hábito). O "mesm… (thread "Melhorar a coerência do app inteiro" (projeto Homya), mesmo ok das 10:18Z, sobre o print 2-hoje ("Mesma ideia no Pessoal": "Fica uma de cada"))
 - `DEC-M-200` Gus, 14/12/2026: O humor sai do app como recurso: a linha "Como você está hoje?" do Pessoal, as carinhas, a página do humor (Diário e Evolução, com o que pesou), o tipo Humor ao criar hábito (e o passo Nome e cor dele), o humor nas descobertas, no Resumo e… (thread "Tirar o humor do app" (projeto Homya): pedido do Gus às 11:29Z ("retire o como voce esta hoje/humor do app") e, às 11:29-11:30Z, que o humor pedia nome e cor de um cartão que não existe mais)
 - `DEC-M-201` Gus, 14/12/2026: Criar um hábito fica em 3 toques. No Pessoal, a última linha de O que você acompanha é Novo hábito (antes, só em Editar › Acompanhar outra coisa), e o + aberto no Pessoal mostra o Hábito no 1º quadrado, no lugar da Conta. O Novo hábito mos… (thread "Facilitar criar um hábito novo" (projeto Homya): às 11:31Z "está um pouco difícil pro usuário adicionar um novo hábito"; às 11:31Z e 11:32Z pediu tirar a cor do cartão e o "por que isso importa"; ok às 11:40Z aos prints 1-achar, 2-escolher e 3-quantas de project-files/habito-facil)
+- `DEC-M-212` Gus, 21/12/2026: O "Parar de" ganha marcos (1, 3, 7, 15, 30, 60, 90 dias, 6 meses, 1 ano); o que falta aponta o próximo. No dia do marco, a página e o Hoje mostram o cartão com Compartilhar e "Mostrar o valor"; o hábito segue só seu. (thread "Resolver as anotações dos prints" (21/12/2026): print 5-parar-de aprovado pelo Gus às 07:25Z ("ok"))

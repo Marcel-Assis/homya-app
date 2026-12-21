@@ -63,6 +63,26 @@ export function feitasForaDoDia(o: {
   return habitos + compras + Math.max(0, pagas - o.pagasDoDia);
 }
 
+/* O estado da Mya explicado (Gus 21/12/2026: "detalhar melhor o estado da Mya", print 3-energia aprovado): de onde veio a energia de
+   hoje, as mesmas contas de feitasForaDoDia, separadas. doDia = o que foi feito no Seu dia (tarefas, contas que venciam, etapas…) */
+export type PartesDaEnergia = { doDia: number; habitos: string[]; compras: number; contas: number };
+export function partesDaEnergia(o: Omit<Parameters<typeof feitasForaDoDia>[0], 'habitos'> & { habitos: Pick<Habito, 'id' | 'kind' | 'title'>[]; feitasNoDia: number }): PartesDaEnergia {
+  const ficaNoDia = new Set(o.habitos.filter(g => g.kind === 'diet' || g.kind === 'steps').map(g => g.id));
+  const ids = [...new Set(o.entradas.filter(e => e.user_id === o.eu && e.on_day === o.hoje && !ficaNoDia.has(e.goal_id)).map(e => e.goal_id))];
+  const habitos = ids.map(id => o.habitos.find(g => g.id === id)?.title ?? '').filter(Boolean);
+  const compras = o.idas.filter(c => c.created_by === o.eu && String(c.purchased_on).slice(0, 10) === o.hoje).length;
+  const pagas = o.pagamentos.filter(p => p.paid !== false && p.paid_by === o.eu && String(p.paid_on ?? '').slice(0, 10) === o.hoje).length;
+  return { doDia: Math.max(0, o.feitasNoDia), habitos, compras, contas: Math.max(0, pagas - o.pagasDoDia) };
+}
+/** Os estados da Mya na ordem, com o que cada um quer dizer (a régua de Sua Mya). */
+export const REGUA_DA_MYA: { humor: HumorMya; quando: string }[] = [
+  { humor: 'sonolenta', quando: 'nada feito ainda' },
+  { humor: 'acordou', quando: 'até a metade do dia' },
+  { humor: 'animada', quando: 'mais da metade' },
+  { humor: 'radiante', quando: 'o dia todo feito' },
+  { humor: 'dormindo', quando: `das ${HORA_DE_DORMIR}h às ${HORA_DE_ACORDAR}h; amanhã começa de novo` },
+];
+
 /* a energia de hoje: do Seu dia (feitas e o total marcado, o mesmo "3 de 8 feitas" do cartão) e o que foi feito fora dele */
 export type Energia = { feitas: number; meta: number; humor: Exclude<HumorMya, 'dormindo'>; falta: number };
 export function energiaDeHoje(feitasNoDia: number, totalDoDia: number, foraDoDia: number): Energia {

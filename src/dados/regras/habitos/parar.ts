@@ -49,6 +49,36 @@ export function economia(g: Habito, c: Ctx) {
   return { total, livre: Math.max(0, total - num(k.saved)) };
 }
 
+/* os marcos do caminho (Gus 21/12/2026, print 5-parar-de aprovado, DEC-M-212): 1, 3, 7, 15, 30, 60 e 90 dias, 6 meses e 1 ano.
+   O que falta mostra sempre o próximo marco; no dia de um marco, a página e o Hoje mostram o cartão com Compartilhar */
+export const MARCOS = [1, 3, 7, 15, 30, 60, 90, 182, 365] as const;
+export const rotuloDoMarco = (m: number) => (m === 182 ? '6 meses' : m === 365 ? '1 ano' : `${fmt(m)} ${m === 1 ? 'dia' : 'dias'}`);
+/* o próximo marco depois de n dias (passou de 1 ano, cada ano a mais) */
+export const proximoMarco = (n: number) => MARCOS.find(m => m > n) ?? (Math.floor(n / 365) + 1) * 365;
+/* o marco a que a pessoa chegou hoje, ou null (1 ano, 2 anos… também contam) */
+export function marcoDeHoje(g: Habito, c: Ctx) {
+  const n = diasSem(g, c);
+  return n > 0 && ((MARCOS as readonly number[]).includes(n) || n % 365 === 0) ? n : null;
+}
+/* "fumar" de "Parar de fumar": o assunto, para "15 dias sem fumar!" */
+export const assuntoDoParar = (titulo: string) => titulo.replace(/^\s*(parar|deixar)\s+de\s+/i, '').trim() || titulo.trim();
+const rotuloLongo = (m: number) => (m % 365 === 0 && m > 365 ? `${m / 365} anos` : rotuloDoMarco(m));
+/* o cartão do marco: o título, a frase de baixo e o texto que sai ao compartilhar (o valor só se a pessoa deixar) */
+export function cartaoDoMarco(g: Habito, c: Ctx, m: number, comValor = true) {
+  const E = economia(g, c);
+  const prox = proximoMarco(m);
+  const titulo = `${rotuloLongo(m)} sem ${assuntoDoParar(g.title)}!`;
+  const metade = prox === m * 2 || (m === 15 && prox === 30) ? `Metade do caminho até ${rotuloLongo(prox)}.` : `Próximo marco: ${rotuloLongo(prox)}.`;
+  const valor = E && E.total > 0 ? `${brl(E.total)} a mais no bolso.` : '';
+  return {
+    titulo,
+    frase: [metade, valor].filter(Boolean).join(' '),
+    texto: [titulo, comValor ? valor : '', 'Contando no Homya: homya.app'].filter(Boolean).join('\n'),
+    valor,
+    temValor: !!valor,
+  };
+}
+
 KIT.quit = {
   prog: (g, c) => {
     const T = num(g.target) || 30,
@@ -61,7 +91,8 @@ KIT.quit = {
       val: `${fmt(n)} ${n === 1 ? 'dia' : 'dias'}`,
       de: `${fmt(T)} dias`,
       log: recaidas(g, c).map(e => ({ id: e.id, uid: e.user_id, v: 1, dia: e.on_day, em: e.created_at, entrada: true })),
-      falta: n >= T ? `${fmt(T)} dias sem! Que tal um alvo maior?` : `faltam ${fmt(T - n)} para ${fmt(T)} dias${E ? ` · ${brl(E.total)} a mais no bolso` : ''}`,
+      /* o que falta aponta o próximo marco (1, 3, 7, 15, 30…), não só o alvo (DEC-M-212) */
+      falta: `faltam ${fmt(proximoMarco(n) - n)} para ${rotuloLongo(proximoMarco(n))}${E ? ` · ${brl(E.total)} a mais no bolso` : ''}`,
     };
   },
   hoje: () => false,

@@ -1,4 +1,5 @@
-/* Seu perfil (o SHEETS.settings do PWA): abre pela sua foto, no alto de toda aba (VoceTopo), e não mora no Pessoal (Gus, 30/10).
+/* Seu perfil (o SHEETS.settings do PWA): abre pelo cartão Você no alto do Pessoal (Gus 21/12/2026, print 2-perfil: a sua foto saiu do
+   alto das abas e a Mya ficou no lugar; antes abria pela foto e não morava no Pessoal, Gus 30/10).
    Na Homya Seda (Gus, 04/12/2026, lote 2): uma página só, sem o degrau dos Ajustes. O cartão do perfil no alto; Você (casas,
    aparência, avisos, o que aparece em cada tela, pausar, bordas, Plus e a IA), Ajuda e contato, Privacidade e dados (preços das
    notas, valores no widget, baixar, privacidade e termos) e a Conta (senha, sair e excluir o cadastro, no fim, longe do resto).

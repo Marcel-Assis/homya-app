@@ -179,7 +179,7 @@ export function BlocoDoDinheiroNoPlus({ atual }: { atual: boolean }) {
           ]}>
           <Text style={[s.perdaTexto, { color: cores.texto }]}>
             {r.exemplo
-              ? 'No Grátis, a Finanças fica fechada: sem plano do mês, sem data para sair das dívidas e sem a Mya dizendo qual pagar primeiro.'
+              ? 'No Grátis, a Finanças fica só no básico: sem plano do mês, sem data para sair das dívidas e sem a Mya dizendo qual pagar primeiro.'
               : 'No Grátis, o plano e as dívidas ficam guardados, mas sem data para acabar e sem a Mya lembrando qual pagar primeiro.'}
           </Text>
         </View>

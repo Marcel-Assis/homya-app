@@ -2989,6 +2989,14 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/bannerDaMya.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/barra-de-dias.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/boasvindas.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3010,10 +3018,6 @@
    "justificativa": "Teste"
   },
   "__tests__/caminho.test.ts": {
-   "modulo": "testes",
-   "justificativa": "Teste"
-  },
-  "__tests__/campo-do-alto.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -4304,13 +4308,6 @@
    "modulo": "perfil",
    "soPeloModulo": true
   },
-  "src/components/CampoDoAlto.tsx": {
-   "modulo": "assistente",
-   "funcionalidades": [
-    "assistente.campo-que-anota",
-    "compras.lista.anotar"
-   ]
-  },
   "src/components/Captcha.tsx": {
    "modulo": "auth",
    "funcionalidades": [
@@ -4381,12 +4378,6 @@
   "src/components/SinoCtx.ts": {
    "modulo": "notificacoes",
    "soPeloModulo": true
-  },
-  "src/components/VoceTopo.tsx": {
-   "modulo": "perfil",
-   "funcionalidades": [
-    "perfil"
-   ]
   },
   "src/components/bordas/Borda.tsx": {
    "modulo": "gamificacao",
@@ -4741,12 +4732,6 @@
     "dinheiro.contas.dividir"
    ]
   },
-  "src/components/dinheiro/FinancasNoPlus.tsx": {
-   "modulo": "dinheiro",
-   "funcionalidades": [
-    "dinheiro.plus"
-   ]
-  },
   "src/components/dinheiro/Guardar.tsx": {
    "modulo": "dinheiro",
    "funcionalidades": [
@@ -4801,7 +4786,6 @@
   "src/components/dinheiro/ResumoDoPlus.tsx": {
    "modulo": "dinheiro",
    "funcionalidades": [
-    "dinheiro.plus",
     "plus"
    ]
   },
@@ -4964,6 +4948,12 @@
     "habitos.tarefasdacasa"
    ]
   },
+  "src/components/eu/CartaoVoce.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "perfil"
+   ]
+  },
   "src/components/eu/Casas.tsx": {
    "modulo": "perfil",
    "funcionalidades": [
@@ -4993,6 +4983,12 @@
    "modulo": "onboarding",
    "funcionalidades": [
     "onboarding"
+   ]
+  },
+  "src/components/eu/DetalheDaEnergia.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "assistente.energia-mya"
    ]
   },
   "src/components/eu/Dupla.tsx": {
@@ -5078,6 +5074,12 @@
    "modulo": "habitos.treino",
    "funcionalidades": [
     "habitos.treino.luta"
+   ]
+  },
+  "src/components/eu/MarcosParar.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "habitos.pagina"
    ]
   },
   "src/components/eu/NovaCasa.tsx": {
@@ -5226,10 +5228,22 @@
    "modulo": "habitos",
    "soPeloModulo": true
   },
+  "src/components/hoje/BarraDeDias.tsx": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "hoje.outrodia"
+   ]
+  },
   "src/components/hoje/Blocos.tsx": {
    "modulo": "hoje",
    "funcionalidades": [
     "hoje.primeirospassos"
+   ]
+  },
+  "src/components/hoje/DiaEscolhido.tsx": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "hoje.outrodia"
    ]
   },
   "src/components/hoje/Instalar.tsx": {
@@ -5242,6 +5256,12 @@
    "modulo": "hoje",
    "funcionalidades": [
     "hoje.instalar"
+   ]
+  },
+  "src/components/hoje/PassosSeda.tsx": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "hoje"
    ]
   },
   "src/components/hoje/PedirAvisos.tsx": {
@@ -5422,6 +5442,12 @@
   "src/components/ui/Aviso.tsx": {
    "modulo": "design-system",
    "soPeloModulo": true
+  },
+  "src/components/ui/BannerDaMya.tsx": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.campo-que-anota"
+   ]
   },
   "src/components/ui/Bloco.tsx": {
    "modulo": "design-system",
@@ -5648,6 +5674,7 @@
   "src/components/ui/TelaSeda.tsx": {
    "modulo": "design-system",
    "funcionalidades": [
+    "assistente.campo-que-anota",
     "assistente.chat-h2",
     "design-system.computador",
     "design-system.seda",
@@ -5744,12 +5771,6 @@
    "modulo": "habitos",
    "funcionalidades": [
     "habitos.agenda"
-   ]
-  },
-  "src/dados/anotarHabitos.ts": {
-   "modulo": "habitos",
-   "funcionalidades": [
-    "habitos.anotar"
    ]
   },
   "src/dados/aprovar.ts": {
@@ -6316,6 +6337,18 @@
     "notificacoes"
    ]
   },
+  "src/dados/regras/bannerDaMya.ts": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.campo-que-anota"
+   ]
+  },
+  "src/dados/regras/barraDeDias.ts": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "hoje.outrodia"
+   ]
+  },
   "src/dados/regras/boasvindas.ts": {
    "modulo": "onboarding",
    "funcionalidades": [
@@ -6348,12 +6381,6 @@
    "modulo": "dinheiro",
    "funcionalidades": [
     "dinheiro.caminho"
-   ]
-  },
-  "src/dados/regras/campoDoAlto.ts": {
-   "modulo": "assistente",
-   "funcionalidades": [
-    "assistente.campo-que-anota"
    ]
   },
   "src/dados/regras/cardapio.ts": {
@@ -6693,6 +6720,7 @@
   "src/dados/regras/habitos/parar.ts": {
    "modulo": "habitos.saude",
    "funcionalidades": [
+    "habitos.pagina",
     "habitos.saude.parar"
    ]
   },
@@ -6855,7 +6883,6 @@
   "src/dados/regras/myaBasica.ts": {
    "modulo": "plus",
    "funcionalidades": [
-    "assistente.campo-que-anota",
     "plus"
    ]
   },
@@ -7027,7 +7054,6 @@
   "src/dados/regras/resultadoPlus.ts": {
    "modulo": "plus",
    "funcionalidades": [
-    "dinheiro.plus",
     "plus"
    ]
   },
@@ -7363,9 +7389,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 799,
-   "ligados": 507,
-   "justificados": 221,
+   "total": 804,
+   "ligados": 511,
+   "justificados": 222,
    "soPeloModulo": 71,
    "semClassificacao": 0
   }

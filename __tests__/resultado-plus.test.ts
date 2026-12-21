@@ -75,14 +75,13 @@ describe('variacoesDePreco (o preço desde a última vez, no Plus)', () => {
   });
 });
 
-describe('Finanças no Plus (Gus, 06/12/2026)', () => {
+describe('Finanças básica no Grátis (Gus, 21/12/2026, DEC-M-216)', () => {
   const { financasLiberadas, linhaDoPresente } = require('@/dados/regras/planos');
   const { diasParaFecharOMes } = require('@/dados/regras/resultadoPlus');
-  it('Finanças só no Plus ou com os planos desligados, e nunca com Finanças desligado', () => {
-    expect(financasLiberadas([], true, 'free')).toBe(false);
-    expect(financasLiberadas([], true, 'plus')).toBe(true);
-    expect(financasLiberadas([], false, 'free')).toBe(true);
-    expect(financasLiberadas(['bills'], false, 'plus')).toBe(false);
+  it('Finanças básica para todos, e nunca com Finanças desligado', () => {
+    expect(financasLiberadas([])).toBe(true);
+    expect(financasLiberadas(null)).toBe(true);
+    expect(financasLiberadas(['bills'])).toBe(false);
   });
   it('os dias para o mês fechar contam hoje', () => {
     expect(diasParaFecharOMes('2026-12-06')).toBe(26);

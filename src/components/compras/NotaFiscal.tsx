@@ -23,10 +23,11 @@ import { CampoDinheiro } from './pecas';
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
 const p2 = (x: number) => String(x).padStart(2, '0');
 
-export function JanelaNota({ aberta, aoFechar, loja }: { aberta: boolean; aoFechar: () => void; loja?: string }) {
+/* aoSalvo: quem abriu a leitura de dentro de outra janela (o Novo gasto) fecha as duas só quando a compra entrou; desistir fecha só a leitura */
+export function JanelaNota({ aberta, aoFechar, loja, aoSalvo }: { aberta: boolean; aoFechar: () => void; loja?: string; aoSalvo?: () => void }) {
   return (
     <Janela aberta={aberta} titulo="Nota fiscal" aoFechar={aoFechar}>
-      {aberta ? <Leitor aoFechar={aoFechar} loja={loja} /> : null}
+      {aberta ? <Leitor aoFechar={aoSalvo ?? aoFechar} loja={loja} /> : null}
     </Janela>
   );
 }

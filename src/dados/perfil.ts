@@ -31,13 +31,10 @@ export function useEscolhaDoAnel(uid: string | null | undefined): number | null 
   return (dados.membros.find(m => m.user_id === uid) as { border?: number | null } | undefined)?.border ?? null;
 }
 
-/* Finanças liberada para esta pessoa (no Plus, ou com os planos desligados) e ligada em Personalizar; leve, para o Hoje, o + e as compras */
+/* Finanças ligada em Personalizar (a básica é de todos, DEC-M-216); leve, para o Hoje, o + e as compras */
 export function useFinancas() {
-  const { dados, eu } = useDados();
-  /* o plano vale pelo login em todo aparelho, site incluído (DEC-M-052; P0 da avaliação, Gus 12/12/2026) */
-  const ligados = planosLigados(dados.perfil.flags),
-    plano = eu ? planoDe(eu, dados.perfil.planos) : 'free';
-  return financasLiberadas(dados.perfil.ocultos, ligados, plano);
+  const { dados } = useDados();
+  return financasLiberadas(dados.perfil.ocultos);
 }
 
 export function usePerfil() {
