@@ -22,6 +22,7 @@ let fila: Evento[] = [];
 let espera: ReturnType<typeof setTimeout> | null = null;
 const errosVistos = new Set<string>();
 let ultimaAbertura = 0;
+let ultimoVisto = 0;
 
 /* uma abertura por volta para a frente (o iPhone passa por "inactive" e "active" só de puxar a central) */
 function abriu() {
@@ -29,6 +30,21 @@ function abriu() {
   ultimaAbertura = Date.now();
   medir('open', { v: versaoDoApp(V), platform: plataformaDoApp(Platform.OS) });
   enviarOrigem();
+  marcarVisto();
+}
+
+/* a última vez que a pessoa abriu (user_state.last_seen): os avisos de volta (3, 7 e 14 dias), as ideias da Mya no celular, a
+   "Semana nova" do domingo e quem está parado no revezamento leem dela. O app novo nunca chamava touch_seen e a data ficou
+   parada em 01/11 (retenção, 21/12/2026); uma vez a cada 30 min basta, porque tudo isso conta em dias */
+function marcarVisto() {
+  if (!uid || Date.now() - ultimoVisto < 30 * 60000) return;
+  ultimoVisto = Date.now();
+  supabase.rpc('touch_seen').then(
+    ({ error }) => {
+      if (error) ultimoVisto = 0;
+    },
+    () => (ultimoVisto = 0),
+  );
 }
 
 /* de onde a conta nova veio (aba Marketing do painel): uma vez por abertura; o banco só aceita da conta com até 3 dias e

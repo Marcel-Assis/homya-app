@@ -1,4 +1,4 @@
-/* Adicionar a um toque (DEC-M-205): o tipo em que o + abre e a leitura do gasto da janela rápida */
+/* Adicionar a um toque (DEC-M-217): o tipo em que o + abre e a leitura do gasto da janela rápida */
 import { lerGastoRapido, tipoDaAba, tipoDoEndereco, TIPOS_DE_GASTO_RAPIDOS } from '@/dados/regras/adicionar';
 import { comEscolha, formDe, lerTarefaEscrita } from '@/dados/regras/tarefas';
 

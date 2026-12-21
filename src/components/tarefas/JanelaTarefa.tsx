@@ -80,7 +80,7 @@ import { BotaoLevarParaCasa } from '@/components/casa/LevarParaCasa';
 import { useTema } from '@/tema/TemaProvider';
 
 /* alvo: { t } abre uma tarefa; { t: null } abre uma nova (no dia, se veio do Dia ou do Mês) */
-/* inicial: a tarefa como a janela rápida do + ia gravar, aberta pelo "Mais detalhes" (DEC-M-205) */
+/* inicial: a tarefa como a janela rápida do + ia gravar, aberta pelo "Mais detalhes" (DEC-M-217) */
 export type AlvoTarefa = { t: Tarefa | null; dia?: string; inicial?: Partial<FormTarefa> } | null;
 
 export function JanelaTarefa({ alvo, aoFechar }: { alvo: AlvoTarefa; aoFechar: () => void }) {

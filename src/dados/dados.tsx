@@ -13,7 +13,7 @@ import { useCotacao } from './cotacao';
 import { tarefaFeita } from './avaliar';
 import { ehRpc } from './fila-regras';
 import { enviarAbertura, marcar } from './abertura';
-import { depoisDoPagou } from './pedirAvisos';
+import { depoisDaTarefa, depoisDoPagou } from './pedirAvisos';
 import { lerContadores, lerPartes, LISTA_DA_TABELA } from './partes';
 import { ehEco, partesDe, partesQueMudaram, TABELA_PARTES, TODAS_AS_PARTES } from './regras/leitura';
 import type { Parte } from './regras/anotar';
@@ -419,6 +419,7 @@ export function DadosProvider({ children }: { children: ReactNode }) {
   const concluir = useCallback(
     (t: Tarefa, o: ComoConcluir = {}) => {
       if (!eu || !casaId) return () => {};
+      depoisDaTarefa(t.title); // a 1ª tarefa feita pede os avisos (retenção, print A)
       const agora = new Date().toISOString();
       const por = o.por?.length ? o.por : [eu];
       const outro = por.length > 1 || por[0] !== eu || (!!o.dia && o.dia !== hojeStr());

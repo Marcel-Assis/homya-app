@@ -1,4 +1,4 @@
-/* Criar (o + do menu, em qualquer tela). Desde 21/12/2026 (Gus, DEC-M-205) o + abre direto a janela rápida (AdicionarRapido):
+/* Criar (o + do menu, em qualquer tela). Desde 21/12/2026 (Gus, DEC-M-217) o + abre direto a janela rápida (AdicionarRapido):
    Tarefa · Gasto · Compra no alto, já no tipo da aba, e os outros tipos num "Mais" embaixo. Antes eram 2 toques (a grade de
    quadrados do Criar v2 e depois o formulário). */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -110,7 +110,7 @@ const s = StyleSheet.create({
 
 export function CriarProvider({ children }: { children: ReactNode }) {
   const [aberta, setAberta] = useState(false);
-  /* a seção (no Pessoal, o hábito primeiro no "Mais", DEC-M-201) e o tipo em que a janela rápida abre (DEC-M-205) */
+  /* a seção (no Pessoal, o hábito primeiro no "Mais", DEC-M-201) e o tipo em que a janela rápida abre (DEC-M-217) */
   const [secao, setSecao] = useState<SecaoCriar | undefined>();
   const [tipo, setTipo] = useState<TipoRapido>('tarefa');
   const abrir = useCallback((x?: SecaoCriar, t?: TipoRapido) => (setSecao(x), setTipo(t ?? tipoDaAba(x)), setAberta(true)), []);

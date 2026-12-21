@@ -30,7 +30,7 @@ Palavras que levam aqui: widget, widgets, tela inicial. Consulta rápida: `npm r
   no banco: o app lê as marcas (iPhone: `getTimeline`; Android: `getProps`, que o `patches/expo-widgets` acrescenta, com uma
   identidade por botão no PendingIntent) ao abrir, ao voltar para a frente e no `addUserInteractionListener`, e grava pela fila com
   `planoDasMarcas` (`src/widgets/marcadas.ts`). Antes de mandar uma foto nova do Hoje, relê as marcas, para não apagar um toque. Os
-  botões de adicionar são `homya:///adicionar?tipo=...` (`src/app/(abas)/adicionar.tsx`), que abre a janela rápida do + (DEC-M-205)
+  botões de adicionar são `homya:///adicionar?tipo=...` (`src/app/(abas)/adicionar.tsx`), que abre a janela rápida do + (DEC-M-217)
   no tipo. Widget novo `Adicionar` no `app.json` (prévia do Android em `assets/widgets/android`): build novo das lojas.
 <!-- /manual -->
 

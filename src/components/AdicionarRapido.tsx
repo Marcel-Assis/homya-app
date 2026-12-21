@@ -1,4 +1,4 @@
-/* A janela rápida do + (Gus 21/12/2026, DEC-M-205, prints em project-files/adicionar-um-clique): um toque no + e já se escreve.
+/* A janela rápida do + (Gus 21/12/2026, DEC-M-217, prints em project-files/adicionar-um-clique): um toque no + e já se escreve.
    Tarefa · Gasto · Compra no alto (abre no tipo da aba, regras/adicionar.ts), um campo com o teclado aberto (o toque no + é o
    pedido: a regra de não abrir janela com teclado, de 01/11, vale para janela que abre sozinha), pílulas no lugar de campos e
    Salvar, que fecha e mostra o aviso com Desfazer. O nome escrito passa de um tipo para o outro. "Mais detalhes" abre o

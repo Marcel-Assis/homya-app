@@ -15,6 +15,7 @@ const D = (pts: number, o: Partial<Ranking> = {}): Ranking => ({
   rows: [casa(1, pts, true)],
   houses: 1,
   pts,
+  marks: [0, 40, 100, 180, 280, 400, 540, 700, 850, 1000], // as do mês, para as contas abaixo
   ...o,
 });
 const ultimo = new Date('2026-10-31T12:00:00-03:00'),
@@ -22,8 +23,8 @@ const ultimo = new Date('2026-10-31T12:00:00-03:00'),
   antes = new Date('2026-10-28T12:00:00-03:00');
 
 test('perto da próxima liga: o sino nos 3 últimos dias, o Hoje só no último', () => {
-  expect(pedidoDaLiga(D(150), penultimo)).toEqual({ texto: 'Mais 30 pts e a casa chega à Liga Esmeralda', sub: 'A temporada fecha amanhã à noite', hoje: false });
-  expect(pedidoDaLiga(D(150), ultimo)).toEqual({ texto: 'Mais 30 pts e a casa chega à Liga Esmeralda', sub: 'A temporada fecha hoje à noite', hoje: true });
+  expect(pedidoDaLiga(D(150), penultimo)).toEqual({ texto: 'Mais 30 pts e a casa chega à Liga Esmeralda', sub: 'A semana fecha amanhã à noite', hoje: false });
+  expect(pedidoDaLiga(D(150), ultimo)).toEqual({ texto: 'Mais 30 pts e a casa chega à Liga Esmeralda', sub: 'A semana fecha hoje à noite', hoje: true });
   expect(pedidoDaLiga(D(150), antes)).toBeNull();
 });
 

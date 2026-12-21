@@ -66,7 +66,7 @@ funcionalidades:
       evidencia: src/components/eu/FormHabito.tsx#FormHabito
     - regra: 'O formulário não pede mais a cor do cartão nem Por que isso importa (Gus 14/12/2026): ao salvar, a cor e o porquê antigos saem da configuração, e a página do hábito não mostra mais o Por quê.'
       evidencia: src/dados/regras/habitos/form.ts#montarHabito
-    - regra: 'No Pessoal, o Hábito vem primeiro no Mais da janela rápida do + (DEC-M-205); nas outras abas o Mais segue a ordem do uso.'
+    - regra: 'No Pessoal, o Hábito vem primeiro no Mais da janela rápida do + (DEC-M-217); nas outras abas o Mais segue a ordem do uso.'
       evidencia: src/components/CriarJanela.tsx#CriarProvider
     regras_estado: lido-no-codigo
     estado: implementada
