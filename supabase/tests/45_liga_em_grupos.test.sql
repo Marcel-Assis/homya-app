@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(14);
+select plan(15);
 
 create function pg_temp.entrar(u uuid) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', u, 'role', 'authenticated')::text, true),
@@ -47,6 +47,12 @@ select is((select pts from private.liga_placar(season_start_sp(), season_start_s
           'conta paga (10) e hábito registrado (5) dão pontos na Liga');
 select is((select pts from private.liga_placar(season_start_sp(), season_start_sp() + 7) where household_id = (select id from casas where n = 2)), 5,
           'o hábito "só eu" também conta (só o fato de ter feito)');
+-- dinheiro guardado num objetivo não é hábito (v237)
+insert into goals (household_id, created_by, title, kind, private) select id, u, 'Viagem', 'save', false from casas where n = 2;
+insert into goal_entries (goal_id, household_id, user_id, amount, on_day)
+select g.id, g.household_id, g.created_by, 50, season_start_sp() from goals g where g.kind = 'save' and g.household_id = (select id from casas where n = 2);
+select is((select pts from private.liga_placar(season_start_sp(), season_start_sp() + 7) where household_id = (select id from casas where n = 2)), 5,
+          'guardar dinheiro num objetivo não dá ponto de hábito');
 
 -- só a casa 3 abre a Liga: as casas que pontuaram (1 e 2) entram sozinhas no grupo da semana
 do $$ begin perform pg_temp.entrar((select u from casas where n = 3)); insert into rk values (3, public.house_ranking()); reset role; end $$;

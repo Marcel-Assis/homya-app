@@ -53,17 +53,18 @@ export async function fazerAcaoDoAviso(acao: string, idDoAviso: string, dados: u
     chamarFuncao('complete_task', { p_task_id: passo.tarefa, p_today: hoje, p_done_at: new Date().toISOString() }, passo.casa, { cid: novoId() });
   } else if (passo.tipo === 'adiar') {
     /* a regra de repetir fica (optsAoAdiar): precisa da tarefa como está agora */
-    const { data: t } = await supabase.from('tasks').select('due_date, recurrence_days, opts').eq('id', passo.tarefa).maybeSingle();
+    /* a leitura vai com a casa do aviso (x-casa), que pode não ser a aberta no aparelho */
+    const { data: t } = await supabase.from('tasks').select('due_date, recurrence_days, opts').eq('id', passo.tarefa).setHeader('x-casa', passo.casa).maybeSingle();
     const amanha = somarDias(hoje, 1);
     const opts = t?.due_date ? optsAoAdiar({ due_date: t.due_date, recurrence_days: t.recurrence_days, opts: t.opts as Record<string, unknown> | null }) : null;
     gravarLinha('tasks', { id: passo.tarefa }, { patch: opts ? { due_date: amanha, opts } : { due_date: amanha } }, passo.casa);
   } else {
-    /* o mês pode já ter a linha sem pagar (valor anotado ou deixado no mês): ela vira a paga, como o pagar do Hoje */
-    const { data: antes } = await supabase.from('bill_payments').select('id, paid').eq('bill_id', passo.conta).eq('month', passo.mes).maybeSingle();
-    const row = { amount: passo.valor, paid: true, paid_by: uid, paid_on: hoje };
+    /* já paga por alguém: nada. O mês pode ter a linha sem pagar (valor anotado ou deixado no mês): a gravação troca essa linha
+       (upsert por conta e mês), e funciona também quando a leitura falhou sem internet */
+    const { data: antes } = await supabase.from('bill_payments').select('paid').eq('bill_id', passo.conta).eq('month', passo.mes).setHeader('x-casa', passo.casa).maybeSingle();
     if (antes?.paid) return false;
-    if (antes) gravarLinha('bill_payments', { id: antes.id }, { patch: row }, passo.casa);
-    else gravarLinha('bill_payments', { id: novoId() }, { ins: { household_id: passo.casa, bill_id: passo.conta, month: passo.mes, ...row } }, passo.casa);
+    const row = { household_id: passo.casa, bill_id: passo.conta, month: passo.mes, amount: passo.valor, paid: true, paid_by: uid, paid_on: hoje, left_unpaid: false };
+    gravarLinha('bill_payments', { bill_id: passo.conta, month: passo.mes }, { ins: row, up: 'bill_id,month' }, passo.casa);
   }
   medir('aviso', { b: acao });
   await enviar();
