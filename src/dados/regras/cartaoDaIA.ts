@@ -1057,13 +1057,21 @@ export function esconder(escondidos: Record<string, string>, id: string, hoje: s
   return { ...vivos, [id]: somarDias(hoje, 30) };
 }
 
-/** Ideia usada (tocada para conversar com a Mya, DEC-M-118): o caso sai por 30 dias, como no "Agora não", e o balão daquela tela
- *  descansa até amanhã, para não aparecer outra ideia no lugar quando a pessoa volta do chat. */
-export function usarIdeia(escondidos: Record<string, string>, id: string, tela: TelaDoCartao, hoje: string): Record<string, string> {
-  return { ...esconder(escondidos, id, hoje), [`usada-${tela}`]: somarDias(hoje, 1) };
+/** Ideia usada ou fechada (DEC-M-118; Gus 21/12/2026: "depois de clicar na recomendação, ela continua aparecendo"): o caso sai por
+ *  30 dias, como no "Agora não", e o lugar daquela linha descansa até amanhã, para não surgir outra ideia ali quando a pessoa volta
+ *  do chat ou logo depois de fechar. vaga: a tela no balão; na linha em pergunta, vagaDaLinha (a tela e o bloco). */
+export function usarIdeia(escondidos: Record<string, string>, id: string, vaga: string, hoje: string): Record<string, string> {
+  return { ...esconder(escondidos, id, hoje), [`usada-${vaga}`]: somarDias(hoje, 1) };
 }
-/** O balão da tela está descansando (já usaram uma ideia dela hoje)? */
-export const balaoDescansa = (escondidos: Record<string, string>, tela: TelaDoCartao, hoje: string) => (escondidos[`usada-${tela}`] ?? '') > hoje;
+/** Só o lugar descansa até amanhã (o resumo do Hoje visto ou dispensado: a ideia da Mya não entra no lugar dele no mesmo dia). */
+export function descansarVaga(escondidos: Record<string, string>, vaga: string, hoje: string): Record<string, string> {
+  const vivos = Object.fromEntries(Object.entries(escondidos).filter(([, ate]) => ate > hoje));
+  return { ...vivos, [`usada-${vaga}`]: somarDias(hoje, 1) };
+}
+/** O lugar está descansando (já usaram ou fecharam uma ideia nele hoje)? */
+export const balaoDescansa = (escondidos: Record<string, string>, vaga: string, hoje: string) => (escondidos[`usada-${vaga}`] ?? '') > hoje;
+/** O lugar de uma linha da Mya em pergunta: cada bloco é um lugar; sem bloco, a linha de baixo do cartão principal (ou a do Hoje, com todas). */
+export const vagaDaLinha = (tela: TelaDoCartao, bloco?: string, todos?: boolean) => `${tela}-${bloco ?? (todos ? 'todos' : 'topo')}`;
 
 /** A linha da Mya embaixo de cada bloco (DEC-M-140, Gus 13/12/2026: "essa linha compacta pode ficar abaixo de qualquer informação na
  *  seção, quantas vezes forem necessário", "não só na seção mas nas páginas também"): quais ideias cada bloco mostra. A linha sem bloco,

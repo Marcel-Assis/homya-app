@@ -1,6 +1,6 @@
 /* O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (EST-31, Gus 10/12/2026): os casos por regra, o mais urgente primeiro, o "Agora não"
    de 30 dias e o Grátis (quantos pedidos restam; sem nenhum, o convite do Plus com o que perde). */
-import { balaoDescansa, cartaoDaTela, casosDaTela, esconder, textoDoGratis, usarIdeia, casosDoBloco, type EntradaDoCartao } from '../src/dados/regras/cartaoDaIA';
+import { balaoDescansa, cartaoDaTela, casosDaTela, descansarVaga, esconder, textoDoGratis, usarIdeia, vagaDaLinha, casosDoBloco, type EntradaDoCartao } from '../src/dados/regras/cartaoDaIA';
 import type { Conclusao, Membro, Tarefa } from '../src/dados/regras/hoje';
 
 const HOJE = '2026-12-10';
@@ -81,6 +81,18 @@ describe('um por tela, Agora não e Grátis', () => {
     expect(balaoDescansa(usada, 'financas', HOJE)).toBe(true);
     expect(balaoDescansa(usada, 'hoje', HOJE)).toBe(false);
     expect(balaoDescansa(usada, 'financas', '2026-12-11')).toBe(false);
+  });
+  it('na linha em pergunta, o lugar (tela e bloco) descansa até amanhã depois de tocar ou fechar (Gus 21/12/2026)', () => {
+    const vaga = vagaDaLinha('financas', 'financas-dividas');
+    expect(vaga).toBe('financas-financas-dividas');
+    expect(vagaDaLinha('financas')).toBe('financas-topo');
+    expect(vagaDaLinha('hoje', undefined, true)).toBe('hoje-todos');
+    const usada = usarIdeia({}, 'f-divida', vaga, HOJE);
+    expect(balaoDescansa(usada, vaga, HOJE)).toBe(true);
+    expect(balaoDescansa(usada, vagaDaLinha('financas'), HOJE)).toBe(false);
+    expect(balaoDescansa(usada, vaga, '2026-12-11')).toBe(false);
+    const resumo = descansarVaga({ velho: '2026-01-01' }, 'hoje-todos', HOJE);
+    expect(resumo).toEqual({ 'usada-hoje-todos': '2026-12-11' });
   });
   it('cada linha da Mya mostra as ideias do seu bloco; a de cima, as outras (DEC-M-140)', () => {
     const comRenda = casosDaTela('financas', { ...vazio, dividas: [{ titulo: 'Cartão', resta: 2300 }] }, 'eu', HOJE, false, 10);
