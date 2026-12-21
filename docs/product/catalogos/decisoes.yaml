@@ -1920,8 +1920,9 @@ decisoes:
   quem: Gus
   datas:
   - 12/12/2026
-  fonte: 'thread "Ajustar o balão de sugestão da Mya" (projeto Homya), 12:56Z: "nao gosto que apareca essa sugestao volta daqui 30 dias, nao faz sentido pro usuario" e "quando eu clico no balao pra conversar com a IA atraves da sugestao, e volto, o balao continua"'
-  texto: 'O "Agora não" da ideia da Mya segue escondendo a ideia por 30 dias, mas o aviso só diz "Sugestão escondida" (com Desfazer), sem falar do prazo. Tocar na ideia para conversar com a Mya conta como usada: o balão fecha, a ideia sai (também por 30 dias) e o balão daquela aba só volta no dia seguinte, para não aparecer outra ideia no lugar ao voltar do chat.'
+  - 21/12/2026
+  fonte: 'thread "Ajustar o balão de sugestão da Mya" (projeto Homya), 12:56Z: "nao gosto que apareca essa sugestao volta daqui 30 dias, nao faz sentido pro usuario" e "quando eu clico no balao pra conversar com a IA atraves da sugestao, e volto, o balao continua"; thread "Esconder a sugestão da Mya depois do toque", 21/12/2026 07:06Z: "depois de clicar na recomendaçao, ela continua aparecendo"'
+  texto: 'O "Agora não" da ideia da Mya segue escondendo a ideia por 30 dias, mas o aviso só diz "Sugestão escondida" (com Desfazer), sem falar do prazo. Tocar na ideia para conversar com a Mya conta como usada: o balão fecha, a ideia sai (também por 30 dias) e o balão daquela aba só volta no dia seguinte, para não aparecer outra ideia no lugar ao voltar do chat. Na linha da Mya em pergunta (DEC-M-140) vale o mesmo por lugar (cada bloco é um lugar): depois de tocar ou fechar, aquele lugar fica sem ideia até amanhã; no Hoje, ver ou dispensar o resumo pronto também (21/12/2026).'
   modulos:
   - assistente
   estado: aprovada pelo proprietário
