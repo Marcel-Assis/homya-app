@@ -185,5 +185,8 @@ export const MYA = { giroS: 5, opacidadeDaBorda: { escuro: 0.9, claro: 0.8 }, lu
    pelo = o branco do gorro; linha = o traço dos óculos e do fone; furo = o reflexo dos olhos Brilhantes; contorno = a borda fina dos enfeites (lote 2, Gus 10/12/2026). */
 export const MYA_CORPO = {
   escuro: { vidro: ['#26262C', '#17171B', '#101013'], meioDoVidro: 0.6, olho: ['#F4F4F6', '#E6E2EC'], miolo: '#FFFFFF10', aro: '#FFFFFF', aroForca: [0.18, 0.05], sombra: null, sombraForca: 0.3, pelo: '#F4F4F6', linha: '#ECECEC', vidroDoOculos: '#FFFFFF0D', furo: '#17171B', contorno: '#00000044' },
+  /* a Bala, o preenchimento da Mya (Gus 21/12/2026, no lugar do vidro): quanto os tons clareiam no tema claro, quanto a cor escurece
+     nos olhos, a força da sombra de baixo e da borda de luz (alto, baixo) */
+  bala: { clareiaNoClaro: 0.35, olho: 0.82, sombra: 0.22, aro: [0.6, 0.5] },
   claro: { vidro: ['#FFFFFF', '#F6F4F8', '#ECE8F0'], meioDoVidro: 0.7, olho: ['#3A2350', '#5A2A6A'], miolo: '#FFFFFFAA', aro: '#000000', aroForca: [0.07, 0.03], sombra: '#000000', sombraForca: 0.14, pelo: '#FFFFFF', linha: '#3A3A40', vidroDoOculos: '#FFFFFF66', furo: '#FFFFFF', contorno: '#00000022' },
 } as const;

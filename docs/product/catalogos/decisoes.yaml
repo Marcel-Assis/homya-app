@@ -2634,3 +2634,15 @@ decisoes:
   - ferramentas
   estado: aprovada pelo proprietário
   revisar_quando: Se o campo virar burocracia sem uso (ninguém olha a lista de pendentes).
+- id: DEC-M-208
+  quem: Gus
+  datas:
+  - 21/12/2026
+  fonte: 'thread "Dar à Mya um preenchimento brilhante" (projeto Homya): "pode colocar a mya com algum preenchimento brilhante? acho que ela no estilo vidro nao esta ficando legal" às 07:34Z; escolheu a opção A (Bala) às 07:37Z sobre o print project-files/mya-brilhante/1-opcoes.png'
+  texto: 'O corpo da Mya deixa de ser vidro escuro e vira a Bala: cheio com as três cores vivas do brilho (as da casa ou a cor escolhida em Sua Mya), igual nos dois temas, com reflexo de bala no alto, sombra suave embaixo, borda branca fina e olhos na cor do corpo quase preta. As fitas de seda por dentro saem. No Grátis o corpo fica mais fosco e segue sem o brilho. Substitui só a parte do corpo da DEC-M-069.'
+  modulos:
+  - assistente
+  - design-system
+  - personalizacao
+  estado: aprovada pelo proprietário
+  revisar_quando: 'Se a Mya pequena (botão do alto) perder leitura em alguma cor da casa ou cor do brilho.'

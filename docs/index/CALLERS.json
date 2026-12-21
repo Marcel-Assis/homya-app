@@ -1522,7 +1522,7 @@
   "src/components/ui/FundoLuz.tsx#FundoLuz": ["src/components/eu/EscolherFundo.tsx#EscolherFundo","src/components/ui/Tela.tsx#Tela","src/components/ui/TelaSeda.tsx#TelaSeda"],
   "src/tema/papeis.ts#PAPEIS": ["src/components/eu/EscolherFundo.tsx#EscolherFundo"],
   "src/tema/seda.ts#FUNDOS_SEDA": ["src/components/eu/EscolherFundo.tsx#EscolherFundo","src/tema/TemaProvider.tsx#TemaProvider"],
-  "src/tema/seda.ts#coresSeda": ["src/components/eu/EscolherFundo.tsx#EscolherFundo","src/tema/TemaProvider.tsx#useSeda","src/tema/tokens.ts#comPonte","src/widgets/fotos.ts#coresDoWidget"],
+  "src/tema/seda.ts#coresSeda": ["src/components/eu/EscolherFundo.tsx#EscolherFundo","src/components/ui/mya/Mya.tsx#Mya","src/tema/TemaProvider.tsx#useSeda","src/tema/tokens.ts#comPonte","src/widgets/fotos.ts#coresDoWidget"],
   "src/dados/regras/pessoalSeda.ts#fraseDosHabitos": ["src/components/eu/EspacoSeda.tsx#CartaoHabitosHoje"],
   "src/dados/regras/pessoalSeda.ts#voceHoje": ["src/components/eu/EspacoSeda.tsx#CartaoHabitosHoje"],
   "src/components/eu/Dupla.tsx#RostosDaDupla": ["src/components/eu/EspacoSeda.tsx#LinhaDoEspaco"],
