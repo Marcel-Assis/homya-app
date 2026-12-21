@@ -82,6 +82,12 @@ export const marcaDoBolso = (x: ComBolso, sozinho: boolean) => (bolsoDe(x) === B
 /* as compras do mercado na vista: Casa e Tudo, as da casa (e, em Tudo, as suas de outro bolso); Pessoal, só as suas de outro bolso */
 export const idasDaVista = (d: Pick<DadosDinheiro, 'idas'>, vista: Vista, eu: string) =>
   d.idas.filter(p => (vista === 'casa' ? !p.private : vista === 'eu' ? !!p.private && p.created_by === eu : !p.private || p.created_by === eu));
+/** As compras do mês que entraram pela nota fiscal (têm o CNPJ da loja), para a lista do que foi pago em Finanças (Gus 21/12/2026:
+ *  "e mostrar na lista do que foi pago, na finanças", print 4-problema-nota). Elas já somam no mês como mercado: aqui só aparecem. */
+export const notasDoMes = (d: Pick<DadosDinheiro, 'idas'>, k: string, vista: Vista, eu: string) =>
+  idasDaVista(d, vista, eu)
+    .filter(p => !!p.cnpj && String(p.purchased_on).slice(0, 7) === k.slice(0, 7))
+    .sort((a, b) => String(b.purchased_on).localeCompare(String(a.purchased_on)));
 /* Pessoal sem os bolsos criados (Empresa…), que têm a ficha deles */
 export function semBolsosCriados(d: DadosDinheiro): DadosDinheiro {
   const fora = (x: ComBolso) => !!x.private && !!bolsoDe(x);

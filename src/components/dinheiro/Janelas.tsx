@@ -25,6 +25,7 @@ import { JanelaPlanos } from '@/components/eu/Planos';
 import { lerValor } from '@/dados/regras/compras';
 import { avisoDoKm, kmAgora, carroDe, valorDoItem, type Carro, type ItemCarro } from '@/dados/regras/carro';
 import { Abastecer } from './Carro';
+import { JanelaNota } from '@/components/compras/NotaFiscal';
 import { ChaveBolso, notaDoBolso, useMeusBolsos } from './Bolso';
 import { iconeDaLinha, iconeDoTipo } from './iconesDosTipos';
 import {
@@ -1113,6 +1114,7 @@ function FormGasto({
     const l = dados.gastos.filter(x => x.user_id === eu).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0];
     return l?.bill_id && cartoes.some(c => c.id === l.bill_id) ? l.bill_id : '';
   };
+  const [lerNota, setLerNota] = useState(false);
   const [valor, setValor] = useState(g ? escrito(g.amount) : (inicial?.valor ?? ''));
   const [titulo, setTitulo] = useState(g?.title ?? inicial?.titulo ?? '');
   const [dia, setDia] = useState(g?.day ?? diaDoGastoNovo(mes, hoje));
@@ -1221,6 +1223,9 @@ function FormGasto({
       {aoTrocar ? <GastoOuConta valor="g" aoMudar={x => x === 'c' && aoTrocar(rasc())} /> : null}
       {/* Quem vê no alto (DEC-M-124): antes ficava dentro de Mais detalhes */}
       <ChaveBolso valor={bolso} bolsos={meusBolsos} aoMudar={setBolso} nota={notaDoBolso(bolso, sozinho)} />
+      {/* nota fiscal pelo gasto (DEC-M-211): venha de Finanças ou do +, o QR da nota anota a compra com os itens e cai nos pagos do mês */}
+      {!g ? <Botao titulo="Ler a nota fiscal" icone={QrCode} tipo="texto" className="-mt-1 mb-2" onPress={() => setLerNota(true)} /> : null}
+      {lerNota ? <JanelaNota aberta aoFechar={() => (setLerNota(false), aoFim())} /> : null}
       <Campo
         rotulo="Quanto (R$)"
         value={valor}
