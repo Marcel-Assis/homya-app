@@ -1,7 +1,7 @@
 /* A energia da Mya (Gus 13/12/2026, DEC-M-172 a 174): src/dados/regras/energiaMya.ts e o humor na pose (ui/mya/pose.ts) */
 import {
   diaCheio, energiaDeHoje, feitasForaDoDia, fraseDaEnergia, humorAgora, humorDoDia, metaDoDia, ontemDaMya, premioNovo, premioTrancado,
-  proximoPremio, rotuloDaEnergia, semanaDaMya, type DiaMya,
+  proximoPremio, rotuloDaEnergia, semanaDaMya, type DiaMya, partesDaEnergia, REGUA_DA_MYA,
 } from '../src/dados/regras/energiaMya';
 import { comHumor, pose } from '../src/components/ui/mya/pose';
 
@@ -139,5 +139,22 @@ describe('o que este aparelho contou e o banco ainda não sabe', () => {
   });
   it('se outro aparelho contou mais, fica o do banco', () => {
     expect(diasJuntos({ dias: [['2026-12-12', 4, 5]], locais: [['2026-12-12', 2, 5]] })).toEqual([['2026-12-12', 4, 5]]);
+  });
+});
+
+describe('o estado da Mya explicado (Gus 21/12/2026, print 3-energia)', () => {
+  it('separa de onde veio a energia: do dia, hábitos pelo nome, compras e contas pagas antes', () => {
+    const p = partesDaEnergia({
+      eu: 'eu', hoje: '2026-12-21', feitasNoDia: 2, pagasDoDia: 1,
+      habitos: [{ id: 'a', kind: 'water', title: 'Beber água' }, { id: 'd', kind: 'diet', title: 'Dieta' }],
+      entradas: [{ goal_id: 'a', user_id: 'eu', on_day: '2026-12-21' }, { goal_id: 'a', user_id: 'eu', on_day: '2026-12-21' }, { goal_id: 'd', user_id: 'eu', on_day: '2026-12-21' }],
+      idas: [{ created_by: 'eu', purchased_on: '2026-12-21' }],
+      pagamentos: [{ paid: true, paid_by: 'eu', paid_on: '2026-12-21' }, { paid: true, paid_by: 'eu', paid_on: '2026-12-21' }],
+    });
+    expect(p).toEqual({ doDia: 2, habitos: ['Beber água'], compras: 1, contas: 1 });
+  });
+  it('a régua tem os cinco estados na ordem, e o dormir diz o horário', () => {
+    expect(REGUA_DA_MYA.map(r => r.humor)).toEqual(['sonolenta', 'acordou', 'animada', 'radiante', 'dormindo']);
+    expect(REGUA_DA_MYA[4].quando).toContain('23h às 5h');
   });
 });
