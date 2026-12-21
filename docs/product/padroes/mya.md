@@ -53,7 +53,7 @@ Trocar a paleta = mudar só esses valores; nenhuma tela muda.
 ## O corpo
 
 Tudo num quadro de 200 × 200 (abaixo de 40 px, o desenho corta as sobras em volta para ela não ficar minúscula):
-- **Seixo cheio, a Bala** (Gus 21/12/2026, DEC-M-208, no lugar do vidro escuro, que "não estava ficando legal"): o corpo é cheio com as três cores
+- **Seixo cheio, a Bala** (Gus 21/12/2026, DEC-M-218, no lugar do vidro escuro, que "não estava ficando legal"): o corpo é cheio com as três cores
   do brilho na diagonal (sempre os tons vivos, os do escuro, nos dois temas), uma sombra suave embaixo para dar volume, o reflexo de bala no alto
   (uma mancha de luz, um ponto) e um risco de luz embaixo, com a borda branca fina. No Grátis (apagada), um véu deixa o corpo mais fosco.
   Os números ficam em `MYA_CORPO.bala` (`src/tema/seda.ts`).

@@ -182,7 +182,7 @@ describe('a escrita da Mya (Gus 10/12/2026: crescendo, como no ChatGPT)', () => 
 
 import { misturarCor } from '@/components/ui/mya/Mya';
 import { MYA_CORPO, CORES_DA_CASA } from '@/tema/seda';
-describe('a Bala (Gus 21/12/2026, DEC-M-208): os olhos se leem sobre o corpo cheio', () => {
+describe('a Bala (Gus 21/12/2026, DEC-M-218): os olhos se leem sobre o corpo cheio', () => {
   const lum = (h: string) => {
     const [r, g, b] = [0, 1, 2].map(i => parseInt(h.slice(1 + 2 * i, 3 + 2 * i), 16) / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
