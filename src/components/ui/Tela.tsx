@@ -32,7 +32,6 @@ import { LARGURA_DO_CONTEUDO, useComputador } from "@/tema/largura";
 
 import { SeloRede } from "@/components/SeloRede";
 import { Sino } from "@/components/Sino";
-import { VoceTopo } from "@/components/VoceTopo";
 import {
   chavesDo,
   chegouVoltando,
@@ -210,9 +209,9 @@ export function Tela({
           {/* sem o ? no alto (DEC-M-066; pente fino de consistência, Gus 13/12/2026): o Como funciona abre sozinho na 1ª vez */}
           {direita ??
             (voltar ? null : (
+              /* a sua foto saiu do alto (Gus 21/12/2026, print 2-perfil): você mora no alto do Pessoal */
               <View className="flex-row items-center gap-2">
                 <Sino />
-                <VoceTopo />
               </View>
             ))}
         </View>
@@ -290,7 +289,6 @@ export function Tela({
                 (voltar ? null : (
                   <View className="flex-row items-center gap-1">
                     <Sino />
-                    <VoceTopo />
                   </View>
                 ))}
             </View>

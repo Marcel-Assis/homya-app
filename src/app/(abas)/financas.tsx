@@ -47,7 +47,7 @@ import { useDados } from '@/dados/dados';
 import { useIALiberada } from '@/dados/homya2';
 import { useOrdem } from '@/dados/ordem';
 import { carroDe, valorDoItem, type ItemCarro } from '@/dados/regras/carro';
-import { BOLSO_PESSOAL, aPagarDoMes, atrasadas, ehDividida, emReal, faltaPagar, fixoEm, linhaDaConta, MOEDAS, paga, pagaNumToque, pagasDoMes, quemDeve, totalDoMes, type Extra, type Valor } from '@/dados/regras/dinheiro';
+import { BOLSO_PESSOAL, notasDoMes, aPagarDoMes, atrasadas, ehDividida, emReal, faltaPagar, fixoEm, linhaDaConta, MOEDAS, paga, pagaNumToque, pagasDoMes, quemDeve, totalDoMes, type Extra, type Valor } from '@/dados/regras/dinheiro';
 import { limiteTxt, planoDoMes, semPlano } from '@/dados/regras/plano';
 import { deixada, textoVenceu, vencimento, type Conta, type Pagamento } from '@/dados/regras/hoje';
 import { segmentos } from '@/dados/regras/hojeSeda';
@@ -196,6 +196,8 @@ export default function Financas() {
 
   const aPagar: Linha[] = [...velhas.map(x => ({ c: x.c, k: x.k, a: x.a, falta: x.falta })), ...abertas];
   const pagas: Linha[] = ordem.ordenar(pagasDoMes(d, M, euU, hoje).map(x => ({ ...x, id: x.c.id })));
+  /* as compras do mês lidas pela nota fiscal, junto das pagas (Gus 21/12/2026, print 4-problema-nota) */
+  const notas = useMemo(() => notasDoMes(d, k, vista, euU), [d, k, vista, euU]);
   // sem nada a pagar, a lista abre nas pagas
   const mostrarPagas = pagas.length > 0 && (verPagas || (!aPagar.length && !M.carroVenc.length));
   const paraOrdenar = ordem.ordenar(M.lista).map(c => ({ id: c.id, titulo: c.title }));
@@ -585,7 +587,7 @@ export default function Financas() {
                 <ListaOrdenar itens={paraOrdenar} aoMudar={ids => ordem.gravar(ids, id => dados.contas.some(c => c.id === id))} />
               </CartaoVidro>
             </SecaoSeda>
-          ) : aPagar.length || M.carroVenc.length || pagas.length ? (
+          ) : aPagar.length || M.carroVenc.length || pagas.length || notas.length ? (
             <SecaoSeda
               titulo="Contas a pagar"
               acao={dep ? undefined : { titulo: 'Nova conta ›', aoTocar: () => setConta({ c: null }), rotulo: 'Nova conta' }}>
@@ -611,10 +613,31 @@ export default function Financas() {
                     return [...out, ...carros.map(linhaCarro)];
                   })()}
                   {!aPagar.length && !M.carroVenc.length ? <Text style={[s.vazio, { color: cores['texto-suave'] }]}>{`Tudo pago em ${mes}.`}</Text> : null}
-                  {pagas.length && (aPagar.length || M.carroVenc.length) ? (
-                    <LinhaRecolhida titulo={pagas.length === 1 ? '1 paga' : `${pagas.length} pagas`} aberta={verPagas} aoTocar={() => setVerPagas(v => !v)} rotulo={`${pagas.length} contas pagas em ${mes}. ${verPagas ? 'Esconder' : 'Mostrar'}`} />
+                  {pagas.length + notas.length && (aPagar.length || M.carroVenc.length) ? (
+                    <LinhaRecolhida titulo={pagas.length + notas.length === 1 ? '1 paga' : `${pagas.length + notas.length} pagas`} aberta={verPagas} aoTocar={() => setVerPagas(v => !v)} rotulo={`${pagas.length + notas.length} pagas em ${mes}. ${verPagas ? 'Esconder' : 'Mostrar'}`} />
                   ) : null}
-                  {mostrarPagas ? pagas.map(linha) : null}
+                  {mostrarPagas || (notas.length && (verPagas || (!aPagar.length && !M.carroVenc.length))) ? (
+                    <>
+                      {pagas.map(linha)}
+                      {notas.map(n => {
+                        const col = colunaDaConta(String(n.purchased_on).slice(0, 10));
+                        return (
+                          <LinhaAgenda
+                            key={`nota:${n.id}`}
+                            semana={col.semana}
+                            dia={col.dia}
+                            categoria={corDoTipo('Mercado')}
+                            nome={n.store || 'Compra'}
+                            detalhe={[brl(Number(n.total)), `nota fiscal · ${n.item_count === 1 ? '1 item' : `${n.item_count} itens`}`].join(' · ')}
+                            morador={moradorDe(n.created_by)}
+                            feito
+                            aoTocar={() => router.push({ pathname: '/compras/compra/[id]', params: { id: n.id } })}
+                            rotuloTocar={`Abrir a compra ${n.store || ''} com os itens`}
+                          />
+                        );
+                      })}
+                    </>
+                  ) : null}
               </>
             </SecaoSeda>
           ) : !carregando ? (

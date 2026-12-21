@@ -13,6 +13,7 @@ import { BotaoSeda, CartaoVidro, useAviso } from '@/components/ui';
 import { FolhaSeda } from '@/components/ui/JanelaSeda';
 import { DivisorSeda, LinhaRecolhida, LinhaSeda } from '@/components/ui/SedaLista';
 import { BarraDaEnergia } from '@/components/eu/EnergiaDaMya';
+import { DetalheDaEnergia } from '@/components/eu/DetalheDaEnergia';
 import { useDados } from '@/dados/dados';
 import { useEnergiaDaMya } from '@/dados/energiaMya';
 import {
@@ -234,6 +235,9 @@ export function SuaMya() {
         </CartaoVidro>
       </Pressable>
 
+
+      {/* o estado explicado: o que deu energia, o que falta e a régua dos estados (Gus 21/12/2026, print 3-energia) */}
+      {hoje && humor ? <DetalheDaEnergia humor={humor} falta={hoje.falta ?? Math.max(0, hoje.meta - hoje.feitas)} /> : null}
 
       {hoje ? <SemanaDaMya gratis={gratis} aoPlus={() => planos.abrir(FRASE_DA_SEMANA)} /> : null}
 

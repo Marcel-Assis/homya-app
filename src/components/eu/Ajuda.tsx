@@ -201,30 +201,36 @@ export function Novidades({ avisos }: { avisos: Aviso[] }) {
   );
 }
 
-/* Fale com a gente: sugestão, problema ou elogio. Vai pela fila: sem internet, sai quando a conexão voltar */
-export function JanelaFale({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => void }) {
+/* Fale com a gente: sugestão, problema ou elogio. Vai pela fila: sem internet, sai quando a conexão voltar.
+   Relatar um problema (Gus 21/12/2026, print 4-problema-nota): a mesma janela aberta já no problema, com uma pergunta só e o nome
+   da tela de onde veio junto da mensagem (onde), além da versão e do aparelho que já iam */
+export function JanelaFale({ aberta, aoFechar, problema, onde }: { aberta: boolean; aoFechar: () => void; problema?: boolean; onde?: string }) {
   const { casa, sessao } = useSessao();
   const aviso = useAviso();
-  const [tipo, setTipo] = useState<Tipo>('sugestao');
+  const [tipo, setTipo] = useState<Tipo>(problema ? 'problema' : 'sugestao');
   const [msg, setMsg] = useState('');
   const [erro, setErro] = useState<string | null>(null);
   const fechar = () => (setMsg(''), setErro(null), aoFechar());
   const enviar = () => {
     if (!msg.trim()) return setErro('Escreva a mensagem para a equipe.');
-    mandarSugestao(tipo, msg.trim(), casa?.id ?? null);
+    mandarSugestao(tipo, problema && onde ? `${msg.trim().slice(0, 1940)}\n\n(aberto em: ${onde})` : msg.trim(), casa?.id ?? null);
     fechar();
     aviso('Recebido! Obrigado pela mensagem.');
   };
   return (
-    <Janela aberta={aberta} titulo="Fale com a gente" aoFechar={fechar}>
-      <Texto estilo="detalhe" tom="suave" className="mb-4 px-2">
-        Sugestões, problemas ou elogios vão direto para quem faz o Homya.
-      </Texto>
-      <View className="mb-6">
-        <Segmentado rotulo="Tipo da mensagem" opcoes={TIPOS} valor={tipo} aoMudar={setTipo} />
-      </View>
+    <Janela aberta={aberta} titulo={problema ? 'Relatar um problema' : 'Fale com a gente'} aoFechar={fechar}>
+      {problema ? null : (
+        <>
+          <Texto estilo="detalhe" tom="suave" className="mb-4 px-2">
+            Sugestões, problemas ou elogios vão direto para quem faz o Homya.
+          </Texto>
+          <View className="mb-6">
+            <Segmentado rotulo="Tipo da mensagem" opcoes={TIPOS} valor={tipo} aoMudar={setTipo} />
+          </View>
+        </>
+      )}
       <Campo
-        rotulo={perguntaDo(tipo)}
+        rotulo={problema ? 'O que aconteceu?' : perguntaDo(tipo)}
         value={msg}
         onChangeText={t => (setMsg(t), setErro(null))}
         placeholder="Escreva aqui"
@@ -235,7 +241,7 @@ export function JanelaFale({ aberta, aoFechar }: { aberta: boolean; aoFechar: ()
         className="min-h-[140px] rounded-lg"
       />
       <Texto estilo="detalhe" tom="suave" className="mb-6 px-2">
-        {`Junto vão o seu apelido e e-mail${sessao?.user.email ? ` (${sessao.user.email})` : ''}, para a gente poder responder, e a versão do app (${versaoDoApp()}). A resposta chega em Ajustes › Mensagens da equipe.`}
+        {`Junto vão o seu apelido e e-mail${sessao?.user.email ? ` (${sessao.user.email})` : ''}, para a gente poder responder, ${problema && onde ? `a tela em que você estava (${onde}), ` : ''}a versão do app (${versaoDoApp()}) e o aparelho. A resposta chega em Ajustes › Mensagens da equipe.`}
       </Texto>
       <Botao titulo="Enviar" onPress={enviar} />
     </Janela>

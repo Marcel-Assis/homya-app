@@ -2993,6 +2993,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/barra-de-dias.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/boasvindas.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -4375,12 +4379,6 @@
    "modulo": "notificacoes",
    "soPeloModulo": true
   },
-  "src/components/VoceTopo.tsx": {
-   "modulo": "perfil",
-   "funcionalidades": [
-    "perfil"
-   ]
-  },
   "src/components/bordas/Borda.tsx": {
    "modulo": "gamificacao",
    "funcionalidades": [
@@ -4950,6 +4948,12 @@
     "habitos.tarefasdacasa"
    ]
   },
+  "src/components/eu/CartaoVoce.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "perfil"
+   ]
+  },
   "src/components/eu/Casas.tsx": {
    "modulo": "perfil",
    "funcionalidades": [
@@ -4979,6 +4983,12 @@
    "modulo": "onboarding",
    "funcionalidades": [
     "onboarding"
+   ]
+  },
+  "src/components/eu/DetalheDaEnergia.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "assistente.energia-mya"
    ]
   },
   "src/components/eu/Dupla.tsx": {
@@ -5064,6 +5074,12 @@
    "modulo": "habitos.treino",
    "funcionalidades": [
     "habitos.treino.luta"
+   ]
+  },
+  "src/components/eu/MarcosParar.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "habitos.pagina"
    ]
   },
   "src/components/eu/NovaCasa.tsx": {
@@ -5212,10 +5228,22 @@
    "modulo": "habitos",
    "soPeloModulo": true
   },
+  "src/components/hoje/BarraDeDias.tsx": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "hoje.outrodia"
+   ]
+  },
   "src/components/hoje/Blocos.tsx": {
    "modulo": "hoje",
    "funcionalidades": [
     "hoje.primeirospassos"
+   ]
+  },
+  "src/components/hoje/DiaEscolhido.tsx": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "hoje.outrodia"
    ]
   },
   "src/components/hoje/Instalar.tsx": {
@@ -5228,6 +5256,12 @@
    "modulo": "hoje",
    "funcionalidades": [
     "hoje.instalar"
+   ]
+  },
+  "src/components/hoje/PassosSeda.tsx": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "hoje"
    ]
   },
   "src/components/hoje/PedirAvisos.tsx": {
@@ -6309,6 +6343,12 @@
     "assistente.campo-que-anota"
    ]
   },
+  "src/dados/regras/barraDeDias.ts": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "hoje.outrodia"
+   ]
+  },
   "src/dados/regras/boasvindas.ts": {
    "modulo": "onboarding",
    "funcionalidades": [
@@ -6680,6 +6720,7 @@
   "src/dados/regras/habitos/parar.ts": {
    "modulo": "habitos.saude",
    "funcionalidades": [
+    "habitos.pagina",
     "habitos.saude.parar"
    ]
   },
@@ -7348,9 +7389,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 797,
-   "ligados": 505,
-   "justificados": 221,
+   "total": 804,
+   "ligados": 511,
+   "justificados": 222,
    "soPeloModulo": 71,
    "semClassificacao": 0
   }

@@ -16,7 +16,7 @@ import Anthropic from "npm:@anthropic-ai/sdk";
 import { MAX_SAIDA, SISTEMA_SUGESTOES, lerResumo, lerSugestoes } from "./sugestoes.ts";
 import { MAX_SAIDA_CARTEIRINHA, lerPedidoDaCarteirinha, lerVacinasDaResposta, sistemaDaCarteirinha } from "./carteirinha.ts";
 import { voltaDaReceita } from "./modulos-receitas.ts";
-import { MAX_PROPOSTAS, PEDIDOS_EU, PEDIDOS_GRATIS, PEDIDOS_PLUS, PEDIDOS_TESTE, pedidosDaResposta, aplicavelNoServidor, usarBlocosDoConector, assuntosDoPedido, avisoDeLimite, blocoDeContexto, conversar, partesNoAssunto, jeitoDeFalar, lerRecentes, custoMicro, lerConversa, resumoDaProposta, type ChamarIa, type Cota } from "./chat.ts";
+import { MAX_PROPOSTAS, PEDIDOS_EU, PEDIDOS_GRATIS, PEDIDOS_PLUS, PEDIDOS_TESTE, pedidosDaResposta, aplicavelNoServidor, usarBlocosDoConector, assuntosDoPedido, esforcoDoPedido, avisoDeLimite, blocoDeContexto, conversar, partesNoAssunto, jeitoDeFalar, lerRecentes, custoMicro, lerConversa, resumoDaProposta, type ChamarIa, type Cota } from "./chat.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const BASE = `${URL_}/functions/v1/homya-mcp`;
@@ -685,12 +685,14 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
         ["Preços do que a casa mais compra", precos, 3000, "ver_precos com busca", "compras"],
       ], foco));
       const cliente = new Anthropic({ apiKey: CHAVE_IA, timeout: 45_000, maxRetries: 1 }); // 45 s: pensando mais, a volta longa passava de 30
+      /* o máximo só para montar e planejar (Gus 21/12/2026: "demorando muito pra pensar"): esforcoDoPedido, em chat.ts */
+      const esforco = esforcoDoPedido(mensagens[mensagens.length - 1]?.texto ?? "", Deno.env.get("HOMYA_CHAT_ESFORCO"));
       const ia: ChamarIa = async (p, aoPedaco) => {
         const params = {
           /* pensar antes (Gus 08/12/2026: "ela não pensa"): effort médio, o padrão do Haiku 5.5; com low ela respondia sem pensar.
              Alto desde 10/12/2026 ("ainda acho que ela tá burrinha"): pensa mais nos planos, custa uns R$ 0,004 a mais por pedido.
              A saída subiu junto (era 8000) para o pensamento não comer a resposta; HOMYA_CHAT_ESFORCO volta para medium sem publicar de novo */
-          model: MODELO_CHAT, max_tokens: 12000, output_config: { effort: (Deno.env.get("HOMYA_CHAT_ESFORCO") ?? "high") as "low" | "medium" | "high" },
+          model: MODELO_CHAT, max_tokens: 12000, output_config: { effort: esforco },
           system: p.system as Anthropic.TextBlockParam[], messages: p.messages as Anthropic.MessageParam[], tools: p.tools as Anthropic.ToolUnion[],
         } as Anthropic.MessageCreateParamsNonStreaming;
         if (!aoPedaco) return await cliente.messages.create(params) as unknown as Awaited<ReturnType<ChamarIa>>;

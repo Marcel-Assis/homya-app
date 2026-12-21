@@ -73,7 +73,7 @@ modulos:
     nome: Hoje
     doc: docs/product/modulos/hoje.md
     termos: [hoje, início, inicial, linha do tempo, próxima, agora, resumo, seu dia, para hoje, feito hoje, dia escolhido, fechar o dia, dia fechado, desde ontem na casa, evolução]
-    padroes: [src/components/hoje/**, "src/app/(abas)/resumo.tsx", src/dados/regras/hoje.ts, src/dados/regras/hoje-mais.ts, src/dados/regras/hojeSeda.ts, src/dados/regras/linhaDoTempo.ts, src/dados/regras/resumo-hoje.ts, src/dados/regras/resumo.ts, src/dados/regras/diaEscolhido.ts, src/dados/regras/voltar.ts, src/dados/diaDois.ts, "src/app/(abas)/index.tsx", "src/app/(abas)/hoje/**"]
+    padroes: [src/components/hoje/**, "src/app/(abas)/resumo.tsx", src/dados/regras/hoje.ts, src/dados/regras/hoje-mais.ts, src/dados/regras/hojeSeda.ts, src/dados/regras/linhaDoTempo.ts, src/dados/regras/resumo-hoje.ts, src/dados/regras/resumo.ts, src/dados/regras/diaEscolhido.ts, src/dados/regras/barraDeDias.ts, src/dados/regras/voltar.ts, src/dados/diaDois.ts, "src/app/(abas)/index.tsx", "src/app/(abas)/hoje/**"]
   - id: compras
     nome: Compras
     doc: docs/product/modulos/compras.md
@@ -133,7 +133,7 @@ modulos:
     nome: Seu perfil, ajustes, conta e ajuda
     doc: docs/product/modulos/perfil.md
     termos: [perfil, seu perfil, ajustes, conta, cadastro, apelido, foto, sair, excluir conta, exportar, ajuda, suporte, novidades, pausa, férias, minhas casas, trocar de casa, admin]
-    padroes: [src/components/eu/**, src/components/VoceTopo.tsx, src/components/Avatar.tsx, src/dados/perfil.ts, src/dados/conta.ts, src/dados/aceiteSaude.ts, src/dados/foto.ts, src/dados/chavesDoAdmin.ts, src/dados/adminDoApp.ts, src/dados/avaliar.ts, src/dados/regras/perfil.ts, src/dados/regras/perfilSeda.ts, src/dados/regras/exportar.ts, src/dados/compartilharArquivo.ts, src/dados/regras/ajuda.ts, src/dados/regras/avaliar.ts, "src/app/(abas)/voce.tsx", "src/app/(abas)/eu/**", src/dados/atualizar.ts, src/dados/regras/atualizar.ts, src/components/seda/AtualizeOHomya.tsx]
+    padroes: [src/components/eu/**, src/components/Avatar.tsx, src/dados/perfil.ts, src/dados/conta.ts, src/dados/aceiteSaude.ts, src/dados/foto.ts, src/dados/chavesDoAdmin.ts, src/dados/adminDoApp.ts, src/dados/avaliar.ts, src/dados/regras/perfil.ts, src/dados/regras/perfilSeda.ts, src/dados/regras/exportar.ts, src/dados/compartilharArquivo.ts, src/dados/regras/ajuda.ts, src/dados/regras/avaliar.ts, "src/app/(abas)/voce.tsx", "src/app/(abas)/eu/**", src/dados/atualizar.ts, src/dados/regras/atualizar.ts, src/components/seda/AtualizeOHomya.tsx]
   - id: auth
     nome: Entrar e escolher a casa
     doc: docs/product/modulos/auth.md

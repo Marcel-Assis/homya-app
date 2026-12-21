@@ -4,7 +4,7 @@
 
 | Estado | Quantas |
 |---|---|
-| coberto | 81 |
+| coberto | 82 |
 | parcial | 38 |
 | pendente | 6 |
 | fora | 57 |
@@ -126,6 +126,7 @@
 - `habitos.treino` Treino (musculação): montar_treino, anotar_treino
 - `habitos.treino.luta` Luta (rounds): montar_treino, anotar_treino
 - `hoje` Hoje: ver_dia, ver_resumo
+- `hoje.outrodia` Barra de sete dias (ver outro dia): ver_dia
 - `hoje.resumodasemana` Resumo da semana e do mês: ver_dia, ver_resumo
 - `hoje.voltartododia` Desde ontem na casa e Fechar o dia: fechar_o_dia, ver_resumo
 - `notas` Anotações: ver_anotacoes, anotar, editar_anotacao
@@ -188,7 +189,7 @@
 - `onboarding.guias-seda` Passeio de cada aba (o ponto de verdade aceso, uma vez) e a novidade para quem já usava: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `onboarding.previas` Como funciona (prévia de cada seção): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `perfil.admin` Só para o admin (chaves de teste e painel): Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202).
-- `perfil.ajuda` Ajuda, Novidades e Fale com a gente: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
+- `perfil.ajuda` Ajuda, Novidades, Fale com a gente e Relatar um problema: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `perfil.ajustes` Seu perfil numa página só (o que era Ajustes): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `perfil.atualizar` Atualize o Homya (build antigo do app instalado): Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202).
 - `perfil.avaliar` Pedir avaliação nas lojas: Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202).

@@ -52,7 +52,7 @@ Estado das regras das 7 funcionalidades: 7 lido-no-codigo (critérios em [cobert
 | `I15` | habitos.saude → habitos.saude | removida | Saiu com o humor (DEC-M-200). Era: o diário de humor mostrava o que pesou no dia, com sono e água da própria pessoa. |
 | `I23` | habitos.saude → dinheiro | existente | O hábito "Parar de…" calcula a economia potencial (economia) só na tela do hábito; não lança nada em Dinheiro. |
 
-## Código (9 arquivos, 945 linhas)
+## Código (9 arquivos, 976 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -62,10 +62,10 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/eu/Respirar.tsx` | 142 | Respirar agora (js/calma.js do PWA): | Respirar |
 | `src/dados/regras/habitos/sono.ts` | 130 | Sono (js/goals-sleep.js): | PEGAR_NO_SONO, ACORDOU, DIAS_SONO, horasDeSono, planoSono, sonoDe, noite, atraso, noHorario, noiteDeHoje, sonoPendente, progressoSono, dicaSono, AJUDAS_SONO, n… |
 | `src/dados/regras/habitos/jejum.ts` | 129 | Jejum intermitente (Gus, 25/10; como o Zero e o Fastic): | JEJUM, JANELAS, cfgJejum, emJejum, horasTexto, terminaAs, jejumEncerrado, diasBatidos, ultimosJejuns, ETAPAS_JEJUM, etapaDoJejum, horaDaEtapa, evolucaoJejum |
+| `src/dados/regras/habitos/parar.ts` | 100 | Parar de… (como o QuitNow e os hábitos ao contrário do Streaks): | PARAR, cfgParar, inicioParar, recaidas, diasSem, recorde, economia, MARCOS, rotuloDoMarco, proximoMarco, marcoDeHoje, assuntoDoParar, cartaoDoMarco |
 | `src/dados/regras/habitos/respirar.ts` | 73 |  | PASSOS, ATERRAR, fase, relogio, CALMA, MODOS_CALMA, sessoesHoje, frequencia, sessoes, nomeCalma, cfgCalma |
 | `src/components/eu/PaginaSono.tsx` | 72 | O sono na página do hábito (Sleep Cycle, Rise, o Saúde do iPhone): | SemanaDeSono, EvolucaoSono |
 | `src/dados/regras/habitos/agua.ts` | 71 | Água (js/goals-kits.js): | AGUA, ml, aguaDoDia, seguidosAgua, lembreteAgua, sugestaoAgua, litros, mlDoTexto, pesoConhecido, comHora |
-| `src/dados/regras/habitos/parar.ts` | 69 | Parar de… (como o QuitNow e os hábitos ao contrário do Streaks): | PARAR, cfgParar, inicioParar, recaidas, diasSem, recorde, economia |
 | `src/dados/regras/habitos/corpo.ts` | 28 | O corpo da dieta e o alvo de kcal (escrito pela pessoa em cfg.kt ou calculado pelo corpo e pelo objetivo). | OBJETIVOS, SEXOS, corpoDe, alvoCalculado, alvoKcal |
 
 ## Testes

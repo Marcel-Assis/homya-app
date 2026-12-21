@@ -14,7 +14,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SeloRede } from '@/components/SeloRede';
 import { useSino } from '@/components/Sino';
-import { VoceTopo } from '@/components/VoceTopo';
 import { useSeda } from '@/tema/TemaProvider';
 import { ALTURA_DO_CAMPO_EMBAIXO, ALTURA_DOS_FLUTUANTES, BAIXO_DO_CAMPO_IA, ESPACO_SEDA, MENU_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
@@ -58,6 +57,8 @@ type Props = {
   fixo?: ReactNode;
   /* a cada passo da rolagem (para a tela saber o que está à vista) */
   aoRolarTela?: () => void;
+  /* no lugar da linha pequena de cima: a barra de sete dias do Hoje (Gus 21/12/2026, print 1-hoje) */
+  faixa?: ReactNode;
 };
 
 /* O balão da Mya (o jeito "balao" do CartaoSugestaoIA): saiu das abas com a linha da Mya (DEC-M-140) e com a Mya flutuante
@@ -67,7 +68,7 @@ const ContextoDoBalao = createContext<BalaoDaMya>({ aberto: false, fechar: () =>
 export const useBalaoDaMya = () => useContext(ContextoDoBalao);
 
 
-export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, aoTocarTitulo, ia, abas, fixo, aoRolarTela, alvoDaMya }: Props) {
+export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, aoTocarTitulo, ia, abas, fixo, aoRolarTela, alvoDaMya, faixa }: Props) {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const { cores, modo, cor } = useSeda();
@@ -124,15 +125,17 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
             </Text>
           )}
           <View style={s.botoes}>
-            {ia ? <MyaDoAlto /> : null}
+            {/* a Mya maior no canto, no lugar da sua foto (Gus 21/12/2026, print 2-perfil aprovado); você mora no alto do Pessoal */}
             <TrofeuDaLiga />
             <SinoSeda />
-            <VoceTopo />
+            {ia ? <MyaDoAlto /> : null}
           </View>
         </View>
-        <Text style={[s.contexto, { color: cores['texto-suave'] }]} numberOfLines={1}>
-          {contexto}
-        </Text>
+        {faixa ?? (
+          <Text style={[s.contexto, { color: cores['texto-suave'] }]} numberOfLines={1}>
+            {contexto}
+          </Text>
+        )}
         <View style={s.tituloLinha}>
           <Pressable
             disabled={!aoTocarTitulo}
@@ -188,12 +191,11 @@ function Embaixo({ baixo, children }: { baixo: number; children: ReactNode }) {
    lugar onde se verifica o estado dela e personaliza"): um botão redondo como o troféu e o sino, com a Mya pequena dentro. Ela mostra o
    humor do momento sozinha (a peça Mya lê o estado; no Grátis fica apagada) e abre Sua Mya (/eu/mya). Conversar fica com o campo. */
 function MyaDoAlto() {
-  const { cores } = useSeda();
   const router = useRouter();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel="Sua Mya: como ela está e a aparência dela" onPress={() => router.push('/eu/mya')} style={[s.redondo, { borderColor: cores.borda }]}>
+    <Pressable accessibilityRole="button" accessibilityLabel="Sua Mya: como ela está e a aparência dela" onPress={() => router.push('/eu/mya')} style={s.mya}>
       <View pointerEvents="none">
-        <MarcaIA tamanho={17} />
+        <MarcaIA tamanho={40} />
       </View>
     </Pressable>
   );
@@ -247,6 +249,7 @@ const s = StyleSheet.create({
   campoMya: { marginTop: ESPACO_SEDA[4] },
   marca: { fontSize: tam(22), fontFamily: FONTE.forte, letterSpacing: -tam(0.5) },
   botoes: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3] },
+  mya: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   redondo: { width: 44, height: 44, borderRadius: tam(22), borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   numero: { position: 'absolute', right: -tam(2), top: -tam(2), minWidth: tam(18), height: tam(18), borderRadius: tam(9), borderWidth: 2, paddingHorizontal: tam(3), alignItems: 'center', justifyContent: 'center' },
   numeroTexto: { fontSize: tam(10), fontFamily: FONTE.semi },

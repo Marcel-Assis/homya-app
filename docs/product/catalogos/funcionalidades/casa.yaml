@@ -199,6 +199,8 @@ funcionalidades:
       evidencia: src/dados/regras/ligas.ts#noGrupo
     - regra: 'O elo de cada liga é o cristal de vidro da Seda (opção B, Gus 11/12/2026): o mesmo cristal alto, mais facetas a cada 2 ligas, a cor e o brilho dizem o nível.'
       evidencia: src/components/casa/Escudo.tsx#Escudo
+    - regra: 'A página da Liga é só da casa (Gus 21/12/2026, DEC-M-208): o seu nível e a barra de pontos saíram dela e ficam na página do seu perfil. Só a tarefa da casa conta pontos (a "Só eu" não conta), também para quem mora sozinho(a): a tarefa com cômodo que a Mya cria nasce da casa.'
+      evidencia: src/components/casa/Liga.tsx#PaginaDaLiga
     regras_estado: lido-no-codigo
     estado: implementada
   - id: gamificacao.bordas

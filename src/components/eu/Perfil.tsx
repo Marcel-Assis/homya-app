@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Camera, Check, CircleCheck, CircleUser, Flame, Image as ImageIcon, Lock, Sparkles, Star, Tag, Trophy, ChevronRight } from 'lucide-react-native';
+import { Camera, Check, CircleCheck, CircleUser, Flame, Image as ImageIcon, Lock, Sparkles, Star, Tag, Trophy } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { FAIXAS_DO_ANEL, NOME_DO_TOM, nomeDoAnel } from '@/components/bordas/Borda';
@@ -29,50 +29,6 @@ import {
   type CtxPerfil,
 } from '@/dados/regras/perfil';
 import { cn } from '@/lib/cn';
-
-/* o cartão do alto da parte "você" */
-export function CartaoPerfil({ aoAbrir }: { aoAbrir: () => void }) {
-  const { casa } = useSessao();
-  const { ctx, jogo } = usePerfil();
-  if (!casa || !ctx) return null;
-  const L = nivel(ctx, ctx.eu),
-    tot = Number(ctx.stats?.members?.find(m => m.user_id === ctx.eu)?.total_points ?? 0);
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${casa.display_name}${jogo ? `, nível ${L.n}, ${tituloDe(ctx, ctx.eu)}` : ''}. Abrir o perfil`}
-      onPress={aoAbrir}
-      /* num grupo, como o cartão do Apple ID nos Ajustes do iPhone: o avatar dentro da margem e o › de que abre */
-      className="mb-6 flex-row items-center gap-4 rounded-[20px] bg-card p-4 active:bg-accent">
-      <Avatar nome={casa.display_name} tamanho={60} borda={jogo ? bordaDe(ctx, ctx.eu) : null} escolha={jogo ? escolhaDoAnelDe(ctx, ctx.eu) : null} foto={fotoDe(ctx)} emoji={emojiDe(ctx)} />
-      <View className="flex-1">
-        <Texto estilo="titulo" numberOfLines={1}>
-          {casa.display_name}
-        </Texto>
-        {jogo ? (
-          <>
-            <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
-              {`Nível ${L.n} · ${tituloDe(ctx, ctx.eu)}`}
-            </Texto>
-            {L.proximo != null ? (
-              <View className="mt-2 gap-1">
-                <Barra pct={L.pct / 100} rotulo={`${L.pct}% do nível ${L.n + 1}`} />
-                <Texto estilo="detalhe" tom="suave">
-                  {`Faltam ${Math.max(0, L.proximo - tot)} pts para o nível ${L.n + 1}`}
-                </Texto>
-              </View>
-            ) : null}
-          </>
-        ) : (
-          <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
-            {casa.name}
-          </Texto>
-        )}
-      </View>
-      <Icone icone={ChevronRight} tamanho={18} cor="muted-foreground" />
-    </Pressable>
-  );
-}
 
 /* a página do perfil (app/(abas)/eu/perfil): você no alto, o que já fez na casa e, com pontos, o título e as bordas, cada um na
    sua página. Mudar a foto e o apelido é a janela do Editar, no alto. */
