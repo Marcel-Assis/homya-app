@@ -57,7 +57,7 @@ Estado das regras das 3 funcionalidades: 3 lido-no-codigo (critérios em [cobert
 |---|---|---|---|
 | `I29` | sync → transversal | existente | gravarLinha e chamarFuncao (fila.ts) mudam a tela na hora, guardam no aparelho e enviam em ordem; RPC_TABELAS diz o que reler. |
 
-## Código (16 arquivos, 7969 linhas)
+## Código (16 arquivos, 7987 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -68,12 +68,12 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/partes.ts` | 467 | A leitura da casa em partes (como PARTS em js/core.js do PWA): | PARTES, lerPerfil, lerPartes, lerContadores, LISTA_DA_TABELA |
 | `src/dados/fila.ts` | 350 | Fila de gravação por conta. | ouvirFila, quandoRecusar, quandoConflitar, carregarFila, gravarLinha, usarAMinha, chamarFuncao, tirarDaFila, anotarMinutos, novoId, reenvioSemDobro, enviar, ti… |
 | `src/dados/regras/leitura.ts` | 164 | Ler só o que mudou (como o PWA: | TABELA_PARTES, TODAS_AS_PARTES, RPC_TABELAS, tabelasDaOp, partesDe, SEM_CONTADOR, partesQueMudaram, mesmoValor, ehEco |
-| `src/dados/fila-regras.ts` | 120 | Regras da fila de gravação, sem tela e sem rede (testadas em __tests__/fila.test.ts). | ehRpc, juntar, enfileirar, conflitou, novoVisto, jaTemAMudanca, semComparar, fraseDoConflito, sessaoSemRede, desfecho, esperaDaFila, fraseDaRecusa |
+| `src/dados/fila-regras.ts` | 128 | Regras da fila de gravação, sem tela e sem rede (testadas em __tests__/fila.test.ts). | ehRpc, juntar, enfileirar, conflitou, novoVisto, jaTemAMudanca, semComparar, fraseDoConflito, sessaoSemRede, desfecho, esperaDaFila, fraseDaRecusa, fraseDoSelo |
 | `src/dados/instalar.ts` | 114 | Na web: | marcarAbertura, lerAparelho, useInstalar |
 | `src/dados/supabase.ts` | 76 | O cliente do Supabase: | configurado, definirCasaDoAparelho, supabase, sessaoGuardada, pegarRecuperacaoCedo, solto |
 | `src/dados/regras/partes.ts` | 57 | As contas pequenas que Finanças e Hoje usam juntos (num arquivo à parte para os dois não se importarem em cic… | centavos, ehDividida, MOEDAS, emReal, partesPagas, partesDaConta |
+| `src/components/SeloRede.tsx` | 52 | Faixa no alto enquanto falta internet (texto do print 21, Gus 10/12/2026: | SeloRede, AvisoDaRecusa |
 | `src/dados/versaoNova.ts` | 49 | Versão nova publicada com o app já aberto (na web): | faltouPedaco, podeRecarregarSozinho, enderecoAgora, recarregarNaVersaoNova |
-| `src/components/SeloRede.tsx` | 42 | Faixa no alto enquanto falta internet (texto do print 21, Gus 10/12/2026: | SeloRede, AvisoDaRecusa |
 | `src/dados/regras/instalar.ts` | 42 | Instalar o Homya na tela inicial, pela web (Gus, 01/11): | MARCA_DO_ICONE, START_DO_ICONE, DIAS_SEM_AVISO, plataformaDe, casoDeInstalar |
 | `src/dados/abertura.ts` | 37 | Quanto a abertura leva na web, por etapa (ms desde que a página começou a abrir): | marcar, enviarAbertura |
 | `src/lib/guardado.ts` | 33 | guardar no aparelho (preferências, fila de gravação, cópia da última tela): | ler, gravar, chaves |
@@ -90,7 +90,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/dupla.test.ts`, `__tests__/entrar.test.ts`, `__tests__/excluir-ligado.test.ts`, `__tests__/fila.test.ts`, `__tests__/instalar.test.ts`, `__tests__/leitura.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/mcp-cobertura.test.ts`, `__tests__/presente-acabando.test.ts`, `__tests__/r1-privacidade.test.ts`, `__tests__/voltar-e-versao.test.ts`. Rodar: `npx jest __tests__/dupla.test.ts __tests__/entrar.test.ts __tests__/excluir-ligado.test.ts __tests__/fila.test.ts __tests__/instalar.test.ts __tests__/leitura.test.ts __tests__/ligacoes.test.tsx __tests__/mcp-cobertura.test.ts __tests__/presente-acabando.test.ts __tests__/r1-privacidade.test.ts __tests__/voltar-e-versao.test.ts`.
+`__tests__/design-geral.test.ts`, `__tests__/dupla.test.ts`, `__tests__/entrar.test.ts`, `__tests__/excluir-ligado.test.ts`, `__tests__/fila.test.ts`, `__tests__/instalar.test.ts`, `__tests__/leitura.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/mcp-cobertura.test.ts`, `__tests__/presente-acabando.test.ts`, `__tests__/r1-privacidade.test.ts`, `__tests__/voltar-e-versao.test.ts`. Rodar: `npx jest __tests__/design-geral.test.ts __tests__/dupla.test.ts __tests__/entrar.test.ts __tests__/excluir-ligado.test.ts __tests__/fila.test.ts __tests__/instalar.test.ts __tests__/leitura.test.ts __tests__/ligacoes.test.tsx __tests__/mcp-cobertura.test.ts __tests__/presente-acabando.test.ts __tests__/r1-privacidade.test.ts __tests__/voltar-e-versao.test.ts`.
 
 ## Problemas conhecidos (10, das auditorias de 24/11)
 

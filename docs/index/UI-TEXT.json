@@ -63,7 +63,7 @@
   "src/components/AdicionarRapido.tsx": [[139,"O que você quer adicionar"],[151,"Quanto (R$)"],[161,"Em quê (se quiser)"],[171,"Tipo"],[177,"Quando"],[205,"Quando"],[208,"Quem faz"],[224,"Costuma acabar · um toque põe na lista"],[237,"Mais detalhes"],[246,"Mais"]],
   "src/components/CriarJanela.tsx": [[76,"Fechar o Adicionar"],[86,"Adicionar"],[88,"Fechar"]],
   "src/components/Logo.tsx": [[27,"Homya"],[29,"homya"]],
-  "src/components/MenuBrilho.tsx": [[167,"plus"]],
+  "src/components/MenuBrilho.tsx": [[168,"plus"]],
   "src/components/MenuLateral.tsx": [[56,"Homya"],[57,"homya"],[64,"Criar (atalho N)"],[67,"Criar"],[95,"Atalhos:"],[95,"cria ·"],[95,"fala com a Mya"]],
   "src/components/RecuperarSenha.tsx": [[44,"Entre de novo com sua nova senha."],[45,"Verificando seu link de recuperação…"],[46,"O link não está válido. Solicite outro e abra no mesmo aparelho e navegador em que pediu a recuperação."],[48,"Nova senha"],[49,"Repita a nova senha"],[50,"Salvar nova senha"]],
   "src/components/Sino.tsx": [[74,"Avisos"],[76,"Para você responder"],[86,"Nada esperando a sua resposta."],[91,"Novo no Homya"],[95,"Novidades"],[112,"Tudo o que aconteceu na casa"]],
@@ -223,7 +223,7 @@
   "src/components/ui/Previa.tsx": [[63,"Fechar o Como funciona"],[89,"Como funciona"],[95,"Fechar"],[149,"Voltar"],[150,"Próximo"],[168,"Exemplo"],[197,"Como funciona esta seção"]],
   "src/components/ui/Seda.tsx": [[176,"Criar: anotar à mão"]],
   "src/components/ui/Teclado.tsx": [[37,"Guardar o teclado"],[39,"Concluir"],[70,"Guardar o teclado"],[72,"Concluir"]],
-  "src/components/ui/TelaSeda.tsx": [[175,"Homya"],[176,"homya"],[219,"Sua Mya: como ela está e a aparência dela"],[235,"Liga das casas"]],
+  "src/components/ui/TelaSeda.tsx": [[177,"Homya"],[178,"homya"],[221,"Sua Mya: como ela está e a aparência dela"],[237,"Liga das casas"]],
   "src/widgets/android.tsx": [[27,"Abra o Homya para ver aqui."],[55,"Hoje"],[99,"feito agora"],[138,"Abra o Homya para ver aqui."],[145,"HÁBITOS DE HOJE"],[159,"Crie um hábito em Pessoal"],[170,"Abra o Homya para ver aqui."],[178,"MERCADO"],[192,"Nada para comprar. Toque para anotar."],[203,"Abra o Homya para ver aqui."],[233,"Abra o Homya para ver aqui."],[252,"ADICIONAR"]],
   "src/widgets/ios.tsx": [[27,"Abra o Homya para ver aqui."],[56,"Hoje"],[81,"SEU DIA"],[120,"feito agora"],[144,"Hoje"],[165,"AMANHÃ"],[188,"Abra o Homya para ver aqui."],[215,"HÁBITOS"],[238,"Hábitos de hoje"],[263,"Abra o Homya para ver aqui."],[276,"Mercado"],[294,"MERCADO"],[313,"Nada para comprar. Toque para anotar."],[328,"Mercado"],[338,"Nada para comprar. Toque para anotar."],[353,"Abra o Homya para ver aqui."],[410,"falta pagar"],[465,"Abra o Homya para ver aqui."],[481,"ADICIONAR"]]
 }

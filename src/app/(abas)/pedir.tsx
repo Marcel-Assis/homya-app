@@ -755,7 +755,7 @@ export default function Pedir() {
   const aplicarHabito = (m: MensagemChat, p: PropostaNaConversa) => {
     const a = p.args as { titulo: string; vezes: number; periodo: 'day' | 'week'; hora: string | null };
     const r = criar({ kind: 'habit', title: a.titulo, target: a.vezes, period: a.periodo, private: true }, { nome: a.titulo, hora: a.hora ?? null });
-    if (!r.g) return mudarProposta(m.id, p.id, x => ({ ...x, estado: 'falhou', nota: 'Não deu para criar o hábito agora.' }));
+    if (!r.g) return mudarProposta(m.id, p.id, x => ({ ...x, estado: 'falhou', nota: 'Não deu para criar o hábito. Feche e abra o app e peça de novo.' }));
     desfazerHabito.current.set(p.id, r.desfazer);
     medirIA('aplicou', [p]);
     mudarProposta(m.id, p.id, x => ({ ...x, estado: 'aplicada', nota: 'Hábito criado.', desfazer: { bloco: 'criar_habito', args: {} } }));
@@ -789,7 +789,7 @@ export default function Pedir() {
     const r = await aplicarNoServidor(p.desfazer.bloco, p.desfazer.args, origem.casa);
     travaDesfazer.current.delete(p.id);
     setDesfazendo(new Set(travaDesfazer.current));
-    if (!r.ok) return aviso(r.texto || 'Não deu para desfazer agora.');
+    if (!r.ok) return aviso(r.texto || 'Não deu para desfazer. Confira a internet e tente de novo.');
     medirIA('desfez', [p]);
     mudarProposta(m.id, p.id, x => ({ ...x, estado: 'desfeita', desfazer: null }));
     recarregar();

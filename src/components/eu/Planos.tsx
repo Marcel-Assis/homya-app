@@ -502,7 +502,7 @@ export function usePlanos({
     setEnviando('restaurar');
     const r = await lojaRestaurar();
     setEnviando(null);
-    if (!r.ok) return aviso(r.erro || 'Não deu para falar com a loja.');
+    if (!r.ok) return aviso(r.erro || 'Não deu para falar com a loja. Confira a internet e tente de novo em instantes.');
     nivelDaLoja(r.ativos, r.assinaturas) === 'free' ? aviso('Não achamos assinatura nesta conta da loja.') : pronto('restaurar');
   };
   const moradores = dados.membros.length;

@@ -68,7 +68,7 @@ function Leitor({ aoFechar, loja }: { aoFechar: () => void; loja?: string }) {
      Se a Sefaz mostrou a página de bloqueio, o aviso diz isso (o servidor também é bloqueado, então não adianta tentar). */
   const buscar = async (r: LidaNota) => {
     setFalha(null);
-    if (!r.url) return setFalha('Não deu para ler os itens desta nota.');
+    if (!r.url) return setFalha('Não deu para ler os itens desta nota. Escreva o total para anotar a compra.');
     setLendo(true);
     if (Platform.OS !== 'web') {
       const pg = await pelaPagina(r.url);

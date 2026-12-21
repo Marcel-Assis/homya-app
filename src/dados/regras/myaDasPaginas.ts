@@ -92,3 +92,12 @@ export function chamandoAMya(exemplo: string): string {
   const minuscula = t.length > 1 && t[1] === t[1].toUpperCase() && /[A-Z]/.test(t[1]) ? t : t[0].toLowerCase() + t.slice(1);
   return `Mya, ${minuscula}`;
 }
+
+/* as frases do campo: as da aba chamando a Mya, só as que cabem numa linha no celular estreito (o resto fica para o chat);
+   sem nenhuma curta, ficam todas (cortadas com …) para o campo nunca ficar vazio */
+export const CABE_NO_CAMPO = 30;
+export function frasesDoCampo(sugestoes: string[]): string[] {
+  const todas = sugestoes.length ? sugestoes.map(chamandoAMya) : ['Mya, o que eu faço agora?'];
+  const curtas = todas.filter(f => f.length <= CABE_NO_CAMPO);
+  return curtas.length ? curtas : todas;
+}

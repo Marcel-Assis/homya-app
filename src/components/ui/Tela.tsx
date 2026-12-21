@@ -222,8 +222,8 @@ export function Tela({
             </Texto>
           )}
         </View>
-        <CampoDaPagina proprios={mya} />
         <SeloRede />
+        <CampoDaPagina proprios={mya} />
         {/* o anúncio do Grátis no alto de toda seção e página, logo abaixo do título (Gus, 01/11): sempre à vista, numa altura fixa */}
         {children}
         </View>

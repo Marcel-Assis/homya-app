@@ -2802,3 +2802,15 @@ decisoes:
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Se a faixa parada tirar espaço demais da lista em celular pequeno.
+- id: DEC-M-221
+  quem: Marcel
+  datas:
+  - 21/12/2026
+  fonte: 'thread "Melhorar design geral do app" (projeto Homya): "Aprovado tudo, pode começar a fazer" às 21:33Z, sobre a página de prints antes e depois (artifact Homya: design geral, antes e depois); "Pode trocar o ícone do pessoal pra um que combine melhor com os outros?" às 21:35Z'
+  texto: 'Revisão geral pelas heurísticas de Nielsen: (1) o título das páginas usa o mesmo peso fino do título das abas; (2) o aviso de sem internet fica sempre logo abaixo do título, com o canto e o contorno dos cartões e numa linha só; (3) nas abas, a linha pequena (o mês, a casa, "Só você vê") vai ao lado do título, em cinza, e o alto ganha uma fileira; (4) a frase do campo da Mya não troca sozinha: muda a cada vez que a aba abre, e só entram as que cabem numa linha; (5) as mensagens de erro que não diziam o que fazer passam a dizer; (6) o ícone do Pessoal perde o círculo (UserRound), como os outros do menu.'
+  modulos:
+  - design-system
+  - shell
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o nome da casa ao lado do título ficar cortado demais em celular estreito, ou se a pessoa não notar que o campo da Mya tem outras ideias.

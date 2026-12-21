@@ -129,12 +129,7 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
         {/* o lugar da faixa do alto, que fica parada por cima da rolagem (abaixo) */}
         <View style={s.lugarDoTopo} />
         {/* com a faixa (a barra de dias do Hoje), o título vem logo abaixo do alto e a faixa embaixo dele (Marcel 21/12/2026: a saudação
-            colada na barra e longe do "homya."); sem ela, a linha pequena fica acima do título */}
-        {faixa ? null : (
-          <Text style={[s.contexto, { color: cores['texto-suave'] }]} numberOfLines={1}>
-            {contexto}
-          </Text>
-        )}
+            colada na barra e longe do "homya."); sem ela, a linha pequena fica ao lado do título, em cinza, numa fileira só (Marcel 21/12/2026, DEC-M-221) */}
         <View style={[s.tituloLinha, faixa ? s.tituloComFaixa : null]}>
           <Pressable
             disabled={!aoTocarTitulo}
@@ -142,13 +137,21 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
             accessibilityRole={aoTocarTitulo ? 'button' : 'header'}
             accessibilityLabel={aoTocarTitulo ? `${titulo}${contexto ? `, ${contexto}` : ''}. ${aoTocarTitulo.rotulo}` : undefined}
             style={s.tituloToque}>
-            <Text style={[s.titulo, { color: cores.texto }]} accessibilityRole="header" numberOfLines={1}>
-              {titulo}
-            </Text>
+            <View style={s.tituloEContexto}>
+              <Text style={[s.titulo, { color: cores.texto }]} accessibilityRole="header" numberOfLines={1}>
+                {titulo}
+              </Text>
+              {faixa || !contexto ? null : (
+                <Text style={[s.contexto, { color: cores['texto-suave'] }]} numberOfLines={1}>
+                  {contexto}
+                </Text>
+              )}
+            </View>
           </Pressable>
           {aoLadoDoTitulo}
         </View>
         {faixa}
+        <SeloRede noAlto />
         {ia ? (
           <View style={s.campoMya}>
             <AlvoPasseio nome={alvoDaMya}>
@@ -157,7 +160,6 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
           </View>
         ) : null}
         {abas ? <View style={s.abas}>{abas}</View> : null}
-        <SeloRede />
         <View style={s.conteudo}>{children}</View>
         </View>
       </Animated.ScrollView>
@@ -280,10 +282,11 @@ const s = StyleSheet.create({
   numero: { position: 'absolute', right: -tam(2), top: -tam(2), minWidth: tam(18), height: tam(18), borderRadius: tam(9), borderWidth: 2, paddingHorizontal: tam(3), alignItems: 'center', justifyContent: 'center' },
   numeroTexto: { fontSize: tam(10), fontFamily: FONTE.semi },
   novo: { position: 'absolute', right: tam(2), top: tam(2), width: tam(10), height: tam(10), borderRadius: tam(5), borderWidth: 2 },
-  contexto: { marginTop: ESPACO_SEDA[6], fontSize: tam(15), fontFamily: FONTE.regular },
-  tituloLinha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], marginTop: ESPACO_SEDA[1] },
+  contexto: { flexShrink: 1, fontSize: tam(15), fontFamily: FONTE.regular },
+  tituloEContexto: { flexDirection: 'row', alignItems: 'baseline', gap: ESPACO_SEDA[2] },
+  tituloLinha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], marginTop: ESPACO_SEDA[6] },
   tituloComFaixa: { marginTop: ESPACO_SEDA[6] },
   tituloToque: { flex: 1 },
-  titulo: { fontSize: tam(34), lineHeight: tam(40), letterSpacing: -tam(1), fontFamily: FONTE.regular },
+  titulo: { flexShrink: 0, fontSize: tam(34), lineHeight: tam(40), letterSpacing: -tam(1), fontFamily: FONTE.regular },
   conteudo: { marginTop: ESPACO_SEDA[4], gap: ESPACO_SEDA[4] },
 });

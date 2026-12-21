@@ -16,7 +16,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 
-import { Armchair, ChartNoAxesGantt, CircleUser, Plus, ShoppingBasket, WalletMinimal, type LucideIcon } from 'lucide-react-native';
+import { Armchair, ChartNoAxesGantt, Plus, ShoppingBasket, UserRound, WalletMinimal, type LucideIcon } from 'lucide-react-native';
 import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 import { Icone } from '@/components/ui/Icone';
@@ -50,10 +50,11 @@ const ORDEM = ['casa', 'compras', 'index', 'financas', 'eu'];
    subindo em Finanças (06/12/2026). Os prints da etapa 1 do redesenho usaram a órbita e a pizza só por engano; o Gus pediu os dele
    de volta em 10/12/2026. Em 14/12/2026 (Gus, DEC-M-179) o Pessoal trocou a pessoa pelo broto (a pessoa já é a foto do alto) e Finanças
    trocou as barras pela carteira (as barras liam como gráficos, não como dinheiro). Em 21/12/2026 (Gus, print 2-perfil aprovado) o
-   Pessoal virou "você no círculo" (CircleUser): a foto saiu do alto e o seu perfil passou a morar no Pessoal. */
+   Pessoal virou "você no círculo" (CircleUser): a foto saiu do alto e o seu perfil passou a morar no Pessoal. No mesmo dia (Marcel, DEC-M-221)
+   o círculo saiu (UserRound): os outros quatro são objetos soltos, sem moldura, e só o do Pessoal destoava. */
 const ICONE: Record<string, LucideIcon> = {
   index: ChartNoAxesGantt,
-  eu: CircleUser,
+  eu: UserRound,
   compras: ShoppingBasket,
   casa: Armchair,
   financas: WalletMinimal,
