@@ -13,14 +13,14 @@
 | O catálogo das partes trocáveis | `src/components/ui/mya/partes.ts` (`PARTES_MYA`, `MYA_PADRAO`, `aparenciaValida`) |
 | A escolha da pessoa (guardada no aparelho) | `src/components/ui/mya/aparencia.ts` (`useAparenciaMya`, `trocarAparenciaMya`, chave `homya-mya`) |
 | As cores | `src/tema/seda.ts`: tokens `mya-1`, `mya-2`, `mya-3` e a constante `MYA` |
-| A tela Sua Mya | `src/components/eu/SuaMya.tsx`, rota `/eu/mya` (Pessoal › Aparência › Sua Mya) |
+| A tela Sua Mya | `src/components/eu/SuaMya.tsx`, rota `/eu/mya` (Pessoal › Mais do Pessoal › Sua Mya) |
 | A fala transcrita | `src/dados/fala.ts` (`useFala`) e `src/dados/regras/fala.ts` |
 | O uso em % | `src/dados/regras/usoIA.ts` (`usoEmPorcento`, `contadorDoCampo`) |
 | Os testes | `__tests__/mya.test.ts`, `__tests__/uso-ia-campo.test.ts`, `__tests__/seda.test.ts` (contraste das cores) |
 
 ## Regras de uso
 
-- A Mya aparece **sempre que a IA aparece**: no botão do alto das abas, ao lado do troféu (abre Sua Mya, DEC-M-171), nos cartões de sugestão (no lugar da faísca), no alto do chat,
+- A Mya aparece **sempre que a IA aparece**: no botão do alto das abas, ao lado do troféu (abre a conversa desde a DEC-M-222; antes, Sua Mya, DEC-M-171), nos cartões de sugestão (no lugar da faísca), no alto do chat,
   ao lado de cada resposta, nas sugestões do chat, no botão de enviar e enquanto a pessoa fala. Nunca use a faísca (`Sparkles`) para a IA.
 - É **uma peça só** (`<Mya tamanho momento />`). Em cada lugar muda só o tamanho e o momento; a aparência vem da escolha da pessoa.
 - O degradê da Mya (`mya-1..3`) é **só dela e do campo da IA**: nunca em botão, gráfico ou status. O resto do app segue a cor da casa.
