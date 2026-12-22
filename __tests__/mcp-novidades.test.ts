@@ -231,15 +231,16 @@ describe('Finanças: o mesmo sentido do app', () => {
 describe('a Mya com os blocos do conector', () => {
   test('ganha os dos módulos, trocar_lista e ver_registro; fazer_varios, desfazer e o criar_habito do conector ficam fora', () => {
     const nomes = N.BLOCOS_DO_CONECTOR_NA_MYA.map((f: { name: string }) => f.name);
-    expect(nomes).toEqual(expect.arrayContaining(['mudar_avisos', 'ver_avisos', 'mudar_bolso', 'ver_em_casa', 'mudar_votacao', 'mudar_comodos', 'ver_resumo', 'marcar_passo', 'trocar_lista', 'ver_registro']));
+    expect(nomes).toEqual(expect.arrayContaining(['mudar_avisos', 'ver_avisos', 'ver_em_casa', 'mudar_votacao', 'mudar_comodos', 'ver_resumo', 'marcar_passo', 'trocar_lista', 'ver_registro']));
     expect(nomes).not.toContain('fazer_varios');
     expect(nomes).not.toContain('desfazer');
     expect(nomes).not.toContain('criar_habito');
     C.usarBlocosDoConector(N.BLOCOS_DO_CONECTOR_NA_MYA);
     const daIa = C.ferramentasDaIa().map((f: { name: string }) => f.name);
     expect(new Set(daIa).size).toBe(daIa.length); // sem nome repetido (a API recusa)
-    expect(daIa).toEqual(expect.arrayContaining(['mudar_avisos', 'anotar_comida', 'fazer_junto', 'criar_habito']));
-    expect(C.aplicavelNoServidor('mudar_bolso')).toBe(true);
+    expect(daIa).toContain('mudar_avisos');
+    for (const n of ['anotar_comida', 'fazer_junto', 'criar_habito', 'mudar_bolso']) expect(daIa).not.toContain(n); // só da pessoa: foi para o Nivo (DEC-M-228)
+    expect(C.aplicavelNoServidor('mudar_avisos')).toBe(true);
     expect(C.aplicavelNoServidor('ver_avisos')).toBe(false);
     expect(C.aplicavelNoServidor('fazer_varios')).toBe(false);
   });

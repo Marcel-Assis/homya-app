@@ -49,14 +49,14 @@ Estado das regras das 2 funcionalidades: 1 nao-verificado, 1 lido-no-codigo (cri
 |---|---|---|---|
 | `I30` | notificacoes → transversal | existente | Os avisos saem do banco (crons casa-lembretes-5min, homya-avisos-1min e os resumos) pela função push; o app registra o aparelho (avisosNoAparelho) e as preferências (usePrefsAvisos). |
 
-## Código (12 arquivos, 878 linhas)
+## Código (12 arquivos, 876 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/dados/avisos.ts` | 240 | Avisos no celular. | avisosNoAparelho, esquecerAparelho, useAvisos, useOuvirAvisos |
-| `src/components/Sino.tsx` | 161 | O sino, à direita do topo de toda tela. | SinoProvider, Sino |
+| `src/components/Sino.tsx` | 159 | O sino, à direita do topo de toda tela. | SinoProvider, Sino |
 | `src/dados/regras/avisos.ts` | 132 | Avisos no celular: | ABAS, destinoDoAviso, tokenValido, CHAVE_DO_PUSH_WEB, bytesDaChave, webPushDoAparelho, DIAS_SEM_PEDIR_AVISOS, pedidoDeAvisos, DIAS_ATE_PEDIR_NO_HOJE, cedoParaP… |
 | `src/dados/acaoDoAviso.ts` | 92 | Botões no próprio aviso (retenção 21/12/2026, print B, DEC-M-206): | ehBotaoDoAviso, registrarBotoesDoAviso, fazerAcaoDoAviso, ligarBotoesEmSegundoPlano |
 | `src/dados/bolinhas.ts` | 56 | A bolinha nas abas do menu: | useBolinhas |

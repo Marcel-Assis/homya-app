@@ -385,6 +385,33 @@ FERRAMENTAS.unshift({
   annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
 });
 
+/* O Homya é só da casa (Gus, 22/12/2026, DEC-M-228): hábitos, treino, dieta, remédios, rotina pessoal e escala, carro e planos pessoais
+   vão para o app pessoal (Nivo). Os blocos deles saem do conector e da Mya; os dados ficam no banco. */
+export const FORA_DO_HOMYA = new Set([
+  'ver_habitos', 'editar_habito', 'pausar_habito', 'apagar_habito', 'anotar_habito', 'criar_habito', 'fazer_junto',
+  'ver_treino_e_dieta', 'montar_treino', 'montar_dieta', 'anotar_treino', 'anotar_comida',
+  'ver_remedios', 'criar_remedio', 'parar_remedio', 'retomar_remedio', 'apagar_remedio',
+  'ver_carro', 'abastecer', 'apagar_abastecimento', 'ver_rotina', 'montar_escala', 'mudar_dia_da_rotina',
+  'ver_planos_pessoais', 'mudar_plano_pessoal',
+  // o dinheiro só da pessoa (bolsos e dívidas) e o Para assistir também saem (Gus, 22/12: "no Homya tudo será compartilhado")
+  'ver_bolsos', 'mudar_bolso', 'ver_dividas', 'mudar_divida', 'ver_filmes', 'adicionar_filme', 'apagar_filme', 'marcar_filme_visto',
+]);
+export const NO_NIVO = 'Isso não fica mais no Homya, que agora é só da casa e tudo nele é compartilhado: o que é só da pessoa (hábitos, saúde, rotina, carro, dinheiro pessoal) vai para o Nivo, o app pessoal.';
+/* No Homya tudo é compartilhado (Gus, 22/12/2026, DEC-M-228): nada nasce "só meu". O que cria nasce da casa (so_minha=false,
+   da_casa=true); o que muda não troca quem vê. A IA nem vê os campos (semCamposDeQuemVe). */
+const CRIA_ALGO = /^(criar|anotar|adicionar|salvar|registrar|repetir)(_|$)/;
+export function soDaCasa(nome: string, a: Json): Json {
+  const r: Json = { ...a };
+  const cria = CRIA_ALGO.test(nome);
+  if ('so_minha' in r || cria) { delete r.so_minha; if (cria) r.so_minha = false; }
+  if ('da_casa' in r || cria) { delete r.da_casa; if (cria) r.da_casa = true; }
+  return r;
+}
+export function semCamposDeQuemVe(schema: Json): Json {
+  const p = schema.properties as Json | undefined;
+  if (p) { delete p.so_minha; delete p.da_casa; }
+  return schema;
+}
 export const NOMES = new Set(FERRAMENTAS.map(f => f.name));
 
 export type Casa = { id: string; name: string };
@@ -579,7 +606,7 @@ export const linhaCompra = (i: ItemCompra, casa: string, eu: string) => ({
   price: null,
 });
 
-export const linhaNota = (t: string, casa: string, eu: string) => ({ household_id: casa, body: t, private: true, created_by: eu });
+export const linhaNota = (t: string, casa: string, eu: string) => ({ household_id: casa, body: t, private: false, created_by: eu });
 
 /* ---------- respostas ---------- */
 

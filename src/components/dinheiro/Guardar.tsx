@@ -324,7 +324,6 @@ export type RascunhoObjetivo = { f?: Partial<FormObjetivoT>; aoPronto: (f: FormO
 export function FormObjetivo({
   g,
   inicial,
-  daCasa,
   aoFim,
   rascunho,
 }: {
@@ -344,7 +343,7 @@ export function FormObjetivo({
   const [tipo, setTipo] = useState<'save' | 'debt'>(g?.kind === 'debt' || R?.tipo === 'debt' ? 'debt' : 'save');
   const [alvo, setAlvo] = useState(escrito(g?.target ?? (R?.alvo || null)));
   const [prazo, setPrazo] = useState(g?.due ?? R?.prazo ?? '');
-  const [soEu, setSoEu] = useState(g ? !!g.private : R?.soEu ?? !daCasa);
+  const [soEu, setSoEu] = useState(false); // no Homya tudo é da casa (DEC-M-228)
   const [criarConta, setCriarConta] = useState(R?.criarConta ?? true);
   const [porMes, setPorMes] = useState(R?.porMes ? escrito(R.porMes) : inicial?.porMes ? escrito(inicial.porMes) : '');
   const [conta, setConta] = useState(g?.bill_id ?? R?.conta ?? '');

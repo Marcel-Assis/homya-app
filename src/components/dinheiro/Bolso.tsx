@@ -85,7 +85,11 @@ export function EscolhaBolso({
 /* A chave "Quem vê" (era "De quem é"; agora com as mesmas palavras do Quem vê das tarefas, A casa | Só eu, pente fino de UX, Gus 13/12/2026) no alto da conta, do gasto e da entrada (Gus 12/12/2026, DEC-M-124): Casa · Pessoal · os bolsos criados,
    de um toque, com a frase de quem vê embaixo. No Plus, "Novo" abre o nome ali mesmo; no Grátis não aparece (bolso extra é do Plus).
    Diferente do Quem vê das tarefas, aparece também para quem mora sozinho: o bolso separa a casa do pessoal mesmo assim. */
-export function ChaveBolso({ valor, bolsos, aoMudar, nota }: { valor: string; bolsos: string[]; aoMudar: (b: string) => void; nota: string }) {
+/* a escolha do bolso saiu (Gus 22/12/2026, DEC-M-228: no Homya tudo é da casa; o dinheiro pessoal vai para o Nivo): tudo nasce na Casa */
+export function ChaveBolso(_p: { valor: string; bolsos: string[]; aoMudar: (b: string) => void; nota: string }) {
+  return null;
+}
+export function ChaveBolsoAntiga({ valor, bolsos, aoMudar, nota }: { valor: string; bolsos: string[]; aoMudar: (b: string) => void; nota: string }) {
   const [novo, setNovo] = useState(false);
   const [nome, setNome] = useState('');
   const { cheio } = usePerfil();

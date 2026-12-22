@@ -2,7 +2,7 @@
    pelo nome, aviso de duplicado, páginas e filtros, fazer_varios com a prévia em massa, trocar_lista e ver_registro. O executor roda com
    um Supabase falso que filtra de verdade (inclusive a casa e a dona), para provar o isolamento. Entra por require: o nucleo importa o
    executar.ts (que o tsc do app não lê, só o Deno). */
-import { FERRAMENTAS } from '../supabase/functions/homya-mcp/blocos';
+import { FERRAMENTAS, FORA_DO_HOMYA } from '../supabase/functions/homya-mcp/blocos';
 
 const N = require('../supabase/functions/homya-mcp/nucleo');
 type Ferr = { name: string; title: string; description: string; inputSchema: Record<string, any>; outputSchema?: Record<string, unknown>; annotations: Record<string, unknown> };
@@ -26,9 +26,10 @@ describe('catálogo do conector', () => {
     }
   });
   test('cobre os módulos novos e os blocos de sempre (compatível: nenhum nome antigo sumiu)', () => {
-    for (const f of FERRAMENTAS) expect(N.NOMES_MCP.has(f.name)).toBe(true);
-    for (const n of ['fazer_varios', 'trocar_lista', 'ver_registro', 'criar_habito', 'marcar_passo', 'ver_planos_pessoais', 'mudar_plano_pessoal', 'ver_avisos',
-      'mudar_avisos', 'ver_em_casa', 'mudar_em_casa', 'ver_bolsos', 'mudar_bolso', 'ver_combinados', 'mudar_votacao', 'mudar_comodos', 'ver_resumo']) {
+    /* o que era só da pessoa saiu do conector (DEC-M-228: no Homya tudo é da casa); o resto continua */
+    for (const f of FERRAMENTAS) expect(N.NOMES_MCP.has(f.name)).toBe(!FORA_DO_HOMYA.has(f.name));
+    for (const n of ['fazer_varios', 'trocar_lista', 'ver_registro', 'marcar_passo', 'ver_avisos',
+      'mudar_avisos', 'ver_em_casa', 'mudar_em_casa', 'ver_combinados', 'mudar_votacao', 'mudar_comodos', 'ver_resumo']) {
       expect(N.NOMES_MCP.has(n)).toBe(true);
     }
   });
@@ -50,7 +51,7 @@ describe('catálogo do conector', () => {
     expect(p('pagar_conta').pagina).toBeUndefined();
   });
   test('o que conta como mudança forte para a prévia em massa', () => {
-    for (const n of ['apagar_tarefa', 'concluir_tarefa', 'pagar_conta', 'editar_conta', 'tirar_da_lista', 'mudar_bolso']) expect(N.ehMudancaForte(n)).toBe(true);
+    for (const n of ['apagar_tarefa', 'concluir_tarefa', 'pagar_conta', 'editar_conta', 'tirar_da_lista']) expect(N.ehMudancaForte(n)).toBe(true);
     for (const n of ['criar_tarefa', 'adicionar_compras', 'anotar', 'ver_dia', 'buscar', 'criar_compromisso']) expect(N.ehMudancaForte(n)).toBe(false);
   });
 });
@@ -70,13 +71,13 @@ describe('conjuntos', () => {
   test('por módulo', () => {
     const f = N.ferramentasDoConjunto('financas').map((x: Ferr) => x.name);
     expect(f).toContain('pagar_conta');
-    expect(f).toContain('mudar_bolso');
+    expect(f).not.toContain('mudar_bolso'); // os bolsos saíram (DEC-M-228)
     expect(f).toContain('fazer_varios');
     expect(f).not.toContain('criar_tarefa');
     expect(f).not.toContain('criar_habito');
     const cp = N.ferramentasDoConjunto('casa, pessoal').map((x: Ferr) => x.name);
     expect(cp).toContain('criar_tarefa');
-    expect(cp).toContain('criar_habito');
+    expect(cp).not.toContain('criar_habito'); // os hábitos foram para o Nivo (DEC-M-228)
     expect(cp).not.toContain('pagar_conta');
     expect(N.moduloDe('ver_planos_pessoais')).toBe('pessoal');
     expect(N.moduloDe('mudar_plano')).toBe('financas');

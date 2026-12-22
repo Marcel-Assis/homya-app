@@ -2,8 +2,6 @@
    modulos-receitas.ts), a saída fixa das mudanças, o Desfazer pelo conector e os blocos sob demanda da Mya. Roda com o Supabase falso
    (filtra a casa e a dona de verdade). As contas copiadas (dívidas, sono, livros, projetos, receita completa) são conferidas com as do app. */
 import { bancoFalso, EU, type Linha } from './apoio/bancoFalso';
-import { simular as simularApp, porMesDaRota as porMesApp, type Divida } from '../src/dados/regras/dividas';
-import { horasDeSono as horasApp } from '../src/dados/regras/habitos/sono';
 import { lerProjeto as lerProjetoApp } from '../src/dados/regras/projetos';
 import { infoCasada as infoApp, comFavorita as favApp } from '../src/dados/regras/receitaCompleta';
 
@@ -13,7 +11,7 @@ const R = require('../supabase/functions/homya-mcp/modulos-receitas');
 const RC = require('../supabase/functions/homya-mcp/receita-completa');
 const CH = require('../supabase/functions/homya-mcp/chat');
 
-const CASA = '11111111-1111-4111-8111-111111111111', OUTRA = '99999999-9999-4999-8999-999999999999';
+const CASA = '11111111-1111-4111-8111-111111111111';
 const ANA = '33333333-3333-4333-8333-333333333333', SAIU = '44444444-4444-4444-8444-444444444444';
 const HOJE = '2026-12-14';
 const G = (n: number) => `cccccccc-0000-4000-8000-${String(n).padStart(12, '0')}`;
@@ -24,25 +22,16 @@ const base = (mais: Record<string, Linha[]> = {}) => ({
 });
 const meta = (id: string, kind: string, mais: Linha = {}) => ({ id, household_id: CASA, title: kind, kind, created_by: EU, private: false, cfg: null, status: 'active', ...mais });
 const textoDe = (r: { content: { text: string }[] }) => r.content[0].text;
-/* goal_day_add de verdade: soma no registro do dia (ou cria) */
-const somaNoDia = (t: Record<string, Linha[]>) => (a: Linha) => {
-  const es = (t.goal_entries ??= []);
-  const e = es.find(x => x.id === a.p_id);
-  if (e) e.amount = Number(e.amount) + Number(a.p_delta);
-  else es.push({ id: a.p_id, goal_id: a.p_goal, household_id: CASA, user_id: EU, amount: a.p_delta, on_day: a.p_day, note: null });
-  return { data: null, error: null };
-};
 
 describe('catálogo: blocos novos e anotações', () => {
   const FM = N.FERRAMENTAS_MCP as { name: string; annotations: Linha; outputSchema?: Linha; inputSchema: Linha }[];
   const f = (n: string) => FM.find(x => x.name === n)!;
   test('os blocos de paridade estão no conector', () => {
-    for (const n of ['ver_detalhe', 'anotar_habito', 'ver_projetos', 'mudar_projeto', 'adiar_tarefa', 'tempo_da_tarefa', 'ver_dividas', 'mudar_divida', 'fechar_o_dia', 'aprovar_tarefa', 'ver_moradores', 'mudar_receita', 'ver_capacidades'])
+    for (const n of ['ver_detalhe', 'ver_projetos', 'mudar_projeto', 'adiar_tarefa', 'tempo_da_tarefa', 'fechar_o_dia', 'aprovar_tarefa', 'ver_moradores', 'mudar_receita', 'ver_capacidades'])
       expect(N.NOMES_MCP.has(n)).toBe(true);
   });
   test('leitura é idempotente e não destrutiva; anotar não é destrutivo; apagar é', () => {
     expect(f('ver_detalhe').annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false, idempotentHint: true });
-    expect(f('anotar_habito').annotations.destructiveHint).toBe(false);
     expect(f('criar_tarefa').annotations.destructiveHint).toBe(false);
     expect(f('apagar_tarefa').annotations.destructiveHint).toBe(true);
     expect(f('mudar_receita').annotations.destructiveHint).toBe(true);
@@ -66,84 +55,16 @@ describe('catálogo: blocos novos e anotações', () => {
   });
 });
 
-describe('anotar_habito: como a página de cada hábito grava', () => {
-  test('água soma no dia pelo goal_day_add e o Desfazer tira o que somou', async () => {
-    const t = base({ goals: [meta(G(1), 'water', { cfg: { cup: 300 } })], goal_entries: [] });
-    const b = bancoFalso(t, { goal_day_add: somaNoDia(t) });
-    const c = ctx(b);
-    const r = await N.executar(c, 'anotar_habito', { habito_id: G(1) });
-    expect(r.isError).toBe(false);
-    expect(b.tabelas.goal_entries[0].amount).toBe(300);
-    expect(r.structuredContent).toMatchObject({ ok: true, pode_desfazer: true });
-    const d = await N.executar(c, 'desfazer', { confirmado: true });
-    expect(d.isError).toBe(false);
-    expect(b.tabelas.goal_entries[0].amount).toBe(0);
-  });
-  test('corrida soma no registro de hoje (km e minutos)', async () => {
-    const t = base({ goals: [meta(G(1), 'run')], goal_entries: [{ id: G(9), goal_id: G(1), household_id: CASA, user_id: EU, amount: 3, note: '20', on_day: HOJE }] });
-    const b = bancoFalso(t);
-    const r = await N.executar(ctx(b), 'anotar_habito', { habito_id: G(1), quantidade: 2, minutos: 12 });
-    expect(r.isError).toBe(false);
-    expect(b.tabelas.goal_entries[0]).toMatchObject({ amount: 5, note: '32' });
-  });
-  test('leitura avança o livro e marca o fim', async () => {
-    const cfg = { books: [{ id: 'b1', t: 'Dom Casmurro', n: 100, at: 90 }], cur: 'b1' };
-    const b = bancoFalso(base({ goals: [meta(G(1), 'read', { cfg })], goal_entries: [] }));
-    const r = await N.executar(ctx(b), 'anotar_habito', { habito_id: G(1), quantidade: 15 });
-    expect(textoDe(r)).toContain('terminou o livro');
-    expect(b.tabelas.goal_entries[0]).toMatchObject({ amount: 15, note: 'b1' });
-    expect((b.tabelas.goals[0].cfg as Linha).books).toEqual([{ id: 'b1', t: 'Dom Casmurro', n: 100, at: 100, done: HOJE }]);
-  });
-  test('sono pelo horário, com a mesma conta do app, troca a noite de hoje', async () => {
-    expect(M.horasDeSono('23:10', '06:45')).toBe(horasApp('23:10', '06:45'));
-    expect(M.horasDeSono('01:00', '08:00')).toBe(horasApp('01:00', '08:00'));
-    const b = bancoFalso(base({ goals: [meta(G(1), 'sleep')], goal_entries: [{ id: G(9), goal_id: G(1), household_id: CASA, user_id: EU, amount: 5, note: null, on_day: HOJE }] }));
-    const c = ctx(b);
-    await N.executar(c, 'anotar_habito', { habito_id: G(1), deitou: '23:00', acordou: '07:00' });
-    expect(b.tabelas.goal_entries).toHaveLength(1);
-    expect(b.tabelas.goal_entries[0]).toMatchObject({ amount: horasApp('23:00', '07:00'), note: '23:00|07:00' });
-    await N.executar(c, 'desfazer', { confirmado: true });
-    expect(b.tabelas.goal_entries.map(e => e.amount)).toEqual([5]);
-  });
-  test('estudo na matéria pelo nome; matéria que não existe dá as opções', async () => {
-    const cfg = { subj: [{ id: 's1', n: 'Matemática' }, { id: 's2', n: 'Inglês' }] };
-    const b = bancoFalso(base({ goals: [meta(G(1), 'study', { cfg })], goal_entries: [] }));
-    await N.executar(ctx(b), 'anotar_habito', { habito_id: G(1), quantidade: 40, materia: 'ingles' });
-    expect(b.tabelas.goal_entries[0]).toMatchObject({ amount: 40, note: 's2' });
-    const r = await N.executar(ctx(b), 'anotar_habito', { habito_id: G(1), quantidade: 10, materia: 'física' });
-    expect(r.isError).toBe(true);
-    expect(textoDe(r)).toContain('Matemática');
-  });
-  test('jejum começa e termina (horas em info)', async () => {
-    const b = bancoFalso(base({ goals: [meta(G(1), 'fast', { cfg: { h: 16, on: null } })], goal_entries: [] }));
-    await N.executar(ctx(b), 'anotar_habito', { habito_id: G(1), jejum: 'comecar' });
-    expect((b.tabelas.goals[0].cfg as Linha).on).toEqual(expect.any(String));
-    (b.tabelas.goals[0].cfg as Linha).on = new Date(Date.now() - 16.5 * 36e5).toISOString();
-    await N.executar(ctx(b), 'anotar_habito', { habito_id: G(1), jejum: 'terminar' });
-    expect(b.tabelas.goal_entries[0].amount).toBe(16.5);
-    expect((b.tabelas.goals[0].cfg as Linha).on).toBeNull();
-  });
-  test('parar de…: só com recaida=true', async () => {
-    const b = bancoFalso(base({ goals: [meta(G(1), 'quit')], goal_entries: [] }));
-    expect((await N.executar(ctx(b), 'anotar_habito', { habito_id: G(1) })).isError).toBe(true);
-    expect((await N.executar(ctx(b), 'anotar_habito', { habito_id: G(1), recaida: true })).isError).toBe(false);
-    expect(b.tabelas.goal_entries).toHaveLength(1);
-  });
-  test('o só de outra pessoa e o de outra casa não se anotam', async () => {
-    const b = bancoFalso(base({ goals: [meta(G(1), 'run', { private: true, created_by: ANA }), meta(G(2), 'run', { household_id: OUTRA })], goal_entries: [] }));
-    expect((await N.executar(ctx(b), 'anotar_habito', { habito_id: G(1), quantidade: 3 })).isError).toBe(true);
-    expect((await N.executar(ctx(b), 'anotar_habito', { habito_id: G(2), quantidade: 3 })).isError).toBe(true);
-    expect(b.tabelas.goal_entries).toHaveLength(0);
-  });
-  test('hábito do seu jeito segue registrar_progresso; dieta aponta anotar_comida', async () => {
-    const b = bancoFalso(base({ goals: [meta(G(1), 'count'), meta(G(2), 'diet')], goal_entries: [] }));
-    expect((await N.executar(ctx(b), 'anotar_habito', { habito_id: G(1), quantidade: 2 })).isError).toBe(false);
-    expect(b.tabelas.goal_entries[0].amount).toBe(2);
-    expect(textoDe(await N.executar(ctx(b), 'anotar_habito', { habito_id: G(2) }))).toContain('anotar_comida');
-  });
-  test('pelo nome do hábito', async () => {
-    const b = bancoFalso(base({ goals: [meta(G(1), 'run', { title: 'Correr' })], goal_entries: [] }));
-    expect((await N.executar(ctx(b), 'anotar_habito', { habito_id: 'correr', quantidade: 5 })).isError).toBe(false);
+/* hábitos e dívidas saíram do Homya (Gus 22/12/2026, DEC-M-228: no Homya tudo é da casa; o pessoal vai para o Nivo): o conector recusa */
+describe('o que é só da pessoa fica fora do conector', () => {
+  test('anotar_habito, ver_dividas e mudar_bolso respondem que foi para o Nivo, sem tocar no banco', async () => {
+    for (const nome of ['anotar_habito', 'ver_dividas', 'mudar_bolso', 'criar_habito']) {
+      const b = bancoFalso(base({ goals: [] }));
+      const r = await N.executar(ctx(b), nome, { habito_id: G(1) });
+      expect(r.isError).toBe(true);
+      expect(JSON.stringify(r.content)).toContain('Nivo');
+      expect(N.NOMES_MCP.has(nome)).toBe(false);
+    }
   });
 });
 
@@ -176,36 +97,6 @@ describe('projetos', () => {
     expect((await N.executar(ctx(b), 'mudar_projeto', { acao: 'etapa_reabrir', projeto_id: G(1), etapa: 'e1' })).isError).toBe(true);
     expect((await N.executar(ctx(b), 'mudar_projeto', { acao: 'apagar', projeto_id: G(1), confirmado: true })).isError).toBe(true);
     expect(b.tabelas.goals).toHaveLength(1);
-  });
-});
-
-describe('dívidas: a mesma conta da página Dívidas', () => {
-  const casos: Divida[][] = [
-    [{ id: 'a', nome: 'Cartão', saldo: 3000, juros: 12, minimo: 0 }, { id: 'b', nome: 'Empréstimo', saldo: 8000, juros: 3, minimo: 400 }],
-    [{ id: 'a', nome: 'Loja', saldo: 450, juros: 0, minimo: 50 }],
-    [{ id: 'a', nome: 'X', saldo: 10000, juros: 15, minimo: 100 }],
-  ];
-  test.each(casos.map((c, i) => [i, c] as const))('caso %i: simular e porMesDaRota iguais aos do app', (_i, ds) => {
-    for (const ordem of ['juros', 'menor'] as const)
-      for (const pm of [0, 500, 1500]) expect(M.simular(ds, pm, ordem)).toEqual(simularApp(ds, pm, ordem));
-    expect(M.porMesDaRota(ds, 0)).toBe(porMesApp(ds, 0));
-    expect(M.porMesDaRota(ds, 900)).toBe(porMesApp(ds, 900));
-  });
-  test('ver_dividas usa o que já foi pago, a parcela da conta e o plano da pessoa; mudar_divida só de quem criou', async () => {
-    const b = bancoFalso(base({
-      goals: [meta(G(1), 'debt', { title: 'Cartão', target: 2000, cfg: { juros: 10 }, bill_id: G(5) }), meta(G(2), 'debt', { title: 'Da Ana', target: 500, created_by: ANA, private: true })],
-      goal_entries: [{ id: G(9), goal_id: G(1), household_id: CASA, user_id: EU, amount: 500, on_day: HOJE }],
-      bill_payments: [{ bill_id: G(5), amount: 300, paid: true }], bills: [{ id: G(5), amount: 150 }],
-      money_coach: [{ household_id: CASA, user_id: EU, data: { porMes: 400, ordem: 'menor' } }],
-    }));
-    const r = await N.executar(ctx(b), 'ver_dividas', {});
-    const s = r.structuredContent as { dividas: Linha[]; por_mes: number; ordem: string };
-    expect(s.dividas).toEqual([expect.objectContaining({ nome: 'Cartão', falta: 1200, minima: 150 })]);
-    expect(s.por_mes).toBe(400);
-    expect(s.ordem).toBe('menor');
-    expect((await N.executar(ctx(b, ANA), 'mudar_divida', { divida_id: G(1), juros: 5, confirmado: true })).isError).toBe(true);
-    expect((await N.executar(ctx(b), 'mudar_divida', { divida_id: G(1), juros: 5, minimo: 200, confirmado: true })).isError).toBe(false);
-    expect(b.tabelas.goals[0].cfg).toEqual({ juros: 5, minimo: 200 });
   });
 });
 
@@ -288,7 +179,7 @@ describe('Desfazer pelo conector: só as tabelas da lista', () => {
     expect((await N.executar(ctx(b), 'restaurar_linhas', { passos: [] })).isError).toBe(true);
   });
   test('erro com código fixo', async () => {
-    const r = await N.executar(ctx(bancoFalso(base({ goals: [] }))), 'anotar_habito', { habito_id: G(1) });
+    const r = await N.executar(ctx(bancoFalso(base({ tasks: [] }))), 'apagar_tarefa', { tarefa_id: G(1), confirmado: true });
     expect(r.structuredContent).toMatchObject({ ok: false, codigo: 'nao_achei' });
   });
 });

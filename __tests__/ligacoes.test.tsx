@@ -14,7 +14,6 @@ import { semana, metaAutomatica, inicioDaSemana } from '../src/dados/regras/casa
 import { lerTexto } from '../src/dados/regras/anotar';
 import { produtos, sobraDaVerba } from '../src/dados/regras/compras';
 import { mesDinheiro } from '../src/dados/regras/dinheiro';
-import { carroDe, preco } from '../src/dados/regras/carro';
 import { montarHoje } from '../src/dados/regras/hoje';
 import { precoDoAlimento, type Alimento } from '../src/dados/regras/habitos/dieta';
 import { notasDoHoje, type Nota } from '../src/dados/regras/notas';
@@ -80,23 +79,20 @@ describe('1. Anotar: cada parte vai para a área dela', () => {
     await casa.fechar();
   });
 
-  test('"almoço 35 ontem" vira gasto do dia a dia em Finanças, e "gasolina 200" vira abastecimento do carro', async () => {
+  test('"almoço 35 ontem" vira gasto do dia a dia em Finanças (o carro saiu do Homya: DEC-M-228)', async () => {
     const b = base();
     b.cars = [{ id: 'car1', name: 'Gol', active: true, private: false, kind: 'car', created_by: EU }];
-    b.fuel_logs = [{ id: 'f0', car_id: 'car1', on_day: '2026-10-01', amount: 250, km: null, paid_by: EU, created_by: EU, fuel: 'g', price: 6.25, full_tank: true }];
     const casa = await abrirCasa(b);
-    const c = carroDe(casa.d.carros)!;
-    const ctx = { lista: [], frequentes: [], carro: { combustivel: 'g', preco: (f: string) => preco(c, casa.d.abastecimentos, f) } };
-    const ps = lerTexto('almoço 35 ontem, gasolina 200', ctx, H);
-    expect(ps.map(p => p.tipo)).toEqual(['gasto', 'abastecer']);
+    expect(casa.d.carros).toEqual([]); // o carro fica guardado, fora da vista
+    expect(casa.tudo.carros).toHaveLength(1);
+    const ps = lerTexto('almoço 35 ontem', { lista: [], frequentes: [] }, H);
+    expect(ps.map(p => p.tipo)).toEqual(['gasto']);
     await casa.fazer(() => casa.c.anotar(ps));
-    expect(tabelasDa(casa.fila)).toEqual(['expenses', 'fuel_logs']);
+    expect(tabelasDa(casa.fila)).toEqual(['expenses']);
     await casa.enviar();
     const M = mesDinheiro(paraDinheiro(casa.d, null), '2026-10-01', EU, H);
-    expect(M.gs.map(g => [g.title, g.amount, g.day, g.category])).toEqual([['Almoço', 35, '2026-10-20', '🍽️ Comer fora']]);
+    expect(M.gs.map(g => [g.title, g.amount, g.day, g.category, g.private])).toEqual([['Almoço', 35, '2026-10-20', '🍽️ Comer fora', false]]);
     expect(M.gastos).toBe(35);
-    expect(casa.d.abastecimentos.at(-1)).toMatchObject({ car_id: 'car1', fuel: 'g', amount: 200, price: 6.25, on_day: H, paid_by: EU });
-    expect(M.carro).toBe(450); // o de 01/10 e o de hoje
     await casa.fechar();
   });
 });
@@ -137,7 +133,7 @@ describe('2. Agora: o que vence hoje, de todas as áreas', () => {
     await casa.fechar();
   });
 
-  test('o hábito do dia e o gasto do carro vencido entram no Hoje; o hábito sai quando é feito, e o da tarefa já no Hoje não repete', async () => {
+  test('o hábito e o carro saíram do Hoje (DEC-M-228: no Homya tudo é da casa); a tarefa da casa fica', async () => {
     const b = base();
     const hab = (o: Record<string, unknown>) => ({
       emoji: null, kind: 'habit', target: 1, start_value: null, unit: null, period: 'day', due: null, private: false, contrib: null, contributors: null, bill_id: null,
@@ -148,20 +144,8 @@ describe('2. Agora: o que vence hoje, de todas as áreas', () => {
     b.cars = [{ id: 'car1', name: 'Gol', active: true, private: false, kind: 'car', created_by: EU }];
     b.car_items = [{ id: 'ci1', car_id: 'car1', title: 'Troca de óleo', active: true, every_months: 6, every_km: null, warn_days: 7, hist: [{ d: '2026-04-10', v: 280 }] }];
     const casa = await abrirCasa(b, useHoje);
-    const linhas = () => casa.c.hoje!.itens.map(i => [i.tipo, i.titulo, i.estado]);
-    expect(linhas()).toEqual([
-      ['carro', 'Troca de óleo', 'atrasado'], // venceu em 10/10
-      ['tarefa', 'Correr', 'normal'],
-      ['habito', 'Meditar', 'normal'], // a corrida já está no Hoje pela tarefa
-    ]);
-    expect(habitosNoHoje(casa.c.ctx!, []).map(i => i.titulo)).toEqual(['Meditar', 'Correr']); // sem a tarefa, a corrida teria a linha dela
-    expect(casa.c.hoje!.agora?.titulo).toBe('Correr'); // o "Agora" é o que se resolve num toque
-    // fiz hoje: o hábito sai do Hoje
-    await casa.fazer(() => casa.c.marcar(casa.c.ctx!.habitos.find(g => g.id === 'g1')!));
-    expect(linhas().map(l => l[1])).toEqual(['Troca de óleo', 'Correr']);
-    // a troca de óleo feita hoje: sai também
-    await casa.fazer(() => casa.c.carroFeito(casa.d.itensCarro[0], 290, H, null));
-    expect(linhas().map(l => l[1])).toEqual(['Correr']);
+    expect(casa.c.hoje!.itens.map(i => [i.tipo, i.titulo])).toEqual([['tarefa', 'Correr']]);
+    expect(casa.tudo.habitos).toHaveLength(2); // guardados, sem apagar
     await casa.fechar();
   });
 });
@@ -276,18 +260,18 @@ describe('4. Pontos: a tarefa feita conta na Casa', () => {
   };
   const ws = inicioDaSemana(H), we = somarDias(ws, 7);
 
-  test('concluir dá 15 pts no prazo na semana da casa, na hora e depois do banco; a "só eu" não conta', async () => {
+  test('concluir dá 15 pts no prazo na semana da casa, na hora e depois do banco; a "só eu" nem aparece (DEC-M-228)', async () => {
     const casa = await abrirCasa(comTarefas(), () => ({}), { complete_task: completeTask });
-    const [louca, ler] = casa.d.tarefas;
+    expect(casa.d.tarefas.map(t => t.title)).toEqual(['Lavar a louça']);
+    const [louca] = casa.d.tarefas;
     await casa.fazer(() => casa.c.concluir(louca));
-    await casa.fazer(() => casa.c.concluir(ler));
     expect(tabelasDa(casa.fila)).toEqual(['rpc:complete_task']);
     const placar = () => {
       const s = semana(ctxCasaDe(casa.d, EU, H), ws, we);
       return { total: s.total, eu: s.por.find(r => r.m.user_id === EU)!.p, n: s.lista.length };
     };
     expect(placar()).toEqual({ total: 15, eu: 15, n: 1 });
-    expect(montarHoje(casa.d, EU, H, 600).feitas.map(c => c.title).sort()).toEqual(['Lavar a louça', 'Ler 10 páginas']);
+    expect(montarHoje(casa.d, EU, H, 600).feitas.map(c => c.title)).toEqual(['Lavar a louça']);
     await casa.enviar();
     expect(placar()).toEqual({ total: 15, eu: 15, n: 1 });
     await casa.fechar();
@@ -338,94 +322,10 @@ describe('5. Anotação vira tarefa', () => {
     await casa.fechar();
   });
 
-  test('a anotação "Só eu" vira tarefa só sua: fica no seu Hoje e fora da meta da casa', async () => {
-    const b = base();
-    b.notes = [nota({ private: true })];
-    const casa = await abrirCasa(b, useNotas);
-    await casa.fazer(() => casa.c.paraTarefa(casa.d.notas[0]));
-    await casa.enviar();
-    expect(casa.d.tarefas[0]).toMatchObject({ private: true });
-    expect(montarHoje(casa.d, EU, '2026-10-23', 600).itens.map(i => i.titulo)).toEqual(['Arrumar o quarto']);
-    expect(metaAutomatica(ctxCasaDe(casa.d, EU, H), inicioDaSemana(H))).toBe(0);
-    await casa.fechar();
-  });
-
   test.todo('o passo da tarefa ligado a uma compra ou conta (o app novo ainda não tem a janela da tarefa com passos ligados)');
 });
 
-/* ---------- 6. Hábitos e Tarefas: a tarefa que o hábito pôs em Tarefas e o registro do hábito se marcam um ao outro ---------- */
-describe('6. Hábitos e Tarefas: concluir marca o hábito, anotar no hábito conclui a tarefa', () => {
-  /* quarta 21/10: o treino de pernas cai hoje; a corrida e o estudo de Inglês também têm a tarefa de hoje */
-  const comHabitos = () => {
-    const b = base();
-    const hab = (o: Record<string, unknown>) => ({
-      emoji: null, target: 3, start_value: null, unit: null, period: 'week', due: null, private: false, contrib: 'me', contributors: null, bill_id: null,
-      task_title: null, steps: null, status: 'active', done_at: null, created_by: EU, created_at: '2026-10-01T10:00:00Z', sleep: null, ...o,
-    });
-    b.goals = [
-      hab({ id: 'gym', title: 'Treino', kind: 'gym', cfg: { ex: [{ id: 'e1', n: 'Agachamento' }], plan: [{ id: 'p1', n: 'Pernas', wd: [3], ex: ['e1'] }] } }),
-      hab({ id: 'run', title: 'Corrida', kind: 'run', cfg: { mode: 'km', wd: [3] } }),
-      hab({ id: 'est', title: 'Estudo', kind: 'study', target: 1, period: 'day', cfg: { subj: [{ id: 's1', n: 'Inglês', wd: [3] }] } }),
-    ];
-    const t = (id: string, title: string) => ({ id, title, due_date: H, due_time: null, status: 'open', assigned_to: null, private: false, recurrence_days: null, points: 10, created_by: EU });
-    b.tasks = [t('tp', 'Treino de pernas'), t('tc', 'Correr'), t('te', 'Estudar Inglês')];
-    return b;
-  };
-  const useLigacao = () => {
-    const { ctx, registrar, anotarExercicio } = useHabitos();
-    return { ctx, registrar, anotarExercicio };
-  };
-  const doHabito = (d: { entradas: { goal_id: string; amount: number; note: string | null }[] }, id: string) => d.entradas.filter(e => e.goal_id === id).map(e => [e.amount, e.note]);
-  const aberta = (d: { tarefas: { id: string; status: string }[] }, id: string) => d.tarefas.find(t => t.id === id)?.status === 'open';
-
-  test('concluir "Treino de pernas" marca o dia do treino no hábito; desfazer tira a marca', async () => {
-    const casa = await abrirCasa(comHabitos(), useLigacao);
-    const desfazer = await casa.fazer(() => casa.c.concluir(casa.d.tarefas.find(t => t.id === 'tp')!));
-    expect(doHabito(casa.d, 'gym')).toEqual([[0, '@p1']]);
-    expect(tabelasDa(casa.fila)).toEqual(['rpc:complete_task', 'goal_entries']);
-    await casa.fazer(() => desfazer());
-    expect(doHabito(casa.d, 'gym')).toEqual([]);
-    expect(aberta(casa.d, 'tp')).toBe(true);
-    await casa.fechar();
-  });
-
-  test('o tempo do cronômetro de "Estudar Inglês" vai para a matéria; sem tempo, nada se soma', async () => {
-    const casa = await abrirCasa(comHabitos(), useLigacao);
-    await casa.fazer(() => casa.c.concluir(casa.d.tarefas.find(t => t.id === 'te')!, { minutos: 25 }));
-    expect(doHabito(casa.d, 'est')).toEqual([[25, 's1']]);
-    await casa.fazer(() => casa.c.concluir(casa.d.tarefas.find(t => t.id === 'tc')!));
-    expect(doHabito(casa.d, 'run')).toEqual([]); // a corrida pede os km: concluir a tarefa não inventa distância
-    await casa.fechar();
-  });
-
-  test('anotar o exercício de hoje conclui "Treino de pernas", sem marca a mais; desfazer reabre a tarefa', async () => {
-    const casa = await abrirCasa(comHabitos(), useLigacao);
-    const gym = casa.c.ctx!.habitos.find(g => g.id === 'gym')!;
-    const desfazer = await casa.fazer(() => casa.c.anotarExercicio(gym, 'e1', H, [[40, 10]], [10]));
-    expect(aberta(casa.d, 'tp')).toBe(false);
-    expect(doHabito(casa.d, 'gym')).toEqual([[40, 'e1|1|10']]); // o treino já conta pelo exercício
-    expect(montarHoje(casa.d, EU, H, 600).itens.map(i => i.titulo)).toEqual(['Correr', 'Estudar Inglês']);
-    await casa.fazer(() => desfazer());
-    expect(aberta(casa.d, 'tp')).toBe(true);
-    expect(doHabito(casa.d, 'gym')).toEqual([]);
-    await casa.fechar();
-  });
-
-  test('a corrida e o estudo anotados hoje concluem "Correr" e "Estudar Inglês"; o de ontem não conclui nada', async () => {
-    const casa = await abrirCasa(comHabitos(), useLigacao, { complete_task: completeTask });
-    const g = (id: string) => casa.c.ctx!.habitos.find(x => x.id === id)!;
-    await casa.fazer(() => casa.c.registrar(g('run'), 5, { dia: '2026-10-20' }));
-    expect(aberta(casa.d, 'tc')).toBe(true);
-    const r = await casa.fazer(() => casa.c.registrar(g('run'), 5));
-    expect(r.n).toBe(1);
-    await casa.fazer(() => casa.c.registrar(g('est'), 30, { note: 's1' }));
-    expect(['tp', 'tc', 'te'].map(id => aberta(casa.d, id))).toEqual([true, false, false]);
-    expect(doHabito(casa.d, 'est')).toEqual([[30, 's1']]); // concluída sem tempo: os 30 min não contam duas vezes
-    await casa.enviar();
-    expect(['tp', 'tc', 'te'].map(id => aberta(casa.d, id))).toEqual([true, false, false]);
-    await casa.fechar();
-  });
-});
+/* ---------- 6. Hábitos e Tarefas: saiu com os hábitos (DEC-M-228; os hábitos foram para o Nivo) ---------- */
 
 /* ---------- 7. O que outra pessoa muda chega na hora (tempo real) ---------- */
 describe('7. Tempo real: toda tabela que o app grava está no canal da casa', () => {
@@ -439,15 +339,15 @@ describe('7. Tempo real: toda tabela que o app grava está no canal da casa', ()
 });
 
 /* ---------- O Anotar guarda a ideia nas suas anotações, e o Hoje mostra ---------- */
-describe('Anotar e Anotações: "ideia:" vira anotação só sua, à vista no Hoje', () => {
-  test('"leite, ideia: viagem para Paraty" vira compra e anotação "Só eu"; o Hoje mostra a anotação; o Desfazer apaga as duas', async () => {
+describe('Anotar e Anotações: "ideia:" vira anotação da casa, à vista no Hoje', () => {
+  test('"leite, ideia: viagem para Paraty" vira compra e anotação da casa (DEC-M-228); o Hoje mostra a anotação; o Desfazer apaga as duas', async () => {
     const casa = await abrirCasa(base());
     const ps = lerTexto('leite, ideia: viagem para Paraty', { lista: [], frequentes: [] }, H);
     const r = await casa.fazer(() => casa.c.anotar(ps));
     expect(r.n).toBe(2);
     expect(tabelasDa(casa.fila)).toEqual(['shopping_items', 'notes']);
     await casa.enviar();
-    expect(casa.d.notas).toEqual([expect.objectContaining({ body: 'Viagem para Paraty', private: true, created_by: EU, archived: false })]);
+    expect(casa.d.notas).toEqual([expect.objectContaining({ body: 'Viagem para Paraty', private: false, created_by: EU, archived: false })]);
     expect(notasDoHoje(casa.d.notas, EU, H).notas.map(n => n.body)).toEqual(['Viagem para Paraty']);
     await casa.fazer(() => r.desfazer());
     expect(casa.d.notas).toEqual([]);

@@ -66,7 +66,8 @@ export function MaisDaCasa({ soEditar, moradores, seda, semMuralENotas, extras =
       analises: E?.total ? `${E.feitas} de ${E.total} na semana` : undefined,
     },
   );
-  const linhas = todas.filter(l => tela.ligado(l.k, true) && !(semMuralENotas && (l.k === 'mural' || l.k === 'notas')));
+  /* Para assistir saiu: é de cada um e vai para o Nivo (Gus 22/12/2026, DEC-M-228) */
+  const linhas = todas.filter(l => l.k !== 'filmes' && tela.ligado(l.k, true) && !(semMuralENotas && (l.k === 'mural' || l.k === 'notas')));
   if (seda && !soEditar) {
     const todasAsLinhas = [...linhas.map(l => ({ ...l, aoTocar: () => router.push(l.rota) })), ...extras, ...(moradores ? [{ k: 'moradores', icone: Users, titulo: 'Quem mora', valor: moradores.valor, aoTocar: moradores.aoTocar }] : [])];
     return todasAsLinhas.length ? (

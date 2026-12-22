@@ -12,6 +12,25 @@ funcionalidades:
     simbolos: ["src/app/(abas)/voce.tsx#SeuPerfil", src/components/eu/CartaoVoce.tsx#CartaoVoce, src/components/eu/Perfil.tsx#PaginaPerfil, src/components/eu/Perfil.tsx#JanelaEditarPerfil, src/dados/foto.ts#useTrocarFoto]
     regras_estado: nos-filhos
     estado: implementada
+  - id: perfil.voce
+    mcp: {estado: fora, motivo: "É a tela da aba Você (perfil, a sua parte na casa e a porta para o Nivo): não há o que pedir por conversa; a parte na casa a Mya já lê por ver_tarefas e ver_gastos (DEC-M-202)."}
+    nome: Aba Você e o Homya só da casa
+    aliases: [você, aba você, homya só da casa, tudo compartilhado, seu lado pessoal, abrir o nivo, nivo, sua parte na casa]
+    descricao: 'Gus, 22/12/2026 (DEC-M-228: "no Homya tudo será compartilhado; no Nivo tudo será individual"; print 1-menu-voce): a aba Pessoal virou Você, com o seu perfil, Sua parte na casa (as suas tarefas de hoje e quanto você pagou de contas e gastos da casa no mês), Seu lado pessoal só para quem já tinha coisas só suas (o que é, quantos, e Baixar o que é meu) e Mais (Abrir o Nivo, Sua Mya, Ajustes, Ajuda e Relatar). O que era só da pessoa (hábitos, rotina, dupla, remédios, carro, Para assistir, Minhas listas, anotações e tarefas Só eu, bolsos, dívidas, check-up, imprevisto) saiu da vista, da busca, do + e do Resumo; nada foi apagado no banco.'
+    onde: aba Você (/eu)
+    arquivos: ["src/app/(abas)/eu.tsx", src/dados/regras/soCasa.ts, src/components/comum/ForaDoHomya.tsx]
+    simbolos: ["src/app/(abas)/eu.tsx#Voce", src/dados/regras/soCasa.ts#soDaCasa, src/dados/regras/soCasa.ts#ladoPessoal, src/dados/regras/soCasa.ts#textoDoLadoPessoal, src/dados/regras/soCasa.ts#enderecoDoNivo, src/dados/regras/soCasa.ts#ehDoNivo, src/components/comum/ForaDoHomya.tsx#ForaDoHomya, src/dados/regras/busca.ts#daCasa]
+    regras:
+    - regra: 'Um filtro só, no DadosProvider, tira o que é privado ou só da pessoa de todas as telas (dados); o lado pessoal inteiro fica em dadosInteiros, para o Seu lado pessoal e o Baixar meus dados.'
+      evidencia: src/dados/regras/soCasa.ts#soDaCasa
+    - regra: 'Tudo nasce da casa: a chave Quem vê e a escolha do bolso não aparecem, e o anotar grava sempre private=false.'
+      evidencia: src/dados/regras/soCasa.ts#soDaCasa
+    - regra: 'O endereço do Nivo é o provisório do Gus (https://nivo.marcel-hrzn.workers.dev); app_config.flags.nivo_url troca sem build novo. Abre por cima do Homya, sem moldura (o Safari não guarda o login dentro de uma).'
+      evidencia: src/dados/regras/soCasa.ts#enderecoDoNivo
+    - regra: 'Quem abre uma página antiga do lado pessoal (aviso, favorito, link) cai na aba Você.'
+      evidencia: src/dados/regras/soCasa.ts#ehDoNivo
+    regras_estado: lido-no-codigo
+    estado: implementada
   - id: perfil.ajustes
     mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     nome: Seu perfil numa página só (o que era Ajustes)

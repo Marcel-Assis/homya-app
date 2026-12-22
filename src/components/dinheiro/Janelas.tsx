@@ -34,7 +34,6 @@ import {
   bolsoParaGravar,
   bolsoSugerido,
   BOLSO_CASA,
-  BOLSO_PESSOAL,
   cartoesDaFatura,
   contaRepetida,
   ehDividida,
@@ -170,7 +169,7 @@ function FormDaConta({
   const [repete, setRepete] = useState<Repete>(conta ? repeteDe(conta) : mes < mesChave() || travada ? '0' : '1');
   const [parcelas, setParcelas] = useState(conta?.installments ? String(conta.installments) : '');
   // o bolso (Casa, Pessoal, Empresa…): a conta nova vem da Casa, e só você vê as dos outros bolsos
-  const [bolso, setBolso] = useState<string>(conta ? bolsoDe(conta) : (inicial?.bolso ?? (inicial?.soEu ? BOLSO_PESSOAL : BOLSO_CASA)));
+  const [bolso, setBolso] = useState<string>(conta ? bolsoDe(conta) : BOLSO_CASA /* tudo da casa (DEC-M-228) */);
   const soEu = bolso !== BOLSO_CASA;
   const ddc = useDadosDinheiro();
   const meusBolsos = useMeusBolsos(ddc, eu ?? '');
@@ -1136,7 +1135,7 @@ function FormGasto({
   const meu = !g || g.user_id === eu;
   // o bolso (Casa, Pessoal, Empresa…): sem escolha, morando sozinho(a) vem do tipo (Mercado e Casa na Casa, o resto Pessoal)
   const sozinho = dados.membros.length < 2;
-  const [bolsoSel, setBolso] = useState<string | null>(g ? bolsoDe(g) : (inicial?.bolso ?? (inicial?.soEu ? BOLSO_PESSOAL : null)));
+  const [bolsoSel, setBolso] = useState<string | null>(g ? bolsoDe(g) : null /* tudo da casa (DEC-M-228) */);
   // o limite do tipo (Finanças › Plano), à vista ao anotar: quanto ainda dá no mês (gastoLimTxt)
   const dd = useDadosDinheiro();
   const tipoVale = tipo ?? tipoDoGasto(titulo),
@@ -1591,7 +1590,7 @@ export function JanelaEntrada({ alvo, mes, vista, bolso, aoFechar }: { alvo: { x
     </Janela>
   );
 }
-function Entrada({ x, mes, soEu0, bolso0, aoFechar }: { x: Extra | null; mes: string; soEu0: boolean; bolso0?: string | null; aoFechar: () => void }) {
+function Entrada({ x, mes, aoFechar }: { x: Extra | null; mes: string; soEu0: boolean; bolso0?: string | null; aoFechar: () => void }) {
   const { dados, eu } = useDados();
   const { salvarExtra, excluirExtra } = useDinheiro();
   const aviso = useAviso();
@@ -1600,7 +1599,7 @@ function Entrada({ x, mes, soEu0, bolso0, aoFechar }: { x: Extra | null; mes: st
   const [moeda, setMoeda] = useState(x?.currency && MOEDAS[x.currency] ? x.currency : '');
   const [todoMes, setTodoMes] = useState(!!x?.recurring);
   // o bolso da entrada: a ajuda da família ou o pró-labore da empresa entram no bolso deles; aberto num bolso, vem nele
-  const [bolso, setBolso] = useState<string>(x ? bolsoDe(x) : bolso0 != null ? bolso0 : soEu0 ? BOLSO_PESSOAL : BOLSO_CASA);
+  const [bolso, setBolso] = useState<string>(x ? bolsoDe(x) : BOLSO_CASA /* tudo da casa (DEC-M-228) */);
   const dde = useDadosDinheiro();
   const meusBolsos = useMeusBolsos(dde, eu ?? '');
   const [erros, setErros] = useState<Partial<Record<'titulo' | 'valor', string>>>({});

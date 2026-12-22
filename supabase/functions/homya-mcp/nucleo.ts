@@ -13,7 +13,7 @@
 //   de volta montado antes de mudar, o mesmo do Desfazer do chat) e trocar_lista numa transação só. Antes da v223 entrar no banco,
 //   tudo segue funcionando sem essas três (o conector confere e cai no jeito antigo).
 // Tudo com o cliente da PESSOA (RLS de sempre); nada aqui usa service_role.
-import { FERRAMENTAS, NOMES, lerId, linhaCompra, linhaOutro, normalizar, type Ferramenta, type Json } from "./blocos.ts";
+import { FERRAMENTAS, FORA_DO_HOMYA, NO_NIVO, NOMES, semCamposDeQuemVe, soDaCasa, lerId, linhaCompra, linhaOutro, normalizar, type Ferramenta, type Json } from "./blocos.ts";
 import { chamar, dados, registrar, texto, type Ctx } from "./executar.ts";
 import { FERRAMENTAS_PESSOAL, chamarPessoal } from "./modulos-pessoal.ts";
 import { FERRAMENTAS_CASA, chamarCasa } from "./modulos-casa.ts";
@@ -156,7 +156,7 @@ export const SAIDA_DA_MUDANCA = {
     codigo: { type: ["string", "null"], description: "na prévia, o código de confirmação; no erro, o motivo (nao_achei, varios_parecidos, confirme, precisa_aceite, so_no_plus, recusado, invalido)" },
   },
 };
-export const FERRAMENTAS_MCP: Ferramenta[] = [...FERRAMENTAS, ...FERRAMENTAS_NUCLEO, ...FERRAMENTAS_PESSOAL, ...FERRAMENTAS_CASA, ...FERRAMENTAS_MAIS].map(f => {
+export const FERRAMENTAS_MCP: Ferramenta[] = [...FERRAMENTAS, ...FERRAMENTAS_NUCLEO, ...FERRAMENTAS_PESSOAL, ...FERRAMENTAS_CASA, ...FERRAMENTAS_MAIS].filter(f => !FORA_DO_HOMYA.has(f.name)).map(f => {
   const g = structuredClone(f);
   const le = (g.annotations as { readOnlyHint?: boolean }).readOnlyHint === true;
   // o ChatGPT e o Claude pedem confirmação a cada bloco "destrutivo": criar não é (Gus 14/12/2026, auditoria do MCP)
@@ -165,6 +165,7 @@ export const FERRAMENTAS_MCP: Ferramenta[] = [...FERRAMENTAS, ...FERRAMENTAS_NUC
     : { readOnlyHint: false, destructiveHint: !SO_ACRESCENTA.test(g.name), idempotentHint: false, openWorldHint: false };
   // a saída fixa das mudanças (SAIDA_DA_MUDANCA) vai no structuredContent e é descrita uma vez (instruções e ver_capacidades), sem
   // repetir o esquema em cada bloco: repetido em ~80 blocos, custava ~15 mil tokens por conversa
+  semCamposDeQuemVe(g.inputSchema);
   const p = g.inputSchema.properties as Json;
   if (g.name !== "ver_casas") p.casa ??= CAMPO_CASA;
   if (DUPLICAVEIS.includes(g.name)) p.repetir ??= { type: "boolean", description: "true cria mesmo se já existir igual" };
@@ -459,6 +460,8 @@ async function executarSemChave(c: Ctx, nome: string, args: Json, topo: boolean)
   if (nome === "ver_registro") return paginar(await verRegistro(c, a), pagina, por_pagina, "registro");
   if (nome === "desfazer") return await desfazer(c, a);
   if (nome === "ver_capacidades") return verCapacidades(a);
+  if (FORA_DO_HOMYA.has(nome)) return texto(NO_NIVO, true) as Resultado;
+  a = soDaCasa(nome, a);
   if (!NOMES_MCP.has(nome)) return texto("Bloco desconhecido.", true) as Resultado;
   const achado = await resolverNomes(c, nome, a);
   if ("erro" in achado) return texto(achado.erro, true) as Resultado;
@@ -719,10 +722,12 @@ async function desfazer(c: Ctx, a: Json): Promise<Resultado> {
    combinados, votação, cômodos, resumo) e trocar_lista e ver_registro. Ficam fora: fazer_varios e desfazer (o cartão da Mya já junta
    várias mudanças e tem o próprio Desfazer) e o criar_habito daqui (a Mya tem o dela, que o app aplica). */
 export const FORA_DA_MYA = new Set(["fazer_varios", "desfazer", "criar_habito", "ver_capacidades"]);
-export const BLOCOS_DO_CONECTOR_NA_MYA: Ferramenta[] = [...FERRAMENTAS_PESSOAL, ...FERRAMENTAS_CASA, ...FERRAMENTAS_MAIS, ...FERRAMENTAS_NUCLEO].filter(f => !FORA_DA_MYA.has(f.name));
+export const BLOCOS_DO_CONECTOR_NA_MYA: Ferramenta[] = [...FERRAMENTAS_PESSOAL, ...FERRAMENTAS_CASA, ...FERRAMENTAS_MAIS, ...FERRAMENTAS_NUCLEO].filter(f => !FORA_DA_MYA.has(f.name) && !FORA_DO_HOMYA.has(f.name));
 /** Lê ou aplica um bloco no chat da Mya: o dos módulos, trocar_lista, ver_registro ou o de blocos.ts (sem a camada do conector). */
 export async function chamarNaMya(c: Ctx, nome: string, a: Json): Promise<Resultado> {
   if (FORA_DA_MYA.has(nome)) return texto("Bloco desconhecido.", true) as Resultado;
+  if (FORA_DO_HOMYA.has(nome)) return texto(NO_NIVO, true) as Resultado;
+  a = soDaCasa(nome, a);
   // só o cartão aprovado chega aqui com confirmado (a IA do chat só propõe o que muda): ele vale como o sim da prévia em massa
   if (nome === "trocar_lista") return await trocarLista(c, a, a.confirmado === true);
   if (nome === "ver_registro") return await verRegistro(c, a);

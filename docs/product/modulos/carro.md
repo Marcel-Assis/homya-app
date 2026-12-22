@@ -64,7 +64,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/cadastrar-carro.test.ts`, `__tests__/carro.test.ts`, `__tests__/dinheiro.test.ts`, `__tests__/ligacoes.test.tsx`. Rodar: `npx jest __tests__/cadastrar-carro.test.ts __tests__/carro.test.ts __tests__/dinheiro.test.ts __tests__/ligacoes.test.tsx`.
+`__tests__/cadastrar-carro.test.ts`, `__tests__/carro.test.ts`, `__tests__/dinheiro.test.ts`. Rodar: `npx jest __tests__/cadastrar-carro.test.ts __tests__/carro.test.ts __tests__/dinheiro.test.ts`.
 
 ## Problemas conhecidos (3, das auditorias de 24/11)
 

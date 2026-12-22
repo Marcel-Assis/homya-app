@@ -1,0 +1,90 @@
+/* O Homya é só da casa (Gus, 22/12/2026, DEC-M-228): "no Homya tudo será compartilhado; no Nivo tudo será individual".
+   O que é da vida de uma pessoa sai da vista do app inteiro, num lugar só: soDaCasa tira dos dados tudo o que é "Só eu" (private) e
+   as partes que são só da pessoa (hábitos, carro, bolsos, dívidas, Para assistir). Nada é apagado do banco: os dados inteiros seguem no
+   provedor (dadosInteiros) para a página "Seu lado pessoal" mostrar e baixar o que vai para o Nivo. */
+import type { TudoDaCasa } from '../dados';
+
+type ComQuemVe = { private?: boolean | null };
+const daCasa = <T extends ComQuemVe>(xs: T[]): T[] => (xs.some(x => x.private) ? xs.filter(x => !x.private) : xs);
+
+/* os dados que o app mostra: só os da casa, todos compartilhados */
+export function soDaCasa(d: TudoDaCasa): TudoDaCasa {
+  return {
+    ...d,
+    tarefas: daCasa(d.tarefas),
+    conclusoes: daCasa(d.conclusoes),
+    contas: daCasa(d.contas),
+    compromissos: daCasa(d.compromissos),
+    outros: daCasa(d.outros),
+    listasProntas: daCasa(d.listasProntas),
+    idas: daCasa(d.idas),
+    gastos: daCasa(d.gastos),
+    extras: daCasa(d.extras),
+    notas: daCasa(d.notas),
+    receitas: daCasa(d.receitas),
+    /* objetivos só da casa: a dívida é do dinheiro de uma pessoa */
+    objetivos: d.objetivos.filter(g => !g.private && g.kind !== 'debt'),
+    /* só da pessoa: vão inteiros para o Nivo */
+    habitos: [],
+    entradas: [],
+    notasSemana: [],
+    semanasIA: [],
+    duplas: [],
+    bolsos: [],
+    coach: null,
+    carros: [],
+    abastecimentos: [],
+    itensCarro: [],
+    filmes: [],
+    pessoasFilmes: [],
+  };
+}
+
+/* o que a pessoa tem de pessoal (o "Seu lado pessoal" da aba Você): só o que é dela, contado por tipo */
+export type LadoPessoal = { habitos: number; tarefas: number; anotacoes: number; listas: number; contas: number; gastos: number; dividas: number; carros: number; total: number };
+export function ladoPessoal(d: TudoDaCasa, eu: string | null): LadoPessoal {
+  const meu = <T extends ComQuemVe & { created_by?: string | null; user_id?: string | null }>(xs: T[]) =>
+    xs.filter(x => x.private && (x.created_by ?? x.user_id) === eu).length;
+  const habitos = d.habitos.filter(g => g.created_by === eu && g.status !== 'archived').length;
+  const tarefas = meu(d.tarefas);
+  const anotacoes = meu(d.notas);
+  const listas = new Set(d.outros.filter(o => o.private && o.created_by === eu).map(o => o.list)).size;
+  const contas = meu(d.contas);
+  const gastos = meu(d.gastos);
+  const dividas = d.objetivos.filter(g => g.created_by === eu && (g.private || g.kind === 'debt')).length;
+  const carros = d.carros.length;
+  return { habitos, tarefas, anotacoes, listas, contas, gastos, dividas, carros, total: habitos + tarefas + anotacoes + listas + contas + gastos + dividas + carros };
+}
+
+/* o endereço do Nivo, o app pessoal (Gus, 22/12/2026: provisório); app_config.flags.nivo_url troca sem build novo */
+export const NIVO_URL = 'https://nivo.marcel-hrzn.workers.dev';
+export const enderecoDoNivo = (flags: Record<string, unknown> | null | undefined) =>
+  typeof flags?.nivo_url === 'string' && /^https:\/\//.test(flags.nivo_url) ? flags.nivo_url : NIVO_URL;
+
+/* "Guardado para você: 3 hábitos, 2 tarefas só suas e 1 anotação." (linguagem simples, só o que existe) */
+export function textoDoLadoPessoal(p: LadoPessoal): string {
+  const n = (q: number, um: string, varios: string) => (q ? `${q} ${q === 1 ? um : varios}` : '');
+  const partes = [
+    n(p.habitos, 'hábito', 'hábitos'),
+    n(p.tarefas, 'tarefa só sua', 'tarefas só suas'),
+    n(p.anotacoes, 'anotação', 'anotações'),
+    n(p.listas, 'lista', 'listas'),
+    n(p.contas, 'conta pessoal', 'contas pessoais'),
+    n(p.gastos, 'gasto pessoal', 'gastos pessoais'),
+    n(p.dividas, 'dívida ou objetivo seu', 'dívidas ou objetivos seus'),
+    n(p.carros, 'carro', 'carros'),
+  ].filter(Boolean);
+  if (!partes.length) return '';
+  const lista = partes.length === 1 ? partes[0] : `${partes.slice(0, -1).join(', ')} e ${partes[partes.length - 1]}`;
+  return `Guardado para você: ${lista}.`;
+}
+
+/* as páginas do que era só da pessoa (DEC-M-228): o endereço antigo (um aviso, um favorito, um link) leva para a aba Você, onde
+   ficam o "Seu lado pessoal" e o Abrir o Nivo */
+const DO_NIVO = [
+  '/habito', '/rotina', '/carro', '/eu/listas', '/eu/semana', '/casa/filmes', '/casa/filme',
+  '/financas/bolsos', '/financas/dividas', '/financas/checkup', '/financas/coach', '/financas/negociar', '/financas/quitei',
+  '/financas/imprevisto', '/financas/parcelas',
+];
+export const ehDoNivo = (rota: string | null | undefined): boolean =>
+  !!rota && DO_NIVO.some(p => rota === p || rota.startsWith(`${p}/`));

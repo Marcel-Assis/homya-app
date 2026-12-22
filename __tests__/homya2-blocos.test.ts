@@ -131,7 +131,7 @@ describe('entradas simples', () => {
     expect(lerMes('2027-01', HOJE)).toBe('2027-01-01');
     expect(lerMes('2027-13', HOJE)).toBeNull();
   });
-  test('anotação é sempre só da pessoa', () => expect(linhaNota('ideia', CASA, EU)).toEqual({ household_id: CASA, body: 'ideia', private: true, created_by: EU }));
+  test('anotação é sempre da casa (DEC-M-228: no Homya tudo é compartilhado)', () => expect(linhaNota('ideia', CASA, EU)).toEqual({ household_id: CASA, body: 'ideia', private: false, created_by: EU }));
   test('hoje no fuso da casa', () => {
     const quaseMeiaNoite = new Date('2026-12-04T02:30:00Z'); // 23:30 em São Paulo
     expect(hojeNoFuso('America/Sao_Paulo', quaseMeiaNoite)).toBe('2026-12-03');

@@ -33,7 +33,7 @@ test('as três zonas do grupo', () => {
   ]);
 });
 test('a dica explica a regra e que ninguém volta ao Bronze', () => {
-  expect(dicaDaLiga(grupo(8))).toBe('No domingo à noite, as 5 primeiras do grupo sobem uma liga e as 5 últimas descem uma. Tarefa, conta paga, compra e hábito dão pontos.');
+  expect(dicaDaLiga(grupo(8))).toBe('No domingo à noite, as 5 primeiras do grupo sobem uma liga e as 5 últimas descem uma. Tarefa, conta paga e compra dão pontos.');
 });
 test('a casa que passou vocês aparece no cartão', () => {
   const D = grupo(8);

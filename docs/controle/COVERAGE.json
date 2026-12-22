@@ -161,8 +161,7 @@
   },
   "/eu": {
    "funcionalidades": [
-    "habitos",
-    "habitos.seda"
+    "perfil.voce"
    ]
   },
   "/eu/ajuda": {
@@ -3963,8 +3962,7 @@
   "src/app/(abas)/eu.tsx": {
    "modulo": "habitos",
    "funcionalidades": [
-    "habitos",
-    "habitos.seda"
+    "perfil.voce"
    ]
   },
   "src/app/(abas)/eu/ajuda.tsx": {
@@ -4696,6 +4694,12 @@
    "modulo": "personalizacao",
    "funcionalidades": [
     "shell"
+   ]
+  },
+  "src/components/comum/ForaDoHomya.tsx": {
+   "modulo": "personalizacao",
+   "funcionalidades": [
+    "perfil.voce"
    ]
   },
   "src/components/comum/Personalizar.tsx": {
@@ -6386,7 +6390,8 @@
    "funcionalidades": [
     "busca",
     "busca.funcoes",
-    "habitos.criar"
+    "habitos.criar",
+    "perfil.voce"
    ]
   },
   "src/dados/regras/cadastrarCarro.ts": {
@@ -7125,6 +7130,14 @@
    "modulo": "rotina",
    "soPeloModulo": true
   },
+  "src/dados/regras/soCasa.ts": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "habitos",
+    "habitos.seda",
+    "perfil.voce"
+   ]
+  },
   "src/dados/regras/sugestoesIA.ts": {
    "modulo": "assistente",
    "funcionalidades": [
@@ -7420,8 +7433,8 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 809,
-   "ligados": 514,
+   "total": 811,
+   "ligados": 516,
    "justificados": 224,
    "soPeloModulo": 71,
    "semClassificacao": 0

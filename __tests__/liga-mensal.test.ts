@@ -51,7 +51,7 @@ test('a frase do cartão: a posição só com outras casas, e o topo na Lenda', 
 
 test('a dica fala da marca e do reset', () => {
   expect(dicaDaLiga(R())).toBe('A casa tem 120 pts por morador nesta semana. Mais 60 e ela chega à Esmeralda.');
-  expect(dicaDaLiga(R({ league: 0, pts: 0 }))).toBe('Tarefa, conta paga, compra e hábito dão pontos. Com 40 pts por morador nesta semana, a casa chega à Prata.');
+  expect(dicaDaLiga(R({ league: 0, pts: 0 }))).toBe('Tarefa, conta paga e compra dão pontos. Com 40 pts por morador nesta semana, a casa chega à Prata.');
   expect(dicaDaLiga(R({ league: 9, pts: 1000 }))).toBe('A sua casa chegou à Lenda, o topo.');
 });
 

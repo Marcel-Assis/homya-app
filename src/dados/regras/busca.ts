@@ -38,7 +38,7 @@ export const FUNCOES: Funcao[] = [
   { id: 'habitos', titulo: 'Seus hábitos', onde: 'Pessoal', palavras: 'habitos objetivos semana mes respirar calma', ir: { rota: '/eu' }, parte: 'goals' },
   { id: 'projetos', titulo: 'Projetos', onde: 'Tarefas', palavras: 'projeto etapas reforma mudanca obra quarto bebe planejar', ir: { rota: '/tarefas?abrir=projetos' }, parte: 'goals' },
   { id: 'minhaslistas', titulo: 'Minhas listas', onde: 'Pessoal', palavras: 'minhas listas lista pessoal so eu meu mercado presentes roupas compras privada', ir: { rota: '/eu/listas' } },
-  { id: 'notas', titulo: 'Anotações', onde: 'Pessoal e Casa', palavras: 'anotacoes notas ideias bloco diario lembrete pasta', ir: { rota: '/notas?v=mine' } },
+  { id: 'notas', titulo: 'Anotações', onde: 'Pessoal e Casa', palavras: 'anotacoes notas ideias bloco diario lembrete pasta', ir: { rota: '/notas' } },
   { id: 'mural', titulo: 'Mural', onde: 'Casa', palavras: 'mural recado comunicado regras combinados', ir: { rota: '/casa/mural' }, parte: 'casa' },
   { id: 'filmes', titulo: 'Para assistir', onde: 'Casa', palavras: 'filme filmes sessao cinema assistir nota estrelas serie series anime animes teatro peca novela documentario streaming', ir: { rota: '/casa/filmes' } },
   { id: 'quemfez', titulo: 'Quem fez o quê', onde: 'Casa', palavras: 'quem fez divisao tarefas tempo gasto em dia atividade o que aconteceu feito por quem votacao historico da casa na casa', ir: { rota: '/casa/quem-fez' }, parte: 'casa' },
@@ -112,7 +112,7 @@ export function buscar(texto: string, mostrar: (f: Funcao) => boolean = () => tr
     if (!ts.every(t => ws.some(w => w.startsWith(t)))) return 0;
     return tit.startsWith(q) ? 3 : tit.split(' ').some(w => w.startsWith(ts[0])) ? 2 : 1;
   };
-  return FUNCOES.filter(mostrar)
+  return FUNCOES.filter(f => daCasa(f) && mostrar(f))
     .map(f => [f, pontos(f)] as const)
     .filter(x => x[1] > 0)
     .sort((a, b) => b[1] - a[1])
@@ -122,6 +122,14 @@ export function buscar(texto: string, mostrar: (f: Funcao) => boolean = () => tr
 
 /* a grade do Criar (Gus, 30/10: "tenho preguiça de digitar"): tudo o que dá para criar, em 4 grupos, cada um abrindo a janela
    ou a página certa, sem depender de o texto ser entendido. Os ícones ficam na tela (GradeCriar) */
+/* o que era só da pessoa e saiu do Homya, que agora é só da casa (Gus 22/12/2026, DEC-M-228: "no Homya tudo será compartilhado; no
+   Nivo tudo será individual"): some do +, da busca e das fichas. Nada foi apagado; o Nivo é o app pessoal. */
+export const SO_DA_PESSOA = new Set([
+  'habito', 'treino', 'estudo', 'dieta', 'jejum', 'foradoplano', 'kcal', 'pomodoro', 'habitos', 'remedio', 'carro', 'abastecer', 'bolsos', 'plano',
+  'juntar', 'guardar', 'minhaslistas', 'filmes', 'respirar', 'rotina', 'semana', 'mes', 'pausar',
+]);
+export const daCasa = (f: { id: string }) => !SO_DA_PESSOA.has(f.id);
+
 export type OpcaoCriar = { id: string; titulo: string; ir: Destino; parte?: Funcao['parte'] };
 export const GRUPOS_CRIAR: { titulo: string; opcoes: OpcaoCriar[] }[] = [
   {
@@ -130,7 +138,7 @@ export const GRUPOS_CRIAR: { titulo: string; opcoes: OpcaoCriar[] }[] = [
       { id: 'tarefa', titulo: 'Tarefa', ir: { janela: 'tarefa' } },
       { id: 'compromisso', titulo: 'Agenda', ir: { janela: 'compromisso' } },
       { id: 'compra', titulo: 'Compra', ir: { rota: '/compras' } },
-      { id: 'notas', titulo: 'Anotação', ir: { rota: '/nota/nova?v=mine' } },
+      { id: 'notas', titulo: 'Anotação', ir: { rota: '/nota/nova' } },
     ],
   },
   {
@@ -155,7 +163,7 @@ export const GRUPOS_CRIAR: { titulo: string; opcoes: OpcaoCriar[] }[] = [
   {
     titulo: 'Planejar',
     opcoes: [
-      { id: 'projeto', titulo: 'Projeto', ir: { rota: '/tarefas?abrir=projetos' }, parte: 'goals' },
+      { id: 'projeto', titulo: 'Projeto', ir: { rota: '/tarefas?abrir=projetos' } },
       { id: 'rotina', titulo: 'Rotina', ir: { rota: '/rotina' } },
     ],
   },
@@ -167,8 +175,8 @@ export const GRUPOS_CRIAR: { titulo: string; opcoes: OpcaoCriar[] }[] = [
 export type SecaoCriar = 'hoje' | 'eu' | 'rotina' | 'casa' | 'dinheiro';
 export const PRIMEIRO_DA_SECAO: Record<SecaoCriar, { titulo: string; ids: string[] }> = {
   hoje: { titulo: 'Rápido', ids: ['tarefa', 'compra', 'gasto', 'notas'] },
-  eu: { titulo: 'Em Pessoal', ids: ['habito', 'tarefa', 'remedio', 'notas'] },
-  rotina: { titulo: 'Na Rotina', ids: ['tarefa', 'compromisso', 'habito', 'notas'] },
+  eu: { titulo: 'Rápido', ids: ['tarefa', 'compra', 'gasto', 'notas'] }, // a aba Você não cria nada só seu (DEC-M-228)
+  rotina: { titulo: 'Na Rotina', ids: ['tarefa', 'compromisso', 'compra', 'notas'] },
   casa: { titulo: 'Na Casa', ids: ['tarefa', 'compra', 'compromisso', 'notas'] },
   dinheiro: { titulo: 'Finanças', ids: ['gasto', 'conta', 'juntar', 'abastecer'] },
 };
@@ -197,7 +205,7 @@ export const secaoDaAba = (aba?: string | null): SecaoCriar => (aba === 'financa
 /* as fichas de criar, embaixo do campo vazio (os 3 grupos do Criar do PWA, sem o que o Anotar já cria escrevendo) */
 export const ATALHOS: { id: string; titulo: string; ir: Destino; parte?: Funcao['parte'] }[] = [
   { id: 'habito', titulo: 'Hábito', ir: { janela: 'habito' }, parte: 'goals' },
-  { id: 'notas', titulo: 'Anotação', ir: { rota: '/nota/nova?v=mine' } },
+  { id: 'notas', titulo: 'Anotação', ir: { rota: '/nota/nova' } },
   { id: 'gasto', titulo: 'Gasto', ir: { janela: 'gasto' }, parte: 'bills' },
   { id: 'conta', titulo: 'Conta', ir: { janela: 'conta' }, parte: 'bills' },
   { id: 'abastecer', titulo: 'Abastecer', ir: { janela: 'abastecer' }, parte: 'carro' },

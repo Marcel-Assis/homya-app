@@ -14,31 +14,31 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (203 arquivos, 20058 linhas)
+## Código (203 arquivos, 19856 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `__tests__/homya2-blocos.test.ts` | 1104 | Homya 2 — os blocos do conector MCP (supabase/functions/homya-mcp/blocos.ts): |  |
-| `__tests__/mcp-nucleo.test.ts` | 532 | Homya — a camada comum do conector (supabase/functions/homya-mcp/nucleo.ts, lote 1 do MCP ampliado): |  |
+| `__tests__/mcp-nucleo.test.ts` | 533 | Homya — a camada comum do conector (supabase/functions/homya-mcp/nucleo.ts, lote 1 do MCP ampliado): |  |
 | `__tests__/mcp-casa.test.ts` | 508 | Homya 2 — os blocos da Casa do conector (supabase/functions/homya-mcp/modulos-casa.ts, lote 2B): |  |
 | `__tests__/mcp-pessoal.test.ts` | 501 | Homya 2 — os blocos do lado pessoal do conector (supabase/functions/homya-mcp/modulos-pessoal.ts): |  |
 | `__tests__/compras.test.ts` | 477 | Compras: |  |
 | `__tests__/planos-pessoais.test.ts` | 469 |  |  |
-| `__tests__/ligacoes.test.tsx` | 457 | As ligações entre as áreas (o plano da reconstrução, "Mapa de telas e funções"): |  |
-| `__tests__/mcp-mais.test.ts` | 441 | Homya — paridade do conector com o app (Gus 14/12/2026, DEC-M-202 e DEC-M-203): |  |
-| `__tests__/h2-chat.test.ts` | 387 | Homya 2 — o chat dentro do app (supabase/functions/homya-mcp/chat.ts): |  |
+| `__tests__/h2-chat.test.ts` | 388 | Homya 2 — o chat dentro do app (supabase/functions/homya-mcp/chat.ts): |  |
 | `__tests__/fila.test.ts` | 381 | Regras da fila de gravação: |  |
 | `__tests__/widgets.test.ts` | 373 | Os widgets da tela inicial: |  |
+| `__tests__/ligacoes.test.tsx` | 357 | As ligações entre as áreas (o plano da reconstrução, "Mapa de telas e funções"): |  |
 | `__tests__/tarefas.test.ts` | 336 | Tarefas: |  |
+| `__tests__/mcp-mais.test.ts` | 332 | Homya — paridade do conector com o app (Gus 14/12/2026, DEC-M-202 e DEC-M-203): |  |
 | `__tests__/contexto.test.ts` | 296 | As ferramentas de contexto (scripts/contexto): |  |
-| `__tests__/mcp-novidades.test.ts` | 277 | As novidades de 13/12/2026 no conector e na Mya (thread "Pôr as novidades no conector e na Mya"): |  |
+| `__tests__/mcp-novidades.test.ts` | 278 | As novidades de 13/12/2026 no conector e na Mya (thread "Pôr as novidades no conector e na Mya"): |  |
 | `__tests__/dinheiro.test.ts` | 276 | Finanças: |  |
 | `__tests__/chat-pedido.test.ts` | 245 | O pedido por frase (Peça ao Homya, 04/12/2026): |  |
 | `__tests__/hoje.test.ts` | 241 | O Hoje: |  |
 | `__tests__/mya.test.ts` | 207 | A Mya (docs/product/mya/README.md): |  |
-| `__tests__/apoio/casa-falsa.tsx` | 202 | Uma casa de mentira para os testes das ligações: | mockEstado, abrirCasa, tabelasDa |
+| `__tests__/apoio/casa-falsa.tsx` | 206 | Uma casa de mentira para os testes das ligações: | mockEstado, abrirCasa, tabelasDa |
 | `__tests__/cartao-da-ia.test.ts` | 198 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (EST-31, Gus 10/12/2026): |  |
 | `__tests__/mcp-receitas.test.ts` | 196 | Receitas completas no conector e na Mya (DEC-M-170, 13/12/2026): |  |
 | `__tests__/cardapio.test.ts` | 195 | O cardápio da semana (v228, Gus 13/12/2026): |  |

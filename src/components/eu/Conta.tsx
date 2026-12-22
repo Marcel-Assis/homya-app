@@ -21,7 +21,8 @@ export const abrirPainel = () => WebBrowser.openBrowserAsync('https://homya.app/
 export const abrirPrivacidade = () => WebBrowser.openBrowserAsync('https://homya.app/privacidade.html');
 /* Baixar meus dados: no site, o arquivo .json baixa; no celular, abre o Compartilhar para guardar em Arquivos ou mandar por e-mail */
 export function useBaixarDados() {
-  const { dados, eu, casaId } = useDados();
+  /* tudo o que é da pessoa, inclusive o lado pessoal que o Homya só da casa não mostra mais (DEC-M-228): é dela e vai para o Nivo */
+  const { dadosInteiros: dados, eu, casaId } = useDados();
   const { casas, sessao } = useSessao();
   const aviso = useAviso();
   return useCallback(async () => {

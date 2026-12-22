@@ -11,7 +11,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Archive, Bell, Bookmark, CalendarClock, Check, CheckSquare, Folder, ListChecks, Lock, NotebookPen, Plus, Search, Send, ShoppingCart, Users, X, type LucideIcon } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { Botao, Campo, Fichas, Grupo, Icone, Janela, Linha, LinhaChave, ChaveQuemVe, AbasSeda, Texto, Vazio, useAberta, useAviso, Divisoria } from '@/components/ui';
+import { Botao, Campo, Fichas, Grupo, Icone, Janela, Linha, LinhaChave, ChaveQuemVe, Texto, Vazio, useAberta, useAviso, Divisoria } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
@@ -90,9 +90,9 @@ export const origemDas = (de?: string): Origem =>
 export function PaginaNotas() {
   const q = useLocalSearchParams<{ v?: string; de?: string }>();
   const router = useRouter();
-  const [visao, setVisao] = useState<Visao>(q.v === 'mine' ? 'mine' : 'house');
+  const [visao, setVisao] = useState<Visao>('house'); // no Homya tudo é da casa (DEC-M-228): sem a visão Só eu
   useEffect(() => {
-    if (q.v === 'mine' || q.v === 'house') setVisao(q.v);
+    if (q.v === 'house') setVisao(q.v);
   }, [q.v]);
   const o = origemDas(q.de);
   const abrir = (n: Nota | null, extra?: { modelo?: string }, sec?: 'vence') =>
@@ -121,7 +121,7 @@ export function PaginaDaNota() {
   const inicio = (): Form => {
     if (!nova) return formDe(n0);
     const m = q.modelo ? modelosEm(notas, 'all').find(x => x[0] === q.modelo) : null;
-    return formDe(null, m ? { titulo: m[1], texto: m[2], pasta: PASTA_CASA, priv: m[3] } : { priv: q.v === 'mine' });
+    return formDe(null, m ? { titulo: m[1], texto: m[2], pasta: PASTA_CASA, priv: false } : { priv: false }); // tudo da casa (DEC-M-228)
   };
   const [f, setF] = useState<Form>(inicio);
   const [sec, setSec] = useState<'rem' | 'vence' | 'pasta' | null>(q.sec === 'vence' ? 'vence' : null);
@@ -266,7 +266,7 @@ export function PaginaDaNota() {
 }
 
 /* ---------- a lista ---------- */
-function Lista({ visao, setVisao, abrir }: { visao: Visao; setVisao: (v: Visao) => void; abrir: (n: Nota | null, f?: { modelo?: string }, sec?: 'vence') => void }) {
+function Lista({ visao, abrir }: { visao: Visao; setVisao?: (v: Visao) => void; abrir: (n: Nota | null, f?: { modelo?: string }, sec?: 'vence') => void }) {
   const { notas, eu } = useNotas();
   const { dados } = useDados();
   const [q, setQ] = useState('');
@@ -283,18 +283,7 @@ function Lista({ visao, setVisao, abrir }: { visao: Visao; setVisao: (v: Visao) 
   const busca = notas.length >= 5 || q;
   return (
     <>
-      {/* A casa · Só eu sempre à vista, também morando sozinho (Gus 01/11): a da casa fica para quem entrar depois */}
-      <View className="mb-4">
-        <AbasSeda
-          rotulo="Quem vê"
-          opcoes={[
-            ['house', 'A casa'],
-            ['mine', 'Só eu'],
-          ]}
-          valor={visao === 'mine' ? 'mine' : 'house'}
-          aoMudar={setVisao}
-        />
-      </View>
+      {/* A casa · Só eu saiu (Gus 22/12/2026, DEC-M-228: no Homya tudo é da casa) */}
       {busca ? <Campo rotulo="Buscar nas anotações" value={q} onChangeText={setQ} placeholder="Senha, receita, CNH…" autoCorrect={false} /> : null}
       {/* criar em linha com +, num grupo só dela, como o Novo hábito do Eu (antes era um botão grande em degradê) */}
       {xs.length ? (

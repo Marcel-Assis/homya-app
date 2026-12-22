@@ -85,10 +85,10 @@ test('quem fez: a semana (desde segunda) e o mês de agora de cada um, quem fez 
 
 test('a busca leva às páginas da Casa', () => {
   const ir = (q: string) => buscar(q)[0]?.ir;
-  expect(ir('filmes')).toEqual({ rota: '/casa/filmes' });
+  expect(ir('filmes')).not.toEqual({ rota: '/casa/filmes' }); // Para assistir foi para o Nivo (DEC-M-228)
   expect(ir('mural')).toEqual({ rota: '/casa/mural' });
   /* o placar fora de vista (DEC-M-035): a busca não leva mais a Pontos e prêmios */
   expect(ir('loja')).not.toEqual({ rota: '/casa/pontos' });
-  expect(ir('anotacoes')).toEqual({ rota: '/notas?v=mine' });
-  expect(ATALHOS.find(a => a.id === 'notas')?.ir).toEqual({ rota: '/nota/nova?v=mine' });
+  expect(ir('anotacoes')).toEqual({ rota: '/notas' });
+  expect(ATALHOS.find(a => a.id === 'notas')?.ir).toEqual({ rota: '/nota/nova' });
 });

@@ -14,7 +14,6 @@ import { AbasSeda, BarraSeda, BotaoSeda, CartaoVidro, LinhaSeda } from '@/compon
 import { Tela } from '@/components/ui/Tela';
 import { Mya } from '@/components/ui/mya';
 import { PreviaPlus, useTravas } from '@/components/eu/Plus';
-import { Mes, Semana } from '@/components/eu/SuaSemana';
 import { previaDoGratis, useResumoDo } from '@/components/hoje/Resumo';
 import { useHabitos } from '@/dados/habitos';
 import { useSemanaParaMarcar } from '@/dados/pedidos';
@@ -198,19 +197,7 @@ export default function PaginaResumo() {
         casa
       )}
 
-      {/* o Pessoal, só seu: a semana e o mês dos seus hábitos (o que era a página Sua semana) */}
-      {ctx ? (
-        <View ref={alvo('pessoal')} style={{ marginTop: ESPACO_SEDA[2] }}>
-          {rotuloDaParte('Pessoal · só você vê')}
-          {p.tipo === 'semana' ? (
-            <Semana semTrocar w={p.de} c={ctx} atual={p.de} aoTrocar={() => {}} aoAbrir={id => router.navigate({ pathname: '/habito/[id]', params: { id, de: 'resumo' } })} />
-          ) : (
-            <PreviaPlus titulo="O resumo do seu mês" motivo="O resumo do mês, com as tarefas, os dias ativos e cada hábito, é do Homya Plus.">
-              <Mes semTrocar k={p.de} c={ctx} atual={p.de} aoTrocar={() => {}} aoAbrir={id => router.navigate({ pathname: '/habito/[id]', params: { id, de: 'resumo' } })} />
-            </PreviaPlus>
-          )}
-        </View>
-      ) : null}
+      {/* a parte Pessoal (os seus hábitos) saiu: no Homya tudo é da casa (Gus 22/12/2026, DEC-M-228) */}
     </Tela>
   );
 }
