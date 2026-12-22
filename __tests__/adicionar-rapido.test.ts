@@ -78,6 +78,8 @@ describe('"paguei a luz" marca a conta do mês (DEC-M-225)', () => {
     expect(contaDoGasto('paguei a luz', [luz, agua], 'eu')?.id).toBe('l');
     expect(contaDoGasto('Luz', [luz], 'eu')?.id).toBe('l');
     expect(contaDoGasto('paguei a conta de água', [luz, { ...agua, title: 'Agua' }], 'eu')?.id).toBe('a');
+    expect(contaDoGasto('paguei a conta de água', [luz, agua], 'eu')?.id).toBe('a');
+    expect(contaDoGasto('água', [luz, agua], 'eu')?.id).toBe('a');
   });
   it('não marca com nome diferente, com duas contas iguais nem a "só eu" de outra pessoa', () => {
     expect(contaDoGasto('Luz do escritório', [luz], 'eu')).toBeNull();

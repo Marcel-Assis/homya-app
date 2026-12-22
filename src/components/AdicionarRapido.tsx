@@ -113,9 +113,10 @@ export function AdicionarRapido({
     if (cheio('gastos')) return detalhes();
     const g = lerGastoRapido(valor, nome, tipoGasto, GASTO_MAX);
     if (!g.ok) return setErro(g.erro);
-    /* "paguei a luz" com a Luz do mês ainda por pagar: marca a conta como paga, sem um gasto que somaria com ela (DEC-M-225) */
+    /* "paguei a luz" com a Luz do mês ainda por pagar: marca a conta como paga, sem um gasto que somaria com ela (DEC-M-225);
+       só a conta do mesmo Quem vê (o gasto "Só eu" nunca vira pagamento que a casa vê) */
     const k = `${dia.slice(0, 7)}-01`;
-    const abertas = contasDoMes(dados.contas, k, dados.pagamentos).filter(c => !ehDividida(c) && !paga(pagamentoDe(c, k, dados.pagamentos)));
+    const abertas = contasDoMes(dados.contas, k, dados.pagamentos).filter(c => !ehDividida(c) && !!c.private === soEu && !paga(pagamentoDe(c, k, dados.pagamentos)));
     const conta = nome.trim() ? contaDoGasto(nome, abertas, eu ?? '') : null;
     if (conta) {
       const volta = pagarMes(conta, k, g.valor, true, { dia });

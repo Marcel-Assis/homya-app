@@ -47,7 +47,7 @@ export const SALVAR_DO_TIPO: Record<TipoRapido, string> = { tarefa: 'Salvar tare
    "paguei/pago/paga/pagar" e sem "a conta de"; a conta só sua de outra pessoa não entra. */
 const SEM_PAGUEI = /^\s*(?:paguei|pagamos|pago|paga|pagar)\s+(?:[ao]\s+)?(?:conta\s+(?:de|da|do)\s+)?(?:[ao]\s+)?/i;
 const chaveNome = (s: string) =>
-  dobrarNome(semEmoji(s).replace(SEM_PAGUEI, ''))
+  dobrarNome(semEmoji(s).replace(SEM_PAGUEI, '').replace(/^\s*(?:[ao]\s+)?conta\s+(?:de|da|do)\s+(?:[ao]\s+)?/i, ''))
     .replace(/[^a-z0-9 ]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();

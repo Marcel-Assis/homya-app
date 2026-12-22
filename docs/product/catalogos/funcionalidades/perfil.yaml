@@ -368,7 +368,7 @@ funcionalidades:
       evidencia: src/dados/regras/adicionar.ts#tipoDaAba
     - regra: 'O gasto pede só o valor; sem nome, o nome é o tipo tocado (Mercado); sem tipo tocado, o nome escolhe o tipo, como no Novo gasto.'
       evidencia: src/dados/regras/adicionar.ts#lerGastoRapido
-    - regra: 'Paguei a luz (revisão do produto, ok do Gus 22/12/2026, DEC-M-225): no Gasto, o nome de uma conta do mês ainda não paga ("Luz", "paguei a luz", "conta de água") marca essa conta como paga com o valor e o dia escritos, em vez de anotar um gasto que somaria com ela. Compara sem acento e sem "paguei/pago/a conta de"; só quando uma conta só bate; a dividida e a "só eu" de outra pessoa ficam de fora.'
+    - regra: 'Paguei a luz (revisão do produto, ok do Gus 22/12/2026, DEC-M-225): no Gasto, o nome de uma conta do mês ainda não paga ("Luz", "paguei a luz", "conta de água") marca essa conta como paga com o valor e o dia escritos, em vez de anotar um gasto que somaria com ela. Compara sem acento e sem "paguei/pago/a conta de"; só quando uma conta só bate; só a conta do mesmo Quem vê do gasto (o gasto Só eu só paga conta Só eu); a dividida e a "só eu" de outra pessoa ficam de fora.'
       evidencia: src/dados/regras/adicionar.ts#contaDoGasto
     - regra: 'A tarefa lê o que foi escrito ("lavar o carro sexta 18h") como o formulário completo; a pílula de dia vale quando não há dia escrito. Quem vê fica no alto (DEC-M-124) quando há com quem dividir; aberta do Pessoal nasce Só eu.'
       evidencia: src/components/AdicionarRapido.tsx#AdicionarRapido
