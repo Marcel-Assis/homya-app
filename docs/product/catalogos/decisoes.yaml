@@ -2871,3 +2871,17 @@ decisoes:
   - compras
   estado: aprovada pelo proprietário
   revisar_quando: Quando houver o link só da lista, que vira a terceira opção.
+- id: DEC-M-230
+  quem: Gus
+  datas:
+  - 22/12/2026
+  fonte: 'thread "Separar o Homya e o novo app de planos" (projeto Homya): visão estratégica de 22/12 às 00:59Z, seções 1, 2, 3 e 17 ("transformar esses dois conceitos em aplicativos independentes"; "O Homya deverá ser 100% dedicado à casa"); "ok" do Gus ao texto em 22/12 às 09:22Z (thread "Revisar os PRs abertos do Homya")'
+  texto: 'O Homya e a vida pessoal viram dois produtos independentes, cada um útil sozinho e com assinatura própria (Homya por casa; o app novo por pessoa), com integração opcional no futuro sem compartilhar dados pessoais por padrão. O Homya fica dedicado à casa: uma função pertence a ele quando serve para administrar a casa, os recursos ou a convivência, mesmo que seja de uma pessoa só. O app novo, o Nivo (começa como PWA), é um planejador pessoal com os Planos e a IA no centro. Arquitetura, MVP, preço e ordem são proposta (ADR 0010) até o ok do Gus ou do Marcel; nenhuma função pessoal nova entra no Homya, e a saída do lado pessoal começou em 22/12 (thread "Deixar o Homya 100% para a casa": no Homya tudo é compartilhado, no Nivo tudo é individual).'
+  modulos:
+  - transversal
+  - habitos
+  - rotina
+  - assistente
+  - plus
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a validação do ciclo do plano (fase 1) não mostrar pessoas seguindo o plano na semana 3, ou se quem mora sozinho só usar o Homya pelo lado pessoal.
