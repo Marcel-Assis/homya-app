@@ -2828,3 +2828,14 @@ decisoes:
   - compras
   estado: aprovada pelo proprietário
   revisar_quando: Se as pessoas não acharem Sua Mya no Pessoal, ou se a ideia única da Mya por aba esconder uma que importava num bloco.
+- id: DEC-M-223
+  quem: Marcel
+  datas:
+  - 21/12/2026
+  - 22/12/2026
+  fonte: 'thread "Corrigir entrada das casas na liga" (projeto Homya): "todos os elos disputam entre si independente do ranking, não precisa ter mais casas no bronze pra liga começar" às 23:24Z; e "Junte todas as casas" em 22/12 às 00:18Z, sobre quem mora sozinho'
+  texto: 'A Liga começa para todo mundo na segunda (v238): o grupo de até 5 casas junta todas as ligas e todos os tamanhos de casa (quem mora sozinho disputa com as outras, pela média por morador; substitui essa parte da DEC-M-207), e cada casa sobe ou desce a partir da própria liga; as casas públicas que usaram o app nos últimos 14 dias entram no grupo já na segunda, sem esperar pontuar; numa casa de uma pessoa, a tarefa "só eu" dá ponto na Liga.'
+  modulos:
+  - gamificacao
+  estado: aprovada pelo proprietário
+  revisar_quando: Se houver casas bastantes para grupos de 5 da mesma liga, ou se a casa do Bronze reclamar de disputar com a da Lenda.

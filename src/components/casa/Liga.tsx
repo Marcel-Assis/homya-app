@@ -111,7 +111,7 @@ function SecaoLiga({ ir, aoAbrirCasa }: { ir: () => void; aoAbrirCasa: (id: stri
           <Linha titulo={`Ver todas as ${D.houses || D.rows.length} casas`} aoTocar={() => setTodas(true)} />
         </Grupo>
       ) : null}
-      <Grupo nota="Cada disputa dura uma semana, num grupo de até 5 casas da mesma liga e do mesmo tamanho (quem mora sozinho disputa com quem mora sozinho). No domingo à noite, as 2 primeiras sobem e a última desce. Tarefa, conta paga, compra e hábito dão pontos.">
+      <Grupo nota="Cada disputa dura uma semana, num grupo de até 5 casas, de todas as ligas e de todos os tamanhos (conta a média por morador). No domingo à noite, as 2 primeiras sobem uma liga e a última desce uma. Tarefa, conta paga, compra e hábito dão pontos.">
         <Linha icone={Shield} titulo="Todas as ligas" valor={`${D.league + 1} de 10`} aoTocar={ir} />
       </Grupo>
     </>

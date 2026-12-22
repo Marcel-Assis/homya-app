@@ -968,7 +968,7 @@
   "src/components/bordas/anel.ts#anelDe": ["src/components/bordas/Borda.tsx#ComBorda","src/components/eu/Perfil.tsx#PaginaBordas","src/components/eu/Perfil.tsx#nomeDoAnelEscolhido"],
   "src/dados/regras/editarCasa.ts#emojiDaCasa": ["src/components/casa/AvatarCasa.tsx#AvatarCasa","src/components/casa/EditarCasa.tsx#JanelaEditarCasa"],
   "src/dados/liga.ts#useLugarNaLiga": ["src/components/casa/CapaDaSemana.tsx#CapaDaSemana"],
-  "src/dados/regras/casa.ts#nomeDaLiga": ["src/components/casa/CapaDaSemana.tsx#CapaDaSemana","src/components/hoje/Resumo.tsx#useResumo","src/components/hoje/Resumo.tsx#useResumoDo","src/dados/regras/ligas.ts#cartaoDaLiga","src/dados/regras/ligas.ts#dicaDaLiga","src/dados/regras/ligas.ts#fraseDaLiga","src/dados/regras/ligas.ts#pedidoDaLiga","src/dados/regras/ligas.ts#resumoDaCasa","src/dados/regras/ligas.ts#textoDoMes","src/dados/regras/ligas.ts#zonas"],
+  "src/dados/regras/casa.ts#nomeDaLiga": ["src/components/casa/CapaDaSemana.tsx#CapaDaSemana","src/components/hoje/Resumo.tsx#useResumo","src/components/hoje/Resumo.tsx#useResumoDo","src/dados/regras/ligas.ts#cartaoDaLiga","src/dados/regras/ligas.ts#dicaDaLiga","src/dados/regras/ligas.ts#fraseDaLiga","src/dados/regras/ligas.ts#pedidoDaLiga","src/dados/regras/ligas.ts#resumoDaCasa","src/dados/regras/ligas.ts#textoDoMes"],
   "src/dados/regras/casa.ts#placar": ["src/components/casa/CapaDaSemana.tsx#CapaDaSemana","src/components/casa/Janelas.tsx#Meta"],
   "src/dados/convite.ts#useConvidarAgora": ["src/components/casa/ConvidarAgora.tsx#JanelaConvidarAgora"],
   "src/dados/convite.ts#useConvite": ["src/components/casa/ConvidarAgora.tsx#JanelaConvidarAgora","src/components/casa/Moradores.tsx#PaginaMoradores"],

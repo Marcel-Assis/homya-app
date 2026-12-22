@@ -27,13 +27,13 @@ test('na zona de descida: quanto falta para sair dela', () => {
 test('as três zonas do grupo', () => {
   const z = zonas(grupo(8));
   expect(z.map(x => [x.k, x.texto, x.casas.length])).toEqual([
-    ['sobe', 'Sobem para a Safira', 5],
-    ['fica', 'Ficam na Esmeralda', 10],
-    ['desce', 'Descem para a Ouro', 5],
+    ['sobe', 'Sobem uma liga', 5],
+    ['fica', 'Ficam na mesma liga', 10],
+    ['desce', 'Descem uma liga', 5],
   ]);
 });
 test('a dica explica a regra e que ninguém volta ao Bronze', () => {
-  expect(dicaDaLiga(grupo(8))).toBe('No domingo à noite, as 5 primeiras do grupo sobem para a Safira e as 5 últimas descem para a Ouro. Tarefa, conta paga, compra e hábito dão pontos.');
+  expect(dicaDaLiga(grupo(8))).toBe('No domingo à noite, as 5 primeiras do grupo sobem uma liga e as 5 últimas descem uma. Tarefa, conta paga, compra e hábito dão pontos.');
 });
 test('a casa que passou vocês aparece no cartão', () => {
   const D = grupo(8);
