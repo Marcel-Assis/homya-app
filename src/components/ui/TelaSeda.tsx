@@ -46,7 +46,8 @@ type Props = {
      aparência); o campo fino abaixo do título abre o chat (aoTocar) e mostra as sugestões da aba; o microfone dele abre o chat já
      ouvindo (aoFalar, só com a Mya liberada). dica ficou de quando o campo também anotava e não aparece mais */
   /* aba: o campo é só da Mya (DEC-M-215); no Grátis, no lugar dele, o banner da Mya com o exemplo da aba (ui/BannerDaMya.tsx) */
-  ia?: { sugestoes: string[]; aoTocar: () => void; aoFalar?: () => void; dica?: string; aba?: AbaDoBanner };
+  /* semCampo: a aba tem o próprio campo de escrever no alto (Compras, o Anotar item) e o da Mya sai, para não ter dois (DEC-M-222) */
+  ia?: { sugestoes: string[]; aoTocar: () => void; aoFalar?: () => void; dica?: string; aba?: AbaDoBanner; semCampo?: boolean };
   /* o nome do campo da Mya no passeio da aba (ui/Passeio.tsx), quando ele o mostra (o Hoje: "hoje.mya") */
   alvoDaMya?: string;
   /* o filtro da aba (AbasSeda), logo abaixo do título (DEC-M-022) */
@@ -152,7 +153,7 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
         </View>
         {faixa}
         <SeloRede noAlto />
-        {ia ? (
+        {ia && !ia.semCampo ? (
           <View style={s.campoMya}>
             <AlvoPasseio nome={alvoDaMya}>
               {gratis && ia.aba ? <BannerDaMya aba={ia.aba} /> : <CampoMya sugestoes={ia.sugestoes} aoTocar={ia.aoTocar} aoFalar={ia.aoFalar} />}
@@ -182,7 +183,7 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
               {/* a Mya maior no canto, no lugar da sua foto (Gus 21/12/2026, print 2-perfil aprovado); você mora no alto do Pessoal */}
               <TrofeuDaLiga />
               <SinoSeda />
-              {ia ? <MyaDoAlto /> : null}
+              {ia ? <MyaDoAlto aoConversar={gratis ? undefined : ia.aoTocar} /> : null}
             </View>
           </View>
         </View>
@@ -214,11 +215,17 @@ function Embaixo({ baixo, children }: { baixo: number; children: ReactNode }) {
 
 /* A Mya no alto das 5 abas (Gus 13/12/2026, DEC-M-171: "gostei da ideia dela aparecer no alto, mas em vez de abrir o campo abriria o
    lugar onde se verifica o estado dela e personaliza"): um botão redondo como o troféu e o sino, com a Mya pequena dentro. Ela mostra o
-   humor do momento sozinha (a peça Mya lê o estado; no Grátis fica apagada) e abre Sua Mya (/eu/mya). Conversar fica com o campo. */
-function MyaDoAlto() {
+   humor do momento sozinha (a peça Mya lê o estado; no Grátis fica apagada).
+   Desde 21/12/2026 (Marcel, DEC-M-222: a mesma cara levava a dois lugares) ela abre a conversa, como o campo; Sua Mya (o estado e a
+   aparência) mora no Pessoal, em "Mais do Pessoal". No Grátis, sem conversa, continua abrindo Sua Mya. */
+function MyaDoAlto({ aoConversar }: { aoConversar?: () => void }) {
   const router = useRouter();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel="Sua Mya: como ela está e a aparência dela" onPress={() => router.push('/eu/mya')} style={s.mya}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={aoConversar ? 'Conversar com a Mya' : 'Sua Mya: como ela está e a aparência dela'}
+      onPress={aoConversar ?? (() => router.push('/eu/mya'))}
+      style={s.mya}>
       <View pointerEvents="none">
         <MarcaIA tamanho={40} />
       </View>

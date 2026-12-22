@@ -449,6 +449,59 @@ export default function Financas() {
   };
 
 
+  /* o acerto do mês (quem deve a quem). Quando há um acerto seu, ele pede ação e sobe para logo abaixo do cartão, no lugar de
+     "Precisa de atenção" (Marcel 21/12/2026, DEC-M-222); sem acerto seu, fica embaixo, onde sempre esteve */
+  const temAcerto = varios && vista !== 'eu' && k <= agora && !gratis && (dividas.length || verAcerto);
+  const acertoSobe = temAcerto && minhasDividas.length > 0;
+  const blocoAcerto = () => (
+    <CartaoVidro>
+      <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>Acerto do mês</Text>
+      <View style={s.acerto}>
+        {/* à vista só o acerto que é seu; os dos outros, a nota, o mercado e o Pix em "Ver todos os acertos" (DEC-M-120) */}
+        {(verTodosAcertos ? dividas : minhasDividas).length ? (
+          (verTodosAcertos ? dividas : minhasDividas).map(linhaDivida)
+        ) : (
+          <View style={s.valorLinha}>
+            {/* sem acerto seu, mas com acerto entre outros moradores: não dizer que ninguém deve */}
+            <Text style={[s.valor, { color: cores.texto }]}>{dividas.length ? 'Nada seu para acertar' : 'Ninguém deve nada'}</Text>
+            <Pilula tom="ok">em dia</Pilula>
+          </View>
+        )}
+      </View>
+      {!verTodosAcertos ? (
+        <LinhaRecolhida
+          titulo={dividas.length > minhasDividas.length ? `Ver todos os acertos · ${dividas.length}` : 'Ver todos os acertos'}
+          aberta={false}
+          aoTocar={() => setVerTodosAcertos(true)}
+        />
+      ) : null}
+      {verTodosAcertos ? (
+      <Text style={[s.mini, s.notaAcerto, { color: cores['texto-suave'] }]}>
+        {`Contas e gastos divididos dos últimos 12 meses${d.dividirMercado ? ' e o mercado' : ''}, menos o que vocês já acertaram.`}
+      </Text>
+      ) : null}
+      {dep || !verTodosAcertos ? null : (
+        <>
+          <DivisorSeda />
+          <LinhaSeda
+            icone={ShoppingCart}
+            titulo="Dividir o mercado"
+            detalhe="em partes iguais, pago por quem anotou"
+            fim={
+              <ChaveSeda
+                ligado={d.dividirMercado}
+                rotulo="Dividir o mercado"
+                aoMudar={on => aviso(on ? 'O mercado entra no acerto, em partes iguais entre os responsáveis' : 'O mercado saiu do acerto', { desfazer: dividirMercado(on) })}
+              />
+            }
+          />
+          <LinhaSeda icone={Wallet} titulo="Sua chave Pix" valor={eus?.pix ? 'Salva' : 'Nenhuma'} tomValor="texto-suave" aoTocar={() => setPix(true)} />
+        </>
+      )}
+      {verTodosAcertos ? <LinhaRecolhida titulo="Esconder" aberta aoTocar={() => setVerTodosAcertos(false)} /> : null}
+    </CartaoVidro>
+  );
+
   return (
     <TelaSeda
       contexto={titulo}
@@ -579,8 +632,10 @@ export default function Financas() {
 
           {/* 2. A pagar: o que venceu primeiro, depois pelo vencimento (ou na ordem escolhida em "Ordem das contas"), com o
               "Paguei" na própria linha; as pagas a um toque, nas fichas do alto */}
-          {/* a Mya numa linha logo abaixo do cartão principal, com as ideias do mês que não são de um bloco (DEC-M-140) */}
-          {comIA ? <CartaoSugestaoIA tela="financas" mes={mesDaIA} jeito="pergunta" /> : null}
+          {/* o acerto que é seu pede ação: logo abaixo do cartão (DEC-M-222) */}
+          {acertoSobe ? blocoAcerto() : null}
+          {/* a Mya numa linha logo abaixo do cartão principal, com a melhor ideia da tela inteira: uma só por aba (DEC-M-222) */}
+          {comIA ? <CartaoSugestaoIA tela="financas" mes={mesDaIA} jeito="pergunta" todos /> : null}
           {ordenando && paraOrdenar.length > 1 ? (
             <SecaoSeda titulo="Ordem das contas" acao={{ titulo: 'Pronto', aoTocar: () => setOrdenando(false) }} nota="Arraste pela alça para pôr as contas na sua ordem. Vale para todos os meses e só para você.">
               <CartaoVidro solido>
@@ -649,8 +704,6 @@ export default function Financas() {
             </SecaoSeda>
           ) : null}
 
-          {/* 1a. A Mya numa linha, logo abaixo das contas, com a ideia sobre elas (DEC-M-140) */}
-          {comIA ? <CartaoSugestaoIA tela="financas" mes={mesDaIA} jeito="pergunta" bloco="financas-contas" /> : null}
 
           {/* 1b. O mês fechou: do dia 1 ao 3, o resumo do mês que passou (Gus 06/12/2026); "Ver o resumo do mês" abre o Resumo só, o X esconde */}
           {fechou && k === agora ? (
@@ -752,8 +805,6 @@ export default function Financas() {
               {/* Dívidas e Objetivos viraram uma linha de Mais de Finanças (DEC-M-188): a parcela do mês está em Seu próximo passo */}
             </CartaoVidro>
           ) : null}
-          {/* a Mya logo abaixo dos gastos e das dívidas (DEC-M-140) */}
-          {comIA && !dep ? <CartaoSugestaoIA tela="financas" mes={mesDaIA} jeito="pergunta" bloco="financas-gastos" /> : null}
           {/* 4. O que se repete todo mês nos seus gastos e ainda não é conta: virar conta põe no Hoje e no que falta pagar */}
           {assin.length ? (
             <SecaoSeda titulo="Todo mês nos seus gastos" nota="Toque para virar conta: o Homya avisa antes de vencer e conta no que falta pagar.">
@@ -787,54 +838,7 @@ export default function Financas() {
           {/* 3. O acerto do mês: quem deve a quem (contas e gastos divididos, e o mercado se a casa ligou). Fora do foco (Gus
               10/12/2026): aparece aqui só quando alguém deve; senão abre por "Acerto da casa", em Mais de Finanças */}
           {/* no Grátis, o acerto, para onde foi, os últimos gastos e os limites ficam no cartão do resultado (estratégia do Plus, Gus 05/12/2026) */}
-          {varios && vista !== 'eu' && k <= agora && !gratis && (dividas.length || verAcerto) ? (
-            <CartaoVidro>
-              <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>Acerto do mês</Text>
-              <View style={s.acerto}>
-                {/* à vista só o acerto que é seu; os dos outros, a nota, o mercado e o Pix em "Ver todos os acertos" (DEC-M-120) */}
-                {(verTodosAcertos ? dividas : minhasDividas).length ? (
-                  (verTodosAcertos ? dividas : minhasDividas).map(linhaDivida)
-                ) : (
-                  <View style={s.valorLinha}>
-                    {/* sem acerto seu, mas com acerto entre outros moradores: não dizer que ninguém deve */}
-                    <Text style={[s.valor, { color: cores.texto }]}>{dividas.length ? 'Nada seu para acertar' : 'Ninguém deve nada'}</Text>
-                    <Pilula tom="ok">em dia</Pilula>
-                  </View>
-                )}
-              </View>
-              {!verTodosAcertos ? (
-                <LinhaRecolhida
-                  titulo={dividas.length > minhasDividas.length ? `Ver todos os acertos · ${dividas.length}` : 'Ver todos os acertos'}
-                  aberta={false}
-                  aoTocar={() => setVerTodosAcertos(true)}
-                />
-              ) : null}
-              {verTodosAcertos ? (
-              <Text style={[s.mini, s.notaAcerto, { color: cores['texto-suave'] }]}>
-                {`Contas e gastos divididos dos últimos 12 meses${d.dividirMercado ? ' e o mercado' : ''}, menos o que vocês já acertaram.`}
-              </Text>
-              ) : null}
-              {dep || !verTodosAcertos ? null : (
-                <>
-                  <DivisorSeda />
-                  <LinhaSeda
-                    icone={ShoppingCart}
-                    titulo="Dividir o mercado"
-                    detalhe="em partes iguais, pago por quem anotou"
-                    fim={
-                      <ChaveSeda
-                        ligado={d.dividirMercado}
-                        rotulo="Dividir o mercado"
-                        aoMudar={on => aviso(on ? 'O mercado entra no acerto, em partes iguais entre os responsáveis' : 'O mercado saiu do acerto', { desfazer: dividirMercado(on) })}
-                      />
-                    }
-                  />
-                  <LinhaSeda icone={Wallet} titulo="Sua chave Pix" valor={eus?.pix ? 'Salva' : 'Nenhuma'} tomValor="texto-suave" aoTocar={() => setPix(true)} />
-                </>
-              )}
-              {verTodosAcertos ? <LinhaRecolhida titulo="Esconder" aberta aoTocar={() => setVerTodosAcertos(false)} /> : null}
-            </CartaoVidro>
-          ) : null}
+          {temAcerto && !acertoSobe ? blocoAcerto() : null}
 
           {/* 7. Mais de Finanças em 5 linhas (peças iguais, Gus 14/12/2026, DEC-M-188, print 5 aprovado; eram 7): a renda entra no Plano
               do mês; o check-up, o imprevisto, o banco e a planilha (e a ordem das contas e o acerto) em "Ajuda com as contas". Nada saiu

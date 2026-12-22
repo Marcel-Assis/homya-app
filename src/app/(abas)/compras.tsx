@@ -76,7 +76,9 @@ export default function Compras() {
       /* o título é a aba (Gus 06/12/2026: "Mercado" repetia a aba de baixo); o nome da casa fica em cima, sem repetir "Compras" */
       contexto={dados.casa.nome ?? ''}
       titulo="Compras"
-      ia={{ sugestoes, aba: 'compras', dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push('/pedir')) : abrirCriar(secaoDaAba('compras'), 'compra')), aoFalar: comIA ? () => (pedirFalaNoChat(), router.push('/pedir')) : undefined }}
+      /* em Compras o campo do alto é o "Anotar item" (DEC-M-222: dois campos de escrever, um em cima do outro, confundiam): o da Mya sai daqui,
+         e a Mya do alto continua abrindo a conversa */
+      ia={{ semCampo: true, sugestoes, aba: 'compras', dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push('/pedir')) : abrirCriar(secaoDaAba('compras'), 'compra')), aoFalar: comIA ? () => (pedirFalaNoChat(), router.push('/pedir')) : undefined }}
       /* as listas em abas sublinhadas (o filtro da Seda, DEC-M-022): o Mercado aqui, cada outra lista na página dela, + para uma nova */
       abas={
         <AlvoPasseio nome="compras.abas">
@@ -310,7 +312,7 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
       </CartaoVidro>
 
       {/* 1a. A sugestão da IA logo abaixo do cartão principal (Gus 10/12/2026, EST-31) */}
-      {comIA ? <CartaoSugestaoIA tela="compras" jeito="pergunta" /> : null}
+      {comIA ? <CartaoSugestaoIA tela="compras" jeito="pergunta" todos /> : null}
 
       {/* 2. Anotar item, com "Pode estar acabando" logo abaixo; depois a lista nas seções do corredor, com o check à direita */}
       <View>
@@ -389,8 +391,6 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
         </View>
         </AlvoPasseio>
       </SecaoSeda>
-      {/* a Mya logo abaixo da lista, com a ideia sobre ela (DEC-M-140) */}
-      {comIA ? <CartaoSugestaoIA tela="compras" jeito="pergunta" bloco="compras-lista" /> : null}
 
       {/* a sugestão de repetir: um produto comprado num ritmo regular, que ainda não volta sozinho */}
       {sugestao ? (

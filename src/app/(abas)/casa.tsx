@@ -194,14 +194,16 @@ export default function Casa() {
         </AlvoPasseio>
 
         {/* a ideia da Mya numa linha, logo abaixo do cartão principal (DEC-M-140) */}
-        {comIA ? <CartaoSugestaoIA tela="casa" jeito="pergunta" /> : null}
+        {/* uma ideia da Mya só por aba, a melhor da tela inteira (Marcel 21/12/2026, DEC-M-222: o brilho repetido deixava de ser notado) */}
+        {comIA ? <CartaoSugestaoIA tela="casa" jeito="pergunta" todos /> : null}
 
         {/* Precisa de atenção (só quando há): a ração do pet acabando (v229) */}
         <PetsNaCasa />
 
-        {/* Próximas: o que vence até domingo, as atrasadas primeiro, com quem faz na linha e o check à direita */}
+        {/* Tarefas (eram "Próximas"; o lugar fixo das tarefas da casa, DEC-M-222): o que vence até domingo, as atrasadas primeiro, com quem
+            faz na linha e o check à direita; "Ver todas" abre a lista inteira */}
         {proximas.length ? (
-          <SecaoSeda titulo="Próximas" acao={{ titulo: 'Ver todas ›', aoTocar: () => abrirTarefas(), rotulo: 'Abrir todas as tarefas' }}>
+          <SecaoSeda titulo="Tarefas" acao={{ titulo: 'Ver todas ›', aoTocar: () => abrirTarefas(), rotulo: 'Abrir todas as tarefas' }}>
             {proximas.map(t => {
                 const min = tempoDaTarefa(ctx, t.title);
                 const atrasada = t.due_date < ctx.hoje;
@@ -223,8 +225,6 @@ export default function Casa() {
               })}
           </SecaoSeda>
         ) : null}
-        {/* a Mya logo abaixo das tarefas, com a ideia sobre elas (DEC-M-140) */}
-        {comIA ? <CartaoSugestaoIA tela="casa" jeito="pergunta" bloco="casa-tarefas" /> : null}
 
         {/* Os cômodos: a barra de quanto cada um está em dia, a cor só no que pede ação; Faxina no título. Sem cômodo nenhum e sem poder
             criar (dependente), o bloco some em vez de mostrar um cartão vazio */}
@@ -296,8 +296,6 @@ export default function Casa() {
             </CartaoVidro>
           </SecaoSeda>
         ) : null}
-        {/* a Mya logo abaixo dos cômodos (DEC-M-140) */}
-        {comIA && !nova ? <CartaoSugestaoIA tela="casa" jeito="pergunta" bloco="casa-comodos" /> : null}
 
         {/* A votação que espera a sua resposta; o que os outros fizeram mora no sino (Avisos › Na casa hoje, com "Ver tudo"),
             para a Casa ficar mais curta (varredura de UX, Gus 11/12/2026) */}
