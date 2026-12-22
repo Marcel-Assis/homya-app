@@ -38,7 +38,9 @@ export const PEDIDOS_EU = 100;
 export const PEDIDOS_DA_BUSCA = 3;
 /** quantos pedidos uma resposta vale: 1, ou 3 quando a IA pesquisou na web */
 export const pedidosDaResposta = (buscas: number) => (buscas > 0 ? PEDIDOS_DA_BUSCA : 1);
-export type Cota = { id: number | null; usados: number; limite: number; plus: boolean; teste?: boolean; motivo: 'pessoa' | 'casa' | 'geral' | null };
+export type Cota = { id: number | null; usados: number; limite: number; plus: boolean; teste?: boolean; motivo: 'pessoa' | 'casa' | 'geral' | null; pedidos?: number };
+/* a busca cabe no que foi reservado (v239)? Sem o campo (o banco antes da v239), segue como antes: com busca */
+export const buscaCabe = (reservados: number | undefined) => reservados === undefined || reservados >= PEDIDOS_DA_BUSCA;
 /* o aviso fala como o resto do app (Gus 10/12/2026: o uso da Mya em %, sem número de pedidos na frente da pessoa; pente fino 13/12:
    a mesma frase do campo, "Você usou tudo deste mês · volta dia 1", e sempre "a Mya" na terceira pessoa) */
 export function avisoDeLimite(c: Cota): string {

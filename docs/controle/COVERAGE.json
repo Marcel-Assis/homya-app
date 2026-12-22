@@ -3246,6 +3246,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/gasto-repetido.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/guardar.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -6583,6 +6587,12 @@
     "filmes"
    ]
   },
+  "src/dados/regras/gastoRepetido.ts": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.gastos"
+   ]
+  },
   "src/dados/regras/guardar.ts": {
    "modulo": "dinheiro",
    "funcionalidades": [
@@ -7410,9 +7420,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 807,
-   "ligados": 513,
-   "justificados": 223,
+   "total": 809,
+   "ligados": 514,
+   "justificados": 224,
    "soPeloModulo": 71,
    "semClassificacao": 0
   }

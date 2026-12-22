@@ -184,7 +184,7 @@ funcionalidades:
     descricao: Novo gasto (valor, categoria, dia, bolso, forma de pagar), a página de gastos com busca e o extrato do mês.
     onde: + › Gasto; Dinheiro › Gastos (/dinheiro/gastos); /dinheiro/categoria/[k]
     arquivos: ["src/app/(abas)/financas/categoria/[k].tsx"]
-    simbolos: [src/components/dinheiro/Janelas.tsx#JanelaGasto, src/components/dinheiro/Janelas.tsx#JanelaGastos, src/components/dinheiro/Janelas.tsx#Extrato, "src/app/(abas)/financas/gastos.tsx#PaginaGastos", src/dados/dinheiro.ts#useDinheiro.anotarGasto, src/dados/dinheiro.ts#useDinheiro.mudarGasto, src/dados/dinheiro.ts#useDinheiro.excluirGasto, src/dados/regras/dinheiro.ts#GASTO_TIPOS, src/dados/regras/dinheiro.ts#extratoDoMes]
+    simbolos: [src/components/dinheiro/Janelas.tsx#JanelaGasto, src/components/dinheiro/Janelas.tsx#JanelaGastos, src/components/dinheiro/Janelas.tsx#Extrato, "src/app/(abas)/financas/gastos.tsx#PaginaGastos", src/dados/dinheiro.ts#useDinheiro.anotarGasto, src/dados/dinheiro.ts#useDinheiro.mudarGasto, src/dados/dinheiro.ts#useDinheiro.excluirGasto, src/dados/regras/dinheiro.ts#GASTO_TIPOS, src/dados/regras/dinheiro.ts#extratoDoMes, src/dados/regras/gastoRepetido.ts#gastosRepetidos]
     plano: "Grátis: 60 gastos por mês"
     regras:
     - regra: O tipo do gasto vem do nome quando a pessoa não escolhe.
@@ -194,6 +194,8 @@ funcionalidades:
     - A busca da página de gastos ignora acento e maiúscula (comentário do Extrato; não lido o filtro).
     - regra: 'Nota fiscal pelo gasto (Gus 21/12/2026, print 4 aprovado, DEC-M-213): o Novo gasto, venha de Finanças ou do +, tem "Ler a nota fiscal", que abre a leitura da nota; a compra da nota entra como mercado e aparece na lista do que foi pago no mês, em Finanças, com a loja, o valor e os itens.'
       evidencia: src/dados/regras/dinheiro.ts#notasDoMes
+    - regra: 'Parece repetido (revisão do produto, ok do Gus 22/12/2026, DEC-M-224): o seu gasto dos últimos 14 dias com o mesmo valor de uma compra do mercado (até 1 centavo, no máximo 2 dias de distância) aparece em Finanças, logo abaixo da ideia da Mya, com a pergunta "É a mesma compra?". É a mesma: o gasto sai (com Desfazer) e a compra fica, com os itens. É outra compra: as duas contam e a pergunta não volta (guardado no aparelho). Um de cada vez; cada compra casa com um gasto só.'
+      evidencia: src/dados/regras/gastoRepetido.ts#gastosRepetidos
     regras_estado: parcial
     estado: implementada
   - id: dinheiro.renda

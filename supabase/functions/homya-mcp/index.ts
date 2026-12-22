@@ -16,7 +16,7 @@ import Anthropic from "npm:@anthropic-ai/sdk";
 import { MAX_SAIDA, SISTEMA_SUGESTOES, lerResumo, lerSugestoes } from "./sugestoes.ts";
 import { MAX_SAIDA_CARTEIRINHA, lerPedidoDaCarteirinha, lerVacinasDaResposta, sistemaDaCarteirinha } from "./carteirinha.ts";
 import { voltaDaReceita } from "./modulos-receitas.ts";
-import { MAX_PROPOSTAS, PEDIDOS_EU, PEDIDOS_GRATIS, PEDIDOS_PLUS, PEDIDOS_TESTE, pedidosDaResposta, aplicavelNoServidor, usarBlocosDoConector, assuntosDoPedido, esforcoDoPedido, avisoDeLimite, blocoDeContexto, conversar, partesNoAssunto, jeitoDeFalar, lerRecentes, custoMicro, lerConversa, resumoDaProposta, type ChamarIa, type Cota } from "./chat.ts";
+import { MAX_PROPOSTAS, PEDIDOS_DA_BUSCA, buscaCabe, PEDIDOS_EU, PEDIDOS_GRATIS, PEDIDOS_PLUS, PEDIDOS_TESTE, pedidosDaResposta, aplicavelNoServidor, usarBlocosDoConector, assuntosDoPedido, esforcoDoPedido, avisoDeLimite, blocoDeContexto, conversar, partesNoAssunto, jeitoDeFalar, lerRecentes, custoMicro, lerConversa, resumoDaProposta, type ChamarIa, type Cota } from "./chat.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const BASE = `${URL_}/functions/v1/homya-mcp`;
@@ -69,8 +69,15 @@ const TETO_CASA = Number(Deno.env.get("HOMYA_CHAT_TETO_CASA_MICRO") ?? 2_500_000
 /** A reserva de um pedido com o teto da casa (v215). Antes de a v215 entrar no banco, a função antiga não conhece p_teto_casa:
     aí reserva sem ele, para a Mya não parar entre a publicação e a migração. */
 // deno-lint-ignore no-explicit-any
-async function reservarPedido(admin: any, args: Record<string, unknown>) {
+async function reservarPedido(admin: any, args: Record<string, unknown>, comPeso = false): Promise<{ data: unknown; error: { code?: string; message?: string } | null }> {
   const semFuncao = (e: { code?: string; message?: string } | null, p: RegExp) => !!e && (e.code === "PGRST202" || p.test(e.message ?? ""));
+  /* a reserva com o peso (v239): o chat pede 3 quando a busca está ligada; antes da v239 o banco não conhece p_pedidos e reserva 1 */
+  if (args.p_pedidos != null && !comPeso) {
+    const rp = await reservarPedido(admin, args, true);
+    if (!semFuncao(rp.error, /p_pedidos/)) return rp;
+    const { p_pedidos: _fora, ...semPeso } = args;
+    return await reservarPedido(admin, semPeso, true);
+  }
   /* os dois cofres (v231): com o freio dos pagantes ligado, vai junto; a função antiga não o conhece e reserva sem ele */
   if (TETO_PAGANTES != null) {
     const r0 = await admin.rpc("assistente_ia_reservar_pedido", { ...args, p_teto_casa: TETO_CASA, p_teto_pagantes: TETO_PAGANTES });
@@ -634,8 +641,11 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
 
   const admin = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
   // a cota de pedidos (v200): Grátis 0, teste grátis 10 em 7 dias, Plus 300 no mês da casa, mais o pacote extra; e o teto geral em custo
+  /* a busca na web depende de estar ligada na organização do Console; com ela, a reserva já pede o peso da busca (v239) */
+  const buscaLigada = Deno.env.get("HOMYA_CHAT_BUSCA") !== "nao";
   const { data: cota, error: eRes } = await reservarPedido(admin, {
     p_owner: eu, p_maximo: RESERVA_CHAT, p_teto_global: TETO_GLOBAL, p_gratis: PEDIDOS_GRATIS, p_plus: PEDIDOS_PLUS, p_modelo: MODELO_CHAT, p_teste: PEDIDOS_TESTE, p_eu: PEDIDOS_EU,
+    ...(buscaLigada ? { p_pedidos: PEDIDOS_DA_BUSCA } : {}),
   });
   if (eRes || !cota) return resp({ error: "O chat está fora do ar agora." }, 503);
   const reserva = (cota as Cota).id;
@@ -705,8 +715,9 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
         const r = await chamarNaMya(c, b, a) as { content: { text: string }[]; isError: boolean };
         return { text: r.content[0]?.text ?? "", isError: r.isError };
       };
-      // a busca na web depende de estar ligada na organização do Console: se a API recusar a ferramenta, responde sem ela
-      const buscar = Deno.env.get("HOMYA_CHAT_BUSCA") !== "nao";
+      // a busca na web depende de estar ligada na organização do Console: se a API recusar a ferramenta, responde sem ela.
+      // Sem saldo para o peso da busca, a reserva veio com 1 (v239): responde sem a web, para o saldo não ficar negativo
+      const buscar = buscaLigada && buscaCabe((cota as Cota).pedidos);
       const r = await conversar({ ia, executar, mensagens, contexto, buscar, doPessoal: corpo.de === "eu", jeito: jeitoDeFalar(corpo.jeito), aoTexto, parou: () => parado }).catch(e => {
         if (buscar && e instanceof Anthropic.APIError && e.status === 400 && /web.?search/i.test(e.message)) {
           console.error("homya-chat: busca na web recusada, respondendo sem ela");
