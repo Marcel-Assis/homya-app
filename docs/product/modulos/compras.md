@@ -105,6 +105,7 @@ Estado das regras das 27 funcionalidades: 1 nos-filhos, 22 lido-no-codigo, 2 nao
 - A seção de um item é a que a casa escolheu para aquele produto; sem escolha, a palavra mais longa do dicionário que bate com o nome; sem nenhuma, Outros. (`compras.lista`; evidência: `src/dados/regras/compras.ts#secaoDe`)
 - Trocar a seção de um produto vale para a casa toda (shop_aisles, por casa e produto). (`compras.lista`; evidência: `src/dados/compras.ts#useCompras.escolherSecao`)
 - A lista aparece por seção, na ordem do corredor do mercado escolhido (sem ordem, a do app), só com as seções que têm item. (`compras.lista`; evidência: `src/dados/regras/compras.ts#porSecao`)
+- Enviar a lista (revisão do produto, ok do Gus 22/12/2026, DEC-M-226): a casa com convite escolhe entre Só a lista (o texto, sem o convite; quem recebe não entra na casa) e Chamar para morar na casa (o texto com o convite, que abre a casa inteira). Antes, o texto levava sempre o convite da casa. (`compras.lista`; evidência: `src/dados/regras/compras.ts#textoDaLista`)
 - O mesmo produto não entra duas vezes na lista: a comparação ignora acento, maiúscula e plural, e devolve o que já está. (`compras.lista.anotar`; evidência: `src/dados/regras/compras.ts#jaNaLista`)
 - Se o produto já é um frequente da casa, entra com o nome do frequente ("ovo" entra como "Ovos"). (`compras.lista.anotar`; evidência: `src/dados/regras/compras.ts#nomeDoFrequente`)
 - O nome é cortado em 80 caracteres; anotar conta um uso no frequente (alimenta o Costuma acabar). (`compras.lista.anotar`; evidência: `src/dados/compras.ts#useCompras.anotarItem`)
@@ -185,15 +186,15 @@ Estado das regras das 27 funcionalidades: 1 nos-filhos, 22 lido-no-codigo, 2 nao
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I41` | compras → operacao | existente | No celular, a página da nota é lida direto (notaPeloCelular); a função nfce do banco é o apoio. Na web, só o total. |
 
-## Código (44 arquivos, 8756 linhas)
+## Código (44 arquivos, 8778 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/dados/regras/compras.ts` | 1261 | Compras, sem tela e sem rede (testado em __tests__/compras.test.ts). | SECOES, secaoDe, emojiDe, porSecao, posicaoDaSecao, ultimosPrecos, precoNaQtd, previsao, totalCarrinho, periodo, sobraDaVerba, fraseVerba, jaNaLista, nomeDoFre… |
+| `src/dados/regras/compras.ts` | 1262 | Compras, sem tela e sem rede (testado em __tests__/compras.test.ts). | SECOES, secaoDe, emojiDe, porSecao, posicaoDaSecao, ultimosPrecos, precoNaQtd, previsao, totalCarrinho, periodo, sobraDaVerba, fraseVerba, jaNaLista, nomeDoFre… |
 | `src/components/compras/Cardapio.tsx` | 1000 | Compras › Cardápio da semana (Gus 13/12/2026, prints aprovados em project-files/cardapio-semana, DEC-M-130 a … | PaginaCardapio, JanelaReceita, PaginaReceita, PaginaPassos, useResumoDoCardapio, useCardapioDeHoje |
-| `src/app/(abas)/compras.tsx` | 525 | Compras na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022). | Compras |
+| `src/app/(abas)/compras.tsx` | 546 | Compras na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022). | Compras |
 | `src/dados/compras.ts` | 513 | As gravações de Compras, como no PWA (addShop, toggleShop, savePrice, deleteShop e finalizePurchase em js/sho… | useCompras |
 | `src/app/(abas)/mercado.tsx` | 417 | Modo mercado: | Mercado |
 | `src/components/compras/Ritmo.tsx` | 361 | Compras › De quanto em quanto tempo (Gus 11/12/2026, prints aprovados em project-files/ritmo-de-compra): | useRitmos, LinhaRitmo, PaginaRitmo, PaginaRitmoItem |
@@ -243,7 +244,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/cardapio.test.ts`, `__tests__/compras-registrar.test.ts`, `__tests__/compras-seda.test.ts`, `__tests__/compras.test.ts`, `__tests__/dieta-compra.test.ts`, `__tests__/item-compras.test.tsx`, `__tests__/ligacoes.test.tsx`, `__tests__/mascaras.test.ts`, `__tests__/mcp-casa.test.ts`, `__tests__/mcp-mais.test.ts`, `__tests__/mcp-receitas.test.ts`, `__tests__/p1-somas.test.ts`, `__tests__/precos-perguntar.test.ts`, `__tests__/ritmo-compra.test.ts`. Rodar: `npx jest __tests__/cardapio.test.ts __tests__/compras-registrar.test.ts __tests__/compras-seda.test.ts __tests__/compras.test.ts __tests__/dieta-compra.test.ts __tests__/item-compras.test.tsx __tests__/ligacoes.test.tsx __tests__/mascaras.test.ts __tests__/mcp-casa.test.ts __tests__/mcp-mais.test.ts __tests__/mcp-receitas.test.ts __tests__/p1-somas.test.ts __tests__/precos-perguntar.test.ts __tests__/ritmo-compra.test.ts`.
+`__tests__/cardapio.test.ts`, `__tests__/compras-registrar.test.ts`, `__tests__/compras-seda.test.ts`, `__tests__/compras.test.ts`, `__tests__/dieta-compra.test.ts`, `__tests__/gasto-repetido.test.ts`, `__tests__/item-compras.test.tsx`, `__tests__/ligacoes.test.tsx`, `__tests__/mascaras.test.ts`, `__tests__/mcp-casa.test.ts`, `__tests__/mcp-mais.test.ts`, `__tests__/mcp-receitas.test.ts`, `__tests__/p1-somas.test.ts`, `__tests__/precos-perguntar.test.ts`, `__tests__/ritmo-compra.test.ts`. Rodar: `npx jest __tests__/cardapio.test.ts __tests__/compras-registrar.test.ts __tests__/compras-seda.test.ts __tests__/compras.test.ts __tests__/dieta-compra.test.ts __tests__/gasto-repetido.test.ts __tests__/item-compras.test.tsx __tests__/ligacoes.test.tsx __tests__/mascaras.test.ts __tests__/mcp-casa.test.ts __tests__/mcp-mais.test.ts __tests__/mcp-receitas.test.ts __tests__/p1-somas.test.ts __tests__/precos-perguntar.test.ts __tests__/ritmo-compra.test.ts`.
 
 ## Problemas conhecidos (12, das auditorias de 24/11)
 
@@ -282,7 +283,7 @@ Estados: em análise 44, em implementação 2, planejada 3. Nada aqui está apro
 - `EVO-01COMPRASD-014` [em análise] - Ativação: oferecer importar planilha/lista, primeira compra conciliada, primeiro plano→lista, primeiro…
 - … +37 (veja o arquivo)
 
-## Decisões do proprietário (14)
+## Decisões do proprietário (15)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -300,3 +301,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-133` Gus, 13/12/2026: A receita com como fazer abre o Cozinhar passo a passo: um passo por tela em letra grande, Voltar e Próximo, e o tempo do passo vira um botão que marca e avisa quando acaba. (thread "Criar o cardápio da semana com receitas" (projeto Homya): mensagem do Gus às 08:44Z ("que tenha um passo a passo pra eu seguir tambem"))
 - `DEC-M-180` Gus, 14/12/2026: Número e palavra batem em todo lugar. Compras: com limite e previsão, a linha do cartão diz o que já foi no período e o total com a lista ("Já foi R$ 700 · com a lista, R$ 845 de R$ 800"), e a sugestão da Mya usa a mesma palavra do cartão … (thread "Melhorar a coerência do app inteiro" (projeto Homya), pedido do Gus às 10:03Z ("pense fora da caixinha pra tudo no app e me traga sugestoes de melhoria e coerencia") e ok às 10:18Z ("começe pelo A"), sobre o print 1-numeros da avaliação (project-files/coerencia-app))
 - `DEC-M-203` Gus, 14/12/2026: A receita guarda o resto em recipes.info (v234): categorias, dificuldade, tempos de preparo e de fogo, utensílios, dicas, erros comuns, notas, até 5 links e a foto só por link https; a favorita é de cada pessoa (info.fav); cada ingrediente… (thread "Igualar o MCP do Homya ao app": a mesma escolha de 14:34Z ("Seguir os 4 lotes", com a foto da receita só por link e a tela da receita em prints antes); prints em project-files/mcp-paridade)
+- `DEC-M-226` Gus, 22/12/2026: Enviar a lista de compras não leva mais o convite da casa sem a pessoa escolher: Só a lista (sem convite) ou Chamar para morar na casa (com o convite, que abre a casa inteira). O link que deixa só marcar os itens da lista, sem entrar na ca… (thread "Revisar o produto e a experiência mobile" (projeto Homya): "ok" do Gus em 22/12/2026 às 00:48Z ao resto do lote de confiança da revisão (prévias p3 e p4 em project-files/revisao-produto/simulacoes))

@@ -31,6 +31,7 @@ Estado das regras das 3 funcionalidades: 1 nos-filhos, 1 lido-no-codigo, 1 nao-v
 
 - A janela abre no tipo da aba: Finanças no Gasto, Compras na Compra, o resto (Hoje, Casa, Pessoal e as páginas) na Tarefa; sem Finanças ligado, o Gasto some do alto. (`busca.adicionar`; evidência: `src/dados/regras/adicionar.ts#tipoDaAba`)
 - O gasto pede só o valor; sem nome, o nome é o tipo tocado (Mercado); sem tipo tocado, o nome escolhe o tipo, como no Novo gasto. (`busca.adicionar`; evidência: `src/dados/regras/adicionar.ts#lerGastoRapido`)
+- Paguei a luz (revisão do produto, ok do Gus 22/12/2026, DEC-M-225): no Gasto, o nome de uma conta do mês ainda não paga ("Luz", "paguei a luz", "conta de água") marca essa conta como paga com o valor e o dia escritos, em vez de anotar um gasto que somaria com ela. Compara sem acento e sem "paguei/pago/a conta de"; só quando uma conta só bate; a dividida e a "só eu" de outra pessoa ficam de fora. (`busca.adicionar`; evidência: `src/dados/regras/adicionar.ts#contaDoGasto`)
 - A tarefa lê o que foi escrito ("lavar o carro sexta 18h") como o formulário completo; a pílula de dia vale quando não há dia escrito. Quem vê fica no alto (DEC-M-124) quando há com quem dividir; aberta do Pessoal nasce Só eu. (`busca.adicionar`; evidência: `src/components/AdicionarRapido.tsx#AdicionarRapido`)
 - Mais detalhes abre o formulário completo de antes com o nome, o dia, o valor e o Quem vê já escolhidos (a compra não tem: o resto fica na lista de Compras); no limite do Grátis, Salvar abre o formulário, que mostra o Plus. (`busca.adicionar`; evidência: `src/components/CriarJanela.tsx#CriarProvider`)
 - Os outros tipos (agenda, anotação, hábito, remédio, conta…) ficam numa fileira Mais, na ordem do uso deste aparelho; no Pessoal, o Hábito vem primeiro (DEC-M-201). (`busca.adicionar`; evidência: `src/components/CriarJanela.tsx#CriarProvider`)
@@ -41,18 +42,18 @@ Estado das regras das 3 funcionalidades: 1 nos-filhos, 1 lido-no-codigo, 1 nao-v
 |---|---|---|---|
 | `I33` | busca → transversal | existente | O texto é separado e classificado (adivinhar) em compra, conta, gasto, compromisso, abastecimento, tarefa ou anotação, e cada parte grava no módulo dela, com Desfazer. |
 
-## Código (6 arquivos, 1139 linhas)
+## Código (6 arquivos, 1170 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/dados/regras/anotar.ts` | 370 | O Anotar (o + do menu), sem tela e sem rede (testado em __tests__/anotar.test.ts). | TIPOS, tiposDe, MAX_PARTES, dobrar, chaveProduto, PREFIXO_NOTA, ehNota, separar, lerQuando, lerConta, lerQtd, lerGasto, lerAbastecer, adivinhar, parte, faltaNa… |
-| `src/components/AdicionarRapido.tsx` | 265 | A janela rápida do + (Gus 21/12/2026, DEC-M-217, prints em project-files/adicionar-um-clique): | AdicionarRapido |
+| `src/components/AdicionarRapido.tsx` | 274 | A janela rápida do + (Gus 21/12/2026, DEC-M-217, prints em project-files/adicionar-um-clique): | AdicionarRapido |
 | `src/dados/regras/busca.ts` | 218 | Buscar no Homya, dentro do Anotar (escolha do Gus, 21/10: | FUNCOES, buscar, GRUPOS_CRIAR, PRIMEIRO_DA_SECAO, gruposDaSecao, ORDEM_SUGERIDAS, sugeridas, secaoDaAba, ATALHOS, PRINCIPAIS_DO_CRIAR, principaisDoCriar |
 | `src/components/CriarJanela.tsx` | 148 | Criar (o + do menu, em qualquer tela). | useAbrirCriar, useCriarDireto, CriarProvider |
 | `src/components/Criar.tsx` | 94 | O que o Anotar abre por cima (escolha do Gus, 21/10): | useMostrar, useIrPara, JanelasDoCriar |
-| `src/dados/regras/adicionar.ts` | 44 | Adicionar a um toque (Gus 21/12/2026, DEC-M-217, prints em project-files/adicionar-um-clique): | TIPOS_RAPIDOS, TITULO_DO_TIPO, tipoDaAba, tipoDoEndereco, TIPOS_DE_GASTO_RAPIDOS, lerGastoRapido, SALVAR_DO_TIPO |
+| `src/dados/regras/adicionar.ts` | 66 | Adicionar a um toque (Gus 21/12/2026, DEC-M-217, prints em project-files/adicionar-um-clique): | TIPOS_RAPIDOS, TITULO_DO_TIPO, tipoDaAba, tipoDoEndereco, TIPOS_DE_GASTO_RAPIDOS, lerGastoRapido, SALVAR_DO_TIPO, tirarPaguei, contaDoGasto |
 
 ## Testes
 

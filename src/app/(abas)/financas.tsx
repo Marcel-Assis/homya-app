@@ -36,6 +36,7 @@ import { JanelaSobra } from '@/components/dinheiro/Sobra';
 import { JanelaNovoBolso, JanelaRendaDoBolso, useFiltroDeBolso } from '@/components/dinheiro/Bolso';
 import { pedirFalaNoChat, pedirFocoNoChat } from '@/dados/focoDoChat';
 import { assinaturasNosGastos } from '@/dados/regras/assinaturas';
+import { gastosRepetidos, quandoFoiACompra } from '@/dados/regras/gastoRepetido';
 import { nomeNoPlano } from '@/components/dinheiro/Plano';
 import { gravar, ler } from '@/lib/guardado';
 import { useJanelaPlanos, useTravas } from '@/components/eu/Plus';
@@ -75,7 +76,7 @@ type Linha = { c: Conta; k: string; a: Valor; p?: Pagamento; falta?: number };
 export default function Financas() {
   const { dados, eu, carregando, casaId } = useDados();
   const d0 = useDadosDinheiro();
-  const { pagarMes, despagar, acertar, dividirMercado, lancar } = useDinheiro();
+  const { pagarMes, despagar, acertar, dividirMercado, lancar, excluirGasto } = useDinheiro();
   const aviso = useAviso();
   const router = useRouter();
   const hoje = hojeStr(),
@@ -97,6 +98,12 @@ export default function Financas() {
   useEffect(() => {
     ler<string[]>(chaveFora, []).then(setFora);
   }, [chaveFora]);
+  /* os gastos que a pessoa disse que são outra compra, não a do mercado (DEC-M-224), guardados no aparelho */
+  const [outraCompra, setOutraCompra] = useState<string[]>([]);
+  const chaveOutra = `homya-gasto-outra-compra-${casaId}`;
+  useEffect(() => {
+    ler<string[]>(chaveOutra, []).then(setOutraCompra);
+  }, [chaveOutra]);
   const [pagar, setPagar] = useState<{ c: Conta; k: string } | null>(null);
   const [novoGasto, setNovoGasto] = useState(false);
   // o + das fichas dos bolsos: cria um bolso (só o nome), que abre na hora
@@ -184,6 +191,18 @@ export default function Financas() {
     const passaram = planoDoMes(d, planoAt, antes, euU, hoje, 'tudo').lims.filter(x => x.v > x.L).map(x => nomeNoPlano(x.c));
     return mesQueFechou({ hoje, saiu: A.saiu, renda: A.M.renda, sobra: A.sobra, saiuAntes: totalDoMes(d, somarMeses(antes, -1), euU, hoje, vista, true).saiu, passaram, nomeMes: nomeMes(antes) });
   }, [fechouVisto, gratis, d, antes, euU, hoje, vista, planoAt]);
+  /* "Parece repetido" (DEC-M-224): o gasto anotado à mão que é a mesma compra do mercado somava duas vezes; um de cada vez */
+  const repetido = useMemo(() => (k === agora && !dep ? (gastosRepetidos(d.gastos, d.idas, euU, hoje, outraCompra)[0] ?? null) : null), [d.gastos, d.idas, euU, hoje, outraCompra, k, agora, dep]);
+  const eAMesma = () => {
+    if (!repetido) return;
+    aviso('Gasto tirado: a compra do mercado já conta', { desfazer: excluirGasto(repetido.gasto) });
+  };
+  const eOutra = () => {
+    if (!repetido) return;
+    const xs = [...outraCompra, repetido.gasto.id].slice(-50);
+    setOutraCompra(xs);
+    gravar(chaveOutra, xs);
+  };
   const assin = useMemo(() => (k === agora && vista !== 'casa' && !dep ? assinaturasNosGastos(d.gastos, d.contas, euU, k, fora) : []), [d.gastos, d.contas, euU, k, agora, vista, dep, fora]);
   /* casa nova (nenhuma conta e sem renda): a capa leva a Montar o seu mês, em etapas, no lugar de Informar a renda */
   const comecar = !dep && k === agora && !dados.contas.length && !M.renda;
@@ -636,6 +655,20 @@ export default function Financas() {
           {acertoSobe ? blocoAcerto() : null}
           {/* a Mya numa linha logo abaixo do cartão principal, com a melhor ideia da tela inteira: uma só por aba (DEC-M-222) */}
           {comIA ? <CartaoSugestaoIA tela="financas" mes={mesDaIA} jeito="pergunta" todos /> : null}
+          {/* precisa de atenção: o gasto que parece a compra do mercado (DEC-M-224, prévia p3 da revisão, ok do Gus 22/12/2026) */}
+          {repetido ? (
+            <CartaoVidro>
+              <Text style={[s.rotulo, { color: cores.alerta }]}>Parece repetido</Text>
+              <Text style={[s.caminhoTitulo, { color: cores.texto }]}>
+                {`O gasto "${repetido.gasto.title}" é a compra ${repetido.compra.store ? `do ${repetido.compra.store} ` : ''}${quandoFoiACompra(String(repetido.compra.purchased_on), hoje)} (${brl(Number(repetido.compra.total))})?`}
+              </Text>
+              <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>Se for a mesma, o gasto sai e a compra fica, com os itens. Se for outra, as duas contam no mês.</Text>
+              <View style={s.botoes}>
+                <BotaoPilula titulo="É a mesma" rotulo={`É a mesma compra: tirar o gasto ${repetido.gasto.title}`} aoTocar={eAMesma} />
+                <BotaoPilula titulo="É outra compra" rotulo="É outra compra: as duas contam" aoTocar={eOutra} />
+              </View>
+            </CartaoVidro>
+          ) : null}
           {ordenando && paraOrdenar.length > 1 ? (
             <SecaoSeda titulo="Ordem das contas" acao={{ titulo: 'Pronto', aoTocar: () => setOrdenando(false) }} nota="Arraste pela alça para pôr as contas na sua ordem. Vale para todos os meses e só para você.">
               <CartaoVidro solido>

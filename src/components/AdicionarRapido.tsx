@@ -16,10 +16,10 @@ import { useDados } from '@/dados/dados';
 import { GASTO_MAX, useDinheiro } from '@/dados/dinheiro';
 import { usePerfil } from '@/dados/perfil';
 import { useTarefas } from '@/dados/tarefas';
-import { lerGastoRapido, SALVAR_DO_TIPO, TIPOS_DE_GASTO_RAPIDOS, TITULO_DO_TIPO, type TipoRapido } from '@/dados/regras/adicionar';
+import { contaDoGasto, lerGastoRapido, SALVAR_DO_TIPO, TIPOS_DE_GASTO_RAPIDOS, TITULO_DO_TIPO, type TipoRapido } from '@/dados/regras/adicionar';
 import type { Destino, OpcaoCriar } from '@/dados/regras/busca';
 import { costumaAcabar } from '@/dados/regras/compras';
-import { BOLSO_CASA, BOLSO_PESSOAL, bolsoParaGravar } from '@/dados/regras/dinheiro';
+import { BOLSO_CASA, BOLSO_PESSOAL, bolsoParaGravar, contasDoMes, ehDividida, paga, pagamentoDe } from '@/dados/regras/dinheiro';
 import { diasPerto } from '@/dados/regras/pilulasRapidas';
 import { colunasDe, comEscolha, formDe, lerTarefaEscrita, type FormTarefa } from '@/dados/regras/tarefas';
 import { brl, diaFalado, hojeStr, semEmoji, somarDias } from '@/lib/datas';
@@ -57,7 +57,7 @@ export function AdicionarRapido({
   const { cores } = useSeda();
   const { dados, eu } = useDados();
   const { criar } = useTarefas();
-  const { anotarGasto } = useDinheiro();
+  const { anotarGasto, pagarMes } = useDinheiro();
   const { anotarItem } = useCompras();
   const { cheio } = usePerfil();
   const aviso = useAviso();
@@ -113,6 +113,15 @@ export function AdicionarRapido({
     if (cheio('gastos')) return detalhes();
     const g = lerGastoRapido(valor, nome, tipoGasto, GASTO_MAX);
     if (!g.ok) return setErro(g.erro);
+    /* "paguei a luz" com a Luz do mês ainda por pagar: marca a conta como paga, sem um gasto que somaria com ela (DEC-M-225) */
+    const k = `${dia.slice(0, 7)}-01`;
+    const abertas = contasDoMes(dados.contas, k, dados.pagamentos).filter(c => !ehDividida(c) && !paga(pagamentoDe(c, k, dados.pagamentos)));
+    const conta = nome.trim() ? contaDoGasto(nome, abertas, eu ?? '') : null;
+    if (conta) {
+      const volta = pagarMes(conta, k, g.valor, true, { dia });
+      aoFechar();
+      return aviso(`${conta.title} paga: ${brl(g.valor)}`, { desfazer: volta });
+    }
     const desfazer = anotarGasto({ title: g.titulo, amount: g.valor, category: g.tipo, day: dia, ...bolsoParaGravar(soEu ? BOLSO_PESSOAL : BOLSO_CASA) });
     aoFechar();
     aviso(`Gasto anotado: ${brl(g.valor)}${soEu ? ' · só você vê' : ''}`, { desfazer });

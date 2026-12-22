@@ -69,3 +69,20 @@ describe('tipoDoEndereco (os botões dos widgets, DEC-M-214)', () => {
     expect(tipoDoEndereco()).toBe('tarefa');
   });
 });
+
+describe('"paguei a luz" marca a conta do mês (DEC-M-225)', () => {
+  const { contaDoGasto, tirarPaguei } = require('../src/dados/regras/adicionar');
+  const luz = { id: 'l', title: 'Luz', private: false, created_by: 'eu' };
+  const agua = { id: 'a', title: 'Conta de água', private: false, created_by: 'eu' };
+  it('acha a conta aberta pelo nome, sem paguei, acento nem "conta de"', () => {
+    expect(contaDoGasto('paguei a luz', [luz, agua], 'eu')?.id).toBe('l');
+    expect(contaDoGasto('Luz', [luz], 'eu')?.id).toBe('l');
+    expect(contaDoGasto('paguei a conta de água', [luz, { ...agua, title: 'Agua' }], 'eu')?.id).toBe('a');
+  });
+  it('não marca com nome diferente, com duas contas iguais nem a "só eu" de outra pessoa', () => {
+    expect(contaDoGasto('Luz do escritório', [luz], 'eu')).toBeNull();
+    expect(contaDoGasto('luz', [luz, { ...luz, id: 'l2' }], 'eu')).toBeNull();
+    expect(contaDoGasto('luz', [{ ...luz, private: true, created_by: 'outro' }], 'eu')).toBeNull();
+  });
+  it('tira o paguei do nome', () => expect(tirarPaguei('Paguei a luz')).toBe('luz'));
+});

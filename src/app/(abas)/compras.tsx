@@ -12,7 +12,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useResumoDoCardapio } from '@/components/compras/Cardapio';
-import { ChartLine, Check, ChefHat, ClipboardCheck, Lightbulb, Plus, Receipt, Settings2, Share2, Store } from 'lucide-react-native';
+import { ChartLine, Check, ChefHat, ClipboardCheck, House, Lightbulb, MessageCircle, Plus, Receipt, Settings2, Share2, Store } from 'lucide-react-native';
 
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
@@ -174,10 +174,19 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
   const verba = mostra('verba') ? (limite ? sobraDaIda(limite, carrinho) : sobraDaVerba(dados.mercado, carrinho, dados.idas, hojeStr())) : null;
   const ida = mostra('mercado') ? proximaIda(dados.mercado, hojeStr()) : null;
   const acabando = useMemo(() => emCasa(dados.frequentes, dados.compras, dados.itensIdas, dados.idas).filter(x => x.nivel < 2 && !x.naLista).length, [dados.frequentes, dados.compras, dados.itensIdas, dados.idas]);
-  const enviar = () => {
-    const t = textoDaLista(dados.compras, dados.secoes, seq, dados.casa.nome || null, dados.casa.sozinho ? null : (dados.casa.convite ?? null));
+  /* Enviar a lista (revisão do produto, ok do Gus 22/12/2026, DEC-M-226): o texto da lista levava o convite da CASA inteira, e quem
+     recebia entrava vendo contas, tarefas e gastos. Agora a pessoa escolhe: só a lista (sem convite) ou chamar para morar na casa */
+  const [envio, setEnvio] = useState(false);
+  const convite = dados.casa.convite ?? null;
+  const mandar = (comConvite: boolean) => {
+    setEnvio(false);
+    const t = textoDaLista(dados.compras, dados.secoes, seq, dados.casa.nome || null, comConvite ? convite : null);
     if (!t) return aviso('A lista está vazia');
     void Share.share({ message: t });
+  };
+  const enviar = () => {
+    if (!lista.length) return aviso('A lista está vazia');
+    return convite ? setEnvio(true) : mandar(false);
   };
   /* o que pode estar acabando (pelo ritmo das compras, e os marcados "Acabando" em Em casa) e, para completar, o que a casa
      mais compra; "há 9 dias" mostra o ritmo */
@@ -467,6 +476,18 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
       <JanelaEmCasa aberta={estoque} aoFechar={() => setEstoque(false)} aoNota={() => (setEstoque(false), setNota(true))} />
       <JanelaNota aberta={nota} aoFechar={() => setNota(false)} />
       <JanelaRegistrar aberta={registrando} aoFechar={() => setRegistrando(false)} aoNota={() => setNota(true)} />
+      <JanelaSeda aberta={envio} titulo="Enviar a lista" aoFechar={() => setEnvio(false)}>
+        <CartaoVidro solido>
+          <LinhaSeda icone={MessageCircle} titulo="Só a lista" detalhe="Vai como mensagem. Quem recebe não entra na casa." aoTocar={() => mandar(false)} />
+          <DivisorSeda />
+          <LinhaSeda
+            icone={House}
+            titulo="Chamar para morar na casa"
+            detalhe={`Vai com o convite: quem entrar ${dados.casa.nome ? `na ${dados.casa.nome} ` : ''}vê o que é da casa, como contas, tarefas e compras.`}
+            aoTocar={() => mandar(true)}
+          />
+        </CartaoVidro>
+      </JanelaSeda>
       <JanelaSeda aberta={escolherLoja} titulo="Mercados" aoFechar={() => setEscolherLoja(false)}>
         <CartaoVidro solido>
           {prevs.map((x, i) => (

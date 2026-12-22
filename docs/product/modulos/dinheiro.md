@@ -153,6 +153,7 @@ Estado das regras das 32 funcionalidades: 1 nos-filhos, 25 lido-no-codigo, 6 par
 - No Grátis, até 60 gastos por mês. (`dinheiro.gastos`; evidência: `src/dados/regras/planos.ts#PLAN_LIMITS`)
 - A busca da página de gastos ignora acento e maiúscula (comentário do Extrato; não lido o filtro). (`dinheiro.gastos`; sem evidência)
 - Nota fiscal pelo gasto (Gus 21/12/2026, print 4 aprovado, DEC-M-213): o Novo gasto, venha de Finanças ou do +, tem "Ler a nota fiscal", que abre a leitura da nota; a compra da nota entra como mercado e aparece na lista do que foi pago no mês, em Finanças, com a loja, o valor e os itens. (`dinheiro.gastos`; evidência: `src/dados/regras/dinheiro.ts#notasDoMes`)
+- Parece repetido (revisão do produto, ok do Gus 22/12/2026, DEC-M-224): o seu gasto dos últimos 14 dias com o mesmo valor de uma compra do mercado (até 1 centavo, no máximo 2 dias de distância) aparece em Finanças, logo abaixo da ideia da Mya, com a pergunta "É a mesma compra?". É a mesma: o gasto sai (com Desfazer) e a compra fica, com os itens. É outra compra: as duas contam e a pergunta não volta (guardado no aparelho). Um de cada vez; cada compra casa com um gasto só. (`dinheiro.gastos`; evidência: `src/dados/regras/gastoRepetido.ts#gastosRepetidos`)
 - O progresso soma os lançamentos (e as parcelas pagas da conta ligada); "quitada!" na dívida e "batido!" no juntar quando chega ao alvo; dívida parcelada diz quantas parcelas faltam. (`dinheiro.guardar`; evidência: `src/dados/regras/guardar.ts#progresso`)
 - O mesmo pagamento anotado nos dois lugares conta uma vez (IA-064, 12/12/2026): um "Paguei" no objetivo com o mesmo valor de uma parcela paga da conta ligada, no mesmo mês, fica no histórico ("igual à parcela paga, não soma de novo", dá para desfazer) e sai da soma. (`dinheiro.guardar`; evidência: `src/dados/regras/guardar.ts#historico`)
 - Com prazo, na primeira semana só diz quanto dá por mês; depois compara com o esperado até hoje (adiantado acima de 110%, no ritmo de 95%, atrás abaixo); prazo vencido é atrasado. (`dinheiro.guardar`; evidência: `src/dados/regras/guardar.ts#ritmo`)
@@ -229,14 +230,14 @@ Estado das regras das 32 funcionalidades: 1 nos-filhos, 25 lido-no-codigo, 6 par
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I39` | habitos.dieta → dinheiro | existente | gastoReal calcula só a parte das compras que a dieta usa no período; mostrado na dieta, não lançado de novo em Dinheiro. |
 
-## Código (65 arquivos, 15211 linhas)
+## Código (66 arquivos, 15287 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/components/dinheiro/Janelas.tsx` | 1831 | As janelas de Finanças: | JanelaConta, JanelaPagar, JanelaGastos, Extrato, JanelaGasto, JanelaRenda, JanelaEntrada, JanelaPix, JanelaCarroFeito |
-| `src/app/(abas)/financas.tsx` | 1056 | Finanças, na Homya Seda (Gus, 04/12/2026, DEC-M-020: | Financas |
+| `src/app/(abas)/financas.tsx` | 1089 | Finanças, na Homya Seda (Gus, 04/12/2026, DEC-M-020: | Financas |
 | `src/dados/dinheiro.ts` | 926 | As gravações de Finanças: | paraDinheiro, useDadosDinheiro, CONTA_MAX, GASTO_MAX, repeteDe, extrasDaConta, useDinheiro |
 | `src/dados/regras/dinheiro.ts` | 652 | Finanças, sem tela e sem rede (testado em __tests__/dinheiro.test.ts). | BOLSO_CASA, BOLSO_PESSOAL, bolsoDe, nomeDoBolso, bolsoParaGravar, bolsosDe, nomeDoBolsoNovo, marcaDoBolso, idasDaVista, notasDoMes, semBolsosCriados, bolsoSuge… |
 | `src/app/(abas)/analises.tsx` | 608 | Análises (Finanças › Análises), na Homya Seda e mais completas (Gus 06/12/2026: | Analises |
@@ -275,7 +276,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/analises.ts` | 139 | Análises de Finanças, sem tela (js/bills.js do PWA: | porcentagens, fatias, mesmoDiaAntes, saiuAte, analiseDoMes, porPessoa, anoDinheiro |
 | `src/dados/regras/dividas.ts` | 128 | O caminho para sair das dívidas (Finanças completa, lote 1, Gus 12/12/2026: | ordenar, minimaDe, somaDasMinimas, simular, ganhoSobreAMinima, nuncaAcaba, mesLivre, nomeDoMesLivre, mesLivreCurto, faixaDoDeslizar, porMesDaRota, cfgDaDivida,… |
 | `src/app/(abas)/financas/categoria/[k].tsx` | 126 | Uma categoria dos gastos, página dedicada (Gus, 25/10): |  |
-| … | | +25 arquivos | |
+| … | | +26 arquivos | |
 
 ## Banco (o que o código deste módulo lê e grava)
 
@@ -287,7 +288,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/analises-detalhe.test.ts`, `__tests__/analises-real.test.ts`, `__tests__/assinaturas.test.ts`, `__tests__/bolsos.test.ts`, `__tests__/checkup.test.ts`, `__tests__/coach.test.ts`, `__tests__/compras.test.ts`, `__tests__/cotacoes.test.ts`, `__tests__/dinheiro-gasto.test.ts`, `__tests__/dinheiro-pwa.test.ts`, `__tests__/dinheiro-seda.test.ts`, `__tests__/dinheiro-sobra.test.ts`, `__tests__/dinheiro.test.ts`, `__tests__/dividas-rota.test.ts`, `__tests__/guardar.test.ts`, `__tests__/homya2-blocos.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/mcp-casa.test.ts`, `__tests__/mcp-mais.test.ts`, `__tests__/mcp-novidades.test.ts`, `__tests__/mes-flexivel.test.ts`, `__tests__/montar-mes.test.ts`, `__tests__/p1-somas.test.ts`, `__tests__/paginas-dinheiro.test.ts`, `__tests__/parcelas.test.ts`, `__tests__/pecas-iguais.test.ts`, `__tests__/plano-pwa.test.ts`, `__tests__/plano.test.ts`, `__tests__/redesenho-etapa1.test.ts`, `__tests__/renda-fontes.test.ts`, `__tests__/revisao.test.ts`. Rodar: `npx jest __tests__/analises-detalhe.test.ts __tests__/analises-real.test.ts __tests__/assinaturas.test.ts __tests__/bolsos.test.ts __tests__/checkup.test.ts __tests__/coach.test.ts __tests__/compras.test.ts __tests__/cotacoes.test.ts __tests__/dinheiro-gasto.test.ts __tests__/dinheiro-pwa.test.ts __tests__/dinheiro-seda.test.ts __tests__/dinheiro-sobra.test.ts __tests__/dinheiro.test.ts __tests__/dividas-rota.test.ts __tests__/guardar.test.ts __tests__/homya2-blocos.test.ts __tests__/ligacoes.test.tsx __tests__/mcp-casa.test.ts __tests__/mcp-mais.test.ts __tests__/mcp-novidades.test.ts __tests__/mes-flexivel.test.ts __tests__/montar-mes.test.ts __tests__/p1-somas.test.ts __tests__/paginas-dinheiro.test.ts __tests__/parcelas.test.ts __tests__/pecas-iguais.test.ts __tests__/plano-pwa.test.ts __tests__/plano.test.ts __tests__/redesenho-etapa1.test.ts __tests__/renda-fontes.test.ts __tests__/revisao.test.ts`.
+`__tests__/analises-detalhe.test.ts`, `__tests__/analises-real.test.ts`, `__tests__/assinaturas.test.ts`, `__tests__/bolsos.test.ts`, `__tests__/checkup.test.ts`, `__tests__/coach.test.ts`, `__tests__/compras.test.ts`, `__tests__/cotacoes.test.ts`, `__tests__/dinheiro-gasto.test.ts`, `__tests__/dinheiro-pwa.test.ts`, `__tests__/dinheiro-seda.test.ts`, `__tests__/dinheiro-sobra.test.ts`, `__tests__/dinheiro.test.ts`, `__tests__/dividas-rota.test.ts`, `__tests__/gasto-repetido.test.ts`, `__tests__/guardar.test.ts`, `__tests__/homya2-blocos.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/mcp-casa.test.ts`, `__tests__/mcp-mais.test.ts`, `__tests__/mcp-novidades.test.ts`, `__tests__/mes-flexivel.test.ts`, `__tests__/montar-mes.test.ts`, `__tests__/p1-somas.test.ts`, `__tests__/paginas-dinheiro.test.ts`, `__tests__/parcelas.test.ts`, `__tests__/pecas-iguais.test.ts`, `__tests__/plano-pwa.test.ts`, `__tests__/plano.test.ts`, `__tests__/redesenho-etapa1.test.ts`, `__tests__/renda-fontes.test.ts`, `__tests__/revisao.test.ts`. Rodar: `npx jest __tests__/analises-detalhe.test.ts __tests__/analises-real.test.ts __tests__/assinaturas.test.ts __tests__/bolsos.test.ts __tests__/checkup.test.ts __tests__/coach.test.ts __tests__/compras.test.ts __tests__/cotacoes.test.ts __tests__/dinheiro-gasto.test.ts __tests__/dinheiro-pwa.test.ts __tests__/dinheiro-seda.test.ts __tests__/dinheiro-sobra.test.ts __tests__/dinheiro.test.ts __tests__/dividas-rota.test.ts __tests__/gasto-repetido.test.ts __tests__/guardar.test.ts __tests__/homya2-blocos.test.ts __tests__/ligacoes.test.tsx __tests__/mcp-casa.test.ts __tests__/mcp-mais.test.ts __tests__/mcp-novidades.test.ts __tests__/mes-flexivel.test.ts __tests__/montar-mes.test.ts __tests__/p1-somas.test.ts __tests__/paginas-dinheiro.test.ts __tests__/parcelas.test.ts __tests__/pecas-iguais.test.ts __tests__/plano-pwa.test.ts __tests__/plano.test.ts __tests__/redesenho-etapa1.test.ts __tests__/renda-fontes.test.ts __tests__/revisao.test.ts`.
 
 ## Problemas conhecidos (8, das auditorias de 24/11)
 
@@ -322,7 +323,7 @@ Estados: em análise 35, planejada 1. Nada aqui está aprovado só por estar lis
 - `EVO-CBENCHMARK-008` [em análise] - **Como resolvem**: Organizze e Mobills importam do banco (Open Finance) e mostram limite por categoria;…
 - … +24 (veja o arquivo)
 
-## Decisões do proprietário (17)
+## Decisões do proprietário (19)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -343,3 +344,5 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-152` Gus, 13/12/2026: Os números da Finanças têm um sentido só: a página de gastos diz "vai sobrar" com a mesma sobra do cartão; o resumo do mês que fechou não conta o guardado como sobra; a conta sem tipo vai para Essencial no plano e nos limites; o Calendário… (thread "Passar o pente fino na Finanças" (projeto Homya): Gus escolheu "Aplicar as 4" no cartão de decisão às 11:49Z)
 - `DEC-M-188` Gus, 14/12/2026: A Finanças tinha 5 entradas sobre arrumar as contas (Seu caminho, Montar os limites, check-up, imprevisto e a Mya das dívidas) em 4 jeitos de cartão. Fica um cartão "Seu próximo passo · N de 4" que mostra só o próximo, nesta ordem: a parce… (thread "Melhorar a coerência do app inteiro" (projeto Homya), print 5 "Finanças: um próximo passo por vez" (project-files/coerencia-app/5-financas.png), aprovado pelo Gus às 10:18Z ("Gostei do design proposto do menu"))
 - `DEC-M-216` Gus, 21/12/2026: A Finanças básica é do Grátis: contas, gastos, pagar, o total do mês e os meses de antes. O plano do mês e os limites, as dívidas, os objetivos, o check-up, o imprevisto, a previsão do que sobra, as análises, conferir com o banco, colar o … (thread "Revisar o produto e a experiência mobile": cartão "Deixar a Finanças básica grátis (contas, gastos, pagar, total e histórico)?", opção "Sim, básico grátis" às 07:29Z)
+- `DEC-M-224` Gus, 22/12/2026: Gasto que parece a compra do mercado: Finanças pergunta "É a mesma compra?" quando um gasto seu tem o mesmo valor de uma compra do mercado, até 2 dias de distância. A mesma: o gasto sai e a compra fica; outra: as duas contam e a pergunta n… (thread "Revisar o produto e a experiência mobile" (projeto Homya): "ok" do Gus em 22/12/2026 às 00:48Z ao resto do lote de confiança da revisão (prévias p3 e p4 em project-files/revisao-produto/simulacoes))
+- `DEC-M-225` Gus, 22/12/2026: No Gasto do +, o nome de uma conta do mês ainda não paga ("paguei a luz", 180) marca a conta como paga com esse valor, no lugar de anotar um gasto que somaria com ela. (thread "Revisar o produto e a experiência mobile" (projeto Homya): "ok" do Gus em 22/12/2026 às 00:48Z ao resto do lote de confiança da revisão (prévias p3 e p4 em project-files/revisao-produto/simulacoes))

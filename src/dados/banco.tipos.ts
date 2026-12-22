@@ -4391,6 +4391,7 @@ export type Database = {
           p_maximo: number
           p_modelo: string
           p_owner: string
+          p_pedidos?: number
           p_plus: number
           p_teste?: number
           p_teto_casa?: number
