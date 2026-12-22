@@ -20,6 +20,7 @@ import { useTema } from '@/tema/TemaProvider';
 import { useComputador } from '@/tema/largura';
 import { Widgets } from '@/widgets/Widgets';
 import { ErroDaTela } from '@/components/comum/ErroDaTela';
+import { ForaDoHomya } from '@/components/comum/ForaDoHomya';
 import { BrilhoPeloPlano } from '@/components/eu/Plus';
 import { EnergiaDaMya } from '@/components/eu/EnergiaDaMya';
 import { DestinoDepois } from '@/components/eu/DestinoDepois';
@@ -40,6 +41,7 @@ export default function Abas() {
   return (
     <DadosProvider>
       <BrilhoPeloPlano />
+      <ForaDoHomya />
       <EnergiaDaMya />
       <DestinoDepois />
       {/* o bloco do dinheiro da página do Plus (DEC-M-117), entregue por contexto para não fechar um ciclo de imports */}
@@ -49,7 +51,7 @@ export default function Abas() {
         <SinoProvider>
           <Tabs backBehavior="history" tabBar={p => <MenuBrilho {...p} />} screenOptions={{ headerShown: false, tabBarPosition: computador ? 'left' : 'bottom', animation: menos ? 'none' : 'fade', sceneStyle: { backgroundColor: cores.background } }}>
             <Tabs.Screen name="index" options={{ title: 'Hoje' }} />
-            <Tabs.Screen name="eu" options={{ title: 'Pessoal' }} />
+            <Tabs.Screen name="eu" options={{ title: 'Você' }} />
             <Tabs.Screen name="rotina" options={{ title: 'Rotina' }} />
             <Tabs.Screen name="casa" options={{ title: 'Casa' }} />
             <Tabs.Screen name="financas" options={{ title: 'Finanças' }} />

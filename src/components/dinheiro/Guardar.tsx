@@ -4,7 +4,7 @@
    Na janela, as páginas (lançar, editar) abrem dentro dela, com o voltar à esquerda. */
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { CalendarDays, Check, CreditCard, Flag, PiggyBank, Plus, Target, Undo2 } from 'lucide-react-native';
+import { CalendarDays, Check, CreditCard, Flag, PiggyBank, Plus, Undo2 } from 'lucide-react-native';
 
 import { Barra, Botao, Campo, FioDoAlto, Grupo, Icone, Janela, Linha, LinhaChave, ChaveQuemVe, Segmentado, Texto, Vazio, useAberta, useAviso, Escolha } from '@/components/ui';
 import { CONTA_MAX, type FormObjetivo as FormObjetivoT, useDinheiro } from '@/dados/dinheiro';
@@ -324,7 +324,6 @@ export type RascunhoObjetivo = { f?: Partial<FormObjetivoT>; aoPronto: (f: FormO
 export function FormObjetivo({
   g,
   inicial,
-  daCasa,
   aoFim,
   rascunho,
 }: {
@@ -341,10 +340,10 @@ export function FormObjetivo({
   const aviso = useAviso();
   const hoje = hojeStr();
   const [titulo, setTitulo] = useState(g?.title ?? R?.titulo ?? inicial?.titulo ?? '');
-  const [tipo, setTipo] = useState<'save' | 'debt'>(g?.kind === 'debt' || R?.tipo === 'debt' ? 'debt' : 'save');
+  const tipo: 'save' | 'debt' = g?.kind === 'debt' ? 'debt' : 'save';
   const [alvo, setAlvo] = useState(escrito(g?.target ?? (R?.alvo || null)));
   const [prazo, setPrazo] = useState(g?.due ?? R?.prazo ?? '');
-  const [soEu, setSoEu] = useState(g ? !!g.private : R?.soEu ?? !daCasa);
+  const [soEu, setSoEu] = useState(false); // no Homya tudo é da casa (DEC-M-228)
   const [criarConta, setCriarConta] = useState(R?.criarConta ?? true);
   const [porMes, setPorMes] = useState(R?.porMes ? escrito(R.porMes) : inicial?.porMes ? escrito(inicial.porMes) : '');
   const [conta, setConta] = useState(g?.bill_id ?? R?.conta ?? '');
@@ -408,22 +407,7 @@ export function FormObjetivo({
         maxLength={60}
         erro={erros.titulo}
       />
-      {g ? null : (
-        <Grupo>
-          <Escolha
-            titulo="O que é"
-            icone={Target}
-            opcoes={[
-              ['save', 'Juntar dinheiro'],
-              ['debt', 'Quitar dívida'],
-            ]}
-            valor={tipo}
-            aoEscolher={v => (setTipo(v), lin.fechar())}
-            aberta={lin.aberta === 'tipo'}
-            aoAbrir={() => lin.abrir('tipo')}
-          />
-        </Grupo>
-      )}
+      {/* Quitar dívida saiu: a dívida é de cada um e vai para o Nivo (DEC-M-228); o objetivo novo é sempre juntar dinheiro */}
       <Campo
         rotulo={tipo === 'debt' ? 'Valor total da dívida (R$)' : 'Quanto quer juntar (R$)'}
         value={alvo}

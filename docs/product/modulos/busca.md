@@ -42,7 +42,7 @@ Estado das regras das 3 funcionalidades: 1 nos-filhos, 1 lido-no-codigo, 1 nao-v
 |---|---|---|---|
 | `I33` | busca → transversal | existente | O texto é separado e classificado (adivinhar) em compra, conta, gasto, compromisso, abastecimento, tarefa ou anotação, e cada parte grava no módulo dela, com Desfazer. |
 
-## Código (6 arquivos, 1171 linhas)
+## Código (6 arquivos, 1181 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -50,9 +50,9 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 |---|---|---|---|
 | `src/dados/regras/anotar.ts` | 370 | O Anotar (o + do menu), sem tela e sem rede (testado em __tests__/anotar.test.ts). | TIPOS, tiposDe, MAX_PARTES, dobrar, chaveProduto, PREFIXO_NOTA, ehNota, separar, lerQuando, lerConta, lerQtd, lerGasto, lerAbastecer, adivinhar, parte, faltaNa… |
 | `src/components/AdicionarRapido.tsx` | 275 | A janela rápida do + (Gus 21/12/2026, DEC-M-217, prints em project-files/adicionar-um-clique): | AdicionarRapido |
-| `src/dados/regras/busca.ts` | 218 | Buscar no Homya, dentro do Anotar (escolha do Gus, 21/10: | FUNCOES, buscar, GRUPOS_CRIAR, PRIMEIRO_DA_SECAO, gruposDaSecao, ORDEM_SUGERIDAS, sugeridas, secaoDaAba, ATALHOS, PRINCIPAIS_DO_CRIAR, principaisDoCriar |
+| `src/dados/regras/busca.ts` | 226 | Buscar no Homya, dentro do Anotar (escolha do Gus, 21/10: | FUNCOES, buscar, SO_DA_PESSOA, daCasa, GRUPOS_CRIAR, PRIMEIRO_DA_SECAO, gruposDaSecao, ORDEM_SUGERIDAS, sugeridas, secaoDaAba, ATALHOS, PRINCIPAIS_DO_CRIAR, pr… |
 | `src/components/CriarJanela.tsx` | 148 | Criar (o + do menu, em qualquer tela). | useAbrirCriar, useCriarDireto, CriarProvider |
-| `src/components/Criar.tsx` | 94 | O que o Anotar abre por cima (escolha do Gus, 21/10): | useMostrar, useIrPara, JanelasDoCriar |
+| `src/components/Criar.tsx` | 96 | O que o Anotar abre por cima (escolha do Gus, 21/10): | useMostrar, useIrPara, JanelasDoCriar |
 | `src/dados/regras/adicionar.ts` | 66 | Adicionar a um toque (Gus 21/12/2026, DEC-M-217, prints em project-files/adicionar-um-clique): | TIPOS_RAPIDOS, TITULO_DO_TIPO, tipoDaAba, tipoDoEndereco, TIPOS_DE_GASTO_RAPIDOS, lerGastoRapido, SALVAR_DO_TIPO, tirarPaguei, contaDoGasto |
 
 ## Testes

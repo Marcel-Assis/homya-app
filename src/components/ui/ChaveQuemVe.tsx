@@ -74,8 +74,20 @@ export function EscolhaChave<V extends string>({
   );
 }
 
-/* A casa | Só eu. Some quando a pessoa mora sozinha (quem chama decide: não há com quem dividir) */
-export function ChaveQuemVe({
+/* A casa | Só eu. Desde que o Homya é só da casa (Gus, 22/12/2026, DEC-M-228: "no Homya tudo será compartilhado"), não aparece mais:
+   tudo nasce da casa. Os formulários ainda passam o valor (sempre "A casa"); a peça fica para não mexer em cada um de uma vez. */
+export function ChaveQuemVe(_p: {
+  soEu: boolean;
+  aoMudar: (soEu: boolean) => void;
+  rotulo?: string;
+  notaCasa?: string;
+  notaEu?: string;
+}) {
+  return null;
+}
+
+/* a chave antiga (antes da DEC-M-228), guardada para quando o Nivo tiver a mesma escolha */
+export function ChaveQuemVeAntiga({
   soEu,
   aoMudar,
   rotulo = 'Quem vê',

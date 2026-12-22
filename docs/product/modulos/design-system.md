@@ -61,7 +61,7 @@ Estado das regras das 2 funcionalidades: 2 lido-no-codigo (critérios em [cobert
 - A liga das casas abre pelo troféu ao lado do sino, no alto das 5 abas (DEC-M-099; antes ficava em destaque na Casa, DEC-M-029): liga do mês, lugar, quanto falta para subir e o ranking do grupo. (`design-system.seda`; evidência: `src/components/casa/Liga.tsx#PaginaDaLiga`)
 - O anel de luz tem dez cores para escolher desde o começo e Cobre, Prata e Ouro pelo nível; sem escolha, segue o tom do nível (DEC-M-029). (`design-system.seda`; evidência: `src/components/bordas/anel.ts#anelDe`)
 
-## Código (67 arquivos, 8130 linhas)
+## Código (67 arquivos, 8114 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -71,8 +71,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/Seda.tsx` | 494 | As peças da identidade Homya Seda (Gus, 04/12/2026, DEC-M-020). | CartaoVidro, ContornoNeon, CampoIA, BotaoSeda, Pilula, LinhaAgenda, MenuVidro |
 | `src/components/ui/Graficos.tsx` | 426 | Gráficos de Finanças, como no PWA (js/charts.js): | corDaFatia, Rosca, Barras, PrecoNoTempo, Barra, ArcoQueEnche, Anel, BarraDividida |
 | `src/components/ui/SedaLista.tsx` | 346 | Peças de lista da Homya Seda (Gus, 04/12/2026, DEC-M-020), nascidas com Finanças e para as próximas telas: | SecaoSeda, DivisorSeda, LinhaSeda, BotaoPilula, LinhaAtencao, LinhaRecolhida, BarraSeda, FichasSeda, AbasSeda, ChaveSeda |
-| `src/components/ui/Lista.tsx` | 332 | Lista agrupada, como nos Ajustes do iPhone: | Grupo, SecaoDoGrupo, Divisoria, AcaoNoPe, CaixaDoIcone, IconeTile, Linha, LinhaChave, Escolha, useAberta, QuemVe |
 | `src/components/ui/Tela.tsx` | 324 | Tela de seção: | Tela |
+| `src/components/ui/Lista.tsx` | 304 | Lista agrupada, como nos Ajustes do iPhone: | Grupo, SecaoDoGrupo, Divisoria, AcaoNoPe, CaixaDoIcone, IconeTile, Linha, LinhaChave, Escolha, useAberta, QuemVe |
 | `src/components/ui/TelaSeda.tsx` | 300 | A tela de aba na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): | useBalaoDaMya, TelaSeda |
 | `src/tema/tokens.ts` | 282 | Tokens do design system do Homya: | PALETA_PADRAO, PALETAS, CORES, DEGRADE, COR_DO_ASSUNTO, CORES_DO_HABITO, corDoHabito, degradeDe, BRILHO_DO_BOTAO, NOMES_DO_HABITO, DALTONISMO, coresDe, FONTE, … |
 | `src/components/ui/LinhaItem.tsx` | 271 | A linha de um item (itemRowHtml do PWA): | LinhaItem, CirculoDoItem |
@@ -85,6 +85,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/Fichas.tsx` | 161 | Fichas de um toque, em pílula (as sugestões, os dias da semana, o que pesou): | Fichas, FiltroFichas, Atalhos |
 | `src/components/ui/Cartao.tsx` | 157 | O cartão de número: | CORES_DO_CARTAO, corDoCartao, Cartao, CartaoNovo, Cartoes |
 | `src/components/ui/Aviso.tsx` | 143 | Aviso curto no alto da tela, logo abaixo da barra de status, como os avisos do iPhone: | AvisoProvider, useAviso |
+| `src/components/ui/ChaveQuemVe.tsx` | 132 | A chave do Quem vê no alto do formulário de criar (Gus, 12/12/2026, DEC-M-124): | EscolhaChave, ChaveQuemVe, ChaveQuemVeAntiga |
 | `src/components/ui/JanelaSeda.tsx` | 131 | A janela da Homya Seda (Gus, 04/12/2026, DEC-M-020): | JanelaSeda, FolhaSeda |
 | `src/tema/TemaProvider.tsx` | 131 | Tema e paleta do app: | TemaProvider, corDaBarraDoSistema, estiloDe, TemaEscuro, useTemaOpcional, useTema, useSeda |
 | `src/components/ui/Ordenar.tsx` | 126 | Ordenar do jeito da pessoa, como no Lembretes do iPhone: | BotaoOrdenar, TituloComAcao, ListaOrdenar |
@@ -93,7 +94,6 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/Janela.tsx` | 122 | Janela: | Janela, useNoTopo |
 | `src/components/ui/Movimento.tsx` | 122 | O movimento do app: | MOV, useMenosMovimento, useAte, useAperto, Apertavel, Troca, Abre, abrindo, SetaQueGira |
 | `src/components/ui/GuiaSeda.tsx` | 121 | O guia de uso na Homya Seda (Gus 06/12/2026): | GuiaSeda, BotaoGuia |
-| `src/components/ui/ChaveQuemVe.tsx` | 120 | A chave do Quem vê no alto do formulário de criar (Gus, 12/12/2026, DEC-M-124): | EscolhaChave, ChaveQuemVe |
 | `src/components/ui/Etapas.tsx` | 118 | A configuração em etapas (Gus, 31/10), como as boas-vindas: | Etapas, CabecaDoPasso, PeDoPasso |
 | `src/components/ui/mya/aparencia.ts` | 114 | A aparência que a pessoa escolheu em Sua Mya (Pessoal › Aparência › Sua Mya), guardada neste aparelho como o … | useAparenciaMya, jeitoDeFalarDaMya, trocarAparenciaMya, definirMyaAcesa, useMyaAcesa, definirHumorMya, useHumorMya, pularMya, usePulosMya |
 | `src/components/ui/rolagem.ts` | 105 | O + fica sempre à vista ao rolar, em todas as abas e páginas (Gus 11/12/2026: | VOLTA_AO_PARAR_MS, aoRolar, mostrarMais, aoDigitar, maisEscondido, useMaisEscondido, rolandoParaBaixo, useRolandoParaBaixo, irAoTopoDaAba, aoPedirTopo, recolhe… |

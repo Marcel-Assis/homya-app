@@ -21,7 +21,14 @@ type Base = {
   gastos: Gasto[];
   habitos: Habito[];
   entradas: Entrada[];
+  /* o lado pessoal que o Homya só da casa não mostra mais (DEC-M-228): vai no arquivo para levar ao Nivo */
+  notas?: Linha[];
+  outros?: Linha[];
+  objetivos?: Linha[];
+  carros?: Linha[];
+  abastecimentos?: Linha[];
 };
+type Linha = { private?: boolean | null; created_by?: string | null; user_id?: string | null; [k: string]: unknown };
 const pegar = <T extends object>(xs: T[], ks: string[]) => xs.map(r => Object.fromEntries(ks.filter(k => k in r).map(k => [k, (r as Record<string, unknown>)[k]])));
 
 export function meusDados(b: Base, agora = new Date()) {
@@ -44,5 +51,10 @@ export function meusDados(b: Base, agora = new Date()) {
     habitos: b.habitos
       .filter(h => h.created_by === b.eu)
       .map(h => ({ nome: h.title, tipo: h.kind, alvo: h.target, unidade: h.unit, criado_em: h.created_at, registros: pegar(b.entradas.filter(e => e.goal_id === h.id && e.user_id === b.eu), ['on_day', 'amount', 'note']) })),
+    anotacoes: pegar((b.notas ?? []).filter(n => meu(n, n.created_by ?? n.user_id)), ['body', 'folder', 'items', 'private', 'pinned', 'due_on', 'created_at']),
+    outras_listas: pegar((b.outros ?? []).filter(o => meu(o, o.created_by)), ['list', 'title', 'quantity', 'checked', 'private', 'created_at']),
+    objetivos: pegar((b.objetivos ?? []).filter(o => o.created_by === b.eu), ['title', 'kind', 'target', 'due', 'private', 'created_at']),
+    carros: pegar((b.carros ?? []).filter(c => meu(c, c.created_by)), ['name', 'kind', 'private', 'created_at']),
+    abastecimentos: pegar((b.abastecimentos ?? []).filter(a => a.created_by === b.eu || a.paid_by === b.eu), ['on_day', 'amount', 'km', 'fuel', 'price', 'full_tank']),
   };
 }

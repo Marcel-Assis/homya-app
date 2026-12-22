@@ -31,7 +31,7 @@ export const useCriarDireto = () => useContext(Ctx).criar;
 /* o que a janela rápida abre: os tipos que esta pessoa vê no alto e, no "Mais", os outros na ordem do uso deste aparelho
    (no Pessoal, o hábito primeiro, DEC-M-201) */
 const USOS = 'homya-criar-usos';
-function JanelaCriar({ aoIr, secao, tipo, aoDetalhes, aoFechar }: { aoIr: (d: Destino) => void; secao?: SecaoCriar; tipo: TipoRapido; aoDetalhes: (t: TipoRapido, r: RascunhoRapido) => void; aoFechar: () => void }) {
+function JanelaCriar({ aoIr, tipo, aoDetalhes, aoFechar }: { aoIr: (d: Destino) => void; secao?: SecaoCriar; tipo: TipoRapido; aoDetalhes: (t: TipoRapido, r: RascunhoRapido) => void; aoFechar: () => void }) {
   const mostrar = useMostrar();
   const soMeu = useNasceSoMeu();
   const [usos, setUsos] = useState<Record<string, number>>({});
@@ -40,7 +40,7 @@ function JanelaCriar({ aoIr, secao, tipo, aoDetalhes, aoFechar }: { aoIr: (d: De
   }, []);
   const todas = GRUPOS_CRIAR.flatMap(g => g.opcoes).filter(mostrar);
   const tipos = TIPOS_RAPIDOS.filter(t => todas.some(o => o.id === t));
-  const primeiro = secao === 'eu' ? 'habito' : null;
+  const primeiro: string | null = null; // o hábito saiu do Homya (DEC-M-228)
   const outros = todas
     .filter(o => !(TIPOS_RAPIDOS as string[]).includes(o.id))
     .sort((a, b) => Number(b.id === primeiro) - Number(a.id === primeiro) || (usos[b.id] ?? 0) - (usos[a.id] ?? 0));

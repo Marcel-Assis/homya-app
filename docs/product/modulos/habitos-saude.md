@@ -70,7 +70,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 
 ## Testes
 
-`__tests__/agua-peso.test.ts`, `__tests__/analise-detalhes.test.ts`, `__tests__/jejum.test.ts`, `__tests__/mcp-mais.test.ts`, `__tests__/metricas-do-assunto.test.ts`, `__tests__/parar.test.ts`, `__tests__/sono-pagina.test.ts`. Rodar: `npx jest __tests__/agua-peso.test.ts __tests__/analise-detalhes.test.ts __tests__/jejum.test.ts __tests__/mcp-mais.test.ts __tests__/metricas-do-assunto.test.ts __tests__/parar.test.ts __tests__/sono-pagina.test.ts`.
+`__tests__/agua-peso.test.ts`, `__tests__/analise-detalhes.test.ts`, `__tests__/jejum.test.ts`, `__tests__/metricas-do-assunto.test.ts`, `__tests__/parar.test.ts`, `__tests__/sono-pagina.test.ts`. Rodar: `npx jest __tests__/agua-peso.test.ts __tests__/analise-detalhes.test.ts __tests__/jejum.test.ts __tests__/metricas-do-assunto.test.ts __tests__/parar.test.ts __tests__/sono-pagina.test.ts`.
 
 ## Problemas conhecidos (6, das auditorias de 24/11)
 

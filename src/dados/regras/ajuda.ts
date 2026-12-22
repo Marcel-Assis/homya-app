@@ -232,7 +232,7 @@ export const FAQ: Assunto[] = [
     t: 'Pontos e ranking',
     qs: [
       ['Como funcionam os pontos?', 'Cada tarefa feita conta para a casa na liga da semana (Casa › Liga) e para o seu nível, que muda o tom do anel da sua foto e nunca cai. Na liga, conta paga e hábito registrado também dão pontos. Ficar no pódio da liga dá medalha, títulos e bordas para a casa. Nada se compra no app.'],
-      ['Como funciona a liga?', 'Cada disputa dura uma semana, de segunda a domingo. A sua casa disputa num grupo de até 5 casas, de todas as ligas e de todos os tamanhos. As casas que usaram o Homya nas últimas 2 semanas já entram na segunda. Conta a média de pontos por pessoa. Tarefa, conta paga, compra e hábito dão pontos. No domingo à noite, as 2 primeiras do grupo sobem uma liga e a última desce uma, nunca abaixo do Bronze. Num grupo com menos de 3 casas, sobe quem fizer a marca da próxima liga (Prata com 10 pts, Ouro com 25… Lenda com 250). A moldura de cada liga conquistada fica. Para ver, toque no troféu, ao lado do sino, no alto das abas.'],
+      ['Como funciona a liga?', 'Cada disputa dura uma semana, de segunda a domingo. A sua casa disputa num grupo de até 5 casas, de todas as ligas e de todos os tamanhos. As casas que usaram o Homya nas últimas 2 semanas já entram na segunda. Conta a média de pontos por pessoa. Tarefa, conta paga e compra dão pontos. No domingo à noite, as 2 primeiras do grupo sobem uma liga e a última desce uma, nunca abaixo do Bronze. Num grupo com menos de 3 casas, sobe quem fizer a marca da próxima liga (Prata com 10 pts, Ouro com 25… Lenda com 250). A moldura de cada liga conquistada fica. Para ver, toque no troféu, ao lado do sino, no alto das abas.'],
       ['Não quero pontos. Dá para desligar?', 'Dá. Em Ajustes › O que aparece nas telas, desligue Liga, bordas e títulos. Some só para você, e o Homya fica uma lista calma.'],
     ],
   },
@@ -261,7 +261,8 @@ export const NOVIDADES: Versao[] = [
     dia: '2026-12-04',
     titulo: 'Dezembro de 2026',
     itens: [
-      'Liga da semana: agora a disputa dura uma semana, em grupos de até 5 casas do mesmo tamanho. Tarefa, conta paga, compra e hábito dão pontos. No domingo à noite, as 2 primeiras sobem.',
+      'O Homya agora é só da casa: tudo nele é de todos que moram junto. A aba Pessoal virou Você, com a sua parte na casa. Hábitos, remédios, carro, dívidas e o que era Só eu foram para o Nivo, o app para o que é só seu: abra em Você › Abrir o Nivo. Quem já tinha coisas só suas vê tudo em Você › Seu lado pessoal e pode baixar. Nada foi apagado.',
+      'Liga da semana: agora a disputa dura uma semana, em grupos de até 5 casas do mesmo tamanho. Tarefa, conta paga e compra dão pontos. No domingo à noite, as 2 primeiras sobem.',
       'Resolva pelo aviso: no resumo da manhã e no "Fechar o dia?", toque em Feito, Amanhã ou Paguei sem abrir o app (no app do celular).',
       'Menu de baixo na ordem nova: Casa, Compras, Hoje, Finanças e Pessoal. Finanças ganhou o ícone da carteira, e Pessoal, o do broto.',
       'Fundo novo: planos de vidro com luz embaixo, na cor da casa, no tema escuro e no claro. Se preferir o de antes, escolha Luz em Ajustes › Aparência › Fundo.',

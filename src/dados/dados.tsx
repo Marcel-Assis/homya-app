@@ -40,6 +40,7 @@ import type { Prato, Receita } from './regras/cardapio';
 import type { GastoPet, Pet } from './regras/pets';
 import type { ModeloTarefa } from './regras/tarefas';
 import type { Tela } from './regras/telas';
+import { soDaCasa } from './regras/soCasa';
 
 /* compras: a lista inteira (o que falta e o que já está no carrinho); idas: as últimas compras finalizadas, com os itens delas */
 export type TudoDaCasa = Dados & {
@@ -198,6 +199,8 @@ const VAZIO: TudoDaCasa = {
 
 type Ctx = {
   dados: TudoDaCasa;
+  /* tudo, com o que é só da pessoa ("Seu lado pessoal", que vai para o Nivo): só para ler (DEC-M-228) */
+  dadosInteiros: TudoDaCasa;
   /* ainda sem nada (nem cópia nem banco) */
   carregando: boolean;
   doBanco: boolean;
@@ -549,10 +552,10 @@ export function DadosProvider({ children }: { children: ReactNode }) {
 
   /* o que o Anotar entendeu, cada parte na tabela dela; o que já existe não é gravado de novo */
   const anotar = useCallback(
-    (ps: Parte[], o?: { privado?: boolean }) => {
+    (ps: Parte[], _o?: { privado?: boolean }) => {
       if (!eu || !casaId) return { n: 0, desfazer: () => {} };
-      // o que nasce pelo Pessoal (a Mya básica aberta de lá) nasce só seu, como a Mya do Plus (DEC-M-039)
-      const privado = !!o?.privado;
+      /* no Homya tudo é da casa (Gus 22/12/2026, DEC-M-228): o "privado" de quem chama não vale mais (antes, DEC-M-039) */
+      const privado = false;
       const feitos: [Tabela, string][] = [];
       const agora = new Date().toISOString();
       for (const p of ps) {
@@ -621,7 +624,7 @@ export function DadosProvider({ children }: { children: ReactNode }) {
           feitos.push(['tasks', id]);
         } else if (p.tipo === 'nota') {
           // como a Nova anotação (salvar em src/dados/notas.ts), só sua: "ideia: festa surpresa"
-          const row = { household_id: casaId, body: p.texto, folder: null, items: null, private: true, pinned: false, remind_at: null, due_on: null, archived: false, created_by: eu };
+          const row = { household_id: casaId, body: p.texto, folder: null, items: null, private: false, pinned: false, remind_at: null, due_on: null, archived: false, created_by: eu };
           mudar(d => ({ ...d, notas: [...d.notas, { ...row, id, reminded_at: null, created_at: agora, updated_at: agora }] }));
           gravarLinha('notes', { id }, { ins: row }, casaId);
           feitos.push(['notes', id]);
@@ -651,9 +654,11 @@ export function DadosProvider({ children }: { children: ReactNode }) {
   const outraMoeda = dados.contas.some(c => c.currency) || dados.rendas.some(r => r.currency) || dados.extras.some(x => x.currency);
   const cotacao = useCotacao(dados.cotacaoCasa, outraMoeda);
 
+  /* o app mostra só o que é da casa (DEC-M-228, regras/soCasa.ts); os dados inteiros ficam para o "Seu lado pessoal" */
+  const daCasa = useMemo(() => soDaCasa(dados), [dados]);
   const valor = useMemo(
-    () => ({ dados, carregando, doBanco, eu, concluir, feita, desconcluir, pagar, anotar, recarregar, mudar, casaId, cotacao }),
-    [dados, carregando, doBanco, eu, concluir, feita, desconcluir, pagar, anotar, recarregar, mudar, casaId, cotacao],
+    () => ({ dados: daCasa, dadosInteiros: dados, carregando, doBanco, eu, concluir, feita, desconcluir, pagar, anotar, recarregar, mudar, casaId, cotacao }),
+    [daCasa, dados, carregando, doBanco, eu, concluir, feita, desconcluir, pagar, anotar, recarregar, mudar, casaId, cotacao],
   );
   return <C.Provider value={valor}>{children}</C.Provider>;
 }

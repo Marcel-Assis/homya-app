@@ -15,7 +15,7 @@ export function CartaoNotas({ cor, largo }: { cor: Cor; largo?: boolean }) {
   const router = useRouter();
   const minhas = useMemo(() => dados.notas.filter(n => n.private && n.created_by === eu && !n.archived), [dados.notas, eu]);
   const primeira = useMemo(() => notasDoHoje(minhas, eu ?? '', undefined, undefined, 1).notas[0], [minhas, eu]);
-  const nova = () => router.push({ pathname: '/nota/[id]', params: { id: 'nova', v: 'mine', de: 'eu' } });
+  const nova = () => router.push({ pathname: '/nota/[id]', params: { id: 'nova', v: 'house', de: 'eu' } });
   const n = minhas.length;
   return (
     <Cartao
@@ -27,7 +27,7 @@ export function CartaoNotas({ cor, largo }: { cor: Cor; largo?: boolean }) {
       unidade={n === 1 ? 'só sua' : 'só suas'}
       detalhe={primeira ? tituloDa(primeira) : 'Ideias, senhas, presentes'}
       acao={{ icone: Plus, rot: 'Nova anotação', fn: nova }}
-      aoTocar={() => router.push({ pathname: '/notas', params: { v: 'mine', de: 'eu' } })}
+      aoTocar={() => router.push({ pathname: '/notas', params: { v: 'house', de: 'eu' } })}
       aria={`Suas anotações: ${n}${primeira ? `. ${tituloDa(primeira)}` : ''}`}
     />
   );

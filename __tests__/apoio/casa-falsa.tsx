@@ -164,6 +164,10 @@ export async function abrirCasa<T extends Record<string, unknown>>(
     get d() {
       return agora.atual!.dados;
     },
+    /* tudo, inclusive o que é só da pessoa e o Homya só da casa não mostra (DEC-M-228) */
+    get tudo() {
+      return agora.atual!.dadosInteiros;
+    },
     get fila() {
       return mockEstado.fila;
     },

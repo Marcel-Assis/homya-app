@@ -56,7 +56,7 @@ Estado das regras das 6 funcionalidades: 1 nos-filhos, 5 nao-verificado (critér
 |---|---|---|---|
 | `I26` | personalizacao → transversal | existente | Blocos e atalhos ligados por pessoa (set_tela, telaDe, ligadoNa) e as partes desligadas em O que você usa (perfil.ocultos). |
 
-## Código (15 arquivos, 729 linhas)
+## Código (16 arquivos, 744 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -76,6 +76,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/telas.ts` | 31 | Editar Hoje: | useTela, useFocoEu |
 | `src/app/(abas)/eu/personalizar/index.tsx` | 30 | Ajustes › O que aparece nas telas (era Ajustes › Personalizar; Homya Seda, lote 2, Gus 04/12/2026): | Pagina |
 | `src/dados/regras/telas.ts` | 29 | Editar Hoje (G23 do PWA: | BLOCOS_COMPRAS, telaDe, ligadoNa, mudarNa |
+| `src/components/comum/ForaDoHomya.tsx` | 15 | Leva para a aba Você quem abre uma página do que era só da pessoa (DEC-M-228, regras/soCasa.ts ehDoNivo) | ForaDoHomya |
 | `src/app/(abas)/eu/aparencia.tsx` | 12 | Ajustes › Aparência (Homya Seda, redesenho etapa 2): | Pagina |
 
 ## Banco (o que o código deste módulo lê e grava)

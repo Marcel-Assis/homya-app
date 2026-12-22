@@ -1,7 +1,7 @@
 /* Ajustes › O que aparece nas telas (era Ajustes › Personalizar; Homya Seda, lote 2, Gus 04/12/2026): o que você usa e a página
    de cada seção; a Aparência mora em Seu perfil. O "Personalizar esta tela" do fim de cada seção abre direto a página dela. */
 import { useRouter } from 'expo-router';
-import { ChartColumn, Trophy, Wallet } from 'lucide-react-native';
+import { Trophy, Wallet } from 'lucide-react-native';
 
 import { SECOES_PERSONALIZAR } from '@/components/comum/Personalizar';
 import { Grupo, Linha, LinhaChave } from '@/components/ui';
@@ -21,7 +21,7 @@ export default function Pagina() {
       </Grupo>
       <Grupo junto rotulo="O que você usa" nota="Desligado, some só para você, em todos os aparelhos. O que já existe fica guardado e volta ao ligar.">
         <LinhaChave titulo="Finanças" icone={Wallet} ligado={on('bills')} aoMudar={v => ocultar('bills', v)} />
-        <LinhaChave titulo="Hábitos" icone={ChartColumn} ligado={on('goals')} aoMudar={v => ocultar('goals', v)} />
+        {/* Hábitos saiu: os hábitos foram para o Nivo (DEC-M-228) */}
         <LinhaChave titulo="Liga, bordas e títulos" icone={Trophy} ligado={on('game')} aoMudar={v => ocultar('game', v)} />
       </Grupo>
     </Tela>

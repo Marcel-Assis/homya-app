@@ -134,7 +134,7 @@ Estados: em análise 16, rejeitada 5. Nada aqui está aprovado só por estar lis
 - `EVO-IA-069` [em análise; P1] Resolver IA-069: dados/pontos.ts 143–161 cache da loja global por casa, saldo potencialmente individual; não usa uid, hook depende de…
 - … +9 (veja o arquivo)
 
-## Decisões do proprietário (12)
+## Decisões do proprietário (13)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -150,3 +150,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-207` Gus, 21/12/2026: A Liga vira semanal (v236): segunda a domingo, fecha na segunda às 0h. Grupos de até 5 casas da mesma liga e do mesmo tamanho (quem mora sozinho só com quem mora sozinho); num grupo de 4 ou 5 sobem as 2 primeiras e desce a última, com 3 so… (thread "Melhorar a retenção do Homya": cartão "A, B e C" às 07:17Z; print project-files/retencao/1-tres-mudancas.png (C))
 - `DEC-M-208` Gus, 21/12/2026: A Liga mostra só a casa: o seu nível e a barra de pontos ficam na página do seu perfil. Tarefa da casa conta pontos também para quem mora sozinho(a): a Mya cria a tarefa da casa como da casa (so_minha=false), e a tarefa com cômodo nasce da… (thread "Resolver as anotações dos prints" (21/12/2026): notas do WhatsApp mandadas pelo Gus às 07:06Z ("A liga aparece dados do perfil como a barra de experiência, deveria ser só da casa"; "Quem mora sozinho não pontua na liga?"))
 - `DEC-M-223` Marcel, 21/12/2026, 22/12/2026: A Liga começa para todo mundo na segunda (v238): o grupo de até 5 casas junta todas as ligas e todos os tamanhos de casa (quem mora sozinho disputa com as outras, pela média por morador; substitui essa parte da DEC-M-207), e cada casa sobe… (thread "Corrigir entrada das casas na liga" (projeto Homya): "todos os elos disputam entre si independente do ranking, não precisa ter mais casas no bronze pra liga começar" às 23:24Z; e "Junte todas as casas" em 22/12 às 00:18Z, sobre quem mora sozinho)
+- `DEC-M-229` Gus, 22/12/2026: Na Liga pontuam só as tarefas (a ida ao mercado inclusive) e as contas pagas. O hábito deixa de pontuar a partir de 28/12/2026, para não tirar pontos no meio da semana (migração v240). (thread "Deixar o Homya 100% para a casa" (projeto Homya), consequência da DEC-M-228: os hábitos saem do Homya)

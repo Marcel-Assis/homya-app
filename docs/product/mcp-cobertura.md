@@ -4,10 +4,10 @@
 
 | Estado | Quantas |
 |---|---|
-| coberto | 82 |
+| coberto | 81 |
 | parcial | 38 |
 | pendente | 6 |
-| fora | 57 |
+| fora | 59 |
 | sem o campo | 0 |
 
 ## Pendentes (a fazer)
@@ -106,7 +106,6 @@
 - `dinheiro.renda-fontes` Sua renda em fontes e partes: ver_renda, anotar_entrada
 - `dinheiro.resumo` Falta pagar e sobra do mês: ver_contas, ver_gastos, anotar_gasto, pagar_conta
 - `filmes` Para assistir (filmes e séries): ver_filmes, adicionar_filme, marcar_filme_visto
-- `habitos` Hábitos (aba Pessoal): ver_habitos, anotar_habito, criar_habito, editar_habito
 - `habitos.anotar` Anotar hábitos pelo texto (pela Mya): ver_habitos, anotar_habito, criar_habito, editar_habito
 - `habitos.corrida` Corrida: ver_habitos, anotar_habito, criar_habito, editar_habito
 - `habitos.criar` Novo hábito: ver_habitos, anotar_habito, criar_habito, editar_habito
@@ -180,6 +179,7 @@
 - `dinheiro.seda` Dinheiro na Homya Seda (cartão do mês e acerto): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `gamificacao.bordas` Anel de luz (borda do perfil e da casa) e títulos: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `gamificacao.liga` Liga da casa: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
+- `habitos` Hábitos (aba Pessoal; fora de vista desde a DEC-M-228): Os hábitos saíram do Homya, que agora é só da casa (Gus 22/12/2026, DEC-M-228): vão para o Nivo, o app pessoal. O conector e a Mya recusam os blocos (FORA_DO_HOMYA).
 - `habitos.seda` Seu espaço (Pessoal na Homya Seda): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `hoje.instalar` Instalar o app e ligar avisos: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `hoje.primeirospassos` Primeiros passos e Próximo passo: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
@@ -194,6 +194,7 @@
 - `perfil.atualizar` Atualize o Homya (build antigo do app instalado): Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202).
 - `perfil.avaliar` Pedir avaliação nas lojas: Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202).
 - `perfil.conta` Conta (senha, baixar dados, excluir cadastro, termos): Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202).
+- `perfil.voce` Aba Você e o Homya só da casa: É a tela da aba Você (perfil, a sua parte na casa e a porta para o Nivo): não há o que pedir por conversa; a parte na casa a Mya já lê por ver_tarefas e ver_gastos (DEC-M-202).
 - `personalizacao` Personalizar (uma porta só): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `personalizacao.aparencia` Aparência (tema, cor da casa, ícone do app): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `personalizacao.atalhos` Atalhos editáveis das seções: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).

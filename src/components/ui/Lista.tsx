@@ -3,7 +3,7 @@
 import { Children, Fragment, isValidElement, useState, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
-import { Check, ChevronRight, Eye, type LucideIcon } from 'lucide-react-native';
+import { Check, ChevronRight, type LucideIcon } from 'lucide-react-native';
 
 import { cn } from '@/lib/cn';
 import { FONTE, type Cor } from '@/tema/tokens';
@@ -296,36 +296,8 @@ export function useAberta(inicial: string | null = null) {
   return { aberta, abrir: (k: string) => setAberta(x => (x === k ? null : k)), fechar: () => setAberta(null), setAberta };
 }
 
-/* "Quem vê" em linha (A casa | Só eu, nessa ordem), dentro de um Grupo */
-export function QuemVe({
-  soEu,
-  aoMudar,
-  aberta,
-  aoAbrir,
-  titulo = 'Quem vê',
-}: {
-  soEu: boolean;
-  aoMudar: (soEu: boolean) => void;
-  aberta: boolean;
-  aoAbrir: () => void;
-  titulo?: string;
-}) {
-  return (
-    <Escolha
-      titulo={titulo}
-      icone={Eye}
-      opcoes={[
-        ['casa', 'A casa'],
-        ['eu', 'Só eu'],
-      ]}
-      valor={soEu ? 'eu' : 'casa'}
-      aoEscolher={v => {
-        aoMudar(v === 'eu');
-        if (aberta) aoAbrir();
-      }}
-      aberta={aberta}
-      aoAbrir={aoAbrir}
-    />
-  );
+/* "Quem vê" em linha: some desde a DEC-M-228 (no Homya tudo é da casa); a peça fica para os formulários que ainda a chamam */
+export function QuemVe(_p: { soEu: boolean; aoMudar: (soEu: boolean) => void; aberta: boolean; aoAbrir: () => void; titulo?: string }) {
+  return null;
 }
 

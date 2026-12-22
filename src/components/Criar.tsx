@@ -18,7 +18,7 @@ import { useNasceSoMeu } from '@/dados/origem';
 import { BOLSO_CASA, BOLSO_PESSOAL } from '@/dados/regras/dinheiro';
 import { carroDe } from '@/dados/regras/carro';
 import { planosLigados } from '@/dados/regras/planos';
-import type { Destino, Funcao, Janela } from '@/dados/regras/busca';
+import { daCasa, type Destino, type Funcao, type Janela } from '@/dados/regras/busca';
 import { hojeStr } from '@/lib/datas';
 
 /* o que aparece para esta pessoa: some o que ela desligou (Ajustes › O que aparece nas telas), o abastecer sem carro e, sem os planos
@@ -31,8 +31,10 @@ export function useMostrar() {
   const carro = carroDe(dados.carros);
   const ligados = planosLigados(dados.perfil.flags);
   return useCallback(
-    (f: { parte?: Funcao['parte'] }) =>
-      f.parte === 'bills'
+    (f: { id?: string; parte?: Funcao['parte'] }) =>
+      f.id && !daCasa({ id: f.id })
+        ? false
+        : f.parte === 'bills'
         ? fin && !dep
         : f.parte === 'goals'
           ? !ocultos.includes('goals')

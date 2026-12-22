@@ -33,14 +33,14 @@ Estado das regras das 1 funcionalidades: 1 lido-no-codigo (critérios em [cobert
 |---|---|---|---|
 | `I31` | perfil → transversal | existente | Baixar meus dados (meusDados) no Seu perfil; a importação do PWA foi pela função importar-pwa. |
 
-## Código (2 arquivos, 17 linhas)
+## Código (2 arquivos, 13 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/dados/regras/visibilidade.ts` | 9 | Quem vê o que nasce (Gus, 06/12/2026: | ehDoPessoal |
-| `src/dados/origem.ts` | 8 | De onde a pessoa está criando: | useNasceSoMeu |
+| `src/dados/origem.ts` | 4 | De onde a pessoa está criando. | useNasceSoMeu |
 
 ## Testes
 

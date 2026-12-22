@@ -56,7 +56,7 @@ export type Ranking = {
 };
 
 /* o que dá ponto na Liga (v236): dito igual em todo lugar */
-export const O_QUE_PONTUA = 'Tarefa, conta paga, compra e hábito dão pontos.';
+export const O_QUE_PONTUA = 'Tarefa, conta paga e compra dão pontos.';
 
 /* a liga aparece desde o primeiro dia, com o placar ligado (Gus, 01/11): mesmo sem outras casas e para quem mora sozinho(a) */
 export const ligaLigada = (o: { jogo: boolean; flagRanking: boolean }) => o.flagRanking && o.jogo;

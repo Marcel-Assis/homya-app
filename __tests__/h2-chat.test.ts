@@ -51,7 +51,7 @@ describe('blocos do chat', () => {
   it('a IA não vê o "confirmado": quem confirma é o cartão', () => {
     const apagar = ferramentasDaIa().find(f => f.name === 'apagar_tarefa')!;
     expect(JSON.stringify(apagar.input_schema)).not.toContain('confirmado');
-    expect(ferramentasDaIa().some(f => f.name === 'criar_habito')).toBe(true);
+    expect(ferramentasDaIa().some(f => f.name === 'criar_habito')).toBe(false); // os hábitos foram para o Nivo (DEC-M-228)
     expect(ferramentasDaIa().some(f => f.name === 'ver_casas')).toBe(false);
   });
   it('lerHabito limpa a entrada', () => {
@@ -84,12 +84,12 @@ describe('conversar', () => {
     expect(sys[1].text).toBe('<contexto>x</contexto>');
   });
 
-  it('aberto pelo Pessoal: a regra do "só minha" vai nas instruções, fora do contexto (Gus, 06/12/2026)', async () => {
+  it('aberto pela aba Você: nada nasce "só minha" (Gus 22/12/2026, DEC-M-228: no Homya tudo é da casa)', async () => {
     const { ia, pedidos } = roteiro(fala('Ok'));
     await conversar({ ia, executar, mensagens: [{ papel: 'pessoa', texto: 'limpar a cozinha amanhã' }], contexto: '<contexto>x</contexto>', doPessoal: true });
     const sys = pedidos[0].system as { text: string }[];
-    expect(sys[1].text).toBe(DO_PESSOAL);
-    expect(sys[2].text).toBe('<contexto>x</contexto>');
+    expect(sys.map(x => x.text)).not.toContain(DO_PESSOAL);
+    expect(sys[1].text).toBe('<contexto>x</contexto>');
     const { ia: ia2, pedidos: p2 } = roteiro(fala('Ok'));
     await conversar({ ia: ia2, executar, mensagens: [{ papel: 'pessoa', texto: 'oi' }], contexto: 'c' });
     expect((p2[0].system as { text: string }[]).map(x => x.text)).not.toContain(DO_PESSOAL);
@@ -175,11 +175,12 @@ describe('os próximos pedidos que viram botões (Gus 04/12)', () => {
     expect(separarAcoes('Sem linha de ações.')).toEqual({ texto: 'Sem linha de ações.', acoes: [] });
     expect(separarAcoes('Ok.\n» a | b | c | d').acoes).toEqual(['a', 'b', 'c']);
   });
-  it('as regras pedem resposta no tamanho da pergunta, sem pergunta no fim, e rotinas da casa e pessoais', () => {
+  it('as regras pedem resposta no tamanho da pergunta, sem pergunta no fim, e só o que é da casa (DEC-M-228)', () => {
     const { INSTRUCOES } = require('../supabase/functions/homya-mcp/chat');
     expect(INSTRUCOES).toContain('Responda no tamanho da');
     expect(INSTRUCOES).toContain('nunca invente id');
-    expect(INSTRUCOES).toContain('rotinas, da casa e pessoais');
+    expect(INSTRUCOES).not.toContain('rotinas, da casa e pessoais');
+    expect(INSTRUCOES).toContain('Nivo');
   });
   it('as regras soltam a conversa (Gus 10/12/2026: "engessada"): pensa no que a pessoa quer, lê antes de negar, pergunta com opções', () => {
     const { INSTRUCOES } = require('../supabase/functions/homya-mcp/chat');

@@ -17,7 +17,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
-import { ArrowUpDown, ChartPie, CreditCard, LifeBuoy, PiggyBank, ChevronLeft, ChevronRight, ClipboardPaste, CalendarDays, Coins, FileSpreadsheet, Landmark, Plus as Mais, ReceiptText, Repeat, ShoppingCart, Stethoscope, Target, Users, Wallet, X, Zap } from 'lucide-react-native';
+import { ArrowUpDown, ChartPie, LifeBuoy, PiggyBank, ChevronLeft, ChevronRight, ClipboardPaste, CalendarDays, Coins, FileSpreadsheet, Landmark, Plus as Mais, ReceiptText, Repeat, ShoppingCart, Target, Users, Wallet, X } from 'lucide-react-native';
 
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { JanelaObjetivo, useGuardar } from '@/components/dinheiro/Guardar';
@@ -26,7 +26,6 @@ import { AbasSeda, AlvoPasseio, LinhaRecolhida, BarraSeda, BotaoPilula, BotaoSed
 import { useCalendario, useCoach, useDividas } from '@/dados/financas';
 import { mesLivreCurto, porMesDaRota, simular } from '@/dados/regras/dividas';
 import { caminho as caminhoDe, ehReserva, proximoPasso } from '@/dados/regras/caminho';
-import { lerCheckup } from '@/dados/regras/checkup';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { JanelaBanco } from '@/components/dinheiro/Banco';
@@ -416,7 +415,6 @@ export default function Financas() {
     if (!dividasRota.length) return null;
     return simular(dividasRota, porMesDaRota(dividasRota, coach.porMes), coach.ordem === 'menor' ? 'menor' : 'juros');
   }, [dividasRota, coach.porMes, coach.ordem]);
-  const totalDividas = dividasRota.reduce((t, x) => t + x.saldo, 0);
   const livre = rota?.meses ? mesLivreCurto(agora, rota.meses + (coach.pausa === agora ? 1 : 0)) : null;
   const juntar = guardar.lista.filter(g => g.kind === 'save');
   const reserva = juntar.find(g => ehReserva(g.title));
@@ -453,7 +451,7 @@ export default function Financas() {
     objetivo: outroObjetivo ? { nome: outroObjetivo.g.title, falta: outroObjetivo.P.resta } : null,
     temRenda: M.renda > 0,
     temLimites: lims.length > 0,
-    fezCheckup: !!lerCheckup(coach.checkup),
+    fezCheckup: true, // o check-up saiu do Homya (DEC-M-228)
     parcelaPaga: parcelaFoco > 0 && pagoNoMes >= parcelaFoco - 0.005,
   });
   /* o Feito da parcela: anota o pagamento na dívida (com Desfazer); a dívida ligada a uma conta paga pela conta, para não contar duas vezes */
@@ -891,9 +889,9 @@ export default function Financas() {
                 <>
                   <DivisorSeda />
                   <LinhaSeda
-                    icone={CreditCard}
-                    titulo="Dívidas e objetivos"
-                    valor={totalDividas ? brl(totalDividas) : portaObjetivo ? `${portaObjetivo.pct}%` : undefined}
+                    icone={PiggyBank}
+                    titulo="Objetivos da casa"
+                    valor={portaObjetivo ? `${portaObjetivo.pct}%` : undefined}
                     tomValor="texto-suave"
                     aoTocar={() => setGrupoMais('dividas')}
                   />
@@ -923,7 +921,7 @@ export default function Financas() {
       {/* as janelas curtas de "Mais de Finanças" (cada uma junta o que era 2 ou 3 linhas) */}
       <JanelaSeda
         aberta={!!grupoMais}
-        titulo={grupoMais === 'extrato' ? 'Gastos e análises' : grupoMais === 'plano' ? 'Plano do mês' : grupoMais === 'dividas' ? 'Dívidas e objetivos' : 'Ajuda com as contas'}
+        titulo={grupoMais === 'extrato' ? 'Gastos e análises' : grupoMais === 'plano' ? 'Plano do mês' : grupoMais === 'dividas' ? 'Objetivos da casa' : 'Ajuda com as contas'}
         aoFechar={() => setGrupoMais(null)}>
         <CartaoVidro solido>
           {grupoMais === 'extrato' ? (
@@ -942,31 +940,12 @@ export default function Financas() {
             </>
           ) : grupoMais === 'dividas' ? (
             <>
-              <LinhaSeda icone={CreditCard} titulo="Dívidas" detalhe={dividasRota.length ? (livre ? `livre em ${livre}` : undefined) : 'anotar e ver quando acaba'} valor={totalDividas ? brl(totalDividas) : undefined} {...selo} aoTocar={doGrupo(noPlus('As dívidas e quando acabam ficam no Homya Plus.', () => router.push('/financas/dividas')))} />
-              <DivisorSeda />
+              {/* as dívidas saíram: são da vida de cada um e vão para o Nivo (Gus 22/12/2026, DEC-M-228) */}
               <LinhaSeda icone={PiggyBank} titulo="Objetivos" detalhe={juntar.length ? undefined : 'reserva, viagem'} valor={portaObjetivo ? `${portaObjetivo.pct}%` : undefined} {...selo} aoTocar={doGrupo(noPlus('Os objetivos ficam no Homya Plus.', () => router.push('/financas/objetivos')))} />
             </>
           ) : (
             <>
-              {!dep && k === agora && (M.lista.length || M.renda || dividasRota.length) ? (
-                <>
-                  {/* o check-up do dinheiro (lote 2): só no Plus (Gus 10:43Z) */}
-                  <LinhaSeda
-                    icone={Stethoscope}
-                    titulo={lerCheckup(coach.checkup) ? 'Seu check-up' : 'Check-up do dinheiro'}
-                    detalhe={lerCheckup(coach.checkup) ? undefined : '5 perguntas, 2 minutos'}
-                    {...selo}
-                    aoTocar={doGrupo(noPlus('O check-up do dinheiro fica no Homya Plus.', () => router.push('/financas/checkup')))}
-                  />
-                  <DivisorSeda />
-                </>
-              ) : null}
-              {!dep && k === agora && (M.lista.length || M.renda) ? (
-                <>
-                  <LinhaSeda icone={Zap} titulo="Aconteceu um imprevisto" detalhe="o que mudar no mês para caber" {...selo} aoTocar={doGrupo(noPlus('O que mudar num imprevisto fica no Homya Plus.', () => router.push('/financas/imprevisto')))} />
-                  <DivisorSeda />
-                </>
-              ) : null}
+              {/* o check-up do dinheiro e o imprevisto saíram: são do dinheiro pessoal, que vai para o Nivo (DEC-M-228) */}
               {varios && vista !== 'eu' && k <= agora && !dividas.length ? (
                 <>
                   <LinhaSeda icone={Users} titulo="Acerto da casa" detalhe={verAcerto ? 'aberto na aba' : 'ninguém deve nada'} aoTocar={doGrupo(() => setVerAcerto(v => !v))} />

@@ -653,12 +653,9 @@ async function remind() {
   if (now >= "09:00" && now < "21:00") sent += await noteDueRemind(); // documento vencendo: de dia, uma vez por limite
   sent += await morningDigest();
   sent += await eveningClose();
-  sent += await waterRemind();
+  // água, dieta, ciclo e planos pessoais saíram: o Homya é só da casa (Gus, 22/12/2026, DEC-M-228); as funções ficam para o Nivo
   sent += await myaIdeias();
   sent += await myaPrecos();
-  sent += await dietRemind();
-  sent += await cycleRemind();
-  sent += await personalPlanRemind();
   sent += await flushQueue();
   sent += await shopDigest();
   const { data: anuncios } = await sb.from("announcements").select("*").eq("audience", "all").is("sent", null).not("send_at", "is", null).lte("send_at", new Date().toISOString());
