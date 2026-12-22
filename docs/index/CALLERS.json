@@ -1338,7 +1338,6 @@
   "src/components/dinheiro/Dividir.tsx#PaginaDividirGasto": ["src/components/dinheiro/Janelas.tsx#FormGasto"],
   "src/components/ui/PortasSeda.tsx#VezesSeda": ["src/components/dinheiro/Janelas.tsx#FormGasto"],
   "src/dados/regras/dinheiro.ts#GASTO_TIPOS": ["src/components/dinheiro/Janelas.tsx#FormGasto","src/components/dinheiro/Plano.tsx#Limite","src/dados/regras/adicionar.ts#TIPOS_DE_GASTO_RAPIDOS"],
-  "src/dados/regras/dinheiro.ts#bolsoSugerido": ["src/components/dinheiro/Janelas.tsx#FormGasto"],
   "src/dados/regras/dinheiro.ts#cartoesDaFatura": ["src/components/dinheiro/Janelas.tsx#FormGasto"],
   "src/dados/regras/dinheiro.ts#diaDoGastoNovo": ["src/components/dinheiro/Janelas.tsx#FormGasto"],
   "src/dados/regras/dinheiro.ts#faturaDe": ["src/components/dinheiro/Janelas.tsx#FormGasto","src/dados/regras/parcelas.ts#mesDaFatura"],

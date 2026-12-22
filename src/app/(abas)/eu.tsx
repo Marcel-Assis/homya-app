@@ -45,7 +45,7 @@ export default function Voce() {
   /* a sua parte na casa: as suas tarefas de hoje e o que você pagou de contas e gastos da casa neste mês */
   const T = tarefasDeHoje(dados.tarefas, dados.conclusoes, eu ?? '', t => !!eu && ehMinha(t, eu, dados.membros));
   const tarefasDetalhe = T.atrasadas ? `${T.atrasadas} ${T.atrasadas === 1 ? 'atrasada' : 'atrasadas'}` : T.proxima ? `Próxima: ${T.proxima}` : T.total ? 'Tudo feito hoje' : 'Nada para hoje';
-  const pagou = quemPagouNoMes(dados.pagamentosGuardar, dados.gastos, mesChave(), dados.contas).find(p => p.user_id === eu)?.v ?? 0;
+  const pagou = quemPagouNoMes(dados.pagamentos, dados.gastos, mesChave(), dados.contas).find(p => p.user_id === eu)?.v ?? 0;
   const pessoal = ladoPessoal(dadosInteiros, eu);
   const nivo = enderecoDoNivo(dados.perfil.flags);
 

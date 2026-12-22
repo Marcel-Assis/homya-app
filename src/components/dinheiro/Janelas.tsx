@@ -32,7 +32,6 @@ import {
   bolsoDe,
   marcaDoBolso,
   bolsoParaGravar,
-  bolsoSugerido,
   BOLSO_CASA,
   cartoesDaFatura,
   contaRepetida,
@@ -1141,7 +1140,8 @@ function FormGasto({
   const tipoVale = tipo ?? tipoDoGasto(titulo),
     kDia = `${dia.slice(0, 8)}01`;
   const tipos = [...new Set([...GASTO_TIPOS.map(t => t[0]), tipoVale, 'Outros'])];
-  const bolso = bolsoSel ?? (sozinho ? bolsoSugerido(tipoVale) : BOLSO_CASA),
+  /* sem escolha, sempre a Casa: no Homya tudo é da casa (DEC-M-228; antes, morando sozinho, vinha do tipo) */
+  const bolso = bolsoSel ?? BOLSO_CASA,
     soEu = bolso !== BOLSO_CASA;
   const meusBolsos = useMeusBolsos(dd, eu ?? '');
   const lim = !g ? limiteDoTipo(dd, dados.planoDinheiro, tipoVale, kDia, eu ?? '', hoje, 'tudo') : null;

@@ -1851,6 +1851,8 @@ export type ParcelaDaDivida = { valor: number; dia: number; parcelas: number | n
 export function lerNovaMeta(a: Json, hoje: string): { titulo: string; kind: string; target: number; unit: string | null; start_value: number | null; due: string | null; private: boolean; parcela: ParcelaDaDivida | null; conta: string | null } | Erro {
   const titulo = texto(a.titulo, 60);
   if (!titulo) return { erro: 'O nome tem de 1 a 60 letras.' };
+  /* a dívida saiu do Homya, que agora é só da casa (DEC-M-228): vai para o Nivo */
+  if (String(a.tipo) === 'divida') return { erro: NO_NIVO };
   const kind = TIPOS_NOVA_META[String(a.tipo)];
   if (!kind) return { erro: 'O tipo é guardar, numero, contar ou divida.' };
   const divida = kind === 'debt';
