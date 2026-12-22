@@ -18,3 +18,20 @@ test('o arquivo tem a conta, a casa e o que é seu', () => {
   expect(d.tarefas.map(t => t.title)).toEqual(['Lixo']);
   expect(d.gastos.map(g => g.title)).toEqual(['Padaria']);
 });
+
+/* o lado pessoal que o Homya só da casa não mostra (DEC-M-228) vai no arquivo, para levar ao Nivo; o "Só eu" de outra pessoa não */
+test('o arquivo leva as suas anotações, listas, objetivos e carros', () => {
+  const d = meusDados({
+    ...base,
+    notas: [{ body: 'Senha do wifi', private: true, created_by: 'u1' }, { body: 'Do Marcel', private: true, created_by: 'u2' }],
+    outros: [{ list: 'Presentes', title: 'Livro', private: true, created_by: 'u1' }],
+    objetivos: [{ title: 'Cartão', kind: 'debt', target: 3000, private: true, created_by: 'u1' }],
+    carros: [{ name: 'Gol', kind: 'car', private: true, created_by: 'u1' }],
+    abastecimentos: [{ on_day: '2026-10-01', amount: 200, created_by: 'u1' }],
+  } as unknown as Parameters<typeof meusDados>[0]);
+  expect(d.anotacoes.map(n => n.body)).toEqual(['Senha do wifi']);
+  expect(d.outras_listas.map(o => o.title)).toEqual(['Livro']);
+  expect(d.objetivos.map(o => o.title)).toEqual(['Cartão']);
+  expect(d.carros.map(c => c.name)).toEqual(['Gol']);
+  expect(d.abastecimentos).toHaveLength(1);
+});
