@@ -1,10 +1,10 @@
 # Dois produtos: o Homya (casa) e o app novo de planos
 
-> Rumo do Gus em 22/12/2026 (DEC-M-224). Escolhas de arquitetura, MVP, preço e ordem: **proposta** ([ADR 0010](decisoes/0010-dois-produtos.md)) até o ok do Gus ou do Marcel.
+> Rumo do Gus em 22/12/2026 (DEC-M-230). Escolhas de arquitetura, MVP, preço e ordem: **proposta** ([ADR 0010](decisoes/0010-dois-produtos.md)) até o ok do Gus ou do Marcel.
 > Versão completa, com a análise crítica e as contas: documento "Homya e o novo app de planos: estratégia da separação" (https://claude.ai/artifact/YTjJyQ9AQeQsxkTfDd2niZ).
 
 ## Promessas
-| | Homya | App novo (nome a definir) |
+| | Homya | Nivo (app novo) |
 |---|---|---|
 | Promessa | A casa em dia sem ninguém virar o cobrador | Diga onde quer chegar; o app monta o caminho e ajusta quando a vida muda |
 | Para quem | Quem mora junto e quem mora sozinho e quer a casa sob controle | Quem tem um objetivo pessoal e desiste de apps que pedem muito cadastro |

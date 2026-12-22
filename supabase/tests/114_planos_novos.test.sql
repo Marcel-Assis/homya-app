@@ -43,7 +43,8 @@ select is((pg_temp.pedir('00000000-0000-4000-a000-0000000000d2') ->> 'limite')::
 select is((pg_temp.pedir('00000000-0000-4000-a000-0000000000d1') ->> 'usados')::int, 3, 'Casa: os pedidos da casa somam juntos');
 
 -- 3. Busca na web vale 3 pedidos
-select public.assistente_ia_reconciliar((pg_temp.pedir('00000000-0000-4000-a000-0000000000d1') ->> 'id')::bigint, 10, 10, 100, 10, 'ok', 3);
+-- (desde a v239 a reserva pede o peso da busca, e o acerto não passa dele)
+select public.assistente_ia_reconciliar((public.assistente_ia_reservar_pedido('00000000-0000-4000-a000-0000000000d1', 1000, 1000000000, 3, 300, 'teste', 10, 100, p_pedidos => 3) ->> 'id')::bigint, 10, 10, 100, 10, 'ok', 3);
 select is((public.assistente_ia_uso('00000000-0000-4000-a000-0000000000d1', 3, 300, 10, 100) ->> 'usados')::int, 6, 'a busca conta 3 pedidos');
 
 -- 4. Grátis: 3 pedidos de boas-vindas, uma vez só (pedido antigo também conta)

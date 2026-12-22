@@ -2843,8 +2843,40 @@ decisoes:
   quem: Gus
   datas:
   - 22/12/2026
-  fonte: 'thread "Separar o Homya e o novo app de planos" (projeto Homya): visão estratégica de 22/12 às 00:59Z, seções 1, 2, 3 e 17 ("transformar esses dois conceitos em aplicativos independentes"; "O Homya deverá ser 100% dedicado à casa")'
-  texto: 'O Homya e a vida pessoal viram dois produtos independentes, cada um útil sozinho e com assinatura própria (Homya por casa; o app novo por pessoa), com integração opcional no futuro sem compartilhar dados pessoais por padrão. O Homya fica dedicado à casa: uma função pertence a ele quando serve para administrar a casa, os recursos ou a convivência, mesmo que seja de uma pessoa só. O app novo (nome a definir) é um planejador pessoal com os Planos e a IA no centro. Arquitetura, MVP, preço e ordem são proposta (ADR 0010) até o ok do Gus ou do Marcel; até lá nada pessoal sai do Homya e nenhuma função pessoal nova entra nele.'
+  fonte: 'thread "Revisar o produto e a experiência mobile" (projeto Homya): "ok" do Gus em 22/12/2026 às 00:48Z ao resto do lote de confiança da revisão (prévias p3 e p4 em project-files/revisao-produto/simulacoes)'
+  texto: 'Gasto que parece a compra do mercado: Finanças pergunta "É a mesma compra?" quando um gasto seu tem o mesmo valor de uma compra do mercado, até 2 dias de distância. A mesma: o gasto sai e a compra fica; outra: as duas contam e a pergunta não volta. Resolve a soma dobrada (86,40 + 86,40) sem mudar o banco.'
+  modulos:
+  - dinheiro
+  - compras
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a pergunta aparecer para compras que não eram a mesma com frequência, ou se a casa quiser ligar o gasto à compra no banco.
+- id: DEC-M-225
+  quem: Gus
+  datas:
+  - 22/12/2026
+  fonte: 'thread "Revisar o produto e a experiência mobile" (projeto Homya): "ok" do Gus em 22/12/2026 às 00:48Z ao resto do lote de confiança da revisão (prévias p3 e p4 em project-files/revisao-produto/simulacoes)'
+  texto: 'No Gasto do +, o nome de uma conta do mês ainda não paga ("paguei a luz", 180) marca a conta como paga com esse valor, no lugar de anotar um gasto que somaria com ela.'
+  modulos:
+  - dinheiro
+  - busca
+  estado: aprovada pelo proprietário
+  revisar_quando: Se alguém quiser anotar um gasto com o mesmo nome de uma conta sem pagá-la.
+- id: DEC-M-226
+  quem: Gus
+  datas:
+  - 22/12/2026
+  fonte: 'thread "Revisar o produto e a experiência mobile" (projeto Homya): "ok" do Gus em 22/12/2026 às 00:48Z ao resto do lote de confiança da revisão (prévias p3 e p4 em project-files/revisao-produto/simulacoes)'
+  texto: 'Enviar a lista de compras não leva mais o convite da casa sem a pessoa escolher: Só a lista (sem convite) ou Chamar para morar na casa (com o convite, que abre a casa inteira). O link que deixa só marcar os itens da lista, sem entrar na casa, fica para depois.'
+  modulos:
+  - compras
+  estado: aprovada pelo proprietário
+  revisar_quando: Quando houver o link só da lista, que vira a terceira opção.
+- id: DEC-M-230
+  quem: Gus
+  datas:
+  - 22/12/2026
+  fonte: 'thread "Separar o Homya e o novo app de planos" (projeto Homya): visão estratégica de 22/12 às 00:59Z, seções 1, 2, 3 e 17 ("transformar esses dois conceitos em aplicativos independentes"; "O Homya deverá ser 100% dedicado à casa"); "ok" do Gus ao texto em 22/12 às 09:22Z (thread "Revisar os PRs abertos do Homya")'
+  texto: 'O Homya e a vida pessoal viram dois produtos independentes, cada um útil sozinho e com assinatura própria (Homya por casa; o app novo por pessoa), com integração opcional no futuro sem compartilhar dados pessoais por padrão. O Homya fica dedicado à casa: uma função pertence a ele quando serve para administrar a casa, os recursos ou a convivência, mesmo que seja de uma pessoa só. O app novo, o Nivo (começa como PWA), é um planejador pessoal com os Planos e a IA no centro. Arquitetura, MVP, preço e ordem são proposta (ADR 0010) até o ok do Gus ou do Marcel; nenhuma função pessoal nova entra no Homya, e a saída do lado pessoal começou em 22/12 (thread "Deixar o Homya 100% para a casa": no Homya tudo é compartilhado, no Nivo tudo é individual).'
   modulos:
   - transversal
   - habitos

@@ -85,7 +85,7 @@ Quantos imports de arquivos de um módulo (linha) apontam para arquivos de outro
 | de \ para | design-system | dinheiro | sync | habitos | perfil | casa | hoje | compras | plus | assistente | tarefas | busca |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | **design-system** | · |  | 4 |  | 2 |  | 1 |  |  | 9 | 1 |  |
-| **dinheiro** | 186 | · | 61 |  | 9 | 1 | 16 | 21 | 22 | 7 | 1 | 3 |
+| **dinheiro** | 186 | · | 61 |  | 9 | 1 | 16 | 22 | 22 | 7 | 1 | 3 |
 | **sync** | 7 | 8 | · | 7 | 3 | 5 | 3 | 4 |  |  | 2 | 1 |
 | **habitos** | 77 | 2 | 14 | · | 12 | 1 | 9 | 7 | 20 | 4 |  | 4 |
 | **perfil** | 135 | 4 | 31 | 15 | · | 7 | 6 | 3 | 16 | 6 |  |  |

@@ -54,6 +54,8 @@ funcionalidades:
       evidencia: src/dados/compras.ts#useCompras.escolherSecao
     - regra: A lista aparece por seção, na ordem do corredor do mercado escolhido (sem ordem, a do app), só com as seções que têm item.
       evidencia: src/dados/regras/compras.ts#porSecao
+    - regra: 'Enviar a lista (revisão do produto, ok do Gus 22/12/2026, DEC-M-226): a casa com convite escolhe entre Só a lista (o texto, sem o convite; quem recebe não entra na casa) e Chamar para morar na casa (o texto com o convite, que abre a casa inteira). Antes, o texto levava sempre o convite da casa.'
+      evidencia: src/dados/regras/compras.ts#textoDaLista
     regras_estado: lido-no-codigo
     estado: implementada
   - id: compras.lista.anotar

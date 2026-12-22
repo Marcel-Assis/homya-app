@@ -498,7 +498,8 @@ export function textoDaLista(lista: ItemLista[], escolhas: Record<string, string
   const falta = lista.filter(i => !i.checked);
   if (!falta.length) return '';
   const secs = porSecao(falta, escolhas, seq).map(g => `*${g.secao.nome}*\n${g.itens.map(i => `• ${i.title}${i.quantity ? ` (${i.quantity})` : ''}`).join('\n')}`);
-  const link = convite ? `Marque o que comprou no app:\nhttps://homya.app/?convite=${encodeURIComponent(convite)}` : 'https://homya.app';
+  /* o convite só vai quando a pessoa escolhe chamar para morar na casa (DEC-M-226): ele abre a casa inteira, não só a lista */
+  const link = convite ? `Entre na casa pelo convite para ver a lista e marcar o que comprou:\nhttps://homya.app/?convite=${encodeURIComponent(convite)}` : 'https://homya.app';
   return `Lista de compras${casa ? ` · ${casa}` : ''}\n\n${secs.join('\n\n')}\n\n_Enviada pelo Homya_\n${link}`;
 }
 

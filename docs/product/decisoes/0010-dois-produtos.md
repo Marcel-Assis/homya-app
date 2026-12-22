@@ -1,13 +1,15 @@
 # ADR 0010: o Homya fica só com a casa e os planos pessoais viram um app separado
 
-- **Estado:** rumo pedido pelo Gus em 22/12/2026 (thread "Separar o Homya e o novo app de planos", DEC-M-224). As escolhas de arquitetura,
+- **Estado:** rumo pedido pelo Gus em 22/12/2026 (thread "Separar o Homya e o novo app de planos", DEC-M-230). As escolhas de arquitetura,
   MVP, preço e ordem abaixo são **proposta do Claude**, aguardando o Gus nas decisões 1 a 6. Detalhe em [estrategia-dois-produtos.md](../estrategia-dois-produtos.md).
+  Atualização de 22/12: o app novo se chama Nivo e começa como PWA; o texto deste rumo teve o ok do Gus às 09:22Z; a saída do lado pessoal do Homya
+  começou na thread "Deixar o Homya 100% para a casa" (no Homya tudo é compartilhado, no Nivo tudo é individual).
   Complementa a [ADR 0009](0009-foco-na-casa.md) (o lado pessoal, que lá "fica como está", agora tem destino).
 - **Contexto:** o Homya junta dois produtos: a casa (contas, compras, tarefas divididas) e a vida pessoal (hábitos, dieta, treino, estudo, rotina, planos).
   Uso medido em 22/12: 26 de 36 casas com 1 morador, 2 pessoas usam quase todo dia, 31 hábitos privados de 13 pessoas, 185 tarefas "só eu" de 6 pessoas,
   0 planos pessoais gravados (v183–v188 sem tela). A Mya custou US$ 0,57 em 30 dias (94 pedidos, 62,9 mil tokens de entrada por pedido, sem cache).
 - **Decisão (rumo, do Gus):** dois apps independentes, cada um útil sozinho, com integração opcional no futuro. Homya = organização da casa;
-  app novo (nome a definir) = planejador pessoal com Planos e IA no centro.
+  app novo, o Nivo (começa como PWA) = planejador pessoal com Planos e IA no centro.
 - **Proposta (do Claude):**
   1. Validar o ciclo do plano com 5 a 10 pessoas antes da fundação do app novo.
   2. Repositório novo; copiar Seda, fila, regras de datas e o motor de IA agora; virar pacote comum quando mudarem pouco.

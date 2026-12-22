@@ -10,7 +10,7 @@ pessoas: o Homya começa pelo que é **seu** ("o que eu faço agora?") e deixa o
 **Rumo desde 04/12/2026** (DEC-M-019, [ADR 0009](decisoes/0009-foco-na-casa.md)): o foco é quem mora junto organizar a casa (contas e quem paga,
 o orçamento do mês no lugar da planilha, tarefas e compras), com a Mya, a IA do Homya, criando e arrumando as coisas por frase no Plus. O lado pessoal fica como está.
 
-**Desde 22/12/2026** (DEC-M-224, [ADR 0010](decisoes/0010-dois-produtos.md)): o Homya vai ficar só com a casa, e a vida pessoal (Planos, hábitos, rotina) vira um app separado.
+**Desde 22/12/2026** (DEC-M-230, [ADR 0010](decisoes/0010-dois-produtos.md)): o Homya vai ficar só com a casa, e a vida pessoal (Planos, hábitos, rotina) vira um app separado.
 O destino de cada função e as regras da transição estão em [estrategia-dois-produtos.md](estrategia-dois-produtos.md); nenhuma função pessoal nova entra no Homya.
 
 ## Princípios
