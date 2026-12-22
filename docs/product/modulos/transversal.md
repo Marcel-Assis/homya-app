@@ -44,7 +44,7 @@ Estados: em análise 15, planejada 1. Nada aqui está aprovado só por estar lis
 - `EVO-INT-I27` [em análise] Integração I27: Permissões → todos módulos
 - … +4 (veja o arquivo)
 
-## Decisões do proprietário (6)
+## Decisões do proprietário (7)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -54,3 +54,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-067` Gus, 25/10/2026: É por pessoa (Gus, 25/10): vale só para quem assinou, (main:LEIA-ME.md#L236)
 - `DEC-072` Gus, 13/11/2026: Metas saiu do app (Gus, 13/11): em duas semanas ninguém tinha criado uma meta. (main:LEIA-ME.md#L474)
 - `DEC-M-162` Gus, 13/12/2026: A mesma coisa com o mesmo nome e a mesma medida: Para onde foi; Sua renda (da casa: Renda da casa); Gastos; Contas a pagar; recado (não comunicado); semana passada; a 1ª aba de todo hábito é Registrar; "Ana fez: Lavar o box"; o nome do mer… (thread "Revisar a UX do app por heurísticas" (projeto Homya): print 7 em project-files/pente-fino-ux, aprovado pelo Gus às 11:47Z ("ok aprovado"))
+- `DEC-M-230` Gus, 22/12/2026: O Homya e a vida pessoal viram dois produtos independentes, cada um útil sozinho e com assinatura própria (Homya por casa; o app novo por pessoa), com integração opcional no futuro sem compartilhar dados pessoais por padrão. O Homya fica d… (thread "Separar o Homya e o novo app de planos" (projeto Homya): visão estratégica de 22/12 às 00:59Z, seções 1, 2, 3 e 17 ("transformar esses dois conceitos em aplicativos independentes"; "O Homya deverá ser 100% dedicado à casa"); "ok" do Gus ao texto em 22/12 às 09:22Z (thread "Revisar os PRs abertos do Homya"))
