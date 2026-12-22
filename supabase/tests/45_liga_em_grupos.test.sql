@@ -30,7 +30,7 @@ begin
     reset role;
   end loop;
 end $$;
--- a pessoa 7 mora na casa 6: a casa 6 tem 2 pessoas e não entra no grupo de quem mora sozinho
+-- a pessoa 7 mora na casa 6: a casa 6 tem 2 pessoas (desde a v238 disputa com as de uma pessoa; aqui fica de fora porque o grupo encheu)
 insert into members (household_id, user_id, display_name, role) select id, (select u from casas where n = 7), 'P7', 'admin' from casas where n = 6;
 update households set rank_public = true, league = 3 where id in (select id from casas);
 
@@ -70,12 +70,12 @@ begin
 end $$;
 
 select is((select count(*)::int from private.liga_grupos where mes = season_start_sp() and solo and household_id in (select id from casas)), 5,
-          'as 5 casas de uma pessoa ficam no grupo de quem mora sozinho');
+          'as 5 casas de uma pessoa entram primeiro (pontuaram ou abriram antes)');
 select is((select count(distinct grp)::int from private.liga_grupos where mes = season_start_sp() and solo and household_id in (select id from casas)), 1,
           'num grupo só, de até 5');
 select isnt((select grp from private.liga_grupos where mes = season_start_sp() and household_id = (select id from casas where n = 6)),
             (select grp from private.liga_grupos where mes = season_start_sp() and household_id = (select id from casas where n = 1)),
-            'a casa de 2 pessoas fica noutro grupo');
+            'a 6ª casa abre outro grupo (até 5 por grupo)');
 select is((select (r->>'houses')::int from rk where n = 5), 5, 'o ranking mostra as 5 casas do grupo');
 select is((select (r->>'up')::int from rk where n = 5), 2, 'num grupo de 5, sobem 2');
 select is((select (r->>'down')::int from rk where n = 5), 1, 'num grupo de 5, desce 1');

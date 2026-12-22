@@ -2,8 +2,9 @@
 -- "todos os elos disputam entre si independente do ranking, não precisa ter mais casas no bronze pra liga começar".
 -- Na primeira semana da v236 a casa de uma pessoa do Marcel ficou sozinha no grupo ("nenhuma outra casa do grupo pontuou") e sem pontos.
 -- Três causas, três mudanças:
---   * o grupo era da mesma liga e do mesmo tamanho: com poucas casas, cada liga virava um grupo de 1. Agora o grupo junta TODAS as ligas
---     (só o tamanho continua: quem mora sozinho disputa com quem mora sozinho, DEC-M-207). Cada casa sobe ou desce a partir da própria liga;
+--   * o grupo era da mesma liga e do mesmo tamanho: com poucas casas, cada liga virava um grupo de 1. Agora o grupo junta TODAS as casas,
+--     de todas as ligas e de todos os tamanhos (Marcel, 22/12: "Junte todas as casas"; a média é por morador, então casa de 1 e de 5 se
+--     comparam). Cada casa sobe ou desce a partir da própria liga. A coluna solo continua gravada, só para consulta;
 --   * só entrava no grupo quem já tinha pontuado na semana, então na segunda a casa ficava sozinha. Agora entram também as casas públicas
 --     que usaram o app nos últimos 14 dias (tarefa, conta paga ou hábito), na ordem da liga (as de liga parecida ficam juntas);
 --   * a tarefa "só eu" não contava. Numa casa de uma pessoa tudo é dela: agora conta na Liga (só a Liga: meta, prêmios e o resto ficam
@@ -89,7 +90,7 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function private.liga_placar(date, date, uuid) from public, anon, authenticated, service_role;
 
--- o grupo da casa na semana: de todas as ligas, só do mesmo tamanho; o número do grupo é único na semana
+-- o grupo da casa na semana: de todas as ligas e de todos os tamanhos; o número do grupo é único na semana
 create or replace function private.liga_grupo_da_casa(p_h uuid, p_mes date)
 returns integer
 language plpgsql security definer set search_path = public as $$
@@ -101,7 +102,7 @@ begin
     into v_lg, v_solo from households where id = p_h;
   perform pg_advisory_xact_lock(hashtext('liga_grupos'), 0);
   select lg.grp into g from private.liga_grupos lg
-   where lg.mes = p_mes and lg.solo = v_solo group by lg.grp having count(*) < 5 order by lg.grp limit 1;
+   where lg.mes = p_mes group by lg.grp having count(*) < 5 order by lg.grp limit 1;
   if g is null then
     select coalesce(max(lg.grp), 0) + 1 into g from private.liga_grupos lg where lg.mes = p_mes;
   end if;
@@ -109,7 +110,7 @@ begin
   return g;
 end $$;
 revoke all on function private.liga_grupo_da_casa(uuid, date) from public, anon, authenticated;
-create index if not exists liga_grupos_semana on private.liga_grupos (mes, solo, grp);
+create index if not exists liga_grupos_semana on private.liga_grupos (mes, grp);
 
 -- quem usou o app nos últimos 14 dias (tarefa, conta paga ou hábito): entra no grupo já na segunda
 create or replace function private.liga_ativa(p_h uuid, p_desde date)

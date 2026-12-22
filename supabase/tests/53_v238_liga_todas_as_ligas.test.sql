@@ -1,4 +1,4 @@
--- v238 (Marcel, 21/12/2026): o grupo da Liga junta todas as ligas (só o tamanho separa), as casas que usaram o app nos últimos
+-- v238 (Marcel, 21-22/12/2026): o grupo da Liga junta todas as ligas e todos os tamanhos de casa, as casas que usaram o app nos últimos
 -- 14 dias entram já na segunda e, numa casa de uma pessoa, a tarefa "só eu" conta. Banco descartável.
 begin;
 create extension if not exists pgtap with schema extensions;
@@ -57,11 +57,11 @@ select ok(exists (select 1 from private.liga_grupos where mes = season_start_sp(
           'quem usou o app nos últimos 14 dias entra no grupo já na segunda, sem pontos na semana');
 select ok(not exists (select 1 from private.liga_grupos where mes = season_start_sp() and household_id = (select id from casas where n = 3)),
           'quem não usou o app fica fora até pontuar');
-select is((select (r->>'houses')::int from rk where n = 1), 2, 'o ranking da casa 1 mostra as 2 casas do grupo');
+select is((select (r->>'houses')::int from rk where n = 1), 3, 'o ranking da casa 1 mostra as 3 casas do grupo');
 select is((select (r->'rows'->0->>'id')::uuid from rk where n = 1), (select id from casas where n = 1), 'a casa 1, com ponto, lidera');
-select isnt((select grp from private.liga_grupos where mes = season_start_sp() and household_id = (select id from casas where n = 4)),
-            (select grp from private.liga_grupos where mes = season_start_sp() and household_id = (select id from casas where n = 1)),
-            'a casa de 2 pessoas continua noutro grupo');
+select is((select grp from private.liga_grupos where mes = season_start_sp() and household_id = (select id from casas where n = 4)),
+          (select grp from private.liga_grupos where mes = season_start_sp() and household_id = (select id from casas where n = 1)),
+          'a casa de 2 pessoas disputa no mesmo grupo de quem mora sozinho');
 
 select * from finish();
 rollback;
