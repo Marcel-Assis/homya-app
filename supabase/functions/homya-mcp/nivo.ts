@@ -10,7 +10,7 @@ import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 
 export const FORMATO_NIVO = "homya.levar-para-nivo";
 export const VERSAO_NIVO = 1;
-const MAX_LINHAS = 5000; // por tabela e por casa: muito acima do que existe (22/12: 282 registros de hábito no banco inteiro)
+const PAGINA = 1000; // o teto de linhas por resposta do PostgREST (supabase/config.toml, max_rows): lê página a página até acabar
 
 /** O client_id do Nivo vem do banco (app_config.flags.nivo_client_id), para trocar sem publicar de novo; sem ele, a porta fica fechada. */
 export function clienteDoNivo(flags: unknown): string {
@@ -26,7 +26,8 @@ export function portaDoNivo(caminho: string, cliente: string, nivo: string): "le
 }
 
 type Filtro = { col: string; eu?: true; valor?: unknown; fora?: unknown[] };
-type Parte = { chave: string; tabela: string; campos: string[]; filtros: Filtro[]; porCasa: boolean };
+/* unica: a coluna que identifica a linha (ordena as páginas e tira repetidas ao juntar as casas); sem ela, "id" */
+type Parte = { chave: string; tabela: string; campos: string[]; filtros: Filtro[]; porCasa: boolean; unica?: string };
 
 /* A tabela da seção 4 do combinado. Só estes campos saem; household_id nunca. "eu" = a coluna precisa ser a própria pessoa. */
 export const PARTES_DO_NIVO: Parte[] = [
@@ -63,10 +64,11 @@ export const PARTES_DO_NIVO: Parte[] = [
   { chave: "bolsos", tabela: "pockets", porCasa: true,
     campos: ["id", "name", "income", "currency", "plan", "created_at"],
     filtros: [{ col: "user_id", eu: true }] },
-  { chave: "notas_da_semana", tabela: "week_checks", porCasa: true,
+  // o RLS da nota da semana olha só a pessoa (não a casa): lida uma vez, senão viria repetida para quem mora em duas casas
+  { chave: "notas_da_semana", tabela: "week_checks", porCasa: false, unica: "week",
     campos: ["week", "rating", "tags", "updated_at"],
     filtros: [{ col: "user_id", eu: true }] },
-  { chave: "resumos_da_semana", tabela: "semanas_ia", porCasa: false,
+  { chave: "resumos_da_semana", tabela: "semanas_ia", porCasa: false, unica: "semana",
     campos: ["semana", "texto", "criado_em"],
     filtros: [{ col: "user_id", eu: true }] },
 ];
@@ -98,22 +100,29 @@ export async function montarPacote(
   const itens: Record<string, Linha[]> = {};
   for (const p of PARTES_DO_NIVO) {
     const lidas: Linha[] = [];
+    const unica = p.unica ?? "id";
     const ler = async (db: SupabaseClient) => {
       // as colunas dos filtros vêm junto para a segunda trava e saem em limparLinhas
       const cols = [...new Set([...p.campos, ...p.filtros.map(f => f.col)])].join(",");
-      let q = db.from(p.tabela).select(cols);
-      for (const f of p.filtros) {
-        if (f.eu) q = q.eq(f.col, eu);
-        else if (f.fora) q = q.not(f.col, "in", `(${f.fora.join(",")})`);
-        else q = q.eq(f.col, f.valor as string | boolean);
+      for (let de = 0; ; de += PAGINA) {
+        let q = db.from(p.tabela).select(cols);
+        for (const f of p.filtros) {
+          if (f.eu) q = q.eq(f.col, eu);
+          else if (f.fora) q = q.not(f.col, "in", `(${f.fora.join(",")})`);
+          else q = q.eq(f.col, f.valor as string | boolean);
+        }
+        const { data, error } = await q.order(unica).range(de, de + PAGINA - 1);
+        if (error) throw new Error(`${p.chave}: ${error.message}`);
+        const pagina = (data ?? []) as unknown as Linha[];
+        lidas.push(...limparLinhas(p, pagina, eu));
+        if (pagina.length < PAGINA) break;
       }
-      const { data, error } = await q.limit(MAX_LINHAS);
-      if (error) throw new Error(`${p.chave}: ${error.message}`);
-      lidas.push(...limparLinhas(p, (data ?? []) as unknown as Linha[], eu));
     };
     if (p.porCasa) for (const c of casas) await ler(naCasa(c));
     else await ler(doUsuario);
-    itens[p.chave] = lidas;
+    // segunda garantia contra repetidas (se o RLS de alguma tabela não separar por casa)
+    const vistas = new Set<unknown>();
+    itens[p.chave] = lidas.filter(l => !vistas.has(l[unica]) && (vistas.add(l[unica]), true));
   }
   itens.registros = registrosDosMeus(itens.registros, [...itens.habitos, ...itens.guardar]);
   const contagem = Object.fromEntries(Object.entries(itens).map(([k, v]) => [k, v.length]));

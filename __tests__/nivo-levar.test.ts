@@ -68,9 +68,10 @@ describe('o pacote', () => {
           select: () => q,
           eq: (c: string, v: unknown) => (filtros.push(l => l[c] === v), q),
           not: (c: string, _op: string, lista: string) => (filtros.push(l => !lista.slice(1, -1).split(',').includes(String(l[c]))), q),
-          limit: async () => {
-            pedidos.push(`${casa}:${tabela}`);
-            return { data: (porCasa[casa]?.[tabela] ?? []).filter(l => filtros.every(f => f(l))), error: null };
+          order: () => q,
+          range: async (de: number, ate: number) => {
+            pedidos.push(`${casa}:${tabela}:${de}`);
+            return { data: (porCasa[casa]?.[tabela] ?? []).filter(l => filtros.every(f => f(l))).slice(de, ate + 1), error: null };
           },
         };
         return q;
@@ -101,8 +102,23 @@ describe('o pacote', () => {
     expect(p.itens.resumos_da_semana).toEqual([{ semana: '2026-12-14', texto: {} }]);
     expect(p.contagem).toMatchObject({ habitos: 1, registros: 1, tarefas: 1, anotacoes: 1, contas: 0 });
     expect(JSON.stringify(p)).not.toContain('household_id');
-    expect(pedidos).toContain('h2:notes');
-    expect(pedidos).toContain(':semanas_ia');
+    expect(pedidos).toContain('h2:notes:0');
+    expect(pedidos).toContain(':semanas_ia:0');
+  });
+
+  it('lê página a página além do teto de 1000 e não repete a nota da semana de quem mora em duas casas', async () => {
+    const muitos = Array.from({ length: 2300 }, (_, i) => ({ id: `e${String(i).padStart(4, '0')}`, goal_id: 'g1', user_id: EU }));
+    const notas = [{ week: '2026-12-14', rating: 4, user_id: EU }];
+    const porCasa = {
+      h1: { goals: [{ id: 'g1', kind: 'water', created_by: EU }], goal_entries: muitos, week_checks: notas },
+      h2: { week_checks: notas },
+      '': { week_checks: notas },
+    };
+    const pedidos: string[] = [];
+    const p = await N.montarPacote(bancoFalso(porCasa, '', pedidos), (c: string) => bancoFalso(porCasa, c, pedidos), ['h1', 'h2'], EU);
+    expect(p.contagem.registros).toBe(2300);
+    expect(pedidos.filter(x => x.startsWith('h1:goal_entries'))).toEqual(['h1:goal_entries:0', 'h1:goal_entries:1000', 'h1:goal_entries:2000']);
+    expect(p.contagem.notas_da_semana).toBe(1);
   });
 });
 
