@@ -482,6 +482,7 @@ export function resumoDaProposta(nome: string, a: Json, alvo?: string): string {
       case 'adicionar_outra_lista': return `Pôr em ${q(a.lista)}: ${listaDeNomes(a.itens)}`;
       case 'tirar_da_outra_lista': return `Tirar de ${q(a.lista)}: ${listaDeNomes(a.itens)}`;
       case 'editar_gasto': return `Mudar o gasto${o}:${[a.titulo ? ` nome ${q(a.titulo)}` : '', a.valor ? ` ${reais(a.valor)}` : '', a.dia ? ` dia ${dm(a.dia)}` : '', a.tipo ? ` tipo ${String(a.tipo).slice(0, 20)}` : '', a.da_casa !== undefined ? (a.da_casa ? ' da casa' : ' só seu') : ''].filter(Boolean).join(',')}`;
+      case 'mudar_quanto_ponho': return Number(a.valor) > 0 ? `Pôr ${reais(a.valor)} na casa por mês` : 'Tirar o quanto você põe na casa';
       case 'mudar_renda': return `Mudar a sua renda de todo mês para ${reais(a.valor)}${a.casa_ve === true ? ' (a casa vê)' : a.casa_ve === false ? ' (só você vê)' : ''}`;
       case 'anotar_entrada': return `Anotar a entrada ${q(a.titulo)}, ${reais(a.valor)}${a.todo_mes ? ', todo mês' : a.mes ? ` em ${mesBr(a.mes)}` : ''}${a.so_minha === false ? ', a casa vê' : ''}`;
       case 'editar_entrada': return `Mudar a entrada${o}:${[a.titulo ? ` nome ${q(a.titulo)}` : '', a.valor ? ` ${reais(a.valor)}` : '', a.todo_mes !== undefined ? (a.todo_mes ? ' todo mês' : ' só um mês') : ''].filter(Boolean).join(',')}`;

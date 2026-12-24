@@ -4,7 +4,7 @@
 
 | Estado | Quantas |
 |---|---|
-| coberto | 81 |
+| coberto | 80 |
 | parcial | 38 |
 | pendente | 6 |
 | fora | 59 |
@@ -99,11 +99,10 @@
 - `dinheiro.contas.repetir` Repetição da conta: ver_contas, criar_conta, editar_conta, pagar_conta
 - `dinheiro.dividas-rota` Dívidas com juros, ordem e data de ficar livre: ver_dividas, mudar_divida
 - `dinheiro.gastos` Gastos do dia a dia: ver_gastos, anotar_gasto, editar_gasto
-- `dinheiro.limites-por-area` Limites do mês por área e Seu plano: ver_plano, mudar_plano
 - `dinheiro.parcelas-cartao` Compras parceladas e Parcelas no cartão: ver_contas, ver_gastos, anotar_gasto, pagar_conta
-- `dinheiro.plano` Plano do mês: ver_plano, mudar_plano
+- `dinheiro.plano` Orçamento da casa (o início da Finanças): ver_plano, mudar_plano
 - `dinheiro.renda` Renda e entradas extras: ver_renda, mudar_renda, anotar_entrada
-- `dinheiro.renda-fontes` Sua renda em fontes e partes: ver_renda, anotar_entrada
+- `dinheiro.renda-fontes` Quanto cada um põe na casa: ver_renda, mudar_quanto_ponho, anotar_entrada
 - `dinheiro.resumo` Falta pagar e sobra do mês: ver_contas, ver_gastos, anotar_gasto, pagar_conta
 - `filmes` Para assistir (filmes e séries): ver_filmes, adicionar_filme, marcar_filme_visto
 - `habitos.anotar` Anotar hábitos pelo texto (pela Mya): ver_habitos, anotar_habito, criar_habito, editar_habito

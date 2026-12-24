@@ -377,6 +377,23 @@ export function useDinheiro() {
   );
 
   /* a sua renda por mês, se a casa vê, e (só com a renda "só eu") quanto você põe na casa; sem valor, sai */
+  /* quanto você põe na casa por mês (house_contribs; DEC-M-231): null tira o valor. Devolve o Desfazer */
+  const salvarAporte = useCallback(
+    (valor: number | null) => {
+      if (!eu || !casaId) return () => {};
+      const me = { household_id: casaId, user_id: eu },
+        oc = 'household_id,user_id';
+      const antes = dados.aportes.find(a => a.user_id === eu);
+      const por = (v: number | null) => {
+        mudar(d => ({ ...d, aportes: [...d.aportes.filter(a => a.user_id !== eu), ...(v != null ? [{ user_id: eu, amount: v }] : [])] }));
+        if (v != null) gravarLinha('house_contribs', me, { ins: { amount: v, updated_at: new Date().toISOString() }, up: oc }, casaId);
+        else gravarLinha('house_contribs', me, { del: true }, casaId);
+      };
+      por(valor != null ? centavos(valor) : null);
+      return () => por(antes ? Number(antes.amount) : null);
+    },
+    [eu, casaId, dados.aportes, mudar],
+  );
   const salvarRenda = useCallback(
     /* moeda: null = real (US$ e € entram em reais pela cotação do dia); doMes: o valor só do mês aberto (v122), null volta à renda por mês */
     (valor: number | null, casaVe: boolean, naCasa: number | null, moeda: string | null = null, doMes?: { k: string; v: number | null }) => {
@@ -904,6 +921,7 @@ export function useDinheiro() {
     mudarGasto,
     excluirGasto,
     salvarRenda,
+    salvarAporte,
     salvarExtra,
     excluirExtra,
     gravarPlano,

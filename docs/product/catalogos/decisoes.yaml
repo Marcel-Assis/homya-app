@@ -2907,3 +2907,14 @@ decisoes:
   - plus
   estado: aprovada pelo proprietário
   revisar_quando: Se a validação do ciclo do plano (fase 1) não mostrar pessoas seguindo o plano na semana 3, ou se quem mora sozinho só usar o Homya pelo lado pessoal.
+- id: DEC-M-231
+  quem: Gus
+  datas:
+  - 24/12/2026
+  fonte: 'thread "Deixar o Homya 100% para a casa" (projeto Homya): "podemos continuar esse desmembramento?" (21:35Z); "ok" ao print 3-financas-casa (21:39Z); "isso aqui ficou muito bom, pode ser a tela inicial da financas? mas com um texto mais simples" (21:45Z); "pode" ao print 4-financas-inicio (21:47Z)'
+  texto: 'A Finanças só da casa. Sua renda vira "Quanto cada um põe": o que entra na casa é a soma do que cada um põe (house_contribs), com a renda que a casa vê como valor de quem ainda não disse; a renda só da pessoa não conta. O orçamento da casa é a tela inicial da Finanças, em texto simples: o número grande diz quanto a casa ainda pode gastar no mês (o combinado, ou o que entra, menos o que já gastamos e o que ainda vamos pagar); embaixo, Já gastamos, Ainda vamos pagar, Combinamos gastar e Entra na casa; depois, "Quanto dá em cada gasto" (os limites por tipo, do Plus) e as contas a pagar. "Falta pagar" deixa de ser o número principal. Saem o Plano do mês (50/30/20, aba Pessoal, plano dos bolsos), Montar os limites e o salário em partes; /plano e /financas/limites levam para a Finanças. A Mya troca mudar_renda por mudar_quanto_ponho. Nada é apagado no banco.'
+  modulos:
+  - dinheiro
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a casa sentir falta de ver o salário de cada um ou do 50/30/20 antes de o Nivo ter as finanças pessoais.
