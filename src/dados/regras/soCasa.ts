@@ -47,11 +47,13 @@ export function soDaCasa(d: TudoDaCasa): TudoDaCasa {
 }
 
 /* o que a pessoa tem de pessoal (o "Seu lado pessoal" da aba Você): só o que é dela, contado por tipo */
-export type LadoPessoal = { habitos: number; remedios: number; tarefas: number; anotacoes: number; listas: number; contas: number; gastos: number; dividas: number; carros: number; total: number };
+export type LadoPessoal = { habitos: number; projetos: number; remedios: number; tarefas: number; anotacoes: number; listas: number; contas: number; gastos: number; dividas: number; carros: number; total: number };
 export function ladoPessoal(d: TudoDaCasa, eu: string | null): LadoPessoal {
   const meu = <T extends ComQuemVe & { created_by?: string | null; user_id?: string | null }>(xs: T[]) =>
     xs.filter(x => x.private && (x.created_by ?? x.user_id) === eu).length;
   const habitos = d.habitos.filter(g => g.created_by === eu && g.status !== 'archived' && ehHabito(g)).length;
+  /* o projeto da casa voltou às telas; o Só eu continua guardado e conta aqui */
+  const projetos = d.habitos.filter(g => g.created_by === eu && g.status !== 'archived' && g.kind === 'steps' && g.private).length;
   const tarefas = d.tarefas.filter(t => t.private && t.created_by === eu && !remedioDe(t)).length;
   /* cada remédio conta uma vez, com todos os horários juntos (opts.rem.g) */
   const remedios = new Set(d.tarefas.filter(t => t.created_by === eu).map(t => remedioDe(t)?.g).filter(Boolean)).size;
@@ -61,7 +63,7 @@ export function ladoPessoal(d: TudoDaCasa, eu: string | null): LadoPessoal {
   const gastos = meu(d.gastos);
   const dividas = d.objetivos.filter(g => g.created_by === eu && (g.private || g.kind === 'debt')).length;
   const carros = d.carros.length;
-  return { habitos, remedios, tarefas, anotacoes, listas, contas, gastos, dividas, carros, total: habitos + remedios + tarefas + anotacoes + listas + contas + gastos + dividas + carros };
+  return { habitos, projetos, remedios, tarefas, anotacoes, listas, contas, gastos, dividas, carros, total: habitos + projetos + remedios + tarefas + anotacoes + listas + contas + gastos + dividas + carros };
 }
 
 /* o endereço do Nivo, o app pessoal (Gus, 22/12/2026: provisório); app_config.flags.nivo_url troca sem build novo */
@@ -75,6 +77,7 @@ export function textoDoLadoPessoal(p: LadoPessoal): string {
   const partes = [
     n(p.habitos, 'hábito', 'hábitos'),
     n(p.remedios, 'remédio', 'remédios'),
+    n(p.projetos, 'projeto só seu', 'projetos só seus'),
     n(p.tarefas, 'tarefa só sua', 'tarefas só suas'),
     n(p.anotacoes, 'anotação', 'anotações'),
     n(p.listas, 'lista', 'listas'),

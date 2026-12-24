@@ -91,6 +91,8 @@ test('soDaCasa guarda os projetos da casa e tira os hábitos e o projeto Só eu'
   const casa = soDaCasa(d);
   expect(casa.habitos.map(x => x.id)).toEqual(['p']);
   expect(casa.entradas.map(x => x.goal_id)).toEqual(['p']);
-  /* o Seu lado pessoal conta só o hábito, não o projeto */
+  /* o Seu lado pessoal conta o hábito, e o projeto da casa fica de fora */
   expect(ladoPessoal(d, 'eu').habitos).toBe(1);
+  /* o projeto Só eu continua guardado e conta no Seu lado pessoal (Codex no #531) */
+  expect(ladoPessoal(d, 'eu').projetos).toBe(1);
 });
