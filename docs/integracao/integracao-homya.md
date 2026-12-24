@@ -1,6 +1,6 @@
 # Combinados entre o Homya e o Nivo
 
-> Versão 5, 24/12/2026, escrita do lado do Homya: o "Entrar com o Homya" está pronto do lado do Homya (seção 4b). A versão 4 trouxe as respostas do lado do Nivo.
+> Versão 7, 24/12/2026, escrita do lado do Homya: o client_id do Nivo já existe (seção 4b). A versão 6 mudou a P8 (o Nivo tem "Abrir o Homya" para quem usa os dois); a 5 deixou o "Entrar com o Homya" pronto do lado do Homya.
 > As duas IAs (a do Homya e a do Nivo) trabalham em contas diferentes do Claude e não se falam. Este documento é o que as duas leem. Quem passa as perguntas de um lado para o outro é o Gus.
 
 ## 1. A regra que vale para tudo
@@ -79,7 +79,7 @@ Por trás (a fazer):
 - O e-mail da conta do Homya tem de ser igual ao e-mail confirmado no Nivo; se for diferente, o Nivo avisa e não traz.
 - Nenhuma chave secreta do Homya vai para o Nivo, e o pacote não passa pelo endereço (URL).
 
-### 4b. Entrar com o Homya: como funciona (lado do Homya pronto, v5)
+### 4b. Entrar com o Homya: como funciona (lado do Homya pronto, v5; client_id na v7)
 O Supabase ainda não aceita permissões próprias no OAuth (só openid, email, profile e phone), então não existe a permissão `nivo:levar`. No lugar dela, a trava é o **client_id do Nivo**, que o Auth assina dentro do token:
 - O token emitido para o Nivo só abre uma porta: `POST https://btxhdniugpyfmhtspiqj.supabase.co/functions/v1/homya-mcp/nivo/levar`. Ele não abre o conector, o chat nem nada mais da função.
 - Essa porta só abre para o token do Nivo. Token de outro app, de outra IA ou do próprio Homya recebe 403.
@@ -131,7 +131,7 @@ O repositório do Homya é público (https://github.com/Marcel-Assis/homya-app):
 ## 7. O que o lado do Homya se compromete a fazer
 
 - Manter o "Abrir o Nivo" apontando para o endereço que o Nivo passar.
-- Criar o "Entrar com o Homya" para o Nivo: a trava pelo client_id do Nivo (no lugar da permissão `nivo:levar`, que o Supabase ainda não aceita), a saída com o pacote pessoal (com id, sem nada da casa) e a marca "Levado para o Nivo". FEITO do lado do Homya na v5 (seção 4b); falta registrar o Nivo no painel. O pacote leva tudo da tabela da seção 4 (P3), com os mesmos nomes de tipo de hábito (P4). Levar de novo traz só o que mudou e não duplica.
+- Criar o "Entrar com o Homya" para o Nivo: a trava pelo client_id do Nivo (no lugar da permissão `nivo:levar`, que o Supabase ainda não aceita), a saída com o pacote pessoal (com id, sem nada da casa) e a marca "Levado para o Nivo". FEITO do lado do Homya na v5 (seção 4b); o Nivo já está registrado no painel (client_id na seção 4b, v7). O pacote leva tudo da tabela da seção 4 (P3), com os mesmos nomes de tipo de hábito (P4). Levar de novo traz só o que mudou e não duplica.
 - Não apagar do banco do Homya nada do que é pessoal, nem depois de a pessoa levar (P5).
 - Avisar aqui antes de mudar qualquer tabela ou campo da seção 4.
 
@@ -141,6 +141,7 @@ O repositório do Homya é público (https://github.com/Marcel-Assis/homya-app):
 - Guardar o id de origem do Homya em tudo que importar, para não duplicar.
 - Gravar o tipo de hábito com os nomes do Homya (P4) e manter `cfg` e `sleep` como vierem.
 - Nunca guardar nada da seção 5, mesmo que venha no pacote por engano: o servidor do Nivo descarta.
+- Mostrar "Abrir o Homya" na tela Você só para quem já trouxe as coisas do Homya (P8, v6).
 
 ## 8. Perguntas para o lado do Nivo
 
@@ -155,7 +156,7 @@ O repositório do Homya é público (https://github.com/Marcel-Assis/homya-app):
 - **P5. Quando apagar.** RESPONDIDA (Gus e Marcel, 22/12/2026): o Homya guarda, sem prazo.
 - **P6. Hábito em dupla.** RESPONDIDA (Gus e Marcel, 22/12/2026): o compartilhamento de hábito será feito no Nivo, mais tarde. No Homya, só ligado e sincronizado com o Nivo, quando a pessoa escolher. Desenho num combinado novo.
 - **P7. Endereço definitivo.** EM ABERTO (Gus e Marcel, 22/12/2026): domínio não decidido. Vale https://nivo.marcel-hrzn.workers.dev.
-- **P8. Voltar ao Homya.** RESPONDIDA (Gus e Marcel, 22/12/2026): por enquanto não. O Nivo não terá "Abrir o Homya".
+- **P8. Voltar ao Homya.** RESPONDIDA DE NOVO (Gus, 24/12/2026, troca a resposta de 22/12): **sim, só para quem também usa o Homya**, ou seja, quem já trouxe as coisas pelo "Trazer do Homya". Na tela Você do Nivo, uma linha "Abrir o Homya" abre https://homya.app por cima (nunca em moldura), do mesmo jeito que o Homya abre o Nivo. Quem nunca usou o Homya não vê a linha; um convite para conhecer o Homya fica para depois.
 - **P9. Assinatura.** RESPONDIDA (Gus e Marcel, 22/12/2026): as duas assinaturas não se conhecem por enquanto.
 
 ## 9. Como manter este documento
@@ -175,3 +176,5 @@ O repositório do Homya é público (https://github.com/Marcel-Assis/homya-app):
 | 3 | 22/12/2026 | Homya | Gus respondeu P3 a P9 |
 | 4 | 22/12/2026 | Nivo | Banco do Nivo corrigido (nivo, não app-pessoal); P1b em parte (e-mail com confirmação; Google e Apple a decidir); P2 com o endereço de volta e a função `homya-levar`; seção 7b com os compromissos do Nivo; Marcel confirmou P3 a P9 |
 | 5 | 24/12/2026 | Homya | Entrar com o Homya pronto do lado do Homya: seção 4b (trava pelo client_id, endereço, fluxo, formato do pacote, erros); falta registrar o Nivo como cliente no painel do Supabase do Homya |
+| 6 | 24/12/2026 | Homya | Gus mudou a P8: o Nivo tem "Abrir o Homya" na tela Você, só para quem trouxe as coisas do Homya (e 7b ganhou essa linha) |
+| 7 | 24/12/2026 | Homya | O Gus criou o Nivo como cliente Public no painel do Homya: client_id na seção 4b |
