@@ -226,6 +226,22 @@ describe('Finanças: o mesmo sentido do app', () => {
     expect(txt(r)).toContain('partes da renda saíram');
     expect(b.tabelas.incomes[0]).toMatchObject({ amount: 4000, sources: null });
   });
+  test('o que era Só eu fica fora das leituras da Mya, como no app (DEC-M-228)', async () => {
+    const b = bancoFalso({ notes: [
+      { id: 'n1', household_id: CASA, body: 'Senha do wifi', pinned: false, archived: false, folder: null, private: false, created_by: EU, updated_at: '2026-12-01' },
+      { id: 'n2', household_id: CASA, body: 'Meu diário', pinned: false, archived: false, folder: null, private: true, created_by: EU, updated_at: '2026-12-02' },
+    ] });
+    const r = txt(await E.chamar(ctx(b), 'ver_anotacoes', {}));
+    expect(r).toContain('Senha do wifi');
+    expect(r).not.toContain('Meu diário');
+  });
+  test('mudar_quanto_ponho grava quanto a pessoa põe na casa e 0 tira (DEC-M-231)', async () => {
+    const b = bancoFalso({ house_contribs: [], h2_registro: [] });
+    expect(txt(await E.chamar(ctx(b), 'mudar_quanto_ponho', { valor: 1800, confirmado: true }))).toContain('R$ 1.800,00');
+    expect(b.tabelas.house_contribs[0]).toMatchObject({ household_id: CASA, user_id: EU, amount: 1800 });
+    await E.chamar(ctx(b), 'mudar_quanto_ponho', { valor: 0, confirmado: true });
+    expect(b.tabelas.house_contribs).toHaveLength(0);
+  });
 });
 
 describe('a Mya com os blocos do conector', () => {
@@ -239,7 +255,8 @@ describe('a Mya com os blocos do conector', () => {
     const daIa = C.ferramentasDaIa().map((f: { name: string }) => f.name);
     expect(new Set(daIa).size).toBe(daIa.length); // sem nome repetido (a API recusa)
     expect(daIa).toContain('mudar_avisos');
-    for (const n of ['anotar_comida', 'fazer_junto', 'criar_habito', 'mudar_bolso']) expect(daIa).not.toContain(n); // só da pessoa: foi para o Nivo (DEC-M-228)
+    for (const n of ['anotar_comida', 'fazer_junto', 'criar_habito', 'mudar_bolso', 'mudar_renda']) expect(daIa).not.toContain(n);
+    expect(daIa).toContain('mudar_quanto_ponho'); // só da pessoa: foi para o Nivo (DEC-M-228)
     expect(C.aplicavelNoServidor('mudar_avisos')).toBe(true);
     expect(C.aplicavelNoServidor('ver_avisos')).toBe(false);
     expect(C.aplicavelNoServidor('fazer_varios')).toBe(false);

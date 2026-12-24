@@ -4,7 +4,7 @@
 
 | Estado | Quantas |
 |---|---|
-| coberto | 79 |
+| coberto | 78 |
 | parcial | 38 |
 | pendente | 6 |
 | fora | 62 |
@@ -99,11 +99,10 @@
 - `dinheiro.contas.repetir` Repetição da conta: ver_contas, criar_conta, editar_conta, pagar_conta
 - `dinheiro.dividas-rota` Dívidas com juros, ordem e data de ficar livre: ver_dividas, mudar_divida
 - `dinheiro.gastos` Gastos do dia a dia: ver_gastos, anotar_gasto, editar_gasto
-- `dinheiro.limites-por-area` Limites do mês por área e Seu plano: ver_plano, mudar_plano
 - `dinheiro.parcelas-cartao` Compras parceladas e Parcelas no cartão: ver_contas, ver_gastos, anotar_gasto, pagar_conta
-- `dinheiro.plano` Plano do mês: ver_plano, mudar_plano
+- `dinheiro.plano` Orçamento da casa (o início da Finanças): ver_plano, mudar_plano
 - `dinheiro.renda` Renda e entradas extras: ver_renda, mudar_renda, anotar_entrada
-- `dinheiro.renda-fontes` Sua renda em fontes e partes: ver_renda, anotar_entrada
+- `dinheiro.renda-fontes` Quanto cada um põe na casa: ver_renda, mudar_quanto_ponho, anotar_entrada
 - `dinheiro.resumo` Falta pagar e sobra do mês: ver_contas, ver_gastos, anotar_gasto, pagar_conta
 - `filmes` Para assistir (filmes e séries): ver_filmes, adicionar_filme, marcar_filme_visto
 - `habitos.anotar` Anotar hábitos pelo texto (pela Mya): ver_habitos, anotar_habito, criar_habito, editar_habito
@@ -193,7 +192,7 @@
 - `perfil.avaliar` Pedir avaliação nas lojas: Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202).
 - `perfil.conta` Conta (senha, baixar dados, excluir cadastro, termos): Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202).
 - `perfil.voce` Aba Você e o Homya só da casa: É a tela da aba Você (perfil, a sua parte na casa e a porta para o Nivo): não há o que pedir por conversa; a parte na casa a Mya já lê por ver_tarefas e ver_gastos (DEC-M-202).
-- `perfil.voce.levar-nivo` Entrar com o Homya (levar o lado pessoal para o Nivo): É a porta do app Nivo (OAuth), não um pedido por conversa: o token do Nivo só abre POST /nivo/levar e não chega ao conector nem ao chat (DEC-M-231).
+- `perfil.voce.levar-nivo` Entrar com o Homya (levar o lado pessoal para o Nivo): É a porta do app Nivo (OAuth), não um pedido por conversa: o token do Nivo só abre POST /nivo/levar e não chega ao conector nem ao chat (DEC-M-232).
 - `personalizacao` Personalizar (uma porta só): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `personalizacao.aparencia` Aparência (tema, cor da casa, ícone do app): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `personalizacao.atalhos` Atalhos editáveis das seções: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).

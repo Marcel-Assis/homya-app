@@ -43,7 +43,7 @@ funcionalidades:
       evidencia: "src/app/(abas)/financas.tsx#Financas"
     - regra: 'O gasto do carro que vence no mês (troca de óleo, revisão) entra na contagem e na pílula do cartão, não só no valor que falta: o cartão não diz mais "tudo pago" com valor faltando; com uma só faltando, a frase diz qual ("7 de 8 contas pagas · falta: Troca de óleo") (DEC-M-079).'
       evidencia: src/dados/regras/dinheiroSeda.ts#fraseDasPagas
-    - regra: '"Mais de Finanças" tem 5 linhas: Gastos e análises, Plano do mês (renda e limites), Dívidas e objetivos, Calendário do dinheiro e Ajuda com as contas (check-up, imprevisto, acerto da casa, banco, extrato, planilha, ordem das contas); as que juntam mais de uma coisa abrem uma janela curta com as opções (DEC-M-188, antes DEC-M-079).'
+    - regra: '"Mais de Finanças" tem 5 linhas: Gastos e análises, O que entra na casa (Quanto cada um põe e Nova entrada; era Plano do mês, DEC-M-231), Dívidas e objetivos, Calendário do dinheiro e Ajuda com as contas (check-up, imprevisto, acerto da casa, banco, extrato, planilha, ordem das contas); as que juntam mais de uma coisa abrem uma janela curta com as opções (DEC-M-188, antes DEC-M-079).'
       evidencia: "src/app/(abas)/financas.tsx#Financas"
     - regra: 'No Grátis, a tela de Finanças tira o + (não há o que criar e o botão do presente fica embaixo) e o texto do que está guardado põe cada grupo com o seu possessivo ("Sua conta e seus 5 gastos") (DEC-M-079).'
       evidencia: src/dados/regras/resultadoPlus.ts#textoGuardados
@@ -210,21 +210,15 @@ funcionalidades:
     estado: implementada
   - id: dinheiro.plano
     mcp: {estado: coberto, blocos: [ver_plano, mudar_plano]}
-    nome: Plano do mês
-    aliases: [orçamento, 50-30-20, limite por categoria]
-    descricao: Divide a renda em partes (necessidades, desejos, guardar…) ou sem divisão, com limites por tipo de conta.
-    onde: Dinheiro › Plano (/plano)
-    simbolos: ["src/app/(abas)/plano.tsx#Plano", src/components/dinheiro/Plano.tsx#JanelaDivisao, src/components/dinheiro/Plano.tsx#JanelaParte, src/components/dinheiro/Plano.tsx#JanelaLimite, src/components/dinheiro/Plano.tsx#PlanoDoBolso, src/dados/regras/plano.ts#planoDoMes, src/dados/regras/plano.ts#limitesDoPlano, src/dados/dinheiro.ts#useDinheiro.gravarPlano]
+    nome: Orçamento da casa (o início da Finanças)
+    aliases: [orçamento, orçamento da casa, plano do mês, limite por categoria, quanto dá em cada gasto, ainda dá para gastar]
+    descricao: 'O cartão principal da Finanças é o orçamento da casa, em texto simples (Gus 24/12/2026, DEC-M-231, print 4-financas-inicio): o número grande diz quanto a casa ainda pode gastar no mês; embaixo, Já gastamos, Ainda vamos pagar, Combinamos gastar (a soma dos limites) e Entra na casa (abre Quanto cada um põe). Logo abaixo, "Quanto dá em cada gasto": os limites por tipo da casa com a barra e quanto sobra. O Plano do mês (50/30/20, a aba Pessoal e o plano dos bolsos) saiu: era do dinheiro de cada um e foi para o Nivo (DEC-M-228); /plano leva para a Finanças.'
+    onde: aba Finanças (/financas), cartão principal e Quanto dá em cada gasto
+    simbolos: ["src/app/(abas)/financas.tsx#Financas", "src/app/(abas)/plano.tsx#Plano", src/components/dinheiro/Plano.tsx#JanelaLimite, src/dados/regras/plano.ts#planoDoMes, src/dados/regras/plano.ts#limitesDoPlano, src/dados/dinheiro.ts#useDinheiro.gravarPlano]
     regras:
-    - regra: O alvo de cada parte é a renda vezes a porcentagem dela; o que já vai nela são as contas do mês (com a estimativa das que variam), o mercado previsto e o Guardar.
-      evidencia: src/dados/regras/plano.ts#planoDoMes
-    - regra: A conta com parte própria sai do tipo e entra na parte escolhida, com o nome dela.
-      evidencia: src/dados/regras/plano.ts#planoDoMes
-    - regra: A sugestão de guardar por mês é o que falta para o alvo, no máximo o que sobra, em dezenas (no mínimo 10); a verba do mercado sugerida é o essencial menos as contas fixas, em dezenas.
-      evidencia: src/dados/regras/plano.ts#planoDoMes
-    - regra: Tipo sem parte escolhida usa a do padrão; tipo criado pela pessoa vai para Desejos.
-      evidencia: src/dados/regras/plano.ts#parteDoTipo
-    - regra: A conta sem tipo (o nome não lembrou nenhum) é conta fixa e vai para Essencial com o nome dela, não para Desejos (Gus 13/12/2026).
+    - regra: O número grande é o combinado (a soma dos limites, só no Plus) ou, sem limite, o que entra na casa, menos o que já gastamos e o que ainda vamos pagar no mês; passou, vira "passou do que combinamos" em vermelho. Sem nada que entre nem limite, mostra o que já gastamos.
+      evidencia: "src/app/(abas)/financas.tsx#Financas"
+    - regra: Cada limite por tipo conta tudo o que saiu da casa no tipo no mês (contas, gastos e o mercado) e mostra quanto sobra ou quanto passou; tocar muda o limite e "Pôr limite em outro gasto" cria outro. No Grátis, a linha abre o Plus.
       evidencia: src/dados/regras/plano.ts#planoDoMes
     regras_estado: lido-no-codigo
     estado: implementada
@@ -383,23 +377,18 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.renda-fontes
-    mcp: {estado: coberto, blocos: [ver_renda, anotar_entrada]}
-    nome: Sua renda em fontes e partes
-    aliases: [renda em partes, salário em partes, fontes de renda, freela, caiu quanto, recebo duas vezes]
-    descricao: 'A renda em várias fontes (Salário, Aluguel do quarto, Freelas), cada uma recebida uma vez, em partes (dois ou mais dias com o valor de cada um) ou quando cair; a que varia prevê pela média dos últimos 3 meses e pergunta "caiu quanto?" (Gus 12/12/2026, DEC-M-086).'
-    onde: Finanças › Mais de Finanças › Entradas › Sua renda (/financas/renda)
-    simbolos: ["src/app/(abas)/financas/renda.tsx#PaginaRenda", src/dados/financas.ts#useFontes, src/dados/regras/renda.ts#previsaoDaFonte, src/dados/regras/renda.ts#rendaCerta, src/dados/regras/renda.ts#diaDaParte, src/dados/regras/renda.ts#perguntaDoCaiu, src/dados/regras/renda.ts#mediaDe3Meses]
+    mcp: {estado: coberto, blocos: [ver_renda, mudar_quanto_ponho, anotar_entrada]}
+    nome: Quanto cada um põe na casa
+    aliases: [renda, sua renda, quanto eu ponho, aporte, parte de cada um, entra na casa]
+    descricao: 'No lugar de Sua renda (Gus 24/12/2026, DEC-M-231, print 3-financas-casa): o que entra na casa no mês é a soma do que cada um põe; a página mostra o total contra as contas e gastos do mês, cada morador com o seu valor e "Mudar quanto eu ponho". Cada um muda só o seu valor; a casa vê o que cada um põe, nunca o salário. O salário em partes, as fontes e "quem vê a sua renda" foram para o Nivo (DEC-M-228); nada foi apagado no banco.'
+    onde: Finanças › Entra na casa, ou Mais de Finanças › O que entra na casa › Quanto cada um põe (/financas/renda)
+    arquivos: [src/dados/regras/renda.ts]
+    simbolos: ["src/app/(abas)/financas/renda.tsx#QuantoCadaUmPoe", src/dados/regras/dinheiro.ts#quantoCadaUmPoe, src/dados/regras/dinheiro.ts#mesDinheiro, src/dados/dinheiro.ts#useDinheiro.salvarAporte]
     regras:
-    - regra: As fontes moram em incomes.sources (v217); incomes.amount guarda só a soma das fontes de valor certo, e o que cai de uma fonte que varia vira uma entrada com source (aparece no extrato), para não contar duas vezes.
-      evidencia: src/dados/regras/renda.ts#rendaCerta
-    - regra: A previsão da fonte que varia é a média dos 3 meses antes em que caiu algo; sem histórico, o valor escrito.
-      evidencia: src/dados/regras/renda.ts#mediaDe3Meses
-    - regra: Com "Dia útil", o dia que cai no sábado ou no domingo conta na sexta antes; o dia 31 num mês curto vira o último dia.
-      evidencia: src/dados/regras/renda.ts#diaDaParte
-    - regra: '"Freelas caiu?" aparece para a fonte que varia e ainda não caiu no mês, depois do dia dela; "Ainda não" esconde no mês (no aparelho).'
-      evidencia: src/dados/regras/renda.ts#perguntaDoCaiu
-    - regra: Escrever outro total na janela antiga da renda (ou no Montar o mês) tira as fontes; só mudar quem vê ou o que põe na casa as mantém.
-      evidencia: src/dados/dinheiro.ts#useDinheiro
+    - regra: O que a pessoa disse que põe (house_contribs) vale para ela; sem valor, conta a renda que ela deixou a casa ver; a renda só dela nunca entra no que entra na casa.
+      evidencia: src/dados/regras/dinheiro.ts#mesDinheiro
+    - regra: O campo vazio tira o valor; gravar passa pela fila e tem Desfazer.
+      evidencia: src/dados/dinheiro.ts#useDinheiro.salvarAporte
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.dividas-rota
@@ -477,11 +466,11 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.limites-por-area
-    mcp: {estado: coberto, blocos: [ver_plano, mudar_plano]}
-    nome: Limites do mês por área e Seu plano
+    mcp: {estado: fora, motivo: "A divisão da renda (50/30/20) era do dinheiro de cada um e foi para o Nivo (Gus 24/12/2026, DEC-M-231); os limites da casa seguem em dinheiro.plano."}
+    nome: Limites do mês por área e Seu plano (saiu)
     aliases: [limites, verbas, verba por área, 50/30/20, 60/30/10, 70/20/10, divisão da renda, seu plano, remanejar]
     descricao: 'A renda dividida (50/30/20, 60/30/10 ou 70/20/10, cada uma com o porquê; a sugerida pelo peso das contas fixas) e um limite para cada área do dia a dia (comer fora, lazer, transporte…), começando pela média dos últimos 3 meses. Mexeu numa parte ou área, em valor ou em %, as outras se ajustam. Aparece em /financas/limites, como último passo do check-up e, no início de Finanças, como "Seu plano" (as 3 partes e as áreas com quanto ainda dá). Só Plus, como toda Finanças (Gus 12/12/2026 13:15Z a 13:20Z).'
-    onde: Finanças › Seu plano › ajustar (/financas/limites); Check-up › Seus limites
+    onde: 'Saiu da vista (DEC-M-231): /financas/limites leva para a Finanças; os limites da casa ficam em "Quanto dá em cada gasto".'
     simbolos: [src/components/dinheiro/MontarLimites.tsx#MontarLimites, "src/app/(abas)/financas/limites.tsx#PaginaLimites", src/dados/regras/mesFlexivel.ts#limitesParaAreas, src/dados/regras/mesFlexivel.ts#rebalancear, src/dados/regras/mesFlexivel.ts#divisaoSugerida]
     regras:
     - regra: As áreas são os tipos de gasto do dia a dia; contas fixas, Outros, Guardar, mercado (verba em Compras) e carro ficam fora. Com gastos, a média dos meses fechados com gasto (de 50 em 50); sem, um ponto de partida pela renda.
@@ -491,7 +480,7 @@ funcionalidades:
     - regra: '"Usar estes limites" grava a divisão e os limites no Plano (money_plan), com Desfazer; tudo pode ser mudado depois.'
       evidencia: src/components/dinheiro/MontarLimites.tsx#MontarLimites
     regras_estado: lido-no-codigo
-    estado: implementada
+    estado: removida
   - id: dinheiro.mes-flexivel
     mcp: {estado: pendente, motivo: "O mês flexível ainda não tem bloco (lote 3 seguinte)."}
     nome: Imprevisto, Calendário do dinheiro e Virada do mês
