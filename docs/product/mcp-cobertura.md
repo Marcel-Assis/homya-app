@@ -4,10 +4,10 @@
 
 | Estado | Quantas |
 |---|---|
-| coberto | 80 |
+| coberto | 78 |
 | parcial | 38 |
 | pendente | 6 |
-| fora | 59 |
+| fora | 61 |
 | sem o campo | 0 |
 
 ## Pendentes (a fazer)
@@ -132,8 +132,6 @@
 - `perfil` Seu perfil: ver_perfil
 - `perfil.pausa` Pausar por uns dias (férias): pausar_dias
 - `projetos` Projetos com etapas: ver_projetos, mudar_projeto
-- `remedios` Remédio: ver_remedios, criar_remedio, parar_remedio
-- `remedios.parar` Parar tratamento: ver_remedios, criar_remedio, parar_remedio
 - `rotina` Rotina: ver_rotina, montar_escala, mudar_dia_da_rotina, pausar_dias
 - `rotina.montar` Montar a rotina: ver_rotina, montar_escala, mudar_dia_da_rotina, pausar_dias
 - `rotina.mudardia` Mudar um dia (imprevisto, trocar dias, atrasar): ver_rotina, montar_escala, mudar_dia_da_rotina, pausar_dias
@@ -202,6 +200,8 @@
 - `personalizacao.partes` O que você usa (partes ligadas) e o que o Homya mostra primeiro: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `plus` Homya Plus (assinatura): Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202).
 - `plus.limites` Limites do Grátis e travas do Plus: Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202).
+- `remedios` Remédio: O remédio é da saúde de uma pessoa e saiu do Homya, que agora é só da casa (Gus 22/12/2026, DEC-M-228): vai para o Nivo. O conector e a Mya recusam os blocos (FORA_DO_HOMYA).
+- `remedios.parar` Parar tratamento: Saiu com o remédio (DEC-M-228): o conector e a Mya recusam os blocos (FORA_DO_HOMYA).
 - `rotina.personalizar` Personalizar › Rotina: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `shell` Navegação (menu de baixo, voltar, abas): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `sync` Funciona sem internet (fila e leitura por partes): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).

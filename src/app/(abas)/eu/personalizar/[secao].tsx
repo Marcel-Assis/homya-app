@@ -4,20 +4,17 @@ import { Redirect, useLocalSearchParams } from 'expo-router';
 
 import { EscolherCasa } from '@/components/casa/Mais';
 import { EscolherCompras, SECOES_PERSONALIZAR, ehSecaoPersonalizar, type SecaoPersonalizar } from '@/components/comum/Personalizar';
-import { EscolherRotina } from '@/components/rotina/PersonalizarRotina';
 import { Texto } from '@/components/ui';
 import { Tela, type AbaDoMenu } from '@/components/ui/Tela';
 import { porItem } from '@/lib/porItem';
 
 const ONDE: Record<SecaoPersonalizar, [AbaDoMenu, string]> = {
-  rotina: ['index', '/rotina'],
   casa: ['casa', '/casa'],
   compras: ['compras', '/compras'],
 };
 
 function Conteudo({ secao }: { secao: SecaoPersonalizar }) {
   if (secao === 'casa') return <EscolherCasa />;
-  if (secao === 'rotina') return <EscolherRotina />;
   return <EscolherCompras />;
 }
 

@@ -1,15 +1,14 @@
 /* Os widgets da tela inicial do celular (Gus, 31/10; na Homya Seda e com o foco na casa, Gus 05/12/2026, prints em
    project-files/homya-widgets-seda/v1): o que cada um mostra, sem tela e sem rede (testado em widgets.test.ts).
    O app monta a "foto" de cada widget com as mesmas regras das abas (a agenda do Hoje, as contas do Dinheiro, a lista do mercado,
-   o progresso do hábito) e manda para o celular quando ela muda (Widgets.tsx). O widget roda separado do app e não lê o banco nem
+   e o + rápido) e manda para o celular quando ela muda (Widgets.tsx). O widget roda separado do app e não lê o banco nem
    os tokens: tudo chega pronto aqui, as cores também (as da Seda, na cor da casa, nos dois modos), e o widget só desenha.
    Cada um responde uma pergunta: Hoje (o que eu faço hoje?), Contas da casa (quanto falta pagar e quem paga?), Mercado (o que
-   comprar?), Hábitos (quanto falta?). O toque abre o app no lugar. Desde 21/12/2026 (Gus, DEC-M-214) as tarefas do Hoje têm o círculo
+   comprar?). O widget Hábitos saiu com o Homya só da casa (DEC-M-228, 24/12/2026: os hábitos foram para o Nivo). O toque abre o app no lugar. Desde 21/12/2026 (Gus, DEC-M-214) as tarefas do Hoje têm o círculo
    de marcar: o widget risca na hora e guarda a marca (marcadas.ts), e o app grava pela fila quando abrir. Os botões Tarefa, Gasto e
    Compra (e o widget Adicionar) abrem a janela Adicionar no tipo (homya:///adicionar?tipo=..., a janela rápida do + rápido). */
 import { COR_DA_CASA_PADRAO, coresSeda, luzDoFundo, type CorDaCasa, type ModoSeda } from '@/tema/seda';
 import type { ItemHoje, Resumo } from '@/dados/regras/hoje';
-import type { Progresso } from '@/dados/regras/habitos/base';
 import { categoriaDoItem, colunaDaHora, segmentos, type CategoriaSeda, type TomSeda } from '@/dados/regras/hojeSeda';
 import { brl, hojeStr, hora } from '@/lib/datas';
 import type { MarcaW } from './marcadas';
@@ -60,7 +59,6 @@ export const ESCONDIDO = 'R$ •••';
 export const URL = {
   hoje: 'homya:///',
   pedir: 'homya:///pedir',
-  habito: (id: string) => `homya:///habito/${id}?de=hoje`,
   eu: 'homya:///eu',
   compras: 'homya:///compras',
   dinheiro: 'homya:///dinheiro',
@@ -167,28 +165,6 @@ export function fotoHoje(x: {
 /* ---------- Adicionar (o widget pequeno só com os três botões) ---------- */
 export type FotoAdicionar = { cores: ParDeCores; urls: UrlsAdicionar };
 export const fotoAdicionar = (cores: ParDeCores): FotoAdicionar => ({ cores, urls: URLS_ADICIONAR });
-
-/* ---------- Hábito ---------- */
-export type HabitoW = { id: string; nome: string; texto: string; pct: number; feito: boolean; url: string };
-export type FotoHabito = { cores: ParDeCores; principal: HabitoW | null; outros: HabitoW[]; url: string };
-/* o widget mostra o progresso; o toque abre a página do hábito, onde está o toque do dia (+ copo, Fiz hoje). Marcar no próprio
-   widget fica para depois: quem grava no banco é o app, e o widget roda sem ele */
-export function habitoW(g: { id: string; title: string }, P: Pick<Progresso, 'pct' | 'val' | 'de' | 'falta'>): HabitoW {
-  const feito = P.pct >= 1;
-  return {
-    id: g.id,
-    nome: g.title,
-    texto: feito ? 'feito' : P.de ? `${P.val} de ${P.de}` : P.falta || P.val,
-    pct: Math.max(0, Math.min(1, P.pct || 0)),
-    feito,
-    url: URL.habito(g.id),
-  };
-}
-/* o principal é o primeiro que ainda pede algo hoje (a ordem do Hoje); os outros, até 3, para o widget médio e o do Android */
-export function fotoHabito(hs: HabitoW[], cores: ParDeCores): FotoHabito {
-  const principal = hs.find(h => !h.feito) ?? hs[0] ?? null;
-  return { cores, principal, outros: hs.slice(0, 3), url: principal ? principal.url : URL.eu };
-}
 
 /* ---------- Mercado ---------- */
 export type FotoCompras = { cores: ParDeCores; n: number; itens: string[]; mais: number; estimativa: string; url: string };

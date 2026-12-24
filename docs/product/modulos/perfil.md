@@ -67,6 +67,9 @@ Estado das regras das 8 funcionalidades: 1 nos-filhos, 1 parcial, 4 nao-verifica
 - Um filtro só, no DadosProvider, tira o que é privado ou só da pessoa de todas as telas (dados); o lado pessoal inteiro fica em dadosInteiros, para o Seu lado pessoal e o Baixar meus dados. (`perfil.voce`; evidência: `src/dados/regras/soCasa.ts#soDaCasa`)
 - Tudo nasce da casa: a chave Quem vê e a escolha do bolso não aparecem, e o anotar grava sempre private=false. (`perfil.voce`; evidência: `src/dados/regras/soCasa.ts#soDaCasa`)
 - O endereço do Nivo é o provisório do Gus (https://nivo.marcel-hrzn.workers.dev); app_config.flags.nivo_url troca sem build novo. Abre por cima do Homya, sem moldura (o Safari não guarda o login dentro de uma). (`perfil.voce`; evidência: `src/dados/regras/soCasa.ts#enderecoDoNivo`)
+- Os projetos (Tarefas › Projetos) moram na mesma tabela dos hábitos (goals, kind steps), mas são da casa: o filtro guarda os projetos que não são Só eu e as etapas marcadas deles. Até 24/12/2026 sumiam de Tarefas junto com os hábitos. (`perfil.voce`; evidência: `src/dados/regras/soCasa.ts#soDaCasa`)
+- O remédio (tarefa com opts.rem) é da saúde de uma pessoa: sai do Hoje e de Tarefas mesmo quando estava como da casa, e conta no Seu lado pessoal (um por remédio, com todos os horários juntos). Os avisos (lembrete da hora, resumo da manhã, fechar o dia, atrasadas) não falam de tarefa Só eu, de remédio nem de conta Só eu, que o app já não mostra (24/12/2026). (`perfil.voce`; evidência: `src/dados/regras/soCasa.ts#ladoPessoal`)
+- Saíram também o widget Hábitos, a Rotina em O que aparece nas telas, o primeiro passo "Criar um hábito para você", o "Comi isto" do cardápio e as perguntas e guias de hábitos, dieta, treino, remédio, carro e rotina na Ajuda (24/12/2026). (`perfil.voce`; evidência: `src/components/comum/Personalizar.tsx#SECOES_PERSONALIZAR`)
 - Quem abre uma página antiga do lado pessoal (aviso, favorito, link) cai na aba Você. (`perfil.voce`; evidência: `src/dados/regras/soCasa.ts#ehDoNivo`)
 
 ## Personalizações (2)
@@ -83,16 +86,16 @@ Estado das regras das 8 funcionalidades: 1 nos-filhos, 1 parcial, 4 nao-verifica
 | `I31` | perfil → transversal | existente | Baixar meus dados (meusDados) no Seu perfil; a importação do PWA foi pela função importar-pwa. |
 | `I43` | tarefas → perfil | existente | tarefaFeita conta as conclusões e, pelas regras de avaliar.ts, pede a janela de estrelas do sistema. |
 
-## Código (48 arquivos, 4767 linhas)
+## Código (48 arquivos, 4726 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/components/eu/Perfil.tsx` | 351 | Você no Eu (o perfil do PWA): | PaginaPerfil, JanelaEditarPerfil, EMOJIS_DO_PERFIL, PaginaTitulo, PaginaBordas, fotoDe, emojiDe |
-| `src/dados/regras/ajuda.ts` | 339 | Ajuda, "Como faço…" e Novidades do app novo (help.js, guide.js e o CHANGELOG do PWA, com textos próprios: | normalizar, palavras, acha, COMO_FACO, FAQ, NOVIDADES, versaoMenor, temNovidade, avisosParaMim, TIPOS, perguntaDo, naoVistas, SENHA_DICA, problemaDaSenha, MAX_… |
 | `src/app/(abas)/voce.tsx` | 310 | Seu perfil (o SHEETS.settings do PWA): | SeuPerfil |
 | `src/dados/regras/perfil.ts` | 303 | O perfil, sem tela (js/house.js, js/bordas.js e js/core.js do PWA): | LEVELS, EMOJIS_VOCE, BORDERS, STEP_TITLE, STEP_BORDER, STAGE3_TITLE, STAGE4_BORDER, GIFT_GOAL, GIFT_DAY, GIFT_STEP, SEQ_BORDERS, GIFT_RARITY, GIFT_BORDERS, gif… |
+| `src/dados/regras/ajuda.ts` | 289 | Ajuda, "Como faço…" e Novidades do app novo (help.js, guide.js e o CHANGELOG do PWA, com textos próprios: | normalizar, palavras, acha, COMO_FACO, FAQ, NOVIDADES, versaoMenor, temNovidade, avisosParaMim, TIPOS, perguntaDo, naoVistas, SENHA_DICA, problemaDaSenha, MAX_… |
 | `src/components/eu/Ajuda.tsx` | 281 | Ajustes › Ajuda, Novidades, Fale com a gente e Mensagens da equipe (SHEETS.help, news, feedback e replies do … | Ajuda, Novidades, JanelaFale, Mensagens |
 | `src/components/eu/EspacoSeda.tsx` | 273 | Seu espaço (o Pessoal no redesenho aprovado pelo Gus em 10/12/2026, prints 5-pessoal-v2 e 5b-pessoal-registra… | CartaoHabitosHoje, LinhaDoEspaco, JanelaComida, JanelaLeitura |
 | `src/components/eu/AvisosSeda.tsx` | 251 | Ajustes › Avisos na Seda (Gus, 10/12/2026, redesenho etapa 2, print 18-aparencia-avisos). | AvisosSeda |
@@ -105,8 +108,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/eu/SemanaComIA.tsx` | 118 | A semana com a IA (Gus 06/12/2026, DEC-M-054; prints 6 e 7 do plano do Plus, ok 21:35Z): | SemanaComIA |
 | `src/components/eu/AparenciaSeda.tsx` | 117 | Ajustes › Aparência na Seda (Gus, 10/12/2026, redesenho etapa 2, print 18-aparencia-avisos): | CorDaCasa, AparenciaSeda |
 | `src/dados/aceiteSaude.ts` | 108 | Aceite de dados de saúde (LGPD art. | lerAceiteSaude, comAceiteSaude, aceitarSaude, tirarAceiteSaude, usePedidoDeAceite, useAceiteSaude, useLiberadoSaude |
+| `src/dados/regras/soCasa.ts` | 100 | O Homya é só da casa (Gus, 22/12/2026, DEC-M-228): | soDaCasa, ladoPessoal, NIVO_URL, enderecoDoNivo, textoDoLadoPessoal, ehDoNivo |
 | `src/components/eu/SuaEvolucao.tsx` | 92 | Sua evolução no Pessoal (Gus aprovou os prints em 12/12/2026, project-files/voltar-todo-dia, DEC-M-126): | useEvolucao, SuaEvolucao |
-| `src/dados/regras/soCasa.ts` | 91 | O Homya é só da casa (Gus, 22/12/2026, DEC-M-228): | soDaCasa, ladoPessoal, NIVO_URL, enderecoDoNivo, textoDoLadoPessoal, ehDoNivo |
 | `src/dados/foto.ts` | 89 | A foto de perfil (v155): | useFoto, useTrocarFoto |
 | `src/components/eu/FimDoPresente.tsx` | 86 | O fim do presente de 14 dias (print 8 do plano do Plus, ok do Gus 06/12/2026 21:35Z; DEC-M-052): | FimDoPresente |
 | `src/components/eu/CaraDaCasa.tsx` | 82 | Boas-vindas › "Deixe com a cara da casa" (Gus 10/12/2026, redesenho etapa 2, print 22: | CaraDaCasa |

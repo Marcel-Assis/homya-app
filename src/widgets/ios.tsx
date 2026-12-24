@@ -11,11 +11,11 @@
 import { Button, Capsule, Circle, Gauge, HStack, Image, Link, Spacer, Text, VStack } from '@expo/ui/swift-ui';
 import {
   background, clipShape, containerBackground, font, foregroundStyle, frame, gaugeStyle, kerning, layoutPriority, lineLimit, minimumScaleFactor,
-  accessibilityLabel, buttonStyle, multilineTextAlignment, padding, privacySensitive, strikethrough, tint, widgetURL,
+  accessibilityLabel, buttonStyle, multilineTextAlignment, padding, privacySensitive, strikethrough, widgetURL,
 } from '@expo/ui/swift-ui/modifiers';
 import { createWidget, type WidgetEnvironment } from 'expo-widgets';
 
-import type { FotoAdicionar, FotoCompras, FotoDinheiro, FotoHabito, FotoHoje } from './fotos';
+import type { FotoAdicionar, FotoCompras, FotoDinheiro, FotoHoje } from './fotos';
 
 /* ---------- 1. Hoje: o que eu faço hoje? ---------- */
 const HojeW = (p: FotoHoje, env: WidgetEnvironment) => {
@@ -174,81 +174,6 @@ const HojeW = (p: FotoHoje, env: WidgetEnvironment) => {
           {botao('Compra', 'basket', c.compras, urls.compra)}
         </HStack>
       ) : null}
-    </VStack>
-  );
-};
-
-/* ---------- 2. Hábitos: quanto falta? O anel na cor da casa; no médio, até 3 hábitos ---------- */
-const HabitoW = (p: FotoHabito, env: WidgetEnvironment) => {
-  'widget';
-  /* antes da primeira foto (o app ainda não abriu depois de instalar o widget) */
-  if (!p || !p.cores)
-    return (
-      <VStack modifiers={[containerBackground({ type: 'hierarchical', style: 'quinary' }, 'widget'), widgetURL('homya:///')]}>
-        <Text modifiers={[font({ size: 14 }), lineLimit(1), minimumScaleFactor(0.75)]}>Abra o Homya para ver aqui.</Text>
-      </VStack>
-    );
-  const c = env.colorScheme === 'dark' ? p.cores.escuro : p.cores.claro;
-  const f = env.widgetFamily ?? 'systemSmall';
-  const fundo = containerBackground({ type: 'radialGradient', colors: [c.brilho, c.luz, c.fundo], center: { x: 1.05, y: 1.15 }, startRadius: 0, endRadius: 190 }, 'widget');
-  const h = p.principal;
-  const vazio = 'Crie um hábito em Pessoal';
-
-  if (f === 'accessoryInline') return <Text modifiers={[widgetURL(p.url)]}>{h ? `${h.nome}: ${h.texto}` : vazio}</Text>;
-  if (f === 'accessoryCircular')
-    return (
-      <Gauge value={h ? h.pct : 0} modifiers={[gaugeStyle('circularCapacity'), widgetURL(p.url)]} currentValueLabel={<Text>{h ? `${Math.round(h.pct * 100)}%` : '–'}</Text>}>
-        <Text>{h ? h.nome : 'Hábito'}</Text>
-      </Gauge>
-    );
-  if (f === 'accessoryRectangular')
-    return (
-      <VStack alignment="leading" spacing={1} modifiers={[widgetURL(p.url)]}>
-        <Text modifiers={[font({ size: 15, weight: 'semibold' }), lineLimit(1), minimumScaleFactor(0.75)]}>{h ? h.nome : 'Hábitos'}</Text>
-        <Text modifiers={[font({ size: 13 }), lineLimit(1), minimumScaleFactor(0.75)]}>{h ? h.texto : vazio}</Text>
-      </VStack>
-    );
-
-  if (!h)
-    return (
-      <VStack alignment="leading" spacing={4} modifiers={[fundo, widgetURL(p.url)]}>
-        <Text modifiers={[font({ size: 11, weight: 'semibold' }), kerning(1), foregroundStyle(c.suave), lineLimit(1), minimumScaleFactor(0.75), layoutPriority(1)]}>HÁBITOS</Text>
-        <Text modifiers={[font({ size: 13 }), foregroundStyle(c.texto), lineLimit(2), minimumScaleFactor(0.75)]}>{vazio}</Text>
-        <Spacer />
-      </VStack>
-    );
-
-  if (f === 'systemSmall')
-    return (
-      <VStack spacing={8} modifiers={[fundo, widgetURL(h.url)]}>
-        <HStack>
-          <Text modifiers={[font({ size: 11, weight: 'semibold' }), kerning(1), foregroundStyle(c.suave), lineLimit(1), minimumScaleFactor(0.75)]}>{h.nome.toUpperCase()}</Text>
-          <Spacer />
-        </HStack>
-        <Gauge value={h.pct} modifiers={[gaugeStyle('circularCapacity'), tint(h.feito ? c.ok : c.marca)]} currentValueLabel={<Text>{h.feito ? '✓' : `${Math.round(h.pct * 100)}%`}</Text>}>
-          <Text>{h.nome}</Text>
-        </Gauge>
-        <Text modifiers={[font({ size: 13 }), foregroundStyle(h.feito ? c.ok : c.suave), lineLimit(2), minimumScaleFactor(0.75)]}>{h.texto}</Text>
-      </VStack>
-    );
-
-  /* médio: os hábitos de hoje, cada um com a barra na cor da casa */
-  return (
-    <VStack alignment="leading" spacing={8} modifiers={[fundo, widgetURL(p.url)]}>
-      <Text modifiers={[font({ size: 15, weight: 'semibold' }), foregroundStyle(c.texto), lineLimit(1), minimumScaleFactor(0.75), layoutPriority(1)]}>Hábitos de hoje</Text>
-      {p.outros.map((o, i) => (
-        <VStack key={`h${i}`} alignment="leading" spacing={4}>
-          <HStack>
-            <Text modifiers={[font({ size: 14 }), foregroundStyle(c.texto), lineLimit(1), minimumScaleFactor(0.75)]}>{o.nome}</Text>
-            <Spacer />
-            <Text modifiers={[font({ size: 12 }), foregroundStyle(o.feito ? c.ok : c.suave), lineLimit(1), minimumScaleFactor(0.75)]}>{o.texto}</Text>
-          </HStack>
-          <Gauge value={o.pct} modifiers={[gaugeStyle('linearCapacity'), tint(o.feito ? c.ok : c.marca)]}>
-            <Text>{o.nome}</Text>
-          </Gauge>
-        </VStack>
-      ))}
-      <Spacer />
     </VStack>
   );
 };
@@ -487,7 +412,6 @@ const AdicionarW = (p: FotoAdicionar, env: WidgetEnvironment) => {
 };
 
 export const Hoje = createWidget('Hoje', HojeW);
-export const Habito = createWidget('Habito', HabitoW);
 export const Compras = createWidget('Compras', ComprasW);
 export const Dinheiro = createWidget('Dinheiro', DinheiroW);
 export const Adicionar = createWidget('Adicionar', AdicionarW);

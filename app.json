@@ -390,7 +390,6 @@
         {
           "widgets": [
             "Hoje",
-            "Habito",
             "Compras",
             "Dinheiro",
             "Adicionar"
@@ -419,27 +418,6 @@
               },
               "android": {
                 "targetCellWidth": 4,
-                "targetCellHeight": 2,
-                "resizeMode": "both",
-                "initialLayout": "./src/widgets/android.tsx"
-              }
-            },
-            {
-              "name": "Habito",
-              "displayName": "Hábitos",
-              "description": "O anel do hábito que falta hoje e os outros de hoje.",
-              "ios": {
-                "supportedFamilies": [
-                  "systemSmall",
-                  "systemMedium",
-                  "accessoryCircular",
-                  "accessoryRectangular",
-                  "accessoryInline"
-                ],
-                "initialLayout": "./src/widgets/ios.tsx"
-              },
-              "android": {
-                "targetCellWidth": 2,
                 "targetCellHeight": 2,
                 "resizeMode": "both",
                 "initialLayout": "./src/widgets/android.tsx"
