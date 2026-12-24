@@ -33,6 +33,7 @@ Estado das regras das 2 funcionalidades: 2 lido-no-codigo (critérios em [cobert
 - Atalhos: N abre o Criar e / abre a conversa com a Mya; não valem dentro de um campo de texto nem com Ctrl, Cmd ou Alt (o Ctrl+N do navegador continua dele). (`design-system.computador`; evidência: `src/tema/largura.ts#teclaDeAtalho`)
 - As abas, as páginas, o chat e o modo mercado ficam numa coluna de 720 px no meio; o + flutuante não aparece (o Criar fica no menu da lateral), e a Mya e o campo dela ficam no alto da coluna, como no celular. (`design-system.computador`; evidência: `src/components/ui/TelaSeda.tsx#TelaSeda`)
 - As janelas (JanelaSeda, Janela, a folha curta e o Criar) abrem no meio da tela, numa caixa de até 600 px, e fecham no X, no Esc ou clicando fora. (`design-system.computador`; evidência: `src/components/ui/NoMeio.tsx#JanelaNoMeio`)
+- BlocoResumo (DEC-M-240): o bloco das abas que organizam: ícone, nome da parte e link no alto; a frase do estado e um detalhe; a barra quando há; os botões de organizar em pílulas numa linha só que rola para o lado. BotaoCriarOutra é a linha tracejada do fim da aba. O setor na linha do Hoje (LinhaAgenda setor) usa cores que passam 4,5:1. (`design-system.seda`; evidência: `src/components/ui/BlocoResumo.tsx#BlocoResumo`)
 - Texto e texto suave passam 4,5:1 sobre o fundo, o cartão sólido e o vidro, nos dois temas e nas quatro cores da casa; pílula 4,5:1 sobre o fundo dela; faixa, check e barra 3:1. (`design-system.seda`; evidência: `__tests__/seda.test.ts`)
 - Formulários simples (DEC-M-116): à vista só 1 ou 2 campos; o resto vem pronto em PilulasProntas (cada pílula abre só a sua escolha e fecha ao escolher; a que o texto mudou acende) e o raro fica em Mais detalhes (MaisOpcoes), fechado também ao mudar um item. (`design-system.seda`; evidência: `src/components/ui/PilulasProntas.tsx#PilulasProntas`)
 - Quem vê no alto de todo formulário de criar, antes do nome (DEC-M-124): a chave ChaveQuemVe ("A casa \| Só eu") com a frase do que acontece embaixo, nunca numa pílula nem em Mais detalhes; o botão de criar repete a escolha ("Criar só para mim"). Conta, gasto e entrada usam a ChaveBolso ("De quem é": Casa, Pessoal, os bolsos criados), também morando sozinho; nas outras, morando sozinho, a chave some. (`design-system.seda`; evidência: `src/components/ui/ChaveQuemVe.tsx#ChaveQuemVe`)
@@ -61,14 +62,14 @@ Estado das regras das 2 funcionalidades: 2 lido-no-codigo (critérios em [cobert
 - A liga das casas abre pelo troféu ao lado do sino, no alto das 5 abas (DEC-M-099; antes ficava em destaque na Casa, DEC-M-029): liga do mês, lugar, quanto falta para subir e o ranking do grupo. (`design-system.seda`; evidência: `src/components/casa/Liga.tsx#PaginaDaLiga`)
 - O anel de luz tem dez cores para escolher desde o começo e Cobre, Prata e Ouro pelo nível; sem escolha, segue o tom do nível (DEC-M-029). (`design-system.seda`; evidência: `src/components/bordas/anel.ts#anelDe`)
 
-## Código (67 arquivos, 8114 linhas)
+## Código (68 arquivos, 8227 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
+| `src/components/ui/Seda.tsx` | 503 | As peças da identidade Homya Seda (Gus, 04/12/2026, DEC-M-020). | CartaoVidro, ContornoNeon, CampoIA, BotaoSeda, Pilula, LinhaAgenda, MenuVidro |
 | `src/components/ui/mya/Mya.tsx` | 502 | A Mya, a cara da IA do Homya (Gus, 10/12/2026: | FORMAS_MYA, coresDoBrilho, misturarCor, useMenosMovimentoMya, Mya, Desenho |
-| `src/components/ui/Seda.tsx` | 494 | As peças da identidade Homya Seda (Gus, 04/12/2026, DEC-M-020). | CartaoVidro, ContornoNeon, CampoIA, BotaoSeda, Pilula, LinhaAgenda, MenuVidro |
 | `src/components/ui/Graficos.tsx` | 426 | Gráficos de Finanças, como no PWA (js/charts.js): | corDaFatia, Rosca, Barras, PrecoNoTempo, Barra, ArcoQueEnche, Anel, BarraDividida |
 | `src/components/ui/SedaLista.tsx` | 346 | Peças de lista da Homya Seda (Gus, 04/12/2026, DEC-M-020), nascidas com Finanças e para as próximas telas: | SecaoSeda, DivisorSeda, LinhaSeda, BotaoPilula, LinhaAtencao, LinhaRecolhida, BarraSeda, FichasSeda, AbasSeda, ChaveSeda |
 | `src/components/ui/Tela.tsx` | 324 | Tela de seção: | Tela |
@@ -97,6 +98,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/Etapas.tsx` | 118 | A configuração em etapas (Gus, 31/10), como as boas-vindas: | Etapas, CabecaDoPasso, PeDoPasso |
 | `src/components/ui/mya/aparencia.ts` | 114 | A aparência que a pessoa escolheu em Sua Mya (Pessoal › Aparência › Sua Mya), guardada neste aparelho como o … | useAparenciaMya, jeitoDeFalarDaMya, trocarAparenciaMya, definirMyaAcesa, useMyaAcesa, definirHumorMya, useHumorMya, pularMya, usePulosMya |
 | `src/components/ui/rolagem.ts` | 105 | O + fica sempre à vista ao rolar, em todas as abas e páginas (Gus 11/12/2026: | VOLTA_AO_PARAR_MS, aoRolar, mostrarMais, aoDigitar, maisEscondido, useMaisEscondido, rolandoParaBaixo, useRolandoParaBaixo, irAoTopoDaAba, aoPedirTopo, recolhe… |
+| `src/components/ui/BlocoResumo.tsx` | 103 | O bloco de resumo das abas que organizam (Gus, 24/12/2026, DEC-M-240, print 2-telas de project-files/resumo-n… | BlocoResumo, BotaoCriarOutra |
 | `src/components/ui/FundoLuz.tsx` | 93 | O fundo da identidade Homya Seda. | FundoLuz |
 | `src/components/ui/PilulasProntas.tsx` | 83 | As pílulas prontas (formulários simples, Gus 12/12/2026, DEC-M-116): | PilulasProntas |
 | `src/components/ui/Botao.tsx` | 76 | Botão com o mesmo canto e o mesmo contorno do BotaoSeda (pente fino de consistência, Gus 13/12/2026: | Botao |
@@ -106,8 +108,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/lib/mascaras.ts` | 69 | Máscaras dos campos de número (Gus 02/11): | decimalDosDigitos, noFormatoDecimal, tempoDosDigitos, horaDosDigitos, dataDosDigitos, aplicarMascara, tecladoDaMascara, tamanhoDaMascara |
 | `src/components/ui/Seletores.tsx` | 68 | Escolher qualquer dia (Gus, 06/12/2026: | CalendarioDia |
 | `src/components/ui/CampoMya.tsx` | 67 | O campo da Mya no alto das 5 abas (Gus 13/12/2026, DEC-M-171, prints em project-files/mya-no-topo): | ALTURA_DO_CAMPO_MYA, CampoMya |
-| `src/components/ui/PilulasEscolha.tsx` | 67 | As pílulas de escolher com um toque (redesenho etapa 2, Gus 10/12/2026, print 20): | PilulasEscolha |
-| … | | +27 arquivos | |
+| … | | +28 arquivos | |
 
 ## Testes
 

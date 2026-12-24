@@ -8,21 +8,19 @@ import { GuiaDaAba, useGuiaDaAba } from '@/components/previas/GuiasSeda';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Plus } from 'lucide-react-native';
+import { ListChecks, MessageSquare, NotebookPen, PawPrint, Sofa, Wallet } from 'lucide-react-native';
 
-import { useAbrirCriar } from '@/components/CriarJanela';
+import { useAbrirCriar, useCriarDireto } from '@/components/CriarJanela';
 import { JanelaComodo, JanelaFaxina } from '@/components/casa/Janelas';
 import { pedirFalaNoChat, pedirFocoNoChat } from '@/dados/focoDoChat';
 import { CartaoDoResultado, CORES_DA_PREVIA, PreviaDivisao, PreviaNumero } from '@/components/eu/CartaoDoResultado';
 import { semanaDaCasa } from '@/dados/regras/resultadoPlus';
 import { MaisDaCasa } from '@/components/casa/Mais';
-import { CustoNaLinha } from '@/components/casa/CustosDaCasa';
+import { useCustoDaCasa } from '@/components/casa/CustosDaCasa';
 import { LinhaPedido } from '@/components/casa/Pedido';
 import { useSino } from '@/components/Sino';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
-import { PetsNaCasa } from '@/components/casa/Pets';
-import { useConcluirTarefa } from '@/components/tarefas/LinhaBloco';
-import { AlvoPasseio, BarraSeda, BotaoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, NumeroDoCartao, Pilula, SecaoSeda, useAviso } from '@/components/ui';
+import { AlvoPasseio, BlocoResumo, BotaoCriarOutra, CartaoVidro, DivisorSeda, SecaoSeda, useAviso } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { useCasa } from '@/dados/casa';
@@ -30,9 +28,13 @@ import { abrirConvite } from '@/dados/convite';
 import { useDados } from '@/dados/dados';
 import { useIALiberada } from '@/dados/homya2';
 import { comodosDe, ehDependente, metaParaGuardar, tarefasDoComodo } from '@/dados/regras/casa';
-import { segmentos } from '@/dados/regras/hojeSeda';
-import { textoVenceu } from '@/dados/regras/hoje';
-import { cartaoDaSemana, iniciais, linhaDoComodo, quandoDaTarefa, sugestoesDaCasa, tarefasDaSemana, tempoDaTarefa } from '@/dados/regras/casaSeda';
+import { resumoDasNotas, resumoDasTarefas, resumoDoMural, resumoDosComodos } from '@/dados/regras/resumos';
+import { itemDaRacao, racoesAcabando, textoDaRacao, valorDosPets } from '@/dados/regras/pets';
+import { jaNaLista } from '@/dados/regras/compras';
+import { usePets } from '@/dados/pets';
+import { useJogo } from '@/dados/pontos';
+import { useTela } from '@/dados/telas';
+import { cartaoDaSemana, iniciais, linhaDoComodo, sugestoesDaCasa, tarefasDaSemana } from '@/dados/regras/casaSeda';
 import { secaoDaAba } from '@/dados/regras/busca';
 import { useSessao } from '@/dados/sessao';
 import { mesChave } from '@/lib/datas';
@@ -41,12 +43,9 @@ import { ESPACO_SEDA } from '@/tema/seda';
 import { FONTE, ROTULO_DO_CARTAO } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 
-/* quantas próximas aparecem na Casa (o resto em "Ver todas") */
-const PROXIMAS = 5;
-
 export default function Casa() {
   const { casa } = useSessao();
-  const { dados, eu, doBanco, feita } = useDados();
+  const { dados, eu, doBanco } = useDados();
   /* a prévia do Plus: a semana de cada morador (estratégia do Plus, Gus 05/12/2026) */
   const semanaPlus = useMemo(() => semanaDaCasa(dados.conclusoes, dados.membros), [dados.conclusoes, dados.membros]);
   const { ctx, podeCasa, guardarMetaDaSemana } = useCasa();
@@ -54,13 +53,16 @@ export default function Casa() {
   const router = useRouter();
   const aviso = useAviso();
   const abrirCriar = useAbrirCriar();
-  const concluirTarefa = useConcluirTarefa();
+  const criarDireto = useCriarDireto();
+  const { racaoNaLista } = usePets();
+  const { mural } = useJogo();
+  const tela = useTela('casa');
   const comIA = useIALiberada();
   const sino = useSino();
+  const custo = useCustoDaCasa(eu ?? '', dados.membros.length > 1);
   const [faxina, setFaxina] = useState(false);
   const [montar, setMontar] = useState(false);
   const [comodo, setComodo] = useState<string | null>(null);
-  const [todosComodos, setTodosComodos] = useState(false);
   const [alvo, setAlvo] = useState<AlvoTarefa>(null);
   const { abrir } = useLocalSearchParams<{ abrir?: string }>();
   useEffect(() => {
@@ -115,21 +117,19 @@ export default function Casa() {
   const semNada = comodos.filter(x => !x.tem);
   const pedem = medidos.filter(x => x.l.tom);
   const emDia = medidos.length - pedem.length;
-  /* a linha que abre todos: os sem pendência ("em dia" agora é só a medida da semana, DEC-M-159) e os sem tarefas (estes só aparecem com todos abertos, então a linha vale para eles também) */
-  const linhaDosOutros =
-    !pedem.length && !semNada.length
-      ? 'Nenhum cômodo com pendência'
-      : [emDia ? `${emDia} ${emDia === 1 ? 'cômodo sem pendência' : 'cômodos sem pendência'}` : '', semNada.length ? `${semNada.length} sem tarefas` : ''].filter(Boolean).join(', ');
-
   /* Tarefas aberta pela Casa: com as de todos e o Voltar para a Casa (como o antigo atalho) */
   const abrirTarefas = () => router.navigate({ pathname: '/tarefas', params: { de: 'casa' } });
-  const marcar = (t: (typeof semana)[number]) => {
-    const { desfazer } = concluirTarefa(t);
-    aviso(feita(t), { desfazer });
-  };
 
-  /* a ordem de toda aba (DEC-M-066): o cartão principal, a ideia da Mya, as Próximas, os cômodos, o que espera o seu voto e Mais da casa */
-  const proximas = semana.slice(0, PROXIMAS);
+  /* as frases dos blocos (regras/resumos.ts) */
+  const primeiraAtrasada = semana.find(t => t.due_date < ctx.hoje)?.title ?? null;
+  const resumoT = resumoDasTarefas(cartao, primeiraAtrasada);
+  const resumoC = resumoDosComodos(pedem.map(x => ({ nome: x.r.n, texto: x.l.texto })), emDia, semNada.length);
+  const racao = racoesAcabando(dados.pets, ctx.hoje).filter(x => !jaNaLista(itemDaRacao(x.p), dados.compras))[0] ?? null;
+  const resumoM = resumoDoMural(dados.recados, u => primeiro(u), new Date());
+  const resumoN = resumoDasNotas(dados.notas);
+  const muralLigado = mural && tela.ligado('mural', true);
+  const notasLigado = tela.ligado('notas', true);
+  const petsLigado = tela.ligado('pets', true);
   return (
     <TelaSeda
       contexto={nome}
@@ -151,154 +151,90 @@ export default function Casa() {
       <GuiaDaAba aba="casa" controle={guia} />
 
       <View style={s.blocos}>
-        {/* 1. O estado da casa: a frase, as tarefas da semana e as de hoje (a Liga saiu daqui para o troféu ao lado do sino,
-            Gus 12/12/2026, DEC-M-099); o 1º ponto do passeio da Casa */}
+        {/* A Casa organiza, o Hoje executa (Gus, 24/12/2026, DEC-M-240, print 2-telas de project-files/resumo-nas-abas): a tela inteira
+            é uma pilha de blocos curtos, um por parte que a casa usa, com o estado em uma frase e os botões de organizar (criar,
+            dividir, programar). Marcar e fazer ficam no Hoje. Cada bloco some quando a parte não tem nada. */}
         <AlvoPasseio nome="casa.tarefas">
-        <CartaoVidro>
-          <View style={s.linhaTopo}>
-            <Text style={[s.rotulo, { color: cores['texto-suave'] }]} numberOfLines={1}>
-              {comecar ? 'Estado da casa' : 'Tarefas da semana'}
-            </Text>
-            {cartao.pilula && !comecar ? <Pilula tom={cartao.pilula.tom}>{cartao.pilula.texto}</Pilula> : null}
-          </View>
           {comecar ? (
-            <View style={s.comecar}>
-              <Text style={[s.numeroMenor, { color: cores.texto }]}>Monte a casa em poucos passos</Text>
-              <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>Cômodos, as tarefas de cada um e quem faz. No fim, tudo já aparece aqui e no Hoje.</Text>
-              <View style={s.botoes}>
-                <BotaoSeda titulo="Montar a casa" onPress={() => setMontar(true)} />
-              </View>
-            </View>
+            <BlocoResumo icone={ListChecks} titulo="Tarefas" frase="Monte a casa em poucos passos" detalhe="Cômodos, as tarefas de cada um e quem faz. No fim, tudo já aparece aqui e no Hoje." acoes={[{ titulo: 'Montar a casa', principal: true, aoTocar: () => setMontar(true) }]} />
           ) : (
-            <>
-              {/* as tarefas da semana em barras alternadas, uma por tarefa (até 14), e o custo do mês numa linha (DEC-M-120, Gus
-                  12/12/2026: o cartão principal reúne o que importa; a frase do estado e o "Hoje" saíram, o dia é do Hoje) */}
-              <Pressable accessibilityRole="button" accessibilityLabel={`Tarefas da semana: ${cartao.feitas} de ${cartao.total} feitas. Abrir Tarefas`} onPress={() => abrirTarefas()}>
-                {/* sem nada na semana, a frase no lugar de um "0" solto */}
-                {/* o molde dos cartões das 5 abas (DEC-M-186): número grande com a palavra ao lado */}
-                <NumeroDoCartao valor={cartao.total ? `${cartao.feitas} de ${cartao.total}` : null} unidade={cartao.total === 1 ? 'feita' : 'feitas'} frase="Nada até domingo." />
-                {cartao.total ? (
-                  <View style={s.barra} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: cartao.total, now: cartao.feitas }}>
-                    {segmentos(cartao.feitas, cartao.total, 14).map((cheio, k) => (
-                      <View key={k} style={[s.segmento, { backgroundColor: cheio ? cores.ok : cores.barra }]} />
-                    ))}
-                  </View>
-                ) : null}
-              </Pressable>
-              <AlvoPasseio nome="casa.custos">
-                <CustoNaLinha eu={eu} varios={varias} />
-              </AlvoPasseio>
-            </>
+            <BlocoResumo
+              icone={ListChecks}
+              titulo="Tarefas"
+              link="Ver todas"
+              aoAbrir={abrirTarefas}
+              frase={resumoT.frase}
+              detalhe={resumoT.detalhe}
+              barra={resumoT.parte != null ? { parte: resumoT.parte, tom: cartao.atrasadas ? 'alerta' : 'ok', rotulo: `Tarefas da semana: ${cartao.feitas} de ${cartao.total} feitas` } : null}
+              acoes={[
+                { titulo: '+ Tarefa', principal: true, rotulo: 'Nova tarefa da casa', aoTocar: () => criarDireto('tarefa') },
+                ...(varias && ctx.conclusoes.length ? [{ titulo: 'Quem fez o quê', aoTocar: () => router.push('/casa/quem-fez') }] : []),
+              ]}
+            />
           )}
-        </CartaoVidro>
         </AlvoPasseio>
 
-        {/* a ideia da Mya numa linha, logo abaixo do cartão principal (DEC-M-140) */}
-        {/* uma ideia da Mya só por aba, a melhor da tela inteira (Marcel 21/12/2026, DEC-M-222: o brilho repetido deixava de ser notado) */}
+        {/* a ideia da Mya numa linha, logo abaixo do primeiro bloco (DEC-M-140; uma só por aba, DEC-M-222) */}
         {comIA ? <CartaoSugestaoIA tela="casa" jeito="pergunta" todos /> : null}
 
-        {/* Precisa de atenção (só quando há): a ração do pet acabando (v229) */}
-        <PetsNaCasa />
-
-        {/* Tarefas (eram "Próximas"; o lugar fixo das tarefas da casa, DEC-M-222): o que vence até domingo, as atrasadas primeiro, com quem
-            faz na linha e o check à direita; "Ver todas" abre a lista inteira */}
-        {proximas.length ? (
-          <SecaoSeda titulo="Tarefas" acao={{ titulo: 'Ver todas ›', aoTocar: () => abrirTarefas(), rotulo: 'Abrir todas as tarefas' }}>
-            {proximas.map(t => {
-                const min = tempoDaTarefa(ctx, t.title);
-                const atrasada = t.due_date < ctx.hoje;
-                return (
-                  <LinhaAgenda
-                    key={t.id}
-                    semana={quandoDaTarefa(t.due_date, ctx.hoje)}
-                    dia=""
-                    categoria={t.title === 'Dia da faxina' ? 'cat-casa' : 'cat-limpeza'}
-                    atrasado={atrasada}
-                    nome={t.title}
-                    detalhe={[atrasada ? textoVenceu(t.due_date, ctx.hoje) : null, t.assigned_to ? primeiro(t.assigned_to) : 'sem dono', min ? `${min} min` : null].filter(Boolean).join(' · ')}
-                    feito={false}
-                    aoMarcar={() => marcar(t)}
-                    aoTocar={() => setAlvo({ t })}
-                    rotuloTocar={`Abrir ${t.title}`}
-                  />
-                );
-              })}
-          </SecaoSeda>
-        ) : null}
-
-        {/* Os cômodos: a barra de quanto cada um está em dia, a cor só no que pede ação; Faxina no título. Sem cômodo nenhum e sem poder
-            criar (dependente), o bloco some em vez de mostrar um cartão vazio */}
+        {/* Cômodos: o que mais pede limpeza vira a frase; o Dia da faxina e o + cômodo organizam. Sem cômodo nenhum e sem poder
+            criar (dependente), o bloco some */}
         {!nova && (L.length || podeCasa) ? (
-          <SecaoSeda titulo="Cômodos" acao={{ titulo: 'Faxina ›', aoTocar: () => setFaxina(true), rotulo: 'Abrir a faxina' }}>
-            <CartaoVidro>
-              {/* só os cômodos que pedem limpeza (com tom: a vez, atrasada); os em dia ficam numa linha que abre todos (varredura de UX,
-                  Gus 11/12/2026: a Casa tinha quase 3 telas) */}
-              {(todosComodos ? medidos : pedem).map(({ r, l }, i) => (
-                <Pressable
-                  key={r.id}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${r.n}: ${l.texto}`}
-                  onPress={() => router.navigate({ pathname: '/comodo/[id]', params: { id: r.id } })}
-                  style={({ pressed }) => [s.comodo, i ? s.comodoMais : null, pressed && { opacity: 0.6 }]}>
-                  <View style={s.linhaTopo}>
-                    <Text style={[s.comodoNome, { color: cores.texto }]} numberOfLines={1}>
-                      {r.n}
-                    </Text>
-                    <Text style={[s.mini, { color: l.tom ? cores[l.tom] : cores['texto-suave'] }]} numberOfLines={1}>
-                      {l.texto}
-                    </Text>
-                  </View>
-                  {l.parte != null ? (
-                    <View style={s.comodoBarra}>
-                      <BarraSeda parte={l.parte} tom={l.tom === 'erro' ? 'erro' : l.tom === 'alerta' ? 'alerta' : 'ok'} rotulo={`${r.n} em dia`} />
-                    </View>
-                  ) : null}
-                </Pressable>
-              ))}
-              {!todosComodos && (emDia || semNada.length) ? (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`${linhaDosOutros}. Ver todos`}
-                  onPress={() => setTodosComodos(true)}
-                  style={({ pressed }) => [s.adicionar, pedem.length ? s.comodoMais : null, pressed && { opacity: 0.6 }]}>
-                  <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>
-                    {`${linhaDosOutros} · ver todos`}
-                  </Text>
-                </Pressable>
-              ) : null}
-              {/* os cômodos sem tarefas numa linha só, cada nome abre o seu (editar ou excluir mora na página do cômodo) */}
-              {todosComodos && semNada.length ? (
-                <View style={[s.semNada, medidos.length ? s.comodoMais : null]}>
-                  {medidos.length ? <Text style={[s.mini, { color: cores['texto-suave'] }]}>+</Text> : null}
-                  {semNada.map(({ r }, i) => (
-                    <Pressable
-                      key={r.id}
-                      accessibilityRole="button"
-                      accessibilityLabel={`${r.n}: sem tarefas`}
-                      onPress={() => router.navigate({ pathname: '/comodo/[id]', params: { id: r.id } })}
-                      style={({ pressed }) => [s.semNadaNome, pressed && { opacity: 0.6 }]}>
-                      <Text style={[s.mini, s.sublinhado, { color: cores['texto-suave'] }]}>{`${r.n}${i < semNada.length - 1 ? ',' : ''}`}</Text>
-                    </Pressable>
-                  ))}
-                  <Text style={[s.mini, { color: cores['texto-suave'] }]}>sem nada a medir</Text>
-                </View>
-              ) : null}
-              {/* adicionar mora em "ver todos" (DEC-M-120); sem essa linha, fica à vista */}
-              {podeCasa && L.length < 20 && (todosComodos || !(emDia || semNada.length)) ? (
-                <>
-                  <DivisorSeda />
-                  <Pressable accessibilityRole="button" onPress={() => setComodo('novo')} style={({ pressed }) => [s.adicionar, pressed && { opacity: 0.6 }]}>
-                    <Plus color={cores['texto-suave']} size={tam(18)} strokeWidth={2} />
-                    <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>Adicionar cômodo</Text>
-                  </Pressable>
-                </>
-              ) : null}
-            </CartaoVidro>
-          </SecaoSeda>
+          <BlocoResumo
+            icone={Sofa}
+            titulo="Cômodos"
+            link="Faxina"
+            aoAbrir={() => setFaxina(true)}
+            frase={resumoC?.frase ?? 'Nenhum cômodo ainda'}
+            detalhe={resumoC ? resumoC.detalhe : 'Cozinha, sala, banheiro: cada um com as tarefas dele'}
+            acoes={[
+              ...(pedem[0] ? [{ titulo: `Abrir ${pedem[0].r.n}`, principal: true, aoTocar: () => router.navigate({ pathname: '/comodo/[id]', params: { id: pedem[0]!.r.id } }) }] : []),
+              { titulo: 'Dia da faxina', principal: !pedem.length && !!L.length, aoTocar: () => setFaxina(true) },
+              ...(podeCasa && L.length < 20 ? [{ titulo: '+ Cômodo', principal: !L.length, aoTocar: () => setComodo('novo') }] : []),
+            ]}
+          />
         ) : null}
 
-        {/* A votação que espera a sua resposta; o que os outros fizeram mora no sino (Avisos › Na casa hoje, com "Ver tudo"),
-            para a Casa ficar mais curta (varredura de UX, Gus 11/12/2026) */}
+        {/* Pets: a ração acabando primeiro, com o Pôr na lista (organizar a compra); sem pressa, os nomes e os cuidados da semana */}
+        {petsLigado && dados.pets.length ? (
+          <BlocoResumo
+            icone={PawPrint}
+            titulo="Pets"
+            aoAbrir={() => router.push('/casa/pets')}
+            frase={racao ? `A ração ${racao.p.kind === 'gato' ? 'do' : 'da'} ${racao.p.name} ${textoDaRacao(racao.r)}` : valorDosPets(dados.pets, dados.tarefas, ctx.hoje)}
+            detalhe={racao ? (racao.p.food_name ?? null) : null}
+            acoes={racao ? [{ titulo: 'Pôr ração na lista', principal: true, rotulo: `Pôr ${itemDaRacao(racao.p)} na lista`, aoTocar: () => {
+              const x = racaoNaLista(racao.p);
+              aviso(x.ja ? 'A ração já está na lista' : `Na lista: ${x.titulo ?? itemDaRacao(racao.p)}`, x.desfazer ? { desfazer: x.desfazer } : undefined);
+            } }] : []}
+          />
+        ) : null}
+
+        {/* Mural: o último recado e o Escrever (só com o mural ligado) */}
+        {muralLigado && resumoM ? (
+          <BlocoResumo icone={MessageSquare} titulo="Mural" aoAbrir={() => router.push('/casa/mural')} frase={resumoM.frase} detalhe={resumoM.detalhe} acoes={[{ titulo: 'Escrever no mural', aoTocar: () => router.push('/casa/mural') }]} />
+        ) : null}
+
+        {/* Custo da casa: o mesmo número de Finanças, que abre lá (a Casa não é central de contas, DEC-M-099) */}
+        {custo ? (
+          <AlvoPasseio nome="casa.custos">
+            <BlocoResumo icone={Wallet} titulo="Custo da casa" link="Finanças" aoAbrir={() => router.navigate('/financas')} frase={custo.frase} detalhe={custo.detalhe} />
+          </AlvoPasseio>
+        ) : null}
+
+        {/* Anotações: ficam sempre (sem nenhuma, o bloco ensina para que servem) */}
+        {notasLigado ? (
+          <BlocoResumo
+            icone={NotebookPen}
+            titulo="Anotações"
+            aoAbrir={() => router.push('/notas')}
+            frase={resumoN?.frase ?? 'Nenhuma anotação ainda'}
+            detalhe={resumoN ? resumoN.detalhe : 'senha do wi-fi, contatos, combinados da casa'}
+            acoes={resumoN ? [] : [{ titulo: '+ Anotação', aoTocar: () => router.push('/notas') }]}
+          />
+        ) : null}
+
+        {/* A votação que espera a sua resposta; o que os outros fizeram mora no sino */}
         {pedidosDeVoto.length ? (
           <SecaoSeda titulo="Para votar">
             <CartaoVidro solido>
@@ -312,6 +248,9 @@ export default function Casa() {
           </SecaoSeda>
         ) : null}
 
+        {/* criar outra parte da casa: a janela rápida da Casa (tarefa, pet, anotação, projeto…) */}
+        <BotaoCriarOutra titulo="Criar outra coisa na casa" aoTocar={() => abrirCriar(secaoDaAba('casa'))} />
+
         {/* no Grátis, o cartão do resultado da casa (estratégia do Plus, Gus 05/12/2026), só com mais de um morador */}
         {semanaPlus ? (
           <CartaoDoResultado aba="casa" mes={mesChave()} moradores={dados.membros.length}>
@@ -320,9 +259,8 @@ export default function Casa() {
           </CartaoDoResultado>
         ) : null}
 
-        {/* As páginas da Casa. Divisão da semana: está em "Quem fez o quê"; Quem mora: pelos rostos do alto (DEC-M-120). Sozinho, a linha chama alguém */}
-        <MaisDaCasa seda moradores={varias ? undefined : { valor: 'Chamar alguém', aoTocar: () => router.push('/casa/moradores') }} />
-
+        {/* As outras páginas da Casa (Pontos, Resumo da semana, Quem mora, Editar casa), sem as que já têm bloco acima */}
+        <MaisDaCasa seda sem={['mural', 'notas', 'pets']} moradores={varias ? undefined : { valor: 'Chamar alguém', aoTocar: () => router.push('/casa/moradores') }} />
       </View>
 
       {montar ? <MontarCasa aberta aoFechar={() => setMontar(false)} /> : null}
@@ -354,7 +292,6 @@ const s = StyleSheet.create({
   comodoBarra: { marginTop: ESPACO_SEDA[2] },
   semNada: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: tam(6) },
   semNadaNome: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center' },
-  sublinhado: { textDecorationLine: 'underline' },
   adicionar: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], minHeight: ESPACO_SEDA.toque },
   moradorTexto: { fontSize: tam(10), fontFamily: FONTE.forte },
 });

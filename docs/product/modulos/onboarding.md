@@ -41,7 +41,7 @@ Estado das regras das 6 funcionalidades: 5 nao-verificado, 1 nos-filhos (critér
 - As contas escritas na 2ª tela passam pela mesma leitura do Anotar (lerConta); as fichas que não estão no texto entram com dia 10 e sem valor. (`onboarding`; evidência: `src/dados/regras/boasvindas.ts#contasDaEntrada`)
 - Meio a meio com uma pessoa só na casa fica guardado no aparelho; quando a casa passa a ter 2 pessoas, a conta ganha a divisão igual (2 a 6 partes, como pede bills_split_check). (`onboarding`; evidência: `src/dados/regras/boasvindas.ts#divisaoIgual`)
 
-## Código (18 arquivos, 2231 linhas)
+## Código (18 arquivos, 2227 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -53,7 +53,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/previas/Previas.tsx` | 274 | As prévias de cada seção (a peça Previa, em components/ui): | PREVIAS, useComoFunciona, PreviaDaSecao |
 | `src/dados/boasvindas.ts` | 178 | Boas-vindas: | chaveMetas, comecarCasa, ficarComAConta, gravarComoConheceu, abrirPresente, tentarPresentePendente, pedirPresente |
 | `src/components/eu/NovaCasa.tsx` | 131 | Criar casa ou entrar com o código de convite (create_household e join_household, as mesmas funções do banco q… | NovaCasa |
-| `src/dados/regras/passeios.ts` | 87 | Os textos e os pontos do passeio de cada aba, sem tela (a peça é ui/Passeio.tsx, a ligação com as abas é comp… | PASSEIOS |
+| `src/dados/regras/passeios.ts` | 83 | Os textos e os pontos do passeio de cada aba, sem tela (a peça é ui/Passeio.tsx, a ligação com as abas é comp… | PASSEIOS |
 | `src/components/previas/GuiasSeda.tsx` | 70 | O guia de uso de cada aba da Homya Seda (Gus 06/12/2026: | useGuiaDaAba, GuiaDaAba, OQueMudou |
 | `src/dados/regras/passo.ts` | 70 | O Próximo passo (G16 do PWA: | STEP_BORDER, TRILHA_FEITA, trilha, ROTA_DO_PASSO, PP_FECHADO, PP_FIM, progressoDaTrilha, paraMarcar, novaEtapa |
 | `src/components/entrada/BotaoGoogleWeb.tsx` | 64 | O botão do Google no site (homya.app): | BotaoGoogleWeb |

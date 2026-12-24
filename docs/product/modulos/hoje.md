@@ -72,6 +72,7 @@ Catálogo: [hoje.yaml](../catalogos/funcionalidades/hoje.yaml). Estado = o que e
 
 Estado das regras das 10 funcionalidades: 4 lido-no-codigo, 6 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
+- O Hoje executa o que as abas organizam (DEC-M-240): o número do Seu dia diz quanto falta em palavras ("5 coisas", "ainda faltam hoje na casa · 4 já feitas"); cada linha diz de qual aba veio na primeira palavra colorida do detalhe (Casa, Finanças, Compras, Pets; a tarefa de cuidado de um pet é dos Pets) e traz o botão de fazer: o check na tarefa, "Paguei" na conta, "Pôr na lista" no jantar com ingrediente faltando e, com itens na lista de Compras, a linha "Ir ao mercado" com "Começar" (ou "Voltar" com a compra começada). (`hoje`; evidência: `src/dados/regras/resumos.ts#setorDoItem`)
 - O cartão Seu dia conta como feito o que saiu da lista hoje sem virar conclusão: a conta paga por você, a etapa marcada à mão e a refeição com horário já marcada (assim a barra não encolhe ao marcar). (`hoje`; evidência: `src/dados/regras/hoje-mais.ts#refeicoesFeitasHoje`)
 - Amanhã segue o Hoje: sem Finanças liberada (Grátis), as contas ficam de fora; o que é de amanhã só abre, não se marca. As feitas e o amanhã dividem a linha do pé do cartão ("1 feita · Amanhã: regar as plantas"); aberta, mostra as feitas, o amanhã e "Abrir a agenda" (DEC-M-183). (`hoje`; evidência: `src/dados/regras/amanha.ts#montarAmanha`)
 - Os passos da tarefa ficam embaixo dela na lista do dia (Gus 02/11 e de novo 21/12/2026, DEC-M-209; tinham sumido na Seda): quadrado em cada passo, à direita, na coluna do círculo da tarefa (Marcel 21/12/2026, DEC-M-219), com o nome recuado e a linha à esquerda; o feito fica riscado; o contador "1 de 3" abre e fecha; a primeira tarefa com passos por fazer já abre com eles. Marcar e desmarcar têm Desfazer; o passo não conta como outra tarefa. (`hoje`; evidência: `src/components/hoje/PassosSeda.tsx#PassosSeda`)
@@ -97,13 +98,13 @@ Estado das regras das 10 funcionalidades: 4 lido-no-codigo, 6 nao-verificado (cr
 | `I19` | filmes → hoje | existente | A sessão marcada (quando, quem vai) aparece no Hoje (filmesNoHoje). |
 | `I34` | hoje → transversal | existente | montarHoje e linhaDoHoje juntam tarefas, contas, hábitos, refeições, remédios, compromissos, carro, filmes, etapas de projeto e a rotina numa linha do tempo; só o que é seu (forMe). |
 
-## Código (20 arquivos, 3422 linhas)
+## Código (20 arquivos, 3457 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/app/(abas)/index.tsx` | 578 | Hoje, na Homya Seda (Gus, 04/12/2026, DEC-M-020; prints v13 aprovados: | Hoje |
+| `src/app/(abas)/index.tsx` | 613 | Hoje, na Homya Seda (Gus, 04/12/2026, DEC-M-020; prints v13 aprovados: | Hoje |
 | `src/dados/regras/hoje.ts` | 452 | O que entra no Hoje, sem tela e sem rede (testado em __tests__/hoje.test.ts). | ehFreq, venceu, textoVenceu, ehMinha, deixada, MESES_ATRASADA, vencimento, inicioDaConta, contaNoMes, guardarDe, compromissoHoje, maesComDentro, blocosDoHoje, … |
 | `src/dados/regras/resumo.ts` | 309 | O resumo da semana (no domingo e na segunda) e do mês (do dia 1 ao 3), sem IA (P2 da avaliação crítica, 12/12… | resumoDeHoje, periodoDoResumo, rotuloDoPeriodo, chaveDoResumo, periodoAnterior, proximoPeriodo, textoDoMercado, emDiaNoPeriodo, quemFezNoPeriodo, contasNoPerio… |
 | `src/app/(abas)/resumo.tsx` | 218 | Um Resumo só (Gus aprovou os prints em 14/12/2026, DEC-M-190, project-files/campo-e-resumo/3-resumo): | PaginaResumo |

@@ -2907,3 +2907,16 @@ decisoes:
   - plus
   estado: aprovada pelo proprietário
   revisar_quando: Se a validação do ciclo do plano (fase 1) não mostrar pessoas seguindo o plano na semana 3, ou se quem mora sozinho só usar o Homya pelo lado pessoal.
+- id: DEC-M-240
+  quem: Gus
+  datas:
+  - 24/12/2026
+  fonte: 'thread "Levar a visão de resumo às outras abas" (projeto Homya): "a tela inteira das seções", "outras seções = organizadores, hoje = executor" (21:56Z); "Agora sim, perfeito" ao print 2-telas de project-files/resumo-nas-abas (22:04Z)'
+  texto: 'As abas organizam e o Hoje executa. A Casa e as Compras viram uma pilha de blocos de resumo, um por parte que a casa usa (Tarefas, Cômodos, Pets, Mural, Custo da casa, Anotações; Lista do mercado, Acabando, Cardápio, Outras listas, Mercados), cada um com o estado em uma frase e os botões de organizar (criar, dividir, programar), e um "Criar outra" no fim. O Hoje junta de todas as abas só o que é para fazer hoje: o número em palavras ("5 coisas"), cada linha com a aba de onde veio na primeira palavra colorida do detalhe e o botão de fazer (check, Paguei, Pôr na lista, Começar compra). A ida ao mercado sai de Compras e vai para o Hoje.'
+  modulos:
+  - casa
+  - compras
+  - hoje
+  - design-system
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas deixarem de achar a lista do mercado ou o Começar compra, ou quando Finanças e Você passarem para o mesmo molde.
