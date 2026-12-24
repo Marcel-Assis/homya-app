@@ -3596,6 +3596,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/resumos.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/revenuecat.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -4607,7 +4611,8 @@
     "compras.cardapio",
     "compras.cardapio.detalhes",
     "compras.cardapio.passos",
-    "compras.cardapio.receita"
+    "compras.cardapio.receita",
+    "compras.seda"
    ]
   },
   "src/components/compras/CodigoDeBarras.tsx": {
@@ -5489,6 +5494,12 @@
   "src/components/ui/Bloco.tsx": {
    "modulo": "design-system",
    "soPeloModulo": true
+  },
+  "src/components/ui/BlocoResumo.tsx": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "design-system.seda"
+   ]
   },
   "src/components/ui/Botao.tsx": {
    "modulo": "design-system",
@@ -7108,6 +7119,14 @@
     "hoje.resumodasemana"
    ]
   },
+  "src/dados/regras/resumos.ts": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.seda",
+    "compras.seda",
+    "hoje"
+   ]
+  },
   "src/dados/regras/revisao.ts": {
    "modulo": "dinheiro",
    "funcionalidades": [
@@ -7449,9 +7468,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 812,
-   "ligados": 516,
-   "justificados": 225,
+   "total": 815,
+   "ligados": 518,
+   "justificados": 226,
    "soPeloModulo": 71,
    "semClassificacao": 0
   }

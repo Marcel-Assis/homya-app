@@ -26,6 +26,18 @@ const s = StyleSheet.create({
 
 /* o custo do mês numa linha, dentro do cartão principal da Casa (DEC-M-120, Gus 12/12/2026): o total e a seta; o detalhe mora em
    Finanças, aberta pelo toque. Sem custo no mês, a linha some */
+/* o custo do mês em frase, para o bloco "Custo da casa" da Casa (DEC-M-240): o mesmo número da linha abaixo */
+export function useCustoDaCasa(eu: string, varios: boolean): { frase: string; detalhe: string | null } | null {
+  const d = useDadosDinheiro();
+  const k = mesChave();
+  const hoje = hojeStr();
+  const c = useMemo(() => custosDaCasa(totalDoMes(d, k, eu, hoje, varios ? 'casa' : 'tudo').tipos), [d, k, eu, hoje, varios]);
+  const saiu = useMemo(() => custosDaCasa(totalDoMes(d, k, eu, hoje, varios ? 'casa' : 'tudo', true).tipos).total, [d, k, eu, hoje, varios]);
+  if (!c.total) return null;
+  const partes = c.total - saiu > 0.5 ? partesDoCusto(saiu, c.total) : null;
+  return { frase: `${brl(c.total)} em ${nomeMes(k).toLowerCase()}`, detalhe: partes ?? (c.linhas.slice(0, 3).map(l => l.t.replace(/[^\p{L}\p{N} ]/gu, '').trim().toLowerCase()).filter(Boolean).join(', ') || null) };
+}
+
 export function CustoNaLinha({ eu, varios }: { eu: string; varios: boolean }) {
   const d = useDadosDinheiro();
   const { cores } = useSeda();
