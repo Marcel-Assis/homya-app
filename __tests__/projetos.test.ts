@@ -81,3 +81,16 @@ test('no Hoje: a etapa com prazo até hoje, sua ou de qualquer um, não feita; a
   const r = etapasDeHoje([x, g({ id: 'q', status: 'done', steps: [{ id: 'z', t: 'z', d: '2026-10-25' }] as Etapa[] })], 'eu', '2026-10-25', [{ ...e('f'), goal_id: 'p' }], []);
   expect(r.map(y => [y.x.id, y.atrasada])).toEqual([['b', true], ['e', true], ['a', false]]);
 });
+
+/* o Homya só da casa (DEC-M-228) tira os hábitos da vista, mas o projeto é da casa e fica, com as etapas marcadas */
+test('soDaCasa guarda os projetos da casa e tira os hábitos e o projeto Só eu', () => {
+  const { soDaCasa, ladoPessoal } = require('../src/dados/regras/soCasa') as typeof import('../src/dados/regras/soCasa');
+  const habito = { ...g({ id: 'h' }), kind: 'water' } as Habito;
+  const meu = g({ id: 's', private: true });
+  const d = { habitos: [g({}), habito, meu], entradas: [e('a'), { ...e('x'), goal_id: 'h' }, { ...e('y'), goal_id: 's' }], tarefas: [], conclusoes: [], contas: [], compromissos: [], outros: [], listasProntas: [], idas: [], gastos: [], extras: [], notas: [], receitas: [], objetivos: [], carros: [] } as never;
+  const casa = soDaCasa(d);
+  expect(casa.habitos.map(x => x.id)).toEqual(['p']);
+  expect(casa.entradas.map(x => x.goal_id)).toEqual(['p']);
+  /* o Seu lado pessoal conta só o hábito, não o projeto */
+  expect(ladoPessoal(d, 'eu').habitos).toBe(1);
+});

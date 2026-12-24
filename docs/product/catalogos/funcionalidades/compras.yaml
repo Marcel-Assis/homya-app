@@ -394,7 +394,7 @@ funcionalidades:
     mcp: {estado: coberto, blocos: [ver_receitas, ver_receita, salvar_receita, mudar_receita, por_no_cardapio]}
     nome: Receita
     aliases: [nova receita, editar receita, ingredientes, o que vai, quanto custa a receita]
-    descricao: 'A receita mostra o que vai com "tem em casa", "falta" ou "na lista", quanto custa (só quando todo o que vai tem preço registrado), "Comi isto" (as kcal no Calorias de hoje), pôr no cardápio e pedir à Mya para trocar um ingrediente. Nova e Editar usam o mesmo formulário: Quem vê, nome e o que vai à vista; porções, tempo, kcal e o dia do cardápio em pílulas; o passo a passo em Mais detalhes (DEC-M-131, DEC-M-132).'
+    descricao: 'A receita mostra o que vai com "tem em casa", "falta" ou "na lista", quanto custa (só quando todo o que vai tem preço registrado), pôr no cardápio e pedir à Mya para trocar um ingrediente. Nova e Editar usam o mesmo formulário: Quem vê, nome e o que vai à vista; porções, tempo, kcal e o dia do cardápio em pílulas; o passo a passo em Mais detalhes (DEC-M-131, DEC-M-132).'
     onde: Cardápio da semana › uma receita (/compras/cardapio/[id])
     simbolos: [src/components/compras/Cardapio.tsx#PaginaReceita, src/components/compras/Cardapio.tsx#JanelaReceita, src/dados/regras/cardapio.ts#custoDaReceita, src/dados/regras/cardapio.ts#kcalPelosIngredientes, src/dados/regras/cardapio.ts#lerIngrediente, src/dados/cardapio.ts#useCardapio.comiIsto]
     regras:
@@ -406,7 +406,7 @@ funcionalidades:
       evidencia: src/dados/regras/cardapio.ts#custoDaReceita
     - regra: As kcal da porção saem dos alimentos que a dieta conhece quando o que vai diz quanto; a pessoa pode escrever outro número.
       evidencia: src/dados/regras/cardapio.ts#kcalPelosIngredientes
-    - regra: '"Comi isto" escolhe ½, 1, 1½ ou 2 porções, ou quantos gramas (quando o peso da porção é conhecido), e anota kcal, proteína, carboidrato e gordura no "fora do plano" de hoje da dieta da pessoa (até 10 por dia), contados pelos alimentos da dieta (embalagem comum, como 1 creme de leite = 200 g; sem quantidade, a porção comum de cada pessoa); o que o app não conhece aparece em "Sem contar". Sem dieta, leva ao Pessoal (Gus 13/12).'
+    - regra: 'O "Comi isto" (anotava as kcal da receita na dieta de uma pessoa) saiu com o Homya só da casa (DEC-M-228, 24/12/2026); as kcal da porção continuam na receita como informação.'
       evidencia: src/dados/cardapio.ts#useCardapio.comiIsto
     - regra: Apagar a receita deixa os dias do cardápio com o nome do prato; o Desfazer devolve a receita e a ligação.
       evidencia: src/dados/cardapio.ts#useCardapio.excluirReceita

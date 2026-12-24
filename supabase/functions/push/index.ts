@@ -235,7 +235,10 @@ async function goalFor(h: any, ws: string) {
   return data?.goal ?? h.week_goal ?? 150;
 }
 // tarefa pessoal ("só eu"): só quem criou vê e é avisado; os pontos dela não contam para a casa
-const seesTask = (t: any, uid: string, ids: string[]) => t.private ? t.created_by === uid : !t.assigned_to || t.assigned_to === uid || !ids.includes(t.assigned_to);
+// o Homya é só da casa (DEC-M-228): a tarefa Só eu e o remédio (opts.rem) saíram das telas, então também não viram aviso nem resumo
+// (24/12/2026: antes, quem tinha uma tarefa Só eu guardada recebia o aviso de algo que o app já não mostrava)
+const foraDoHomya = (t: any) => !!t?.private || !!t?.opts?.rem;
+const seesTask = (t: any, uid: string, ids: string[]) => foraDoHomya(t) ? false : t.private ? t.created_by === uid : !t.assigned_to || t.assigned_to === uid || !ids.includes(t.assigned_to);
 /* C7: pontos válidos, as mesmas regras de valid_points no banco (v72) e de validPts no app (js/house.js), para o aviso de
    "meta batida" dar o mesmo número que a tela. Por pessoa e dia: a mesma tarefa conta até 2 vezes, das conclusões rápidas
    (menos de 10 min entre criar e concluir; a Ida ao mercado não é rápida) só as 3 primeiras, e no máximo 60 pts.
@@ -268,7 +271,7 @@ async function daily() {
     const { count: nSubs } = await sb.from("push_subscriptions").select("endpoint", { count: "exact", head: true }).in("user_id", ids);
     if (!nSubs) continue;
     const { data: open0 } = await sb.from("tasks").select("title, due_date, assigned_to, private, created_by, opts").eq("household_id", h.id).eq("status", "open").lte("due_date", today).order("due_date");
-    const open = (open0 ?? []).filter((t) => !t.opts?.b); // a mãe de tarefas dentro (v121) não tem dia próprio: não atrasa
+    const open = (open0 ?? []).filter((t) => !t.opts?.b && !foraDoHomya(t)); // a mãe de tarefas dentro (v121) não tem dia próprio: não atrasa
     const ageDays = Math.floor((Date.parse(today) - Date.parse(dayIn(new Date(h.created_at)))) / 864e5);
     const { data: states } = await sb.from("user_state").select("user_id, last_seen").in("user_id", ids);
     const seen: Record<string, string | null> = {}; (states ?? []).forEach((r) => { seen[r.user_id] = r.last_seen; });
@@ -558,7 +561,7 @@ async function myaIdeias() {
     const compras = horario === "10-sab" || gratis.length ? { itens: (await comprasDaCasa(h.id, hoje)).filter((i) => i.dia >= addDays(hoje, -90)), naLista: (lista ?? []).map((i: any) => String(i.title)) } : undefined;
     for (const u of ativos) {
       const d: Mya.DadosMya = {
-        hoje, eu: u, membros: mem, sozinho: !!h.lives_alone || mem.length < 2, tarefas: (tarefas ?? []) as Mya.TarefaMya[], feitas: (feitas ?? []) as Mya.FeitaMya[], compras,
+        hoje, eu: u, membros: mem, sozinho: !!h.lives_alone || mem.length < 2, tarefas: (tarefas ?? []).filter((t) => !foraDoHomya(t)) as Mya.TarefaMya[], feitas: (feitas ?? []) as Mya.FeitaMya[], compras,
         financas: ((f) => (f && f.casa === h.id ? f : null))(((fin ?? []).find((x: any) => x.user_id === u)?.mya_fin ?? null) as Mya.FinancasMya | null), // só o número desta casa
       };
       if (horario === "18" || horario === "18-dom") {
@@ -623,7 +626,7 @@ async function remind() {
   const fires = (t: any, a: unknown) => { const x = Number(a ?? 0), u = until(t); return Number.isFinite(x) && u <= x && u >= x - 15; };
   const { data: tasks } = await sb.from("tasks").select("id, household_id, title, due_date, due_time, assigned_to, private, created_by, opts, reminded_at, reminded2_at").eq("status", "open")
     .gte("due_date", today).lte("due_date", addDays(today, 7)).not("due_time", "is", null).or("reminded_at.is.null,reminded2_at.is.null");
-  const due = (tasks ?? []).flatMap((t) => [...(!t.reminded_at && fires(t, t.opts?.a) ? [{ ...t, _k: "reminded_at" }] : []),
+  const due = (tasks ?? []).filter((t) => !foraDoHomya(t)).flatMap((t) => [...(!t.reminded_at && fires(t, t.opts?.a) ? [{ ...t, _k: "reminded_at" }] : []),
     ...(!t.reminded2_at && t.opts?.a2 != null && fires(t, t.opts.a2) ? [{ ...t, _k: "reminded2_at" }] : [])]);
   // o porquê do hábito ligado à tarefa (goals.cfg.why) vai junto, só para quem criou o objetivo: uma consulta, e só quando há aviso
   const whys = new Map<string, string>();
@@ -966,7 +969,8 @@ async function billsDue(h: any, today: string) {
     .map((b) => ({ b, d: mk.slice(0, 8) + String(Math.min(b.due_day, dim)).padStart(2, "0") })).filter((x) => x.d === today || x.d === tomorrow);
 }
 // a conta que avisa esta pessoa: "só eu" só a dona; com "quem paga", quem paga e quem pediu para ser lembrado; sem dono, a casa
-const billSees = (b: any, uid: string, mem: any[]) => b.private ? b.created_by === uid
+// a conta Só eu saiu das telas com o Homya só da casa (DEC-M-228): também não vira aviso (24/12/2026)
+const billSees = (b: any, uid: string, mem: any[]) => b.private ? false
   : !b.assigned_to || b.assigned_to === uid || (b.remind_also ?? []).includes("all") || (b.remind_also ?? []).includes(uid) || !mem.some((o) => o.user_id === b.assigned_to);
 async function evening(slot: string) {
   const today = dayIn(), dow = new Date(today + "T12:00:00Z").getUTCDay();

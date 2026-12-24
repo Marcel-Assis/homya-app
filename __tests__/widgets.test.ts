@@ -2,7 +2,7 @@
    o widget roda separado do app, então o teste pega o texto da função ('widget') e roda com peças de mentira, em todos os tamanhos,
    com a foto cheia, vazia e antes da primeira foto. Também confere que só usa peças que o widget de cada sistema tem. */
 import { montarHoje, resumoDoDia, textoDoResumo, type Dados, type Tarefa } from '../src/dados/regras/hoje';
-import { coresDoWidget, diaCurto, ESCONDIDO, fotoAdicionar, fotoCompras, fotoDinheiro, fotoHabito, fotoHoje, habitoW, paresDeCores, URLS_ADICIONAR, type ParDeCores } from '../src/widgets/fotos';
+import { coresDoWidget, diaCurto, ESCONDIDO, fotoAdicionar, fotoCompras, fotoDinheiro, fotoHoje, paresDeCores, URLS_ADICIONAR, type ParDeCores } from '../src/widgets/fotos';
 import { avisoDasMarcas, juntarMarcas, planoDasMarcas } from '../src/widgets/marcadas';
 import { CORES_DA_CASA, coresSeda } from '../src/tema/seda';
 
@@ -72,15 +72,6 @@ test('Hoje: até 6 linhas, o resto vira "e mais"', () => {
   const f = hojeDe(base({ tarefas: Array.from({ length: 9 }, (_, i) => t({ title: `T${i}` })) }));
   expect(f.linhas).toHaveLength(6);
   expect(f.mais).toBe(3);
-});
-
-test('Hábito: o principal é o primeiro que ainda falta; feito diz "feito"', () => {
-  const agua = habitoW({ id: 'a', title: 'Água' }, { pct: 0.625, val: '1,3 L', de: '2 L hoje', falta: 'faltam 700 ml' });
-  const treino = habitoW({ id: 't', title: 'Treino' }, { pct: 1, val: '3', de: '3 na semana', falta: '' });
-  expect(agua).toMatchObject({ texto: '1,3 L de 2 L hoje', pct: 0.625, feito: false, url: 'homya:///habito/a?de=hoje' });
-  expect(treino).toMatchObject({ texto: 'feito', feito: true });
-  expect(fotoHabito([treino, agua], cores).principal?.nome).toBe('Água');
-  expect(fotoHabito([], cores)).toMatchObject({ principal: null, url: 'homya:///eu' });
 });
 
 test('Compras: só o que falta, até 6 nomes', () => {
@@ -171,11 +162,9 @@ const fotosCheias = () => {
     comIA: true,
     amanha: [{ titulo: 'Luz', tipo: 'conta', detalhe: 'R$ 212,40', hora: '09:00' }],
   });
-  const hs = [habitoW({ id: 'a', title: 'Água' }, { pct: 0.5, val: '1 L', de: '2 L hoje', falta: '' }), habitoW({ id: 't', title: 'Treino' }, { pct: 1, val: '3', de: '3', falta: '' })];
   return {
     Hoje: [hoje, hojeDe(base({})), { ...hoje, marcadas: [{ id: 'Lixo', dia: H }] }],
     Adicionar: [fotoAdicionar(cores)],
-    Habito: [fotoHabito(hs, cores), fotoHabito([], cores)],
     Compras: [fotoCompras([{ title: 'Leite', checked: false }, { title: 'Pão', checked: false }, { title: 'Café', checked: false }], cores, { total: 30, conhecidos: 2 }), fotoCompras([], cores)],
     Dinheiro: [
       fotoDinheiro({ falta: 80, n: 1, mes: 'outubro', pagas: 2, velhas: [], abertas: [{ titulo: 'Net', venc: H, quem: { nome: 'Ana', n: 2 } }], pagou: { nome: 'Ana', titulo: 'Água', dia: H }, acerto: { frase: 'Ana te deve', v: 80 }, mostrar: false, hoje: H }, cores),
@@ -189,12 +178,12 @@ const FAMILIAS = ['systemSmall', 'systemMedium', 'systemLarge', 'accessoryCircul
 const PECAS_ANDROID = new Set(['Box', 'Button', 'Checkbox', 'CircularProgressIndicator', 'Column', 'Image', 'LazyColumn', 'LinearProgressIndicator', 'Row', 'Spacer', 'Switch', 'Text', 'TextButton',
   'background', 'cornerRadius', 'fillMaxHeight', 'fillMaxSize', 'fillMaxWidth', 'height', 'padding', 'paddingAll', 'size', 'width', 'wrapContentHeight', 'wrapContentWidth']);
 
-test.each(['ios', 'android'] as const)('os 5 widgets do %s rodam sozinhos em todos os tamanhos e modos', so => {
+test.each(['ios', 'android'] as const)('os 4 widgets do %s rodam sozinhos em todos os tamanhos e modos', so => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const W = require(`../src/widgets/${so}`) as Record<string, Feito>;
   const ui = so === 'ios' ? { ...require('@expo/ui/swift-ui'), ...require('@expo/ui/swift-ui/modifiers') } : { ...require('@expo/ui/jetpack-compose'), ...require('@expo/ui/jetpack-compose/modifiers') };
   const fotos = fotosCheias();
-  expect(Object.keys(W).sort()).toEqual(['Adicionar', 'Compras', 'Dinheiro', 'Habito', 'Hoje']);
+  expect(Object.keys(W).sort()).toEqual(['Adicionar', 'Compras', 'Dinheiro', 'Hoje']);
   for (const [nome, w] of Object.entries(W)) {
     expect(w.nome).toBe(nome);
     expect(typeof w.layout).toBe('string');

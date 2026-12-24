@@ -18,12 +18,12 @@ Catálogo: [tarefas.yaml](../catalogos/funcionalidades/tarefas.yaml). Estado = o
 
 | ID | Nome | Onde | Estado | Plano / plataforma |
 |---|---|---|---|---|
-| `remedios` | Remédio | + › Remédio; Hoje › linha do remédio | implementada | todos |
+| `remedios` | Remédio | guardado (Você › Seu lado pessoal); antes + › Remédio e Hoje › linha do remédio | escondida | todos |
 | · `remedios.parar` | Parar tratamento | — | implementada | todos |
 
 ### O que cada uma faz
 
-- **Remédio** (`remedios`): Uma tarefa por horário (todo dia, dias da semana ou a cada N dias) até o fim do tratamento; parar fecha os horários sem apagar as doses tomadas. _Também: medicamento, dose, remédios, tratamento._
+- **Remédio** (`remedios`): Uma tarefa por horário (todo dia, dias da semana ou a cada N dias) até o fim do tratamento; parar fecha os horários sem apagar as doses tomadas. Fora da vista desde o Homya só da casa (DEC-M-228; 24/12/2026 também no Hoje, em Tarefas e nos avisos); fica guardado e conta no Seu lado pessoal. _Também: medicamento, dose, remédios, tratamento._
 
 ### Regras
 
