@@ -2918,6 +2918,17 @@ decisoes:
   - assistente
   estado: aprovada pelo proprietário
   revisar_quando: Se a casa sentir falta de ver o salário de cada um ou do 50/30/20 antes de o Nivo ter as finanças pessoais.
+- id: DEC-M-232
+  quem: Gus
+  datas:
+  - 22/12/2026
+  fonte: 'thread "Separar o Homya e o novo app de planos" (projeto Homya): "levar pelo login" do Gus às 09:12Z; respostas P3 a P9 às 09:24Z (Gus e Marcel); combinado integracao-homya v4 (lado do Nivo, P2 com o endereço de volta e a função homya-levar). Implementação pedida pelo Gus em 24/12/2026 ("podemos continuar esse desmembramento?")'
+  texto: 'A pessoa leva o lado pessoal do Homya para o Nivo entrando com a conta do Homya (Entrar com o Homya, OAuth com PKCE): o Homya entrega uma vez só o que é dela e é pessoal, com o id de cada coisa e nada da casa, e guarda tudo (não apaga). Como o Supabase ainda não tem permissões próprias no OAuth, a trava é o client_id do Nivo: o token dele só abre o pacote, e o pacote só sai para ele.'
+  modulos:
+  - perfil
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Quando o Supabase aceitar permissões próprias no OAuth (trocar a trava do client_id por uma permissão só de leitura), ou quando o Nivo mudar de endereço.
 - id: DEC-M-240
   quem: Gus
   datas:

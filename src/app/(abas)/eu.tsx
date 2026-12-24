@@ -20,7 +20,7 @@ import { useIALiberada } from '@/dados/homya2';
 import { secaoDaAba } from '@/dados/regras/busca';
 import { ehMinha, tarefasDeHoje } from '@/dados/regras/hoje';
 import { quemPagouNoMes } from '@/dados/regras/resultadoPlus';
-import { enderecoDoNivo, ladoPessoal, textoDoLadoPessoal } from '@/dados/regras/soCasa';
+import { enderecoDoNivo, ladoPessoal, textoDoLadoPessoal, textoDoLevado } from '@/dados/regras/soCasa';
 import { useSessao } from '@/dados/sessao';
 import { abrirLink } from '@/lib/abrirLink';
 import { brl, mesChave } from '@/lib/datas';
@@ -33,7 +33,7 @@ type Linha = { k: string; icone?: typeof Bug; marca?: React.ReactNode; titulo: s
 
 export default function Voce() {
   const router = useRouter();
-  const { casa } = useSessao();
+  const { casa, sessao } = useSessao();
   const { dados, dadosInteiros, eu } = useDados();
   const { cores } = useSeda();
   const abrirCriar = useAbrirCriar();
@@ -48,6 +48,7 @@ export default function Voce() {
   const pagou = quemPagouNoMes(dados.pagamentos, dados.gastos, mesChave(), dados.contas).find(p => p.user_id === eu)?.v ?? 0;
   const pessoal = ladoPessoal(dadosInteiros, eu);
   const nivo = enderecoDoNivo(dados.perfil.flags);
+  const levado = textoDoLevado(sessao?.user.user_metadata);
 
   const linhas = (L: Linha[]) => (
     <CartaoVidro>
@@ -81,10 +82,15 @@ export default function Voce() {
             <CartaoVidro>
               <Text style={[s.texto, { color: cores.texto }]}>{textoDoLadoPessoal(pessoal)}</Text>
               <Text style={[s.nota, { color: cores['texto-suave'] }]}>
-                O Homya agora é só da casa: tudo nele é de todos que moram junto. O que é só seu vai para o Nivo, o app pessoal. Nada foi apagado.
+                {levado
+                  ? `${levado}. Nada foi apagado daqui.`
+                  : 'O Homya agora é só da casa. O que é só seu mora no Nivo, o app pessoal. Nada é apagado daqui.'}
               </Text>
               <DivisorSeda />
-              <LinhaSeda icone={Download} titulo="Baixar o que é meu" detalhe="um arquivo com tudo, para levar ao Nivo" aoTocar={() => void baixar()} />
+              {/* Gus 24/12/2026 (print nivo-marketing/aviso-no-homya): a porta para o Nivo dentro do próprio cartão */}
+              <LinhaSeda icone={ExternalLink} titulo="Abrir o Nivo" detalhe={levado ? 'seu lado pessoal continua lá' : 'planos e hábitos só seus; leva tudo num toque'} aoTocar={() => void abrirLink(nivo)} />
+              <DivisorSeda />
+              <LinhaSeda icone={Download} titulo="Baixar o que é meu" detalhe="uma cópia em arquivo, para guardar" aoTocar={() => void baixar()} />
             </CartaoVidro>
           </SecaoSeda>
         ) : null}

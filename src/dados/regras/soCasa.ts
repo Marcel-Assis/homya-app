@@ -71,6 +71,27 @@ export const NIVO_URL = 'https://nivo.marcel-hrzn.workers.dev';
 export const enderecoDoNivo = (flags: Record<string, unknown> | null | undefined) =>
   typeof flags?.nivo_url === 'string' && /^https:\/\//.test(flags.nivo_url) ? flags.nivo_url : NIVO_URL;
 
+/* Entrar com o Homya (combinado integracao-homya v4): o app Nivo é reconhecido pelo client_id do OAuth gravado no banco
+   (app_config.flags.nivo_client_id). A mesma regra está em supabase/functions/homya-mcp/nivo.ts (o teste confere as duas). */
+export function clienteDoNivo(flags: unknown): string {
+  const v = (flags as Record<string, unknown> | null)?.nivo_client_id;
+  return typeof v === 'string' && /^[0-9a-f-]{36}$/i.test(v) ? v.toLowerCase() : '';
+}
+/* o que o Nivo leva (a tela de permitir mostra esta lista; é o que nivo.ts põe no pacote) */
+export const O_QUE_VAI_PARA_O_NIVO = [
+  'Seus hábitos e o que você marcou neles',
+  'Tarefas, anotações, listas e compromissos que eram só seus',
+  'Suas contas, gastos, bolsos e objetivos pessoais',
+  'Suas notas e resumos da semana',
+];
+/* "Levado para o Nivo em 24/12" (a marca que o Homya grava no cadastro quando o Nivo leva) */
+export function textoDoLevado(meta: Record<string, unknown> | null | undefined): string {
+  const v = typeof meta?.nivo_levado_em === 'string' ? new Date(meta.nivo_levado_em) : null;
+  if (!v || Number.isNaN(v.getTime())) return '';
+  const d = v.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' });
+  return `Levado para o Nivo em ${d}`;
+}
+
 /* "Guardado para você: 3 hábitos, 2 tarefas só suas e 1 anotação." (linguagem simples, só o que existe) */
 export function textoDoLadoPessoal(p: LadoPessoal): string {
   const n = (q: number, um: string, varios: string) => (q ? `${q} ${q === 1 ? um : varios}` : '');
