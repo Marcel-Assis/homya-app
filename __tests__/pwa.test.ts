@@ -39,12 +39,14 @@ describe('web instalável', () => {
   });
   it('as páginas que as lojas pedem ficam no site', () => {
     for (const f of ['privacidade.html', 'termos.html', 'excluir-conta.html', 'conectar-ia.html']) expect(pub(f)).toContain('<title>');
+    // as do Nivo (app pessoal), em homya.app/nivo enquanto ele não tem domínio (Gus 24/12/2026)
+    for (const f of ['privacidade', 'termos', 'excluir-conta', 'suporte']) expect(pub(`nivo/${f}.html`)).toContain('<title>');
   });
   it('o service worker deixa as páginas soltas abrirem direto, sem virar o app', () => {
     const linha = pub('sw.js').match(/const PAGINA_SOLTA = (\/.+\/);/)?.[1] ?? '';
     const solta = new RegExp(linha.slice(1, -1));
-    for (const c of ['/conectar-ia.html', '/conectar-ia', '/privacidade.html', '/admin', '/excluir-conta']) expect(solta.test(c)).toBe(true);
-    for (const c of ['/', '/hoje', '/eu/homya2']) expect(solta.test(c)).toBe(false);
+    for (const c of ['/conectar-ia.html', '/conectar-ia', '/privacidade.html', '/admin', '/excluir-conta', '/nivo/privacidade', '/nivo/excluir-conta.html']) expect(solta.test(c)).toBe(true);
+    for (const c of ['/', '/hoje', '/eu/homya2', '/nivo']) expect(solta.test(c)).toBe(false);
   });
 });
 
