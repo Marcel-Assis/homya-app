@@ -68,7 +68,9 @@ import { cartaoSeuDia, categoriaDoItem, colunaDaHora, corDoTipo, nomesJuntos, or
 import { useTarefas } from '@/dados/tarefas';
 import { useSessao } from '@/dados/sessao';
 import { useTela } from '@/dados/telas';
-import { sobraDaVerba, totalCarrinho, ultimosPrecos } from '@/dados/regras/compras';
+import { previsao, sobraDaVerba, totalCarrinho, ultimosPrecos } from '@/dados/regras/compras';
+import { petDaTarefa } from '@/dados/regras/pets';
+import { numeroDoSeuDia, SETORES, setorDoItem } from '@/dados/regras/resumos';
 import { brl, diaLocal, diaPorExtenso, hojeStr, hora, saudacao } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
@@ -249,6 +251,27 @@ export default function Hoje() {
   const faxinaHoje = dados.tarefas.some(t => t.status === 'open' && t.due_date === hojeStr() && /faxina|limpeza/.test(semAcento(t.title)));
   const sugestoes = useMemo(() => sugestoesDoHoje({ conta: cartao.conta, mercado: !!mercado, lixo, faxinaHoje }), [cartao.conta, mercado, lixo, faxinaHoje]);
 
+  /* de qual aba a linha veio (a primeira palavra colorida do detalhe, DEC-M-240); a tarefa de cuidado de um pet é dos Pets */
+  const setorDe = (i: ItemHoje) => setorDoItem(i.tipo, (i.tipo === 'tarefa' || i.tipo === 'bloco') && !!petDaTarefa(i.t));
+  /* a ida ao mercado: a lista de Compras organiza, a compra começa aqui (DEC-M-240) */
+  const naLista = dados.compras.filter(x => !x.checked).length;
+  const noCarrinho = dados.compras.filter(x => x.checked).length;
+  const prevMercado = previsao(dados.compras.filter(x => !x.checked), precos);
+  const linhaDoMercadoHoje =
+    naLista || noCarrinho ? (
+      <LinhaAgenda
+        key="mercado"
+        {...colunaDaHora(null)}
+        categoria="cat-compras"
+        nome={noCarrinho ? 'Compra começada' : 'Ir ao mercado'}
+        detalhe={noCarrinho ? `${noCarrinho} no carrinho` : [`${naLista} ${naLista === 1 ? 'item' : 'itens'}`, prevMercado.conhecidos && prevMercado.total ? `uns ${brl(Math.round(prevMercado.total)).replace(/,00$/, '')}` : null].filter(Boolean).join(' · ')}
+        setor={SETORES.Compras}
+        feito={false}
+        acao={{ titulo: noCarrinho ? 'Voltar' : 'Começar', rotulo: noCarrinho ? 'Voltar à compra' : 'Começar compra: abre a lista para usar no mercado', aoTocar: () => router.navigate('/mercado') }}
+        aoTocar={() => router.navigate('/compras')}
+        rotuloTocar="Abrir Compras"
+      />
+    ) : null;
   /* a tarefa em foco (a primeira da agenda com passos por fazer) já abre com os passos; as outras abrem no contador (PassosSeda) */
   const emFoco = agenda.find(i => i.tipo === 'tarefa' && passosNoHoje(i.t, eu).some(x => !x.done))?.id;
   const linha = (i: ItemHoje) => {
@@ -275,6 +298,9 @@ export default function Hoje() {
         detalhe={partes.slice(0, i.tipo === 'tarefa' && ehRemedio(i.t) ? 3 : 2).join(' · ') || undefined}
         morador={comCasa && (i.tipo === 'feito' || minha) ? eu1 : undefined}
         feito={i.tipo === 'feito'}
+        setor={setorDe(i) ?? undefined}
+        /* a conta se paga com "Paguei" escrito, como em Finanças (o Hoje executa, DEC-M-240) */
+        acao={i.tipo === 'conta' ? { titulo: 'Paguei', rotulo: `Paguei: ${i.titulo}`, aoTocar: () => resolver(i) } : undefined}
         aoMarcar={temCheck(i) ? () => resolver(i) : undefined}
         aoTocar={abrir(i)}
         rotuloTocar={i.tipo === 'conta' ? `Abrir ${i.titulo}` : undefined}
@@ -324,6 +350,7 @@ export default function Hoje() {
         feito={false}
         atrasado={i.estado === 'atrasado' || i.tipo === 'atrasadas'}
         pilula={pilula}
+        setor={setorDe(i) ?? undefined}
         aoMarcar={temCheck(i) ? () => resolver(i) : undefined}
         aoTocar={abrir(i)}
         rotuloTocar={i.tipo === 'conta' ? `Abrir ${i.titulo}` : undefined}
@@ -378,11 +405,11 @@ export default function Hoje() {
         {fechado ? (
           <NumeroDoCartao valor={String(fechado[1])} unidade={rotuloDoFechado(fechado[1], fechado[2]).replace(/^\d+ /, '')} />
         ) : (
-          <NumeroDoCartao
-            valor={cartao.total ? `${cartao.feitas} de ${cartao.total}` : null}
-            unidade={cartao.total === 1 ? 'feita' : 'feitas'}
-            frase={carregando ? 'Abrindo…' : cartao.rotulo}
-          />
+          /* em palavras, quanto falta (DEC-M-240, print 2-telas): "5 coisas" e "ainda faltam hoje na casa · 4 já feitas" */
+          <>
+            <NumeroDoCartao valor={carregando && !cartao.total ? null : numeroDoSeuDia(cartao.feitas, cartao.total).valor} frase={carregando ? 'Abrindo…' : numeroDoSeuDia(cartao.feitas, cartao.total).frase} />
+            {cartao.total ? <Text style={[s.fraseDoDia, { color: cores['texto-suave'] }]}>{numeroDoSeuDia(cartao.feitas, cartao.total).frase}</Text> : null}
+          </>
         )}
         {fechado ? (
           /* o dia fechado: as barras completas (o que foi para amanhã sai das de hoje) e a frase da evolução */
@@ -434,6 +461,13 @@ export default function Hoje() {
             {carregando ? 'Abrindo o seu dia…' : dia_.feitos.length ? 'Nada mais para hoje.' : 'Nada marcado para hoje.'}
           </Text>
         )}
+        {/* a ida ao mercado no fim do dia: a última coisa a fazer fora de casa */}
+        {linhaDoMercadoHoje ? (
+          <>
+            <DivisorSeda />
+            {linhaDoMercadoHoje}
+          </>
+        ) : null}
         {agenda.length > ATE ? (
           <Pressable accessibilityRole="button" accessibilityState={{ expanded: verMais }} onPress={() => setVerMais(v => !v)} style={s.link}>
             <Text style={[s.linkTexto, { color: cores['texto-suave'] }]}>{verMais ? 'Ver menos' : `Ver mais ${agenda.length - ATE}`}</Text>
@@ -573,5 +607,6 @@ const s = StyleSheet.create({
   rotuloPe: { ...ROTULO_DO_CARTAO, marginTop: ESPACO_SEDA[3], marginBottom: ESPACO_SEDA[1] },
   vazio: { fontSize: tam(15), fontFamily: FONTE.regular, paddingVertical: ESPACO_SEDA[3] },
   frase: { fontSize: tam(15), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[3] },
+  fraseDoDia: { fontSize: tam(13), lineHeight: tam(18), fontFamily: FONTE.regular, marginTop: tam(2) },
   fechar: { marginTop: ESPACO_SEDA[3], alignItems: 'flex-start' },
 });

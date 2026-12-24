@@ -72,7 +72,7 @@ Catálogo: [compras.yaml](../catalogos/funcionalidades/compras.yaml). Estado = o
 - **Preços desde a última vez** (`compras.precos.desde-a-ultima`): No Plus, a tela de Compras mostra, abaixo da lista, quanto o preço de cada item mudou desde a compra anterior (antes › agora e a pílula +8% ou −5%); o toque abre o gráfico do produto e Ver todos abre Histórico › Preços. No Grátis, o cartão do mercado mostra os 3 primeiros como prévia (Gus 05/12/2026, DEC-M-036). _Também: variação de preço, histórico de preços, subiu, baixou._
 - **Registrar compra feita** (`compras.registrar`): Anota uma compra feita sem usar o carrinho (total ou itens), no bolso escolhido.
 - **De quanto em quanto tempo** (`compras.ritmo`): Página com o intervalo médio entre as compras de cada produto, o que deve acabar esta semana e a página do produto com as datas das compras. _Também: frequência de compra, ritmo de compra, quanto dura cada coisa._
-- **Compras na Homya Seda (Mercado)** (`compras.seda`): A aba na identidade Seda (DEC-M-020 e DEC-M-022): as listas em abas sublinhadas, o campo da IA, o cartão Para comprar (previsão, mercado, verba com barra e pílula e, embaixo, o carrinho, a última compra e o mês, sem botão), o carrinho no botão flutuante, a lista com o campo Anotar item no alto e o check à direita por seção do corredor, Pode estar acabando numa linha só e Mais do mercado no lugar da fileira de atalhos. _Também: para comprar, compras seda, mais do mercado._
+- **Compras na Homya Seda (Mercado)** (`compras.seda`): Desde a DEC-M-240 (Gus, 24/12/2026: as abas organizam, o Hoje executa) o Mercado é uma pilha de blocos de resumo: Lista do mercado (itens, previsão, limite com barra; + Item, Mudar o limite, Enviar a lista; "Ver lista" abre a lista com o Anotar item na própria aba), Acabando (Pôr os N na lista, com um Desfazer só), Cardápio da semana (Montar a semana), Outras listas e Mercados (onde a lista sai mais barata, no Plus), e "Criar outra lista". O Começar compra mudou para o Hoje (linha "Ir ao mercado"); uma compra já começada continua com "Voltar à compra" no bloco. Antes: a aba na identidade Seda (DEC-M-020 e DEC-M-022): as listas em abas sublinhadas, o campo da IA, o cartão Para comprar (previsão, mercado, verba com barra e pílula e, embaixo, o carrinho, a última compra e o mês, sem botão), o carrinho no botão flutuante, a lista com o campo Anotar item no alto e o check à direita por seção do corredor, Pode estar acabando numa linha só e Mais do mercado no lugar da fileira de atalhos. _Também: para comprar, compras seda, mais do mercado._
 
 ### Regras
 
@@ -186,15 +186,15 @@ Estado das regras das 27 funcionalidades: 1 nos-filhos, 22 lido-no-codigo, 2 nao
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I41` | compras → operacao | existente | No celular, a página da nota é lida direto (notaPeloCelular); a função nfce do banco é o apoio. Na web, só o total. |
 
-## Código (44 arquivos, 8670 linhas)
+## Código (44 arquivos, 8713 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/dados/regras/compras.ts` | 1262 | Compras, sem tela e sem rede (testado em __tests__/compras.test.ts). | SECOES, secaoDe, emojiDe, porSecao, posicaoDaSecao, ultimosPrecos, precoNaQtd, previsao, totalCarrinho, periodo, sobraDaVerba, fraseVerba, jaNaLista, nomeDoFre… |
-| `src/components/compras/Cardapio.tsx` | 892 | Compras › Cardápio da semana (Gus 13/12/2026, prints aprovados em project-files/cardapio-semana, DEC-M-130 a … | PaginaCardapio, JanelaReceita, PaginaReceita, PaginaPassos, useResumoDoCardapio, useCardapioDeHoje |
-| `src/app/(abas)/compras.tsx` | 546 | Compras na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022). | Compras |
+| `src/components/compras/Cardapio.tsx` | 911 | Compras › Cardápio da semana (Gus 13/12/2026, prints aprovados em project-files/cardapio-semana, DEC-M-130 a … | PaginaCardapio, JanelaReceita, PaginaReceita, PaginaPassos, usePratoDeHoje, useResumoDoCardapio, useCardapioDeHoje |
+| `src/app/(abas)/compras.tsx` | 570 | Compras na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022). | Compras |
 | `src/dados/compras.ts` | 513 | As gravações de Compras, como no PWA (addShop, toggleShop, savePrice, deleteShop e finalizePurchase em js/sho… | useCompras |
 | `src/app/(abas)/mercado.tsx` | 417 | Modo mercado: | Mercado |
 | `src/components/compras/Ritmo.tsx` | 361 | Compras › De quanto em quanto tempo (Gus 11/12/2026, prints aprovados em project-files/ritmo-de-compra): | useRitmos, LinhaRitmo, PaginaRitmo, PaginaRitmoItem |

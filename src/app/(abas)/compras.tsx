@@ -11,8 +11,8 @@ import { GuiaDaAba, useGuiaDaAba } from '@/components/previas/GuiasSeda';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useResumoDoCardapio } from '@/components/compras/Cardapio';
-import { ChartLine, Check, ChefHat, ClipboardCheck, House, Lightbulb, MessageCircle, Plus, Receipt, Settings2, Share2, Store } from 'lucide-react-native';
+import { usePratoDeHoje } from '@/components/compras/Cardapio';
+import { ChartLine, Check, ChefHat, ClipboardCheck, Clock, House, Lightbulb, MessageCircle, Plus, Receipt, Settings2, ShoppingBag, ShoppingBasket, Store } from 'lucide-react-native';
 
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
@@ -28,7 +28,7 @@ import { CartaoDoResultado, PreviaBarras, PreviaNumero, PreviaVariacoes } from '
 import { pedirFalaNoChat, pedirFocoNoChat } from '@/dados/focoDoChat';
 import { mercadoDoMes, precoPorMercado } from '@/dados/regras/resultadoPlus';
 import { usePerfil } from '@/dados/perfil';
-import { AbasSeda, AlvoPasseio, BarraSeda, BotaoPilula, BotaoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaSeda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
+import { AbasSeda, AlvoPasseio, BlocoResumo, BotaoCriarOutra, BotaoPilula, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaSeda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
 import { JanelaSeda } from '@/components/ui/JanelaSeda';
 import { TelaSeda } from '@/components/ui/TelaSeda';
@@ -42,6 +42,7 @@ import {
   sequenciaDasSecoes, sobraDaIda, sobraDaVerba, textoDaLista, totalCarrinho, ultimosPrecos, produtos, variacoesDePreco, type ItemLista,
 } from '@/dados/regras/compras';
 import { cartaoDoMercado, fraseDoLimite, sugestoesDasCompras } from '@/dados/regras/comprasSeda';
+import { fraseAcabando, outrasComItens } from '@/dados/regras/resumos';
 import { secaoDaAba } from '@/dados/regras/busca';
 import { brl, hojeStr, mesChave, nomeMes } from '@/lib/datas';
 import { chaveProduto, lerQtd } from '@/dados/regras/anotar';
@@ -92,7 +93,7 @@ export default function Compras() {
         </AlvoPasseio>
       }>
       <GuiaDaAba aba="compras" controle={guia} />
-      <ListaMercado comIA={comIA} />
+      <ListaMercado comIA={comIA} aoNovaLista={() => (cheio('others') ? planos.abrir('Outras listas além da do mercado são do Homya Plus. As que você já tem continuam aqui.') : setNova(true))} />
 
       <JanelaNovaLista
         aberta={nova}
@@ -107,7 +108,7 @@ export default function Compras() {
   );
 }
 
-function ListaMercado({ comIA }: { comIA: boolean }) {
+function ListaMercado({ comIA, aoNovaLista }: { comIA: boolean; aoNovaLista?: () => void }) {
   const { dados, carregando } = useDados();
   /* a prévia do Plus: o mercado do mês e o preço de um produto em cada mercado (estratégia do Plus, Gus 05/12/2026) */
   const mercadoPlus = useMemo(() => mercadoDoMes(dados.idas, mesChave()), [dados.idas]);
@@ -121,7 +122,9 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
   const { cores } = useSeda();
   const { anotarItem, anotarColada, mudarItem, repetirNaLista, naoSugerirRepetir } = useCompras();
   const aviso = useAviso();
-  const resumoCardapio = useResumoDoCardapio();
+  const cardapio = usePratoDeHoje();
+  /* a lista do mercado aberta na própria aba ("Ver lista" no bloco); fechada, a aba fica só nos resumos (DEC-M-240) */
+  const [verLista, setVerLista] = useState(false);
   const router = useRouter();
   const [aberto, setAberto] = useState<ItemLista | null>(null);
   /* o check do item já pergunta o preço, a quantidade e a marca, para ele ir ao carrinho preenchido; "Pular" põe como está */
@@ -249,6 +252,13 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
       />
     );
   };
+  /* o bloco Acabando põe tudo na lista com um toque e um Desfazer só */
+  const porTodosNaLista = () => {
+    const feitos = acabar.map(f => anotarItem(f.titulo, f.quantidade)).filter(r => r.titulo);
+    if (!feitos.length) return aviso('Esses itens já estão na lista');
+    aviso(feitos.length === 1 ? `Na lista: ${feitos[0]!.titulo}` : `${feitos.length} itens na lista`, { desfazer: () => feitos.forEach(r => r.desfazer?.()) });
+  };
+  const outras = outrasComItens(dados.outros, listasOutras(dados.outros, dados.listasProntas));
   const ordenar = { titulo: 'Ordenar', rotulo: 'Ordenar as seções na ordem do mercado', aoTocar: () => setMercado('ordem' as PagMercado) };
 
   const cm = cartaoDoMercado({
@@ -267,62 +277,38 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
 
   return (
     <View style={s.blocos}>
-      {/* 1. Para comprar: quantos itens, quanto deve dar, se cabe no limite, e o "Começar compra" (o modo mercado) */}
-      <CartaoVidro>
-        <View style={s.linhaTopo}>
-          <Text style={[s.rotulo, { color: cores['texto-suave'] }]} numberOfLines={1}>
-            Para comprar
-          </Text>
-          {verba ? (
-            <Pressable accessibilityRole="link" accessibilityLabel={`Limite de ${brl(verba.verba)}. Abrir o limite do mercado`} onPress={() => setMercado('verba')} hitSlop={12}>
-              <Text style={[s.link, { color: cores['texto-suave'] }]}>{`Limite ${brl(verba.verba).replace(/,00$/, '')} ›`}</Text>
-            </Pressable>
-          ) : null}
-        </View>
-        <View style={s.valorLinha}>
-          <Text style={[lista.length ? s.numero : s.numeroMenor, { color: cores.texto }]} accessibilityLiveRegion="polite">
-            {carregando && !dados.compras.length ? 'Abrindo…' : lista.length ? `${lista.length} ${lista.length === 1 ? 'item' : 'itens'}` : 'Lista vazia'}
-          </Text>
-          {/* o previsto abre os mercados (no Plus), com o de cada um: a linha "No X sai ~R$" saiu do cartão (DEC-M-120) */}
-          {cm.previsto ? (
-            <Pressable
-              disabled={!lojaSel || gratis}
-              accessibilityRole={lojaSel && !gratis ? 'button' : undefined}
-              accessibilityLabel={lojaSel && !gratis ? `Previsto cerca de ${brl(Math.round(prev.total))}${maisBarata && maisBarata.k !== lojaSel.k ? `; no ${maisBarata.nome} sai cerca de ${brl(Math.round(maisBarata.p.total))}` : ` no ${lojaSel.nome}`}. Ver os mercados` : undefined}
-              onPress={() => setEscolherLoja(true)}
-              hitSlop={8}>
-              <Text style={[s.previsto, { color: cores['texto-suave'] }]}>{`~${brl(Math.round(prev.total)).replace(/,00$/, '')}`}</Text>
-            </Pressable>
-          ) : null}
-        </View>
-        {/* o selo só quando pede atenção: "cabe no limite" saiu, a barra já mostra (DEC-M-120) */}
+      {/* Compras organiza, o Hoje executa (Gus, 24/12/2026, DEC-M-240, print 2-telas de project-files/resumo-nas-abas): a aba é uma
+          pilha de blocos (a lista do mercado, o que está acabando, o cardápio, as outras listas, os mercados), cada um com o estado em
+          uma frase e os botões de organizar. A ida ao mercado ("Começar compra") aparece no Hoje quando a lista tem itens; uma compra
+          já começada continua aqui também, para não se perder. */}
+      <AlvoPasseio nome="compras.lista">
+      <BlocoResumo
+        icone={ShoppingBasket}
+        titulo="Lista do mercado"
+        link={verLista ? 'Fechar lista' : 'Ver lista'}
+        aoAbrir={() => setVerLista(v => !v)}
+        frase={carregando && !dados.compras.length ? 'Abrindo…' : !lista.length ? 'Lista vazia' : cm.previsto ? `${lista.length} ${lista.length === 1 ? 'item' : 'itens'}, deve dar uns ${brl(Math.round(prev.total)).replace(/,00$/, '')}` : `${lista.length} ${lista.length === 1 ? 'item' : 'itens'} para comprar`}
+        detalhe={frase || (lista.length && !cm.previsto ? 'O total aparece quando vocês puserem os preços' : null)}
+        barra={verba && cm.previsto ? { parte: (verba.usado + prev.total) / verba.verba, tom: verba.sobra - prev.total < 0 ? 'erro' : (verba.usado + prev.total) / verba.verba > 0.85 ? 'alerta' : 'ok', rotulo: 'Previsto e já gasto, perto do limite' } : null}
+        acoes={[
+          ...(noCarrinho ? [{ titulo: `Voltar à compra · ${noCarrinho}`, principal: true, rotulo: `Voltar à compra: ${noCarrinho} no carrinho`, aoTocar: () => router.navigate(lojaSel ? { pathname: '/mercado', params: { loja: lojaSel.nome } } : '/mercado') }] : []),
+          { titulo: '+ Item', principal: !noCarrinho, rotulo: 'Anotar item na lista', aoTocar: () => setVerLista(true) },
+          { titulo: verba ? 'Mudar o limite' : 'Pôr um limite', aoTocar: () => setMercado('verba') },
+          ...(lista.length ? [{ titulo: 'Enviar a lista', aoTocar: enviar }] : []),
+        ]}>
         {cm.pilula && cm.pilula.tom !== 'ok' ? (
           <View style={s.pilulaLinha}>
             <Pilula tom={cm.pilula.tom}>{cm.pilula.texto}</Pilula>
           </View>
         ) : null}
-        {verba && cm.previsto ? (
-          <View style={s.barra}>
-            <BarraSeda parte={(verba.usado + prev.total) / verba.verba} tom={verba.sobra - prev.total < 0 ? 'erro' : 'ok'} rotulo="Previsto e já gasto, perto do limite" />
-          </View>
-        ) : null}
-        {frase ? <Text style={[s.pequeno, s.abaixo, { color: cores['texto-suave'] }]} numberOfLines={3}>{frase}</Text> : null}
-        {lista.length && !cm.previsto ? <Text style={[s.pequeno, s.abaixo, { color: cores['texto-suave'] }]}>O total aparece quando você puser os preços</Text> : null}
-        {/* com a lista vazia não há o que comprar: o botão some e a lista ensina o que fazer (varredura de UX, Gus 11/12/2026) */}
-        {lista.length || noCarrinho ? (
-          <View style={s.comecar}>
-            <BotaoSeda
-              titulo={noCarrinho ? `Voltar à compra · ${noCarrinho} no carrinho` : 'Começar compra'}
-              rotulo={noCarrinho ? `Voltar à compra: ${noCarrinho} no carrinho` : 'Começar compra: abre a lista em tela cheia para usar no mercado'}
-              onPress={() => router.navigate(lojaSel ? { pathname: '/mercado', params: { loja: lojaSel.nome } } : '/mercado')}
-            />
-          </View>
-        ) : null}
-      </CartaoVidro>
+      </BlocoResumo>
+      </AlvoPasseio>
 
-      {/* 1a. A sugestão da IA logo abaixo do cartão principal (Gus 10/12/2026, EST-31) */}
+      {/* a ideia da Mya logo abaixo do primeiro bloco (Gus 10/12/2026, EST-31) */}
       {comIA ? <CartaoSugestaoIA tela="compras" jeito="pergunta" todos /> : null}
 
+      {verLista ? (
+        <>
       {/* 2. Anotar item, com "Pode estar acabando" logo abaixo; depois a lista nas seções do corredor, com o check à direita */}
       <View>
         <AlvoPasseio nome="compras.campo">
@@ -365,7 +351,6 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
         ) : null}
       </View>
       <SecaoSeda titulo={lista.length ? `Na lista · ${lista.length}` : 'Na lista'} acao={grupos ? { ...ordenar, titulo: 'Ordenar ›' } : undefined}>
-        <AlvoPasseio nome="compras.lista">
         <View style={s.lista}>
           {grupos
             ? grupos.flatMap(g => [
@@ -398,8 +383,55 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
             </View>
           ) : null}
         </View>
-        </AlvoPasseio>
       </SecaoSeda>
+
+        </>
+      ) : null}
+
+      {/* Acabando: pelo jeito que a casa compra; um toque põe tudo na lista */}
+      {acabar.length ? (
+        <BlocoResumo
+          icone={Clock}
+          titulo="Acabando"
+          frase={fraseAcabando(acabar.map(f => f.titulo))}
+          detalhe="pelo jeito que vocês compram"
+          acoes={[{ titulo: acabar.length === 1 ? 'Pôr na lista' : `Pôr os ${acabar.length} na lista`, principal: true, aoTocar: porTodosNaLista }]}
+        />
+      ) : null}
+
+      {/* o cardápio da semana (DEC-M-130): mora em Compras porque o que ele produz é a lista do mercado */}
+      <BlocoResumo
+        icone={ChefHat}
+        titulo="Cardápio da semana"
+        aoAbrir={() => router.push('/compras/cardapio')}
+        frase={cardapio.prato ? `Hoje: ${cardapio.prato.toLowerCase()}` : cardapio.temReceitas ? 'Nada escolhido para hoje' : 'Nenhuma receita ainda'}
+        detalhe={cardapio.falta ? `faltam ${cardapio.falta} ${cardapio.falta === 1 ? 'item' : 'itens'} da semana` : cardapio.temReceitas ? null : 'receitas e o que vão comer na semana'}
+        acoes={[{ titulo: 'Montar a semana', principal: !acabar.length, aoTocar: () => router.push('/compras/cardapio') }]}
+      />
+
+      {/* as outras listas (farmácia, pet…), cada uma abre a sua página */}
+      {outras.length ? (
+        <BlocoResumo
+          icone={ShoppingBag}
+          titulo="Outras listas"
+          aoAbrir={() => router.push({ pathname: '/compras/lista/[k]', params: { k: outras[0]!.l } })}
+          frase={outras.map(o => `${o.l} ${o.n}`).join(' · ')}
+          acoes={outras.length > 1 ? outras.map(o => ({ titulo: o.l, aoTocar: () => router.push({ pathname: '/compras/lista/[k]', params: { k: o.l } }) })) : []}
+        />
+      ) : null}
+
+      {/* os mercados: onde a lista sai mais barata (só com dois mercados com preço, no Plus) */}
+      {!gratis && maisBarata && prevs.length >= 2 && lista.length ? (
+        <BlocoResumo
+          icone={Store}
+          titulo="Mercados"
+          aoAbrir={() => setEscolherLoja(true)}
+          frase={`A lista sai mais barata no ${maisBarata.nome}`}
+          detalhe={(c => (c && c.p.total - maisBarata.p.total >= 1 ? `uns ${brl(Math.round(c.p.total - maisBarata.p.total)).replace(/,00$/, '')} a menos que no ${c.nome}` : null))([...prevs].sort((x, y) => y.p.total - x.p.total)[0])}
+        />
+      ) : null}
+
+      {aoNovaLista ? <BotaoCriarOutra titulo="Criar outra lista" aoTocar={aoNovaLista} /> : null}
 
       {/* a sugestão de repetir: um produto comprado num ritmo regular, que ainda não volta sozinho */}
       {sugestao ? (
@@ -443,8 +475,6 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
           {/* 6 → 4 linhas (DEC-M-120): a nota fiscal mora no Registrar compra; "De quanto em quanto tempo" e os preços que mudaram,
               em Preços e histórico */}
           {/* o cardápio da semana (Gus 13/12/2026, DEC-M-130): mora em Compras porque o que ele produz é a lista do mercado */}
-          <LinhaSeda icone={ChefHat} titulo="Cardápio da semana" detalhe={resumoCardapio} aoTocar={() => router.push('/compras/cardapio')} />
-          <DivisorSeda />
           <LinhaSeda icone={ClipboardCheck} titulo="Registrar compra" detalhe="pelo total ou pela nota fiscal" aoTocar={() => setRegistrando(true)} />
           <DivisorSeda />
           <LinhaSeda
@@ -453,12 +483,6 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
             detalhe={!gratis && variacoes.length ? (variacoes.length === 1 ? '1 preço mudou' : `${variacoes.length} preços mudaram`) : undefined}
             aoTocar={() => router.navigate({ pathname: '/historico', params: !gratis && variacoes.length ? { aba: 'precos' } : {} })}
           />
-          {lista.length ? (
-            <>
-              <DivisorSeda />
-              <LinhaSeda icone={Share2} titulo="Enviar a lista" aoTocar={enviar} />
-            </>
-          ) : null}
           <DivisorSeda />
           <LinhaSeda
             icone={Settings2}

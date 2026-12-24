@@ -34,6 +34,7 @@ import {
 } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useCardapio, useSabeDaCasa } from '@/dados/cardapio';
+import { SETORES } from '@/dados/regras/resumos';
 import { useDados } from '@/dados/dados';
 import { useCtxHabitos } from '@/dados/habitos';
 import { iniciais } from '@/dados/regras/casaSeda';
@@ -797,6 +798,17 @@ export function PaginaPassos({ id }: { id: string }) {
 }
 
 /* a linha de Compras › Mais do mercado: o prato de hoje e quantos itens faltam para a semana */
+/* o cardápio de hoje para o bloco de Compras e a linha do Hoje (DEC-M-240): o prato da refeição que vem e o que falta da semana */
+export function usePratoDeHoje(): { prato: string | null; falta: number; temReceitas: boolean } {
+  const { dados } = useDados();
+  const casa = useSabeDaCasa();
+  return useMemo(() => {
+    const hoje = hojeStr();
+    const p = pratoDe(dados.pratos, hoje, 'jantar') ?? pratoDe(dados.pratos, hoje, 'almoco');
+    return { prato: p ? p.title : null, falta: faltaDaSemana(dados.pratos, dados.receitas, hoje, casa).length, temReceitas: dados.receitas.length > 0 };
+  }, [dados.pratos, dados.receitas, casa]);
+}
+
 export function useResumoDoCardapio() {
   const { dados } = useDados();
   const casa = useSabeDaCasa();
@@ -818,7 +830,7 @@ export function useCardapioDeHoje() {
   const { dados, eu } = useDados();
   const casa = useSabeDaCasa();
   const { nome, n12 } = useMoradores();
-  const { mudarPrato } = useCardapio();
+  const { mudarPrato, porNaLista } = useCardapio();
   const aviso = useAviso();
   const router = useRouter();
   const hoje = hojeStr();
@@ -826,7 +838,8 @@ export function useCardapioDeHoje() {
   /* junto com a refeição da dieta de mesmo nome: a hora dela na coluna e o check marca as duas (juntarComADieta) */
   const linha = (p: Prato, junto?: { coluna: { semana: string; dia: string }; aoMarcar: () => void }) => {
     const r = p.recipe_id ? dados.receitas.find(x => x.id === p.recipe_id) : null;
-    const falta = r && !p.eaten ? faltaDaReceita(r, casa).length : 0;
+    const faltam = r && !p.eaten ? faltaDaReceita(r, casa) : [];
+    const falta = faltam.length;
     const quem = p.cook ? nome(p.cook) : '';
     return (
       <LinhaAgenda
@@ -835,8 +848,14 @@ export function useCardapioDeHoje() {
         dia={(junto?.coluna ?? colunaDaHora(HORA_DA_REFEICAO[p.meal])).dia}
         categoria="cat-compras"
         nome={NOME_REFEICAO[p.meal]}
-        detalhe={[p.title, falta ? `faltam ${n(falta, 'ingrediente', 'ingredientes')}` : ''].filter(Boolean).join(' · ')}
+        detalhe={[p.title, falta ? `faltam ${n(falta, 'item', 'itens')}` : ''].filter(Boolean).join(' · ')}
         detalheCurto
+        setor={SETORES.Compras}
+        /* o Hoje executa (DEC-M-240): o que falta da receita vai para a lista com um toque */
+        pilula={falta ? { titulo: 'Pôr na lista', rotulo: `Pôr na lista o que falta para ${p.title}`, aoTocar: () => {
+          const x = porNaLista(faltam);
+          aviso(x.n ? (x.n === 1 ? `Na lista: ${faltam[0]!.titulo}` : `${x.n} itens na lista`) : 'Já estão na lista', x.n ? { desfazer: x.desfazer } : undefined);
+        } } : undefined}
         morador={p.cook ? { iniciais: iniciais(quem === 'Você' ? (dados.membros.find(m => m.user_id === eu)?.display_name ?? 'Você') : quem), n: n12(p.cook) } : undefined}
         feito={p.eaten}
         aoMarcar={

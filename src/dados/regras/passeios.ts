@@ -48,13 +48,9 @@ export const PASSEIOS: Record<AbaDoPasseio, { chave: string; nome: string; passo
     chave: K.compras,
     nome: 'Compras',
     passos: [
-      { alvo: 'compras.campo', titulo: 'Escreva o que falta', texto: 'Digite o item e toque no +. Ou toque numa sugestão logo abaixo. Quem mora com você vê na hora no celular.' },
-      {
-        alvo: 'compras.lista',
-        titulo: 'No mercado, toque na bolinha',
-        texto: 'Pegou o item? Toque na bolinha do lado dele. Ele sai da lista e vai para o carrinho.',
-        exemplo: 'item',
-      },
+      /* as abas organizam, o Hoje executa (DEC-M-240): a lista abre pelo bloco; a compra começa no Hoje */
+      { alvo: 'compras.lista', titulo: 'A lista do mercado', texto: 'Toque em + Item para anotar o que falta, ou em Ver lista para ver tudo. Quem mora com você vê na hora no celular.' },
+      { alvo: 'compras.lista', titulo: 'Na hora de ir ao mercado', texto: 'Com itens na lista, o Hoje mostra "Ir ao mercado". Toque em Começar e, no mercado, na bolinha de cada item que pegar.', exemplo: 'item' },
       { alvo: 'compras.abas', titulo: 'Uma lista para cada lugar', texto: 'Mercado, farmácia, pet: toque no nome lá em cima para trocar de lista. O + do lado cria outra.' },
     ],
   },
