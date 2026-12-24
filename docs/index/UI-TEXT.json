@@ -8,7 +8,7 @@
   "src/app/(abas)/compras/lista/[k].tsx": [[30,"Lista vazia"],[30,"Os itens dela foram excluídos. Crie de novo em Compras, no + das listas."]],
   "src/app/(abas)/compras/produto/[k].tsx": [[23,"Produto não encontrado"],[23,"Ele pode ter mudado de nome. Os outros estão em Histórico › Preços."]],
   "src/app/(abas)/conta/[id].tsx": [[56,"Conta"],[57,"Esta conta não existe mais"],[57,"Ela foi excluída. As outras contas continuam em Finanças."],[104,"Editar"],[120,"O que ver"],[133,"Quem paga quanto"],[151,"A conta"],[153,"Valor"],[158,"Vence"],[159,"Repete"],[162,"Quem vê"],[168,"Tipo"],[194,"Nenhum mês ainda"],[194,"Quando a conta for paga, cada mês aparece aqui com quem pagou e se foi em dia."],[196,"Meses anteriores no Homya Plus"],[198,"Quanto a conta variou no Homya Plus"],[199,"Quanto variou"],[216,"Média"],[217,"No total"]],
-  "src/app/(abas)/eu.tsx": [[67,"Você"],[72,"Sua parte na casa"],[81,"Seu lado pessoal"],[90,"Baixar o que é meu"],[90,"uma cópia em arquivo, para guardar"],[95,"Mais"]],
+  "src/app/(abas)/eu.tsx": [[67,"Você"],[72,"Sua parte na casa"],[81,"Seu lado pessoal"],[91,"Abrir o Nivo"],[93,"Baixar o que é meu"],[93,"uma cópia em arquivo, para guardar"],[98,"Mais"]],
   "src/app/(abas)/eu/ajuda.tsx": [[7,"Ajuda"]],
   "src/app/(abas)/eu/ajustes/avisos.tsx": [[7,"Avisos"]],
   "src/app/(abas)/eu/ajustes/pausa.tsx": [[10,"Pausar por uns dias"]],

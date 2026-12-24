@@ -84,8 +84,11 @@ export default function Voce() {
               <Text style={[s.nota, { color: cores['texto-suave'] }]}>
                 {levado
                   ? `${levado}. Nada foi apagado daqui.`
-                  : 'O Homya agora é só da casa. Para levar o que é só seu, abra o Nivo e toque em Trazer do Homya. Nada é apagado daqui.'}
+                  : 'O Homya agora é só da casa. O que é só seu mora no Nivo, o app pessoal. Nada é apagado daqui.'}
               </Text>
+              <DivisorSeda />
+              {/* Gus 24/12/2026 (print nivo-marketing/aviso-no-homya): a porta para o Nivo dentro do próprio cartão */}
+              <LinhaSeda icone={ExternalLink} titulo="Abrir o Nivo" detalhe={levado ? 'seu lado pessoal continua lá' : 'planos e hábitos só seus; leva tudo num toque'} aoTocar={() => void abrirLink(nivo)} />
               <DivisorSeda />
               <LinhaSeda icone={Download} titulo="Baixar o que é meu" detalhe="uma cópia em arquivo, para guardar" aoTocar={() => void baixar()} />
             </CartaoVidro>
