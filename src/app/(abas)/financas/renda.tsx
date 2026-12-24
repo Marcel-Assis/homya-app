@@ -23,15 +23,15 @@ import { tam } from '@/tema/escala';
 const escrito = (v: number | null | undefined) => (v == null || !v ? '' : v.toFixed(2).replace('.', ','));
 
 export default function QuantoCadaUmPoe() {
-  const { dados, eu } = useDados();
+  const { dados, eu, cotacao } = useDados();
   const { salvarAporte } = useDinheiro();
   const aviso = useAviso();
   const { cores } = useSeda();
   const [mudar, setMudar] = useState(false);
   const k = mesChave(),
     hoje = hojeStr();
-  const cada = useMemo(() => quantoCadaUmPoe(dados, k), [dados, k]);
-  const M = useMemo(() => mesDinheiro(paraDinheiro(dados, null), k, eu ?? '', hoje, false, 'casa'), [dados, k, eu, hoje]);
+  const cada = useMemo(() => quantoCadaUmPoe({ ...dados, cotacao }, k), [dados, cotacao, k]);
+  const M = useMemo(() => mesDinheiro(paraDinheiro(dados, cotacao), k, eu ?? '', hoje, false, 'casa'), [dados, cotacao, k, eu, hoje]);
   const entra = cada.reduce((t, c) => t + (c.v ?? 0), 0);
   const sai = M.saiuCasa;
   const meu = cada.find(c => c.uid === eu)?.v ?? null;
@@ -77,7 +77,7 @@ export default function QuantoCadaUmPoe() {
         aoFechar={() => setMudar(false)}
         aoSalvar={v => {
           setMudar(false);
-          aviso(v == null ? 'Tirei o quanto você põe' : `Você põe ${brl(v)} por mês na casa`, { desfazer: salvarAporte(v) });
+          aviso(v == null || v <= 0 ? 'Tirei o quanto você põe' : `Você põe ${brl(v)} por mês na casa`, { desfazer: salvarAporte(v) });
         }}
       />
     </Tela>

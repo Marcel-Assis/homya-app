@@ -389,7 +389,8 @@ export function useDinheiro() {
         if (v != null) gravarLinha('house_contribs', me, { ins: { amount: v, updated_at: new Date().toISOString() }, up: oc }, casaId);
         else gravarLinha('house_contribs', me, { del: true }, casaId);
       };
-      por(valor != null ? centavos(valor) : null);
+      // 0 tira o valor, como o mudar_quanto_ponho da Mya: o banco só aceita amount > 0
+      por(valor != null && valor > 0 ? centavos(valor) : null);
       return () => por(antes ? Number(antes.amount) : null);
     },
     [eu, casaId, dados.aportes, mudar],
