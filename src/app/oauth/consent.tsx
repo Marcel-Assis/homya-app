@@ -1,6 +1,8 @@
 /* Homya 2 — a tela onde a pessoa permite (ou não) que a IA dela use o Homya. O Supabase Auth manda para cá com ?authorization_id=…
    (OAuth 2.1, servidor de autorização do próprio Supabase); aqui mostramos quem pede e o que poderá fazer, e o Auth devolve a pessoa
-   para a IA. Só com sessão (o Portão manda para Entrar e volta, src/dados/homya2.ts). Sem a flag homya_2, não deixa permitir. */
+   para a IA. Só com sessão (o Portão manda para Entrar e volta, src/dados/homya2.ts). Sem a flag homya_2, não deixa permitir.
+   O app Nivo (Entrar com o Homya, combinado integracao-homya v4) tem a própria versão: vale para todos e diz só o que ele leva.
+   Ele é reconhecido pelo client_id gravado no banco (app_config.flags.nivo_client_id), nunca pelo nome, que qualquer cliente escolhe. */
 import { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -11,8 +13,9 @@ import { Tela } from '@/components/ui/Tela';
 import { esquecerConsentimento, useHomya2Liberado } from '@/dados/homya2';
 import { supabase } from '@/dados/supabase';
 import { FERRAMENTAS } from '../../../supabase/functions/homya-mcp/blocos';
+import { clienteDoNivo, O_QUE_VAI_PARA_O_NIVO } from '@/dados/regras/soCasa';
 
-type Pedido = { id: string; nome: string; destino: string };
+type Pedido = { id: string; nome: string; destino: string; nivo: boolean };
 const hostDe = (u: string) => {
   try { return new URL(u).host; } catch { return u; }
 };
@@ -35,7 +38,9 @@ export default function Consentimento() {
       const { data, error } = await supabase.auth.oauth.getAuthorizationDetails(authorization_id);
       if (error || !data) { setPedido('erro'); return; }
       if (!('authorization_id' in data)) { ir(data.redirect_url); return; } // já permitido antes: segue direto
-      setPedido({ id: data.authorization_id, nome: data.client.name || 'Uma IA', destino: hostDe(data.redirect_uri) });
+      const { data: fl } = await supabase.from('app_config').select('value').eq('key', 'flags').maybeSingle();
+      const nivo = !!clienteDoNivo(fl?.value) && data.client.id?.toLowerCase() === clienteDoNivo(fl?.value);
+      setPedido({ id: data.authorization_id, nome: data.client.name || 'Uma IA', destino: hostDe(data.redirect_uri), nivo });
     })();
   }, [authorization_id]);
 
@@ -50,10 +55,30 @@ export default function Consentimento() {
   };
 
   return (
-    <Tela titulo="Conectar ao Homya" direita={<></>}>
+    <Tela titulo={pedido && pedido !== 'erro' && pedido.nivo ? 'Entrar com o Homya' : 'Conectar ao Homya'} direita={<></>}>
       {pedido === 'erro' ? (
         <Vazio icone={Blocks} titulo="Este pedido venceu" texto="Volte para a sua IA e comece a conexão de novo." botao={{ titulo: 'Abrir o Homya', aoTocar: () => router.replace('/') }} />
-      ) : !pedido ? null : !liberado ? (
+      ) : !pedido ? null : pedido.nivo ? (
+        <>
+          <Texto estilo="titulo" className="mb-2">Levar o que é só seu para o Nivo</Texto>
+          <Texto tom="suave" className="mb-6">
+            O Nivo vai buscar uma vez o que é só seu no Homya. Nada da casa vai junto, e nada é apagado daqui.
+          </Texto>
+          <Grupo rotulo="O que vai">
+            {O_QUE_VAI_PARA_O_NIVO.map(t => <Linha key={t} titulo={t} />)}
+          </Grupo>
+          <Grupo rotulo="O que fica só no Homya">
+            <Linha titulo="Tudo da casa: tarefas, compras, contas, gastos, cardápio, pets e a Liga" />
+            <Linha titulo="Tudo de quem mora com você" />
+          </Grupo>
+          <Texto estilo="detalhe" tom="suave" className="mb-6">Depois de responder, você volta para o Nivo ({pedido.destino}).</Texto>
+          <View className="gap-3">
+            <Botao titulo="Permitir" enviando={enviando === 'sim'} disabled={!!enviando} onPress={() => void responder(true)} />
+            <Botao titulo="Agora não" tipo="contorno" enviando={enviando === 'nao'} disabled={!!enviando} onPress={() => void responder(false)} />
+          </View>
+          {erro ? <Texto estilo="detalhe" tom="atrasado" accessibilityLiveRegion="polite" className="mt-3">{erro}</Texto> : null}
+        </>
+      ) : !liberado ? (
         <>
           <Vazio icone={Blocks} titulo="Ainda não liberado" texto="Conectar a sua IA ao Homya está em testes com poucas contas, e esta ainda não é uma delas." />
           <Botao titulo="Voltar para a IA" tipo="contorno" enviando={enviando === 'nao'} onPress={() => void responder(false)} />

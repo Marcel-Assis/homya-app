@@ -16,6 +16,7 @@ import Anthropic from "npm:@anthropic-ai/sdk";
 import { MAX_SAIDA, SISTEMA_SUGESTOES, lerResumo, lerSugestoes } from "./sugestoes.ts";
 import { MAX_SAIDA_CARTEIRINHA, lerPedidoDaCarteirinha, lerVacinasDaResposta, sistemaDaCarteirinha } from "./carteirinha.ts";
 import { voltaDaReceita } from "./modulos-receitas.ts";
+import { clienteDoNivo, montarPacote, portaDoNivo } from "./nivo.ts";
 import { MAX_PROPOSTAS, PEDIDOS_DA_BUSCA, buscaCabe, PEDIDOS_EU, PEDIDOS_GRATIS, PEDIDOS_PLUS, PEDIDOS_TESTE, pedidosDaResposta, aplicavelNoServidor, usarBlocosDoConector, assuntosDoPedido, esforcoDoPedido, avisoDeLimite, blocoDeContexto, conversar, partesNoAssunto, jeitoDeFalar, lerRecentes, custoMicro, lerConversa, resumoDaProposta, type ChamarIa, type Cota } from "./chat.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -777,6 +778,26 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
   return new Response(corpoFluxo, { headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-cache", ...CORS } });
 }
 
+/* POST /nivo/levar: o pacote do que é só da pessoa, de todas as casas dela, e a marca "Levado para o Nivo" no cadastro dela
+   (user_metadata.nivo_levado_em, que a aba Você mostra). A marca não impede levar de novo: o Nivo guarda o id e não duplica. */
+async function rotaNivo(db: SupabaseClient, auth: string, eu: string): Promise<Response> {
+  const { data: lidas, error } = await db.rpc("my_households");
+  if (error) return resp({ error: "Não deu para ler agora. Tente de novo." }, 503);
+  const casas = (lidas ?? []).map((c: { id: string }) => c.id);
+  const naCasa = (casa: string) => createClient(URL_, ANON, { global: { headers: { Authorization: auth, "x-casa": casa } }, auth: { persistSession: false, autoRefreshToken: false } });
+  try {
+    const pacote = await montarPacote(db, naCasa, casas, eu);
+    // a marca é só um aviso na tela: se o Auth recusar, o pacote sai do mesmo jeito
+    await fetch(`${URL_}/auth/v1/user`, {
+      method: "PUT", headers: { Authorization: auth, apikey: ANON, "Content-Type": "application/json" },
+      body: JSON.stringify({ data: { nivo_levado_em: pacote.gerado_em } }),
+    }).catch(() => null);
+    return resp(pacote);
+  } catch {
+    return resp({ error: "Não deu para juntar o que é seu agora. Tente de novo." }, 503);
+  }
+}
+
 Deno.serve(async req => {
   const caminho = new URL(req.url).pathname.replace(/^.*?\/homya-mcp/, "") || "/";
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
@@ -803,6 +824,13 @@ Deno.serve(async req => {
   const { data: u } = await db.auth.getUser(token);
   const user = u?.user;
   if (!user) return semLogin("login vencido", base);
+  // o app Nivo (Entrar com o Homya, nivo.ts): o token dele só leva o pacote pessoal, e o pacote só sai para o token dele
+  // (o login do próprio app não tem client_id: nem lê a configuração)
+  const cliente = clienteDo(token);
+  const { data: cfg } = cliente === "sessao" && caminho !== "/nivo/levar" ? { data: null } : await db.from("app_config").select("value").eq("key", "flags").maybeSingle();
+  const porta = portaDoNivo(caminho, cliente, clienteDoNivo(cfg?.value));
+  if (porta === "fechada") return resp({ error: "Este login não abre esta parte do Homya." }, 403);
+  if (porta === "levar") return await rotaNivo(db, auth, user.id);
   // o chat do app é de todos (Gus 06/12/2026): quem pode pedir e quanto decide a cota do banco (v200: só o Plus tem pedidos)
   if (caminho === "/chat") return await rotaChat(req, db, auth, user.id);
   // o conector da IA da própria pessoa segue em testes, só com a flag
