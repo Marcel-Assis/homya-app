@@ -1,8 +1,8 @@
 /* Compras › Cardápio da semana (Gus 13/12/2026, prints aprovados em project-files/cardapio-semana, DEC-M-130 a DEC-M-133).
    A página responde uma pergunta: "o que falta comprar para a semana?". O cartão mostra quantos dias já têm prato (a barra dos 7 dias)
    e põe na lista só o que falta em casa. Cada dia tem o prato, quem cozinha e o check de que já comeram. A receita mostra o que vai
-   ("tem em casa", "falta" ou "na lista"), quanto custa (só quando todo o "o que vai" tem preço registrado), o "Comi isto" que anota as
-   kcal na dieta e o passo a passo para cozinhar. A Mya busca receitas, salva e põe no cardápio (Plus, como toda a Mya: DEC-M-062).
+   ("tem em casa", "falta" ou "na lista"), quanto custa (só quando todo o "o que vai" tem preço registrado) e o passo a passo para cozinhar. O
+   "Comi isto", que anotava as kcal na dieta de uma pessoa, saiu com o Homya só da casa (DEC-M-228, 24/12/2026). A Mya busca receitas, salva e põe no cardápio (Plus, como toda a Mya: DEC-M-062).
    As regras estão em src/dados/regras/cardapio.ts; as gravações, em src/dados/cardapio.ts. */
 import { useEffect, useMemo, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -29,7 +29,6 @@ import {
   PilulasEscolha,
   PilulasProntas,
   SecaoSeda,
-  Texto,
   useAviso,
   Vazio,
 } from '@/components/ui';
@@ -47,9 +46,6 @@ import {
   faltaDaSemana,
   itensDoTexto,
   kcalPelosIngredientes,
-  macrosDoQueComeu,
-  nutrientesDaReceita,
-  type Macros,
   lerIngrediente,
   minutosDoPasso,
   NOME_REFEICAO,
@@ -68,7 +64,6 @@ import {
   type Receita,
   type TipoRefeicao,
 } from '@/dados/regras/cardapio';
-import { kcalDoDia } from '@/dados/regras/habitos/dieta';
 import { DIFICULDADE, CATEGORIAS_MAX, detalheDoPasso, ehFavorita, infoCasada, resumoDosDetalhes, type InfoReceita } from '@/dados/regras/receitaCompleta';
 import { brl, hojeStr, somarDias } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
@@ -547,7 +542,6 @@ export function PaginaReceita({ id }: { id: string }) {
   /* tocar na marca troca "falta" por "tem em casa" (e volta), só nesta visita: o botão põe na lista só o que ficou faltando */
   const [trocados, setTrocados] = useState<Set<number>>(new Set());
   const [editar, setEditar] = useState(false);
-  const [comi, setComi] = useState(false);
   const [noDia, setNoDia] = useState(false);
   if (!r)
     return (
@@ -645,8 +639,6 @@ export function PaginaReceita({ id }: { id: string }) {
           <Text style={[s.nota, { color: cores['texto-suave'] }]}>{`Para ver quanto custa, falta o preço de: ${custo.semPreco.slice(0, 4).join(', ')}${custo.semPreco.length > 4 ? ' e mais' : ''}. Ele vem das compras registradas com preço.`}</Text>
         ) : null}
 
-        <BotaoSeda titulo="Comi isto" contorno onPress={() => setComi(true)} rotulo="Comi isto: anotar as calorias no Calorias de hoje" />
-
         <CartaoVidro>
           {passos.length ? (
             <LinhaSeda icone={ListOrdered} titulo="Cozinhar passo a passo" detalhe={n(passos.length, 'passo', 'passos')} aoTocar={() => router.push({ pathname: '/compras/cardapio/passos/[id]', params: { id: r.id } })} />
@@ -682,7 +674,6 @@ export function PaginaReceita({ id }: { id: string }) {
         ) : null}
       </View>
       <JanelaReceita aberta={editar} receita={r} aoFechar={() => setEditar(false)} />
-      <JanelaComi aberta={comi} receita={r} aoFechar={() => setComi(false)} />
       <JanelaNoDia aberta={noDia} receita={r} aoFechar={() => setNoDia(false)} />
       {mya.janela}
     </Tela>
@@ -718,105 +709,6 @@ function JanelaNoDia({ aberta, receita, aoFechar }: { aberta: boolean; receita: 
           );
         })}
       </View>
-    </Janela>
-  );
-}
-
-/* ======================= Comi isto ======================= */
-const QUANTO: [string, string][] = [
-  ['½ porção', '0.5'],
-  ['1 porção', '1'],
-  ['1½', '1.5'],
-  ['2 porções', '2'],
-];
-const um = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
-function JanelaComi({ aberta, receita, aoFechar }: { aberta: boolean; receita: Receita; aoFechar: () => void }) {
-  const { cores } = useSeda();
-  const router = useRouter();
-  const aviso = useAviso();
-  const ctx = useCtxHabitos();
-  const { comiIsto, dieta } = useCardapio();
-  const [q, setQ] = useState('1');
-  const [gr, setGr] = useState('');
-  const [kc, setKc] = useState('');
-  const [erro, setErro] = useState<string | null>(null);
-  const conta = useMemo(() => nutrientesDaReceita(receita.items, receita.servings), [receita.items, receita.servings]);
-  const emGramas = q === 'g' && !!conta?.gramas;
-  const k = receita.kcal ?? (kc.trim() ? Number(kc.replace(/\D/g, '')) : (conta?.porcao.k ?? null));
-  const porcao: Macros | null = k != null ? { k, p: conta?.porcao.p ?? 0, c: conta?.porcao.c ?? 0, g: conta?.porcao.g ?? 0 } : null;
-  const g = Number(gr.replace(/\D/g, ''));
-  const vezes = emGramas ? (g > 0 ? g / conta!.gramas! : null) : Number(q);
-  const comeu = porcao && vezes ? macrosDoQueComeu(porcao, vezes) : null;
-  const temMacros = !!conta && (comeu?.p || comeu?.c || comeu?.g);
-  const ja = dieta && ctx ? kcalDoDia(dieta, ctx, ctx.hoje) : 0;
-  const anotar = () => {
-    if (porcao == null || !(porcao.k > 0) || porcao.k > 5000) return setErro('Escreva as kcal de uma porção, de 1 a 5.000.');
-    if (emGramas && !(g >= 1 && g <= 3000)) return setErro('Escreva quantos gramas comeu, de 1 a 3.000.');
-    const r = comiIsto(receita.title, comeu!, emGramas ? g : Number(q), emGramas ? 'g' : 'un');
-    if ('erro' in r) return setErro(r.erro === 'cheio' ? 'Hoje já tem 10 coisas fora do plano na dieta. Tire uma no Pessoal para anotar esta.' : 'Ligue a Dieta no Pessoal para contar as calorias.');
-    aviso(`${receita.title}: ${comeu!.k.toLocaleString('pt-BR')} kcal no dia`, { desfazer: r.desfazer });
-    aoFechar();
-  };
-  const opcoes = QUANTO.map(([titulo, v]) => ({ v, titulo })).concat(conta?.gramas ? [{ v: 'g', titulo: 'Em gramas' }] : []);
-  return (
-    <Janela aberta={aberta} titulo={`Comi ${receita.title.toLowerCase()}`} aoFechar={aoFechar}>
-      {!dieta ? (
-        <>
-          <Texto tom="suave" className="mb-4">
-            Para contar as calorias do dia, ligue a Dieta no Pessoal. Depois, é um toque aqui.
-          </Texto>
-          <Botao titulo="Ir para o Pessoal" onPress={() => (aoFechar(), router.push('/eu'))} />
-        </>
-      ) : (
-        <>
-          <PilulasEscolha<string> rotulo="Quanto" opcoes={opcoes} valor={q} aoEscolher={x => (setQ(x), setErro(null))} />
-          {emGramas ? (
-            <Campo
-              rotulo={`Quantos gramas (1 porção tem uns ${conta!.gramas} g)`}
-              value={gr}
-              onChangeText={x => (setGr(x), setErro(null))}
-              keyboardType="number-pad"
-              placeholder={String(conta!.gramas)}
-              erro={erro?.includes('gramas') ? erro : undefined}
-            />
-          ) : null}
-          {receita.kcal == null && !conta ? (
-            <Campo rotulo="kcal de uma porção" value={kc} onChangeText={x => (setKc(x), setErro(null))} keyboardType="number-pad" placeholder="500" erro={erro?.includes('kcal') ? erro : undefined} />
-          ) : null}
-          {comeu ? (
-            <CartaoVidro>
-              <View style={s.linhaEntre}>
-                <Text style={[s.nome, { color: cores.texto }]}>Calorias de hoje</Text>
-                <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>{`${ja.toLocaleString('pt-BR')} comidas`}</Text>
-              </View>
-              <Text style={[s.frase, { color: cores.texto }]}>{`+${comeu.k.toLocaleString('pt-BR')} kcal: fica ${(ja + comeu.k).toLocaleString('pt-BR')} hoje`}</Text>
-              {temMacros ? (
-                <View style={s.macros}>
-                  {(
-                    [
-                      ['Proteína', comeu.p],
-                      ['Carboidrato', comeu.c],
-                      ['Gordura', comeu.g],
-                    ] as const
-                  ).map(([n, v]) => (
-                    <View key={n} style={s.macro}>
-                      <Text style={[s.nome, { color: cores.texto }]}>{`${um(v)} g`}</Text>
-                      <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>{n}</Text>
-                    </View>
-                  ))}
-                </View>
-              ) : null}
-              {temMacros && conta!.fora.length ? (
-                <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>{`Sem contar: ${conta!.fora.slice(0, 3).join(', ').toLowerCase()}${conta!.fora.length > 3 ? '…' : ''}.`}</Text>
-              ) : null}
-            </CartaoVidro>
-          ) : null}
-          {erro && !erro.includes('gramas') && !(receita.kcal == null && !conta && erro.includes('kcal')) ? <Texto tom="atrasado" className="mt-2">{erro}</Texto> : null}
-          <View style={s.altoBotao}>
-            <Botao titulo="Anotar no Calorias de hoje" onPress={anotar} />
-          </View>
-        </>
-      )}
     </Janela>
   );
 }

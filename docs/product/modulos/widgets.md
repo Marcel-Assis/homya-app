@@ -44,7 +44,7 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 
 ### O que cada uma faz
 
-- **Widgets da tela inicial** (`widgets`): Na Homya Seda (DEC-M-032): Hoje (Seu dia e a agenda; o médio com o + de nova tarefa, o grande com o Amanhã e os botões Tarefa, Gasto e Compra), Contas da casa (falta pagar, quem paga, quem pagou na semana e o acerto, valores à vista, com Esconder valores no widget em Seu perfil, DEC-M-057), Mercado (itens e quanto deve dar), Hábitos e Adicionar (só os três botões), no iPhone (tela inicial e bloqueada) e no Android (fundo com a luz da Seda numa imagem pronta e prévia no seletor de widgets). O toque abre o app no lugar; os botões de adicionar abrem a janela Adicionar no tipo (homya:///adicionar). As tarefas do Hoje têm o círculo de marcar (DEC-M-214): risca na hora no widget, sem abrir o app, e o app grava pela fila quando abrir; a tarefa que outra pessoa da casa já fez não é marcada de novo (só avisa), e o toque de mais de 7 dias abre a tarefa.
+- **Widgets da tela inicial** (`widgets`): Na Homya Seda (DEC-M-032): Hoje (Seu dia e a agenda; o médio com o + de nova tarefa, o grande com o Amanhã e os botões Tarefa, Gasto e Compra), Contas da casa (falta pagar, quem paga, quem pagou na semana e o acerto, valores à vista, com Esconder valores no widget em Seu perfil, DEC-M-057), Mercado (itens e quanto deve dar) e Adicionar (só os três botões; o widget Hábitos saiu com o Homya só da casa, DEC-M-228, 24/12/2026), no iPhone (tela inicial e bloqueada) e no Android (fundo com a luz da Seda numa imagem pronta e prévia no seletor de widgets). O toque abre o app no lugar; os botões de adicionar abrem a janela Adicionar no tipo (homya:///adicionar). As tarefas do Hoje têm o círculo de marcar (DEC-M-214): risca na hora no widget, sem abrir o app, e o app grava pela fila quando abrir; a tarefa que outra pessoa da casa já fez não é marcada de novo (só avisa), e o toque de mais de 7 dias abre a tarefa.
 
 ### Regras
 
@@ -62,16 +62,16 @@ Estado das regras das 1 funcionalidades: 1 nao-verificado (critérios em [cobert
 |---|---|---|---|
 | `I38` | widgets → transversal | existente | Uma foto pelas mesmas regras da aba (fotoHoje com a agenda e o Amanhã, fotoCompras com a previsão do mercado, fotoDinheiro com a vista da casa, quem paga, quem pagou e o acerto de quemDeve) vai para … |
 
-## Código (7 arquivos, 1360 linhas)
+## Código (7 arquivos, 1224 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/widgets/ios.tsx` | 494 | Os widgets no iPhone (SwiftUI pelo Expo UI), na Homya Seda (Gus 05/12/2026, prints em project-files/homya-wid… | Hoje, Habito, Compras, Dinheiro, Adicionar |
-| `src/widgets/android.tsx` | 267 | Os widgets no Android (Glance pelo Expo UI, as peças do Jetpack Compose), na Homya Seda (Gus 05/12/2026; refe… | Hoje, Habito, Compras, Dinheiro, Adicionar |
-| `src/widgets/fotos.ts` | 265 | Os widgets da tela inicial do celular (Gus, 31/10; na Homya Seda e com o foco na casa, Gus 05/12/2026, prints… | FORCA_DA_LUZ, misturar, coresDoWidget, paresDeCores, ESCONDIDO, URL, URLS_ADICIONAR, diaCurto, fotoHoje, fotoAdicionar, habitoW, fotoHabito, fotoCompras, itens… |
-| `src/widgets/Widgets.tsx` | 209 | Manda para os widgets da tela inicial do celular a foto do que cada um mostra (fotos.ts), sempre que ela muda: | Widgets |
+| `src/widgets/ios.tsx` | 418 | Os widgets no iPhone (SwiftUI pelo Expo UI), na Homya Seda (Gus 05/12/2026, prints em project-files/homya-wid… | Hoje, Compras, Dinheiro, Adicionar |
+| `src/widgets/fotos.ts` | 241 | Os widgets da tela inicial do celular (Gus, 31/10; na Homya Seda e com o foco na casa, Gus 05/12/2026, prints… | FORCA_DA_LUZ, misturar, coresDoWidget, paresDeCores, ESCONDIDO, URL, URLS_ADICIONAR, diaCurto, fotoHoje, fotoAdicionar, fotoCompras, itensTexto, fotoDinheiro |
+| `src/widgets/android.tsx` | 234 | Os widgets no Android (Glance pelo Expo UI, as peças do Jetpack Compose), na Homya Seda (Gus 05/12/2026; refe… | Hoje, Compras, Dinheiro, Adicionar |
+| `src/widgets/Widgets.tsx` | 206 | Manda para os widgets da tela inicial do celular a foto do que cada um mostra (fotos.ts), sempre que ela muda: | Widgets |
 | `src/widgets/marcadas.ts` | 66 | O círculo de marcar do widget Hoje (Gus 21/12/2026, DEC-M-214, prints em project-files/widget-adicionar-marca… | ALVO_MARCAR, DIAS_PARA_TRAS, juntarMarcas, planoDasMarcas, avisoDasMarcas |
 | `src/widgets/preferencia.ts` | 34 | Os valores no widget (Ajustes › Ajustes › Widgets): | useValoresNoWidget |
 | `src/app/(abas)/adicionar.tsx` | 25 | homya:///adicionar?tipo=tarefa\|gasto\|compra: | Adicionar |

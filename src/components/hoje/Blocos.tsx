@@ -36,12 +36,11 @@ export function usePrimeirosPassos() {
   const xs = useMemo<PrimeiroPasso[]>(() => {
     if (!metas || !eu) return [];
     const m = dados.membros.find(x => x.user_id === eu);
-    const ocultos = dados.perfil.ocultos || [];
     return primeirosPassos(metas, {
       sozinho: dados.casa.sozinho || dados.membros.length < 2,
       dinheiro: permDe(m, 'bills') && fin,
       compras: permDe(m, 'shop'),
-      habitos: !ocultos.includes('goals'),
+      habitos: false, // os hábitos saíram do Homya (DEC-M-228): sem o passo "Criar um hábito para você"
       tem: {
         tarefas: dados.tarefas.length > 0 || dados.conclusoes.length > 0,
         compras: dados.compras.length + dados.idas.length > 0,

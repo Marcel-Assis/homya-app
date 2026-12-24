@@ -115,7 +115,7 @@ export default function Tarefas() {
   const nome = (u: string) => (u === eu ? 'você' : (dados.membros.find(m => m.user_id === u)?.display_name.split(' ')[0] ?? 'alguém'));
 
   return (
-    <Tela titulo="Tarefas" voltar={de === 'casa' ? ['Casa', '/casa'] : de === 'eu' ? ['Pessoal', '/eu'] : de === 'aba' ? undefined : ['Hoje', '/']} contexto={de === 'aba' ? 'O que tem para fazer' : undefined}>
+    <Tela titulo="Tarefas" voltar={de === 'casa' ? ['Casa', '/casa'] : de === 'eu' ? ['Você', '/eu'] : de === 'aba' ? undefined : ['Hoje', '/']} contexto={de === 'aba' ? 'O que tem para fazer' : undefined}>
       {/* Homya Seda (DEC-M-022): uma fileira de abas sublinhadas, Hoje · Todas · Semana · Mês; morando junto, "de quem" é o texto à
           direita da fileira, que troca Seu › Da casa › Tudo a cada toque */}
       <View className="mb-6">

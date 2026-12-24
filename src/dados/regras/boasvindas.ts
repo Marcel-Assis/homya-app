@@ -66,7 +66,7 @@ export const ONDE_FICA: Record<Meta, [string, string]> = {
   contas: ['Contas do mês', 'em Finanças'],
   gastos: ['Gastos do dia a dia', 'em Finanças'],
   juntar: ['Juntar dinheiro', 'em Finanças'],
-  cuidar: ['Hábitos', 'em Pessoal'],
+  cuidar: ['Hábitos', 'no Nivo, o app pessoal'],
   agenda: ['Compromissos', 'no Hoje'],
   grande: ['Projetos', 'em Tarefas'],
 };
@@ -108,7 +108,7 @@ export type Foco = 'contas' | 'dinheiro' | 'tarefas' | 'compras';
    check-up (só do Plus, Gus 10:43Z) pode ser perguntado aqui e a 3ª tela leva ao check-up já com ele respondido. */
 export const FOCOS: [Foco, string, string, string][] = [
   ['contas', 'Contas da casa', 'quem paga cada uma, e o aviso quando alguém pagou', 'o que vence e quando, sem susto'],
-  ['dinheiro', 'O dinheiro do mês', 'quanto pode gastar, quanto sobra e as dívidas', 'quanto pode gastar, quanto sobra e as dívidas'],
+  ['dinheiro', 'O dinheiro do mês', 'quanto pode gastar e quanto sobra', 'quanto pode gastar e quanto sobra'],
   ['tarefas', 'Tarefas', 'de quem é a vez da louça', 'o que fazer em casa, sem esquecer'],
   ['compras', 'Compras', 'a lista do mercado de todos', 'a lista do mercado sempre à mão'],
 ];
