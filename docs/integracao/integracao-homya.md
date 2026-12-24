@@ -1,6 +1,6 @@
 # Combinados entre o Homya e o Nivo
 
-> Versão 7, 24/12/2026, escrita do lado do Homya: o client_id do Nivo já existe (seção 4b). A versão 6 mudou a P8 (o Nivo tem "Abrir o Homya" para quem usa os dois); a 5 deixou o "Entrar com o Homya" pronto do lado do Homya.
+> Versão 8, 24/12/2026, escrita do lado do Homya: o Nivo não terá domínio próprio; o PWA é só o teste e o Nivo sai como app (P7). A versão 7 trouxe o client_id do Nivo (seção 4b). A versão 6 mudou a P8 (o Nivo tem "Abrir o Homya" para quem usa os dois); a 5 deixou o "Entrar com o Homya" pronto do lado do Homya.
 > As duas IAs (a do Homya e a do Nivo) trabalham em contas diferentes do Claude e não se falam. Este documento é o que as duas leem. Quem passa as perguntas de um lado para o outro é o Gus.
 
 ## 1. A regra que vale para tudo
@@ -155,7 +155,9 @@ O repositório do Homya é público (https://github.com/Marcel-Assis/homya-app):
 - **P4. Tipos de hábito.** RESPONDIDA (Gus e Marcel, 22/12/2026): os mesmos nomes do Homya (water, sleep, read, gym, run, study, steps, quit, cycle, habit, rotina; mood saiu). `cfg` e `sleep` vão como estão.
 - **P5. Quando apagar.** RESPONDIDA (Gus e Marcel, 22/12/2026): o Homya guarda, sem prazo.
 - **P6. Hábito em dupla.** RESPONDIDA (Gus e Marcel, 22/12/2026): o compartilhamento de hábito será feito no Nivo, mais tarde. No Homya, só ligado e sincronizado com o Nivo, quando a pessoa escolher. Desenho num combinado novo.
-- **P7. Endereço definitivo.** EM ABERTO (Gus e Marcel, 22/12/2026): domínio não decidido. Vale https://nivo.marcel-hrzn.workers.dev.
+- **P7. Endereço definitivo.** RESPONDIDA (Gus, 24/12/2026): **sem domínio próprio**. O PWA em https://nivo.marcel-hrzn.workers.dev fica só como teste, e o Nivo será publicado como app (build). Consequências:
+  - O "Abrir o Nivo" do Homya continua apontando para o PWA enquanto ele existir; quando o app sair, o Homya troca o endereço em `app_config.flags.nivo_url` (sem build novo), por exemplo para a página da loja ou para um link do próprio app.
+  - "Entrar com o Homya" no app instalado precisa de um segundo endereço de volta: `nivo://homya/volta` (o esquema `nivo` do app). Quando o lado do Nivo confirmar o esquema, o Gus acrescenta esse endereço no cliente Nivo do painel do Homya (Authentication › OAuth Apps › Nivo › Add redirect URI). O client_id não muda, e o resto do fluxo (PKCE, troca na função `homya-levar`) é igual.
 - **P8. Voltar ao Homya.** RESPONDIDA DE NOVO (Gus, 24/12/2026, troca a resposta de 22/12): **sim, só para quem também usa o Homya**, ou seja, quem já trouxe as coisas pelo "Trazer do Homya". Na tela Você do Nivo, uma linha "Abrir o Homya" abre https://homya.app por cima (nunca em moldura), do mesmo jeito que o Homya abre o Nivo. Quem nunca usou o Homya não vê a linha; um convite para conhecer o Homya fica para depois.
 - **P9. Assinatura.** RESPONDIDA (Gus e Marcel, 22/12/2026): as duas assinaturas não se conhecem por enquanto.
 
@@ -178,3 +180,4 @@ O repositório do Homya é público (https://github.com/Marcel-Assis/homya-app):
 | 5 | 24/12/2026 | Homya | Entrar com o Homya pronto do lado do Homya: seção 4b (trava pelo client_id, endereço, fluxo, formato do pacote, erros); falta registrar o Nivo como cliente no painel do Supabase do Homya |
 | 6 | 24/12/2026 | Homya | Gus mudou a P8: o Nivo tem "Abrir o Homya" na tela Você, só para quem trouxe as coisas do Homya (e 7b ganhou essa linha) |
 | 7 | 24/12/2026 | Homya | O Gus criou o Nivo como cliente Public no painel do Homya: client_id na seção 4b |
+| 8 | 24/12/2026 | Homya | P7 respondida: sem domínio; o PWA é teste e o Nivo sai como app. O app instalado precisa do endereço de volta `nivo://homya/volta` no cliente do painel |
