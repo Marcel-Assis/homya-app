@@ -43,7 +43,8 @@ function linhasDaCasa(telas: Parameters<typeof telaDe>[0], o: { jogo: boolean; m
    Seda leva o Mural e as Anotações para cá, e as contas do mês sobem no lugar deles */
 /* extras: linhas que a tela da Casa monta (a Divisão da semana, que abre numa janela), antes de Quem mora */
 type LinhaExtra = { k: string; icone: LucideIcon; titulo: string; valor?: string; aoTocar: () => void };
-export function MaisDaCasa({ soEditar, moradores, seda, semMuralENotas, extras = [] }: { soEditar?: boolean; moradores?: { valor: string; aoTocar: () => void }; seda?: boolean; semMuralENotas?: boolean; extras?: LinhaExtra[] } = {}) {
+/* sem: as linhas que a Casa já mostra num bloco de resumo próprio (DEC-M-240), para não repetir */
+export function MaisDaCasa({ soEditar, moradores, seda, semMuralENotas, sem = [], extras = [] }: { soEditar?: boolean; moradores?: { valor: string; aoTocar: () => void }; seda?: boolean; semMuralENotas?: boolean; sem?: ChaveDaCasa[]; extras?: LinhaExtra[] } = {}) {
   const { dados, eu } = useDados();
   const { jogo, mural } = useJogo();
   const M = useMural();
@@ -67,7 +68,7 @@ export function MaisDaCasa({ soEditar, moradores, seda, semMuralENotas, extras =
     },
   );
   /* Para assistir saiu: é de cada um e vai para o Nivo (Gus 22/12/2026, DEC-M-228) */
-  const linhas = todas.filter(l => l.k !== 'filmes' && tela.ligado(l.k, true) && !(semMuralENotas && (l.k === 'mural' || l.k === 'notas')));
+  const linhas = todas.filter(l => l.k !== 'filmes' && tela.ligado(l.k, true) && !(semMuralENotas && (l.k === 'mural' || l.k === 'notas')) && !sem.includes(l.k));
   if (seda && !soEditar) {
     const todasAsLinhas = [...linhas.map(l => ({ ...l, aoTocar: () => router.push(l.rota) })), ...extras, ...(moradores ? [{ k: 'moradores', icone: Users, titulo: 'Quem mora', valor: moradores.valor, aoTocar: moradores.aoTocar }] : [])];
     return todasAsLinhas.length ? (

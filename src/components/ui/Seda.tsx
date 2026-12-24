@@ -292,9 +292,11 @@ type LinhaAgendaProps = {
   atrasado?: boolean;
   /* o detalhe numa linha só, cortado com reticências na tela estreita (o prato de hoje no Hoje: Gus 13/12/2026, "desproporcional") */
   detalheCurto?: boolean;
+  /* de qual aba a linha veio, em cor no começo do detalhe ("Casa · era ontem"): o Hoje junta tudo (DEC-M-240) */
+  setor?: { texto: string; cor: CorSeda };
 };
 
-export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, feito, aoMarcar, aoTocar, rotuloTocar, figura, acao, pilula, semData, grande, atrasado, detalheCurto }: LinhaAgendaProps) {
+export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, feito, aoMarcar, aoTocar, rotuloTocar, figura, acao, pilula, semData, grande, atrasado, detalheCurto, setor }: LinhaAgendaProps) {
   const { cores } = useSeda();
   const fundoMorador = morador ? cores[morador.n === 1 ? 'morador-1' : 'morador-2'] : undefined;
   const letraMorador = morador ? cores[morador.n === 1 ? 'morador-1-texto' : 'morador-2-texto'] : undefined;
@@ -305,7 +307,7 @@ export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, fe
         disabled={!aoTocar}
         style={s.agendaToque}
         accessibilityRole={aoTocar ? 'button' : undefined}
-        accessibilityLabel={[rotuloTocar ?? nome, detalhe].filter(Boolean).join(', ')}>
+        accessibilityLabel={[rotuloTocar ?? nome, setor && !feito ? setor.texto : null, detalhe].filter(Boolean).join(', ')}>
         {semData ? null : <View style={s.data}>
           {figura ?? (
             <>
@@ -317,14 +319,20 @@ export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, fe
         <View style={[s.faixa, { backgroundColor: atrasado && !feito ? cores.erro : cores[categoria] }]} />
         <View style={s.agendaTexto}>
           <Text style={[s.nome, { color: feito ? cores['texto-suave'] : cores.texto }, feito && s.riscado]}>{nome}</Text>
-          {detalhe || morador ? (
+          {detalhe || morador || (setor && !feito) ? (
             <View style={s.detalheLinha}>
               {morador ? (
                 <View style={[s.morador, { backgroundColor: fundoMorador }]}>
                   <Text style={[s.moradorTexto, { color: letraMorador }]}>{morador.iniciais}</Text>
                 </View>
               ) : null}
-              {detalhe ? <Text numberOfLines={detalheCurto ? 1 : undefined} style={[s.detalhe, { color: atrasado && !feito ? cores.erro : cores['texto-suave'] }]}>{detalhe}</Text> : null}
+              {detalhe || (setor && !feito) ? (
+                <Text numberOfLines={detalheCurto ? 1 : undefined} style={[s.detalhe, { color: atrasado && !feito ? cores.erro : cores['texto-suave'] }]}>
+                  {setor && !feito ? <Text style={[s.setor, { color: cores[setor.cor] }]}>{setor.texto}</Text> : null}
+                  {setor && !feito && detalhe ? ' · ' : null}
+                  {detalhe}
+                </Text>
+              ) : null}
             </View>
           ) : null}
         </View>
@@ -460,6 +468,7 @@ const s = StyleSheet.create({
   riscado: { textDecorationLine: 'line-through' },
   detalheLinha: { flexDirection: 'row', alignItems: 'center', gap: tam(6), marginTop: tam(2) },
   detalhe: { fontSize: tam(13), fontFamily: FONTE.regular, flexShrink: 1 },
+  setor: { fontFamily: FONTE.semi },
   morador: { width: tam(16), height: tam(16), borderRadius: tam(8), alignItems: 'center', justifyContent: 'center' },
   moradorTexto: { fontSize: tam(8), fontFamily: FONTE.forte },
   checkToque: { width: ESPACO_SEDA.toque, height: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center', marginRight: -tam(10) },
