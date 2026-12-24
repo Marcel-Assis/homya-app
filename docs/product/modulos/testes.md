@@ -14,7 +14,7 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (203 arquivos, 19860 linhas)
+## Código (203 arquivos, 19862 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -28,7 +28,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/planos-pessoais.test.ts` | 469 |  |  |
 | `__tests__/h2-chat.test.ts` | 388 | Homya 2 — o chat dentro do app (supabase/functions/homya-mcp/chat.ts): |  |
 | `__tests__/fila.test.ts` | 381 | Regras da fila de gravação: |  |
-| `__tests__/widgets.test.ts` | 373 | Os widgets da tela inicial: |  |
+| `__tests__/widgets.test.ts` | 362 | Os widgets da tela inicial: |  |
 | `__tests__/ligacoes.test.tsx` | 357 | As ligações entre as áreas (o plano da reconstrução, "Mapa de telas e funções"): |  |
 | `__tests__/tarefas.test.ts` | 336 | Tarefas: |  |
 | `__tests__/mcp-mais.test.ts` | 332 | Homya — paridade do conector com o app (Gus 14/12/2026, DEC-M-202 e DEC-M-203): |  |

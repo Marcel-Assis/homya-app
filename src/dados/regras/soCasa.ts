@@ -3,15 +3,21 @@
    as partes que são só da pessoa (hábitos, carro, bolsos, dívidas, Para assistir). Nada é apagado do banco: os dados inteiros seguem no
    provedor (dadosInteiros) para a página "Seu lado pessoal" mostrar e baixar o que vai para o Nivo. */
 import type { TudoDaCasa } from '../dados';
+import { ehHabito } from './habitos/base';
+import { remedioDe } from './remedios';
 
 type ComQuemVe = { private?: boolean | null };
 const daCasa = <T extends ComQuemVe>(xs: T[]): T[] => (xs.some(x => x.private) ? xs.filter(x => !x.private) : xs);
+/* os projetos (Tarefas › Projetos: uma reforma, uma mudança) moram na mesma tabela dos hábitos (goals, kind steps), mas são da casa:
+   ficam, com as etapas marcadas (entradas do projeto). Até 24/12/2026 saíam junto com os hábitos e sumiam de Tarefas. */
+const ehProjetoDaCasa = (g: { kind: string; private?: boolean | null }) => g.kind === 'steps' && !g.private;
 
 /* os dados que o app mostra: só os da casa, todos compartilhados */
 export function soDaCasa(d: TudoDaCasa): TudoDaCasa {
   return {
     ...d,
-    tarefas: daCasa(d.tarefas),
+    /* o remédio é da saúde de uma pessoa (DEC-M-228): sai do Hoje e de Tarefas mesmo quando estava como da casa; fica guardado */
+    tarefas: daCasa(d.tarefas).filter(t => !remedioDe(t)),
     conclusoes: daCasa(d.conclusoes),
     contas: daCasa(d.contas),
     compromissos: daCasa(d.compromissos),
@@ -24,9 +30,9 @@ export function soDaCasa(d: TudoDaCasa): TudoDaCasa {
     receitas: daCasa(d.receitas),
     /* objetivos só da casa: a dívida é do dinheiro de uma pessoa */
     objetivos: d.objetivos.filter(g => !g.private && g.kind !== 'debt'),
+    habitos: d.habitos.filter(ehProjetoDaCasa),
+    entradas: (ids => d.entradas.filter(e => ids.has(e.goal_id)))(new Set(d.habitos.filter(ehProjetoDaCasa).map(g => g.id))),
     /* só da pessoa: vão inteiros para o Nivo */
-    habitos: [],
-    entradas: [],
     notasSemana: [],
     semanasIA: [],
     duplas: [],
@@ -41,19 +47,21 @@ export function soDaCasa(d: TudoDaCasa): TudoDaCasa {
 }
 
 /* o que a pessoa tem de pessoal (o "Seu lado pessoal" da aba Você): só o que é dela, contado por tipo */
-export type LadoPessoal = { habitos: number; tarefas: number; anotacoes: number; listas: number; contas: number; gastos: number; dividas: number; carros: number; total: number };
+export type LadoPessoal = { habitos: number; remedios: number; tarefas: number; anotacoes: number; listas: number; contas: number; gastos: number; dividas: number; carros: number; total: number };
 export function ladoPessoal(d: TudoDaCasa, eu: string | null): LadoPessoal {
   const meu = <T extends ComQuemVe & { created_by?: string | null; user_id?: string | null }>(xs: T[]) =>
     xs.filter(x => x.private && (x.created_by ?? x.user_id) === eu).length;
-  const habitos = d.habitos.filter(g => g.created_by === eu && g.status !== 'archived').length;
-  const tarefas = meu(d.tarefas);
+  const habitos = d.habitos.filter(g => g.created_by === eu && g.status !== 'archived' && ehHabito(g)).length;
+  const tarefas = d.tarefas.filter(t => t.private && t.created_by === eu && !remedioDe(t)).length;
+  /* cada remédio conta uma vez, com todos os horários juntos (opts.rem.g) */
+  const remedios = new Set(d.tarefas.filter(t => t.created_by === eu).map(t => remedioDe(t)?.g).filter(Boolean)).size;
   const anotacoes = meu(d.notas);
   const listas = new Set(d.outros.filter(o => o.private && o.created_by === eu).map(o => o.list)).size;
   const contas = meu(d.contas);
   const gastos = meu(d.gastos);
   const dividas = d.objetivos.filter(g => g.created_by === eu && (g.private || g.kind === 'debt')).length;
   const carros = d.carros.length;
-  return { habitos, tarefas, anotacoes, listas, contas, gastos, dividas, carros, total: habitos + tarefas + anotacoes + listas + contas + gastos + dividas + carros };
+  return { habitos, remedios, tarefas, anotacoes, listas, contas, gastos, dividas, carros, total: habitos + remedios + tarefas + anotacoes + listas + contas + gastos + dividas + carros };
 }
 
 /* o endereço do Nivo, o app pessoal (Gus, 22/12/2026: provisório); app_config.flags.nivo_url troca sem build novo */
@@ -66,6 +74,7 @@ export function textoDoLadoPessoal(p: LadoPessoal): string {
   const n = (q: number, um: string, varios: string) => (q ? `${q} ${q === 1 ? um : varios}` : '');
   const partes = [
     n(p.habitos, 'hábito', 'hábitos'),
+    n(p.remedios, 'remédio', 'remédios'),
     n(p.tarefas, 'tarefa só sua', 'tarefas só suas'),
     n(p.anotacoes, 'anotação', 'anotações'),
     n(p.listas, 'lista', 'listas'),

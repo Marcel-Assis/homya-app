@@ -18,12 +18,11 @@ import { montarAmanha } from '@/dados/regras/amanha';
 import { previsao, ultimosPrecos } from '@/dados/regras/compras';
 import { aPagarDoMes, atrasadas, faltaPagar, pagasDoMes, quemDeve, totalDoMes, type Vista } from '@/dados/regras/dinheiro';
 import { fraseDoAcerto } from '@/dados/regras/dinheiroSeda';
-import { meusAtivos, ordemDeHoje, progresso } from '@/dados/regras/habitos/progresso';
 import { vencimento } from '@/dados/regras/hoje';
 import { hojeStr, mesChave, nomeMes, somarDias } from '@/lib/datas';
 import { useTema } from '@/tema/TemaProvider';
 import { useAviso } from '@/components/ui';
-import { fotoAdicionar, fotoCompras, fotoDinheiro, fotoHabito, fotoHoje, habitoW, paresDeCores, type FotoHoje, type QuemW } from './fotos';
+import { fotoAdicionar, fotoCompras, fotoDinheiro, fotoHoje, paresDeCores, type FotoHoje, type QuemW } from './fotos';
 import { ALVO_MARCAR, avisoDasMarcas, juntarMarcas, planoDasMarcas, type MarcaW } from './marcadas';
 import { useValoresNoWidget } from './preferencia';
 
@@ -54,12 +53,11 @@ export function Widgets() {
   const { dados, eu, carregando, doBanco, concluir } = useDados();
   const aviso = useAviso();
   const router = useRouter();
-  const { h, R, TR, ctxH } = useHojeDoDia();
+  const { h, R, TR } = useHojeDoDia();
   const d = useDadosDinheiro();
   const { corDaCasa } = useTema();
   const [mostrar] = useValoresNoWidget();
   const comIA = useIALiberada();
-  const ocultos = dados.perfil.ocultos || [];
 
   /* as marcas do widget que ainda esperam o banco (seguem riscadas na foto) e as já gravadas nesta abertura (não gravam duas vezes) */
   const [pendentes, setPendentes] = useState<MarcaW[]>([]);
@@ -126,7 +124,6 @@ export function Widgets() {
 
     const amanha = montarAmanha(dados, eu, hoje).itens;
     const hojeF = fotoHoje({ itens: h.itens, resumo: R, titulo: TR.titulo, linha: TR.linha, cores, agora, eu, comCasa, amanha, comIA, mostrar, marcadas: pendentes });
-    const habs = ctxH && !ocultos.includes('goals') ? ordemDeHoje(meusAtivos(ctxH), ctxH).map(g => habitoW(g, progresso(g, ctxH))) : [];
     const faltaComprar = dados.compras.filter(i => !i.checked);
     const est = previsao(faltaComprar, ultimosPrecos(dados.itensIdas, dados.idas));
 
@@ -165,8 +162,8 @@ export function Widgets() {
       },
       cores,
     );
-    return { Hoje: hojeF, Habito: fotoHabito(habs, cores), Compras: fotoCompras(dados.compras, cores, est), Dinheiro: din, Adicionar: fotoAdicionar(cores) };
-  }, [eu, carregando, h, R, TR, dados, ctxH, ocultos.join(), d, mostrar, cores, comIA, pendentes]); // eslint-disable-line react-hooks/exhaustive-deps
+    return { Hoje: hojeF, Compras: fotoCompras(dados.compras, cores, est), Dinheiro: din, Adicionar: fotoAdicionar(cores) };
+  }, [eu, carregando, h, R, TR, dados, d, mostrar, cores, comIA, pendentes]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* manda só o que mudou, um segundo depois da última mudança (marcar várias coisas seguidas manda uma vez) */
   const enviadas = useRef<Record<string, string>>({});

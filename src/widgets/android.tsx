@@ -18,7 +18,7 @@ import { Box, Button, Column, Image, Row, Spacer, Text } from '@expo/ui/jetpack-
 import { background, cornerRadius, fillMaxSize, fillMaxWidth, height, padding, width } from '@expo/ui/jetpack-compose/modifiers';
 import { createWidget, type WidgetEnvironment } from 'expo-widgets';
 
-import type { FotoAdicionar, FotoCompras, FotoDinheiro, FotoHabito, FotoHoje } from './fotos';
+import type { FotoAdicionar, FotoCompras, FotoDinheiro, FotoHoje } from './fotos';
 
 /* ---------- 1. Hoje: a agenda do dia ---------- */
 const HojeW = (p: FotoHoje, env: WidgetEnvironment) => {
@@ -131,38 +131,6 @@ const HojeW = (p: FotoHoje, env: WidgetEnvironment) => {
   );
 };
 
-/* ---------- 2. Hábitos de hoje: até 3, cada um com a faixa na cor da casa e quanto falta ---------- */
-const HabitoW = (p: FotoHabito, env: WidgetEnvironment) => {
-  'widget';
-  /* antes da primeira foto (o app ainda não abriu depois de pôr o widget) */
-  if (!p || !p.cores) return <Text style={{ fontSize: 14 }}>Abra o Homya para ver aqui.</Text>;
-  const c = env.colorScheme === 'dark' ? p.cores.escuro : p.cores.claro;
-  const alvo = { target: p.url } as object;
-  return (
-    <Button {...alvo} modifiers={[fillMaxSize(), cornerRadius(24)]}>
-      <Image source={{ uri: `${c.fundoAndroid}_quadrado` }} contentScale="fillBounds" contentDescription={null} modifiers={[fillMaxSize()]} />
-      <Column modifiers={[fillMaxSize(), padding(16, 14, 16, 12)]}>
-        <Text color={c.suave} maxLines={1} style={{ fontSize: 11, fontWeight: 'bold' }}>HÁBITOS DE HOJE</Text>
-        <Spacer modifiers={[height(8)]} />
-        {p.outros.length ? (
-          p.outros.map((o, i) => (
-            <Row key={`h${i}`} verticalAlignment="center" modifiers={[fillMaxWidth(), height(38)]}>
-              <Box modifiers={[width(3), height(28), cornerRadius(2), background(o.feito ? c.ok : c.marca)]} />
-              <Spacer modifiers={[width(10)]} />
-              <Column>
-                <Text color={c.texto} maxLines={1} style={{ fontSize: 14 }}>{o.nome}</Text>
-                <Text color={o.feito ? c.ok : c.suave} maxLines={1} style={{ fontSize: 12 }}>{o.feito ? 'feito hoje' : o.texto}</Text>
-              </Column>
-            </Row>
-          ))
-        ) : (
-          <Text color={c.suave} maxLines={2} style={{ fontSize: 13 }}>Crie um hábito em Pessoal</Text>
-        )}
-      </Column>
-    </Button>
-  );
-};
-
 /* ---------- 3. Mercado: quantos itens, quanto deve dar e os primeiros ---------- */
 const ComprasW = (p: FotoCompras, env: WidgetEnvironment) => {
   'widget';
@@ -260,7 +228,6 @@ const AdicionarW = (p: FotoAdicionar, env: WidgetEnvironment) => {
 };
 
 export const Hoje = createWidget('Hoje', HojeW);
-export const Habito = createWidget('Habito', HabitoW);
 export const Compras = createWidget('Compras', ComprasW);
 export const Dinheiro = createWidget('Dinheiro', DinheiroW);
 export const Adicionar = createWidget('Adicionar', AdicionarW);
