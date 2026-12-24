@@ -106,19 +106,19 @@ funcionalidades:
     estado: implementada
 
   - id: remedios
-    mcp: {estado: coberto, blocos: [ver_remedios, criar_remedio, parar_remedio]}
+    mcp: {estado: fora, motivo: "O remédio é da saúde de uma pessoa e saiu do Homya, que agora é só da casa (Gus 22/12/2026, DEC-M-228): vai para o Nivo. O conector e a Mya recusam os blocos (FORA_DO_HOMYA)."}
     modulo: remedios
     nome: Remédio
     aliases: [medicamento, dose, remédios, tratamento]
-    descricao: Uma tarefa por horário (todo dia, dias da semana ou a cada N dias) até o fim do tratamento; parar fecha os horários sem apagar as doses tomadas.
-    onde: + › Remédio; Hoje › linha do remédio
+    descricao: Uma tarefa por horário (todo dia, dias da semana ou a cada N dias) até o fim do tratamento; parar fecha os horários sem apagar as doses tomadas. Fora da vista desde o Homya só da casa (DEC-M-228; 24/12/2026 também no Hoje, em Tarefas e nos avisos); fica guardado e conta no Seu lado pessoal.
+    onde: guardado (Você › Seu lado pessoal); antes + › Remédio e Hoje › linha do remédio
     simbolos: [src/components/tarefas/JanelaRemedio.tsx#JanelaRemedio, src/components/tarefas/LinhaRemedio.tsx#LinhaRemedio, src/dados/remedios.ts#useRemedios, src/dados/regras/remedios.ts#horariosDoRemedio, src/dados/regras/remedios.ts#errosDoRemedio]
     integracoes: [I12]
     regras: [Não gasta o limite de tarefas que se repetem., "v179: chave rem em tasks_opts_ok (aplicada 16/11)."]
     regras_estado: nao-verificado
-    estado: implementada
+    estado: escondida
   - id: remedios.parar
-    mcp: {estado: coberto, blocos: [ver_remedios, criar_remedio, parar_remedio]}
+    mcp: {estado: fora, motivo: "Saiu com o remédio (DEC-M-228): o conector e a Mya recusam os blocos (FORA_DO_HOMYA)."}
     modulo: remedios
     nome: Parar tratamento
     simbolos: [src/dados/remedios.ts#useRemedios.parar]
