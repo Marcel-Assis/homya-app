@@ -7,7 +7,7 @@
 | coberto | 81 |
 | parcial | 38 |
 | pendente | 6 |
-| fora | 59 |
+| fora | 60 |
 | sem o campo | 0 |
 
 ## Pendentes (a fazer)
@@ -195,6 +195,7 @@
 - `perfil.avaliar` Pedir avaliação nas lojas: Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202).
 - `perfil.conta` Conta (senha, baixar dados, excluir cadastro, termos): Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202).
 - `perfil.voce` Aba Você e o Homya só da casa: É a tela da aba Você (perfil, a sua parte na casa e a porta para o Nivo): não há o que pedir por conversa; a parte na casa a Mya já lê por ver_tarefas e ver_gastos (DEC-M-202).
+- `perfil.voce.levar-nivo` Entrar com o Homya (levar o lado pessoal para o Nivo): É a porta do app Nivo (OAuth), não um pedido por conversa: o token do Nivo só abre POST /nivo/levar e não chega ao conector nem ao chat (DEC-M-231).
 - `personalizacao` Personalizar (uma porta só): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `personalizacao.aparencia` Aparência (tema, cor da casa, ícone do app): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `personalizacao.atalhos` Atalhos editáveis das seções: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).

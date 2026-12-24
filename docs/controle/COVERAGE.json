@@ -161,7 +161,8 @@
   },
   "/eu": {
    "funcionalidades": [
-    "perfil.voce"
+    "perfil.voce",
+    "perfil.voce.levar-nivo"
    ]
   },
   "/eu/ajuda": {
@@ -391,7 +392,8 @@
   },
   "/oauth/consent": {
    "funcionalidades": [
-    "assistente.area-h2"
+    "assistente.area-h2",
+    "perfil.voce.levar-nivo"
    ]
   },
   "/pedir": {
@@ -1151,6 +1153,7 @@
   },
   "app_config": {
    "funcionalidades": [
+    "assistente.area-h2",
     "plus"
    ]
   },
@@ -3413,6 +3416,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/nivo-levar.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/notas.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3962,7 +3969,8 @@
   "src/app/(abas)/eu.tsx": {
    "modulo": "habitos",
    "funcionalidades": [
-    "perfil.voce"
+    "perfil.voce",
+    "perfil.voce.levar-nivo"
    ]
   },
   "src/app/(abas)/eu/ajuda.tsx": {
@@ -4312,7 +4320,8 @@
   "src/app/oauth/consent.tsx": {
    "modulo": "assistente",
    "funcionalidades": [
-    "assistente.area-h2"
+    "assistente.area-h2",
+    "perfil.voce.levar-nivo"
    ]
   },
   "src/components/AdicionarRapido.tsx": {
@@ -7135,7 +7144,8 @@
    "funcionalidades": [
     "habitos",
     "habitos.seda",
-    "perfil.voce"
+    "perfil.voce",
+    "perfil.voce.levar-nivo"
    ]
   },
   "src/dados/regras/sugestoesIA.ts": {
@@ -7433,9 +7443,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 811,
+   "total": 812,
    "ligados": 516,
-   "justificados": 224,
+   "justificados": 225,
    "soPeloModulo": 71,
    "semClassificacao": 0
   }

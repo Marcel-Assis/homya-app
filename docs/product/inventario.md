@@ -37,7 +37,7 @@
 | `/dinheiro` | `src/app/(abas)/dinheiro.tsx` | dinheiro | `dinheiro` |
 | `/dinheiro/[...resto]` | `src/app/(abas)/dinheiro/[...resto].tsx` | dinheiro | `dinheiro` |
 | `/entrar` | `src/app/entrar.tsx` | auth | `auth` |
-| `/eu` | `src/app/(abas)/eu.tsx` | habitos | `perfil.voce` |
+| `/eu` | `src/app/(abas)/eu.tsx` | habitos | `perfil.voce`, `perfil.voce.levar-nivo` |
 | `/eu/ajuda` | `src/app/(abas)/eu/ajuda.tsx` | perfil | `perfil.ajuda` |
 | `/eu/ajustes` | `src/app/(abas)/eu/ajustes/index.tsx` | perfil | `perfil.ajustes` |
 | `/eu/ajustes/avisos` | `src/app/(abas)/eu/ajustes/avisos.tsx` | notificacoes | `notificacoes`, `perfil.ajustes` |
@@ -82,7 +82,7 @@
 | `/mercado` | `src/app/(abas)/mercado.tsx` | compras | `compras.finalizar`, `compras.mercado`, `design-system.computador` |
 | `/nota/[id]` | `src/app/(abas)/nota/[id].tsx` | notas | `notas` |
 | `/notas` | `src/app/(abas)/notas.tsx` | notas | `notas` |
-| `/oauth/consent` | `src/app/oauth/consent.tsx` | assistente | `assistente.area-h2` |
+| `/oauth/consent` | `src/app/oauth/consent.tsx` | assistente | `assistente.area-h2`, `perfil.voce.levar-nivo` |
 | `/pedir` | `src/app/(abas)/pedir.tsx` | assistente | `assistente.chat-h2`, `design-system.computador` |
 | `/plano` | `src/app/(abas)/plano.tsx` | dinheiro | `dinheiro.plano` |
 | `/projeto/[id]` | `src/app/(abas)/projeto/[id].tsx` | projetos | `projetos` |

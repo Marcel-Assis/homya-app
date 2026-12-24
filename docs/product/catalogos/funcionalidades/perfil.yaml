@@ -31,6 +31,24 @@ funcionalidades:
       evidencia: src/dados/regras/soCasa.ts#ehDoNivo
     regras_estado: lido-no-codigo
     estado: implementada
+  - id: perfil.voce.levar-nivo
+    mcp: {estado: fora, motivo: "É a porta do app Nivo (OAuth), não um pedido por conversa: o token do Nivo só abre POST /nivo/levar e não chega ao conector nem ao chat (DEC-M-231)."}
+    nome: Entrar com o Homya (levar o lado pessoal para o Nivo)
+    aliases: [entrar com o homya, levar para o nivo, trazer do homya, nivo levar, levado para o nivo, nivo_client_id]
+    descricao: 'Gus, 22/12/2026 (levar pelo login com o mesmo e-mail; combinado integracao-homya v4, seções 4 e 7; DEC-M-231): no Nivo a pessoa toca em Trazer do Homya, entra no Homya e vê a tela Entrar com o Homya (o que vai, o que fica só no Homya), toca em Permitir e o Nivo busca uma vez o pacote do que é só dela. A aba Você passa a dizer "Levado para o Nivo em DD/MM" e, antes disso, como levar; o Baixar o que é meu vira só uma cópia em arquivo.'
+    onde: homya.app/oauth/consent (quando quem pede é o Nivo), POST homya-mcp/nivo/levar e o Seu lado pessoal da aba Você
+    arquivos: [supabase/functions/homya-mcp/nivo.ts, supabase/functions/homya-mcp/index.ts, src/app/oauth/consent.tsx, src/dados/regras/soCasa.ts, "src/app/(abas)/eu.tsx"]
+    simbolos: [supabase/functions/homya-mcp/nivo.ts#montarPacote, supabase/functions/homya-mcp/nivo.ts#portaDoNivo, supabase/functions/homya-mcp/nivo.ts#limparLinhas, src/dados/regras/soCasa.ts#clienteDoNivo, src/dados/regras/soCasa.ts#textoDoLevado]
+    regras:
+    - regra: 'O Nivo é reconhecido só pelo client_id do OAuth gravado em app_config.flags.nivo_client_id (nunca pelo nome, que qualquer cliente escolhe); sem ele, a porta fica fechada. O token do Nivo só abre /nivo/levar, e /nivo/levar só abre para o token do Nivo.'
+      evidencia: supabase/functions/homya-mcp/nivo.ts#portaDoNivo
+    - regra: 'O pacote leva só o que é da pessoa e pessoal (hábitos, registros, objetivos de guardar, tarefas, feitas, anotações, listas, compromissos, contas e gastos Só eu, bolsos, notas e resumos da semana), de todas as casas dela, com o id de cada coisa e sem household_id nem quem criou; uma segunda trava confere cada linha depois da consulta.'
+      evidencia: supabase/functions/homya-mcp/nivo.ts#limparLinhas
+    - regra: 'Nada é apagado no Homya; a marca user_metadata.nivo_levado_em só muda o texto da aba Você, e levar de novo não duplica no Nivo (ele guarda o id).'
+      evidencia: src/dados/regras/soCasa.ts#textoDoLevado
+    testes: [__tests__/nivo-levar.test.ts]
+    regras_estado: lido-no-codigo
+    estado: implementada
   - id: perfil.ajustes
     mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     nome: Seu perfil numa página só (o que era Ajustes)
