@@ -16,6 +16,7 @@ import { pedirFalaNoChat, pedirFocoNoChat } from '@/dados/focoDoChat';
 import { CartaoDoResultado, CORES_DA_PREVIA, PreviaDivisao, PreviaNumero } from '@/components/eu/CartaoDoResultado';
 import { semanaDaCasa } from '@/dados/regras/resultadoPlus';
 import { MaisDaCasa } from '@/components/casa/Mais';
+import type { ChaveDaCasa } from '@/dados/regras/linhasDaCasa';
 import { useCustoDaCasa } from '@/components/casa/CustosDaCasa';
 import { LinhaPedido } from '@/components/casa/Pedido';
 import { useSino } from '@/components/Sino';
@@ -117,6 +118,7 @@ export default function Casa() {
   const semNada = comodos.filter(x => !x.tem);
   const pedem = medidos.filter(x => x.l.tom);
   const emDia = medidos.length - pedem.length;
+  const ordemComodos = [...pedem, ...comodos.filter(x => !pedem.includes(x))];
   /* Tarefas aberta pela Casa: com as de todos e o Voltar para a Casa (como o antigo atalho) */
   const abrirTarefas = () => router.navigate({ pathname: '/tarefas', params: { de: 'casa' } });
 
@@ -130,6 +132,8 @@ export default function Casa() {
   const muralLigado = mural && tela.ligado('mural', true);
   const notasLigado = tela.ligado('notas', true);
   const petsLigado = tela.ligado('pets', true);
+  /* o Mais da Casa só deixa de mostrar a parte que ganhou bloco acima: sem pet ou sem recado, a linha fica (cadastrar o primeiro) */
+  const semNoMais: ChaveDaCasa[] = [...(notasLigado ? ['notas' as const] : []), ...(petsLigado && dados.pets.length ? ['pets' as const] : []), ...(muralLigado && resumoM ? ['mural' as const] : [])];
   return (
     <TelaSeda
       contexto={nome}
@@ -188,7 +192,8 @@ export default function Casa() {
             frase={resumoC?.frase ?? 'Nenhum cômodo ainda'}
             detalhe={resumoC ? resumoC.detalhe : 'Cozinha, sala, banheiro: cada um com as tarefas dele'}
             acoes={[
-              ...(pedem[0] ? [{ titulo: `Abrir ${pedem[0].r.n}`, principal: true, aoTocar: () => router.navigate({ pathname: '/comodo/[id]', params: { id: pedem[0]!.r.id } }) }] : []),
+              /* todo cômodo abre a página dele (tarefas, histórico, editar): o que mais pede primeiro, os outros depois, na mesma fileira */
+              ...ordemComodos.map((x, i) => ({ titulo: i ? x.r.n : `Abrir ${x.r.n}`, rotulo: `Abrir ${x.r.n}`, principal: !i && !!pedem.length, aoTocar: () => router.navigate({ pathname: '/comodo/[id]', params: { id: x.r.id } }) })),
               { titulo: 'Dia da faxina', principal: !pedem.length && !!L.length, aoTocar: () => setFaxina(true) },
               ...(podeCasa && L.length < 20 ? [{ titulo: '+ Cômodo', principal: !L.length, aoTocar: () => setComodo('novo') }] : []),
             ]}
@@ -260,7 +265,7 @@ export default function Casa() {
         ) : null}
 
         {/* As outras páginas da Casa (Pontos, Resumo da semana, Quem mora, Editar casa), sem as que já têm bloco acima */}
-        <MaisDaCasa seda sem={['mural', 'notas', 'pets']} moradores={varias ? undefined : { valor: 'Chamar alguém', aoTocar: () => router.push('/casa/moradores') }} />
+        <MaisDaCasa seda sem={semNoMais} moradores={varias ? undefined : { valor: 'Chamar alguém', aoTocar: () => router.push('/casa/moradores') }} />
       </View>
 
       {montar ? <MontarCasa aberta aoFechar={() => setMontar(false)} /> : null}
