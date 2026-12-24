@@ -73,13 +73,14 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
         c.casas.length === 1 ? `Uma casa: "${c.casas[0].name}".` : `Casas: ${c.casas.map(x => `"${x.name}"`).join(", ")}. Pergunte em qual mexer.`,
         { casas: c.casas.map(x => x.name) },
       );
+    /* o que era "Só eu" fica guardado mas fora da Mya e do conector, como no app (Gus 22/12/2026, DEC-M-228): as leituras pedem private = false */
     case "ver_dia": {
       const dia = lerDia(a.dia, c.hoje);
       if (!dia) return texto("Dia no formato AAAA-MM-DD.", true);
       const [t, e, s] = await Promise.all([
-        c.db.from("tasks").select(COLS_TAREFA).eq("household_id", c.casa).eq("status", "open").lte("due_date", dia).limit(200),
+        c.db.from("tasks").select(COLS_TAREFA).eq("household_id", c.casa).eq("private", false).eq("status", "open").lte("due_date", dia).limit(200),
         // o do dia, o de vários dias que passa por ele e o anual (mesma regra do app: compromissoHoje)
-        c.db.from("events").select(COLS_COMPROMISSO).eq("household_id", c.casa).lte("on_day", dia)
+        c.db.from("events").select(COLS_COMPROMISSO).eq("household_id", c.casa).eq("private", false).lte("on_day", dia)
           .or(`yearly.eq.true,on_day.eq.${dia},end_day.gte.${dia}`).limit(500),
         c.db.from("shopping_items").select("title,quantity").eq("household_id", c.casa).eq("checked", false).limit(200),
       ]);
@@ -174,7 +175,7 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       const mes = lerMes(a.mes, c.hoje);
       if (!mes) return texto("Mês no formato AAAA-MM.", true);
       const [b, p] = await Promise.all([
-        c.db.from("bills").select("id,title,amount,due_day,variable,currency,recurring,month,active,installments,start_month,created_at,yearly,assigned_to,private").eq("household_id", c.casa).limit(500),
+        c.db.from("bills").select("id,title,amount,due_day,variable,currency,recurring,month,active,installments,start_month,created_at,yearly,assigned_to,private").eq("household_id", c.casa).eq("private", false).limit(500),
         c.db.from("bill_payments").select("bill_id,amount,paid,month,left_unpaid").eq("household_id", c.casa).eq("month", mes).limit(500),
       ]);
       if (b.error || p.error) return texto("Não deu para ler as contas agora.", true);
@@ -201,8 +202,8 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       const p = lerPeriodo(a, c.hoje, { de: c.hoje, dias: 7 });
       if ("erro" in p) return texto(p.erro, true);
       const [t, e] = await Promise.all([
-        c.db.from("tasks").select(COLS_TAREFA).eq("household_id", c.casa).eq("status", "open").lte("due_date", p.ate).limit(500),
-        c.db.from("events").select(COLS_COMPROMISSO).eq("household_id", c.casa).lte("on_day", p.ate)
+        c.db.from("tasks").select(COLS_TAREFA).eq("household_id", c.casa).eq("private", false).eq("status", "open").lte("due_date", p.ate).limit(500),
+        c.db.from("events").select(COLS_COMPROMISSO).eq("household_id", c.casa).eq("private", false).lte("on_day", p.ate)
           .or(`yearly.eq.true,on_day.gte.${p.de},end_day.gte.${p.de}`).limit(500),
       ]);
       if (t.error || e.error) return texto("Não deu para ler esses dias agora. Tente de novo.", true);
@@ -231,7 +232,7 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
         );
       }
       if (a.situacao !== undefined && a.situacao !== "abertas") return texto('situacao: "abertas" ou "feitas".', true);
-      let sel = c.db.from("tasks").select(COLS_TAREFA).eq("household_id", c.casa).eq("status", "open").order("due_date").limit(300);
+      let sel = c.db.from("tasks").select(COLS_TAREFA).eq("household_id", c.casa).eq("private", false).eq("status", "open").order("due_date").limit(300);
       if (busca) sel = sel.ilike("title", `%${busca}%`);
       const { data, error } = await sel;
       if (error) return texto("Não deu para ler as tarefas agora.", true);
@@ -246,7 +247,7 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
     case "ver_anotacoes": {
       const busca = lerBusca(a.busca);
       if (busca && typeof busca === "object") return texto(busca.erro, true);
-      let sel = c.db.from("notes").select("id,body,pinned,archived,folder,private,created_by,updated_at").eq("household_id", c.casa)
+      let sel = c.db.from("notes").select("id,body,pinned,archived,folder,private,created_by,updated_at").eq("household_id", c.casa).eq("private", false)
         .order("pinned", { ascending: false }).order("updated_at", { ascending: false }).limit(c.cliente.startsWith("homya-") ? 30 : 300); // a Mya lê 30 (custo); o conector tem páginas
       if (a.incluir_arquivadas !== true) sel = sel.eq("archived", false);
       if (busca) sel = sel.ilike("body", `%${busca}%`);
@@ -267,13 +268,13 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       const like = `%${b}%`;
       // também contas, gastos, receitas, pets, filmes e o mural (paridade com a busca do app, Gus 14/12/2026)
       const [t, e, n, s, g, bl, gs, rc, pt, fm, mu] = await Promise.all([
-        c.db.from("tasks").select("id,title,due_date").eq("household_id", c.casa).eq("status", "open").ilike("title", like).limit(10),
-        c.db.from("events").select("id,title,on_day").eq("household_id", c.casa).ilike("title", like).order("on_day", { ascending: false }).limit(10),
-        c.db.from("notes").select("id,body,updated_at").eq("household_id", c.casa).ilike("body", like).limit(10),
+        c.db.from("tasks").select("id,title,due_date").eq("household_id", c.casa).eq("private", false).eq("status", "open").ilike("title", like).limit(10),
+        c.db.from("events").select("id,title,on_day").eq("household_id", c.casa).eq("private", false).ilike("title", like).order("on_day", { ascending: false }).limit(10),
+        c.db.from("notes").select("id,body,updated_at").eq("household_id", c.casa).eq("private", false).ilike("body", like).limit(10),
         c.db.from("shopping_items").select("id,title").eq("household_id", c.casa).eq("checked", false).ilike("title", like).limit(10),
         c.db.from("goals").select("id,title,kind,due").eq("household_id", c.casa).eq("status", "active").ilike("title", like).limit(10),
-        c.db.from("bills").select("id,title,due_day").eq("household_id", c.casa).eq("active", true).ilike("title", like).limit(10),
-        c.db.from("expenses").select("id,title,day").eq("household_id", c.casa).ilike("title", like).order("day", { ascending: false }).limit(10),
+        c.db.from("bills").select("id,title,due_day").eq("household_id", c.casa).eq("private", false).eq("active", true).ilike("title", like).limit(10),
+        c.db.from("expenses").select("id,title,day").eq("household_id", c.casa).eq("private", false).ilike("title", like).order("day", { ascending: false }).limit(10),
         c.db.from("recipes").select("id,title").eq("household_id", c.casa).ilike("title", like).limit(10),
         c.db.from("pets").select("id,name").eq("household_id", c.casa).ilike("name", like).limit(5),
         c.db.from("movies").select("id,title").eq("household_id", c.casa).ilike("title", like).limit(10),
@@ -481,7 +482,7 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       const busca = lerBusca(a.busca);
       if (busca && typeof busca === "object") return texto(busca.erro, true);
       const fim = somarDias(mes, 40).slice(0, 7) + "-01";
-      let sel = c.db.from("expenses").select("id,title,amount,category,day,private,user_id").eq("household_id", c.casa).gte("day", mes).lt("day", fim).limit(1000);
+      let sel = c.db.from("expenses").select("id,title,amount,category,day,private,user_id").eq("household_id", c.casa).eq("private", false).gte("day", mes).lt("day", fim).limit(1000);
       if (busca) sel = sel.ilike("title", `%${busca}%`);
       const { data, error } = await sel;
       if (error) return texto("Não deu para ler os gastos agora.", true);

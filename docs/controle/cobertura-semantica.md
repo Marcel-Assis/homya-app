@@ -31,7 +31,7 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | **privacidade** | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 4 | 0 |
 | **sync** | 3 | 2 | 0 | 0 | 1 | 3 | 0 | 0 | 0 | 14 | 0 |
 | agenda | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
-| assistente | 7 | 7 | 7 | 0 | 0 | 6 | 0 | 0 | 1 | 84 | 0 |
+| assistente | 7 | 7 | 7 | 0 | 0 | 6 | 0 | 0 | 1 | 85 | 0 |
 | busca | 3 | 2 | 1 | 1 | 1 | 1 | 0 | 1 | 1 | 6 | 0 |
 | carro | 7 | 5 | 2 | 0 | 0 | 0 | 0 | 6 | 1 | 0 | 0 |
 | casa | 16 | 12 | 5 | 2 | 0 | 4 | 0 | 11 | 1 | 20 | 0 |
@@ -56,7 +56,7 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | shell | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | tarefas | 10 | 5 | 2 | 1 | 0 | 1 | 0 | 8 | 1 | 2 | 0 |
 | widgets | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 0 |
-| **Total** | 198 | 146 | 85 | 18 | 14 | 91 | 13 | 82 | 12 | 479 | 13 |
+| **Total** | 198 | 146 | 85 | 18 | 14 | 91 | 13 | 82 | 12 | 480 | 13 |
 
 Plano e plataforma vazios valem "todos" e "todas" (o esquema em docs/product/funcionalidades.md: só se escreve quando não vale em todos); só a exceção se escreve, então contagem baixa nessas colunas não é falta.
 
