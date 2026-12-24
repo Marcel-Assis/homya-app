@@ -135,7 +135,7 @@ export default function PaginaVirada() {
 
         <View style={s.botoes}>
           {sugestoes.length ? <BotaoSeda titulo="Usar estes limites" onPress={usar} /> : null}
-          <BotaoSeda titulo={fechou.length ? 'Ajustar eu mesmo' : 'Pôr limites no plano'} contorno={!!sugestoes.length} onPress={() => router.push('/plano')} />
+          <BotaoSeda titulo={fechou.length ? 'Ajustar eu mesmo' : 'Pôr limites no plano'} contorno={!!sugestoes.length} onPress={() => router.push('/financas')} />
         </View>
       </View>
     </Tela>

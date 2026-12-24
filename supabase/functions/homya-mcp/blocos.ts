@@ -394,7 +394,9 @@ export const FORA_DO_HOMYA = new Set([
   'ver_carro', 'abastecer', 'apagar_abastecimento', 'ver_rotina', 'montar_escala', 'mudar_dia_da_rotina',
   'ver_planos_pessoais', 'mudar_plano_pessoal',
   // o dinheiro só da pessoa (bolsos e dívidas) e o Para assistir também saem (Gus, 22/12: "no Homya tudo será compartilhado")
-  'ver_bolsos', 'mudar_bolso', 'ver_dividas', 'mudar_divida', 'ver_filmes', 'adicionar_filme', 'apagar_filme', 'marcar_filme_visto',
+  'ver_bolsos', 'mudar_bolso', 'ver_dividas', 'mudar_divida',
+  // o salário é de cada um e foi para o Nivo; na casa conta quanto cada um põe (mudar_quanto_ponho, Gus 24/12/2026, DEC-M-231)
+  'mudar_renda', 'ver_filmes', 'adicionar_filme', 'apagar_filme', 'marcar_filme_visto',
 ]);
 export const NO_NIVO = 'Isso não fica mais no Homya, que agora é só da casa e tudo nele é compartilhado: o que é só da pessoa (hábitos, saúde, rotina, carro, dinheiro pessoal) vai para o Nivo, o app pessoal.';
 /* No Homya tudo é compartilhado (Gus, 22/12/2026, DEC-M-228): nada nasce "só meu". O que cria nasce da casa (so_minha=false,
@@ -2353,6 +2355,13 @@ FERRAMENTAS.push(
     annotations: DESTRUTIVO,
   },
   {
+    name: 'mudar_quanto_ponho',
+    title: 'Mudar quanto eu ponho na casa',
+    description: 'Muda quanto a pessoa põe na casa por mês, em reais (Finanças › Quanto cada um põe). A casa vê o valor de cada um, nunca o salário. valor=0 tira o valor. Só o valor da própria pessoa. Confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: { type: 'object', properties: { valor: { type: 'number', minimum: 0, maximum: 9999999.99 }, confirmado: CONFIRMADO }, required: ['valor', 'confirmado'], additionalProperties: false },
+    annotations: DESTRUTIVO,
+  },
+  {
     name: 'anotar_entrada',
     title: 'Anotar entrada extra',
     description: 'Anota um dinheiro que entrou além da renda (freela, venda, presente, aluguel recebido). Só neste mês, ou todo_mes=true. Por padrão só a pessoa vê.',
@@ -2741,6 +2750,13 @@ export function lerRenda(a: Json): { valor: number; casaVe: boolean | undefined 
   if (!ehValor(a.valor)) return { erro: 'Valor em reais, maior que zero.' };
   if (a.casa_ve !== undefined && typeof a.casa_ve !== 'boolean') return { erro: 'casa_ve: true ou false.' };
   return { valor: centavos(a.valor), casaVe: a.casa_ve as boolean | undefined };
+}
+
+/* quanto a pessoa põe na casa por mês (house_contribs, DEC-M-231): 0 tira o valor */
+export function lerQuantoPonho(a: Json): { valor: number } | Erro {
+  if (!confirmou(a)) return SEM_CONFIRMAR;
+  if (typeof a.valor !== 'number' || !Number.isFinite(a.valor) || a.valor < 0 || a.valor >= 10000000) return { erro: 'Valor em reais, de 0 (tirar) até 9.999.999,99.' };
+  return { valor: centavos(a.valor) };
 }
 
 export type NovaEntrada = { titulo: string; valor: number; mes: string; todoMes: boolean; soMinha: boolean };

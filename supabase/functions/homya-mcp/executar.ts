@@ -6,7 +6,7 @@ import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import {
   lerNovaCompra, chaveDoProduto, precosDaCasa, textoDosPrecos, lerAnotarTreino, registroDoExercicio, resumoDasSeries, type ItemComprado, type CompraRegistrada, type ExercicioTreino,
   lerEscala, cfgComEscala, tamanhoDaRotina, lerMudarDiaDaRotina, proximosDiasDaRotina, type CfgRotinaCheia,
-  lerMudarItem, lerRepetir, lerOutraLista, linhaOutro, textoDasOutrasListas, nomeDaOutraLista, acharPorNome, type OutroLido, lerEdicaoGasto, lerRenda, lerNovaEntrada, linhaEntrada, lerEdicaoEntrada, lerAcerto,
+  lerMudarItem, lerRepetir, lerOutraLista, linhaOutro, textoDasOutrasListas, nomeDaOutraLista, acharPorNome, type OutroLido, lerEdicaoGasto, lerRenda, lerQuantoPonho, lerNovaEntrada, linhaEntrada, lerEdicaoEntrada, lerAcerto,
   lerRecado, normalizar, lerAnotarComida, lerExtrasDoDia, lerRefeicoesFeitas, infoDoDiaDaDieta, tirarExtra, somaDosExtras, linhaDoExtra, EXTRAS_DA_DIETA_MAX, lerVezes, linhasDaCompraParcelada, lerParcelaDoGasto, PARCELAS_A_APAGAR, fontesDaRenda, textoDasFontes, lerFazerJunto, duplaParaMim, linhaDaDupla, type DuplaLida, lerReceita, lerPrato, lerPet, lerCuidadoDoPet, cuidadosDeSempreDoPet, tituloDoCuidadoDoPet, restaDaRacao, CATEGORIA_DO_PET, lerNovoFilme, linhaFilme, vistoDoFilme, lerNovoRemedio, linhasDoNovoRemedio, remediosDe, textoDosRemedios, grupoDoRemedio, type HorarioLido, lerAbastecer, lerPausaDias, NOME_COMBUSTIVEL,
   blocosDaRotina, comodosDaCasa, nomeDoComodo, type Comodo, compromissoNoDia, lerLembrar, textoDaMemoria, estruturaDoPlano, lerMudarPlano, textoDoPlano, type PlanoDinheiro, type Verba, estruturaDosGastos, lerEdicaoConta, lerNovaConta, lerNovoGasto, lerPagar, linhaConta, linhaGasto, textoDosGastos, contaValeNoMes, dm, ehHabitoDoApp, ehMeta, estruturaDasContas, estruturaDoDia, estruturaDoPeriodo, extraNoMes, lerApagar, lerBusca, lerEdicaoHabito, lerNovaMeta, lerTreino, lerDieta, agendaDoTreino, planoDaAgendaTreino, type TarefaDaAgenda, estruturaDoTreinoEDieta, textoDoTreinoEDieta, estruturaDaDivisao, textoDaDivisao, type ConclusaoLida, type TarefaDaCasa, lerPausa, lerRegistro, pausaDoHabito, pausaAteDe, REGISTRAVEIS, lerCompras, lerDia, lerEdicaoAnotacao, lerEdicaoCompromisso, lerEdicaoTarefa, lerId, lerMes, lerNovaTarefa, lerNovoCompromisso, lerPeriodo, lerTirar, linhaCompra, linhaCompromisso, linhaNota, linhaTarefa, moeda, rendaNoMes, somarDias, diaNoFuso, meiaNoiteNoFuso, totaisPorMoeda, feitoDaMeta, tarefaSaida, revezandoTexto, textoDasContas, textoDoDia, textoDoPeriodo, tipoDoDiaDaRotina, tipoDoObjetivo, type CfgDaRotina, type Json, type Quem,
 } from "./blocos.ts";
@@ -1045,6 +1045,17 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       if (error) return texto("O Homya recusou mudar a renda.", true);
       await registrar(c, nome, `Mudou a renda para ${moeda(r.valor, null)}`, "incomes");
       return texto(`Renda de todo mês: ${moeda(r.valor, null)}${linha.shared ? " (a casa vê)" : " (só você vê)"}.${tirouPartes ? " As partes da renda saíram; dá para montar de novo em Finanças › Entradas." : ""}`);
+    }
+    case "mudar_quanto_ponho": {
+      // quanto cada um põe na casa (house_contribs, DEC-M-231): o mesmo jeito do salvarAporte do app; 0 tira o valor
+      const r = lerQuantoPonho(a);
+      if ("erro" in r) return texto(r.erro, true);
+      const { error } = r.valor > 0
+        ? await c.db.from("house_contribs").upsert({ household_id: c.casa, user_id: c.eu, amount: r.valor, updated_at: new Date().toISOString() }, { onConflict: "household_id,user_id" })
+        : await c.db.from("house_contribs").delete().eq("household_id", c.casa).eq("user_id", c.eu);
+      if (error) return texto("O Homya recusou mudar quanto você põe na casa.", true);
+      await registrar(c, nome, r.valor > 0 ? `Mudou quanto põe na casa para ${moeda(r.valor, null)}` : "Tirou quanto põe na casa", "house_contribs");
+      return texto(r.valor > 0 ? `Você põe ${moeda(r.valor, null)} na casa por mês. A casa vê esse valor, nunca o salário.` : "Pronto: o seu valor saiu de Quanto cada um põe.");
     }
     case "anotar_entrada": {
       const e = lerNovaEntrada(a, c.hoje);
