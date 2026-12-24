@@ -421,6 +421,10 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
         ? { bloco: "mudar_renda", args: { valor: Number(r.amount), casa_ve: !!r.shared, ...(Array.isArray(r.sources) ? { _partes: r.sources } : {}), confirmado: true } }
         : null;
     }
+    case "mudar_quanto_ponho": {
+      const { data: r } = await c.db.from("house_contribs").select("amount").eq("household_id", c.casa).eq("user_id", c.eu).maybeSingle();
+      return { bloco: "mudar_quanto_ponho", args: { valor: r ? Number(r.amount) : 0, confirmado: true } };
+    }
     case "anotar_entrada": return criado("apagar_entrada", "entrada_id");
     case "editar_entrada": case "apagar_entrada": {
       const id = lerId(a.entrada_id);

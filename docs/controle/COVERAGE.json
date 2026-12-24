@@ -258,6 +258,7 @@
   "/financas": {
    "funcionalidades": [
     "dinheiro",
+    "dinheiro.plano",
     "dinheiro.seda"
    ]
   },
@@ -563,9 +564,7 @@
    ]
   },
   "src/components/dinheiro/Plano.tsx#JanelaDivisao": {
-   "funcionalidades": [
-    "dinheiro.plano"
-   ]
+   "justificativa": "Ninguém importa este componente: possível código morto (docs/product/arquitetura/diagnostico.md)"
   },
   "src/components/casa/EditarCasa.tsx#JanelaEditarCasa": {
    "funcionalidades": [
@@ -714,9 +713,7 @@
    ]
   },
   "src/components/dinheiro/Plano.tsx#JanelaParte": {
-   "funcionalidades": [
-    "dinheiro.plano"
-   ]
+   "justificativa": "Ninguém importa este componente: possível código morto (docs/product/arquitetura/diagnostico.md)"
   },
   "src/components/hoje/PedirAvisos.tsx#JanelaPedirAvisos": {
    "funcionalidades": [
@@ -1088,11 +1085,6 @@
     "compras.cardapio.receita"
    ]
   },
-  "src/app/(abas)/financas/renda.tsx#PaginaRenda": {
-   "funcionalidades": [
-    "dinheiro.renda-fontes"
-   ]
-  },
   "src/app/(abas)/resumo.tsx#PaginaResumo": {
    "funcionalidades": [
     "hoje.resumodasemana"
@@ -1171,6 +1163,7 @@
     "dinheiro.mercado",
     "dinheiro.plano",
     "dinheiro.renda",
+    "dinheiro.renda-fontes",
     "notificacoes.seudia",
     "sync",
     "sync.copia-por-pessoa",
@@ -1190,7 +1183,8 @@
     "dinheiro.guardar",
     "dinheiro.mercado",
     "dinheiro.plano",
-    "dinheiro.renda"
+    "dinheiro.renda",
+    "dinheiro.renda-fontes"
    ]
   },
   "bills": {
@@ -1207,6 +1201,7 @@
     "dinheiro.mercado",
     "dinheiro.plano",
     "dinheiro.renda",
+    "dinheiro.renda-fontes",
     "onboarding",
     "sync",
     "sync.copia-por-pessoa",
@@ -1231,7 +1226,8 @@
     "dinheiro.guardar",
     "dinheiro.mercado",
     "dinheiro.plano",
-    "dinheiro.renda"
+    "dinheiro.renda",
+    "dinheiro.renda-fontes"
    ]
   },
   "cars": {
@@ -1301,6 +1297,7 @@
     "dinheiro.parcelas-cartao",
     "dinheiro.plano",
     "dinheiro.renda",
+    "dinheiro.renda-fontes",
     "sync",
     "sync.copia-por-pessoa",
     "tarefas.concluir"
@@ -1340,6 +1337,7 @@
     "dinheiro.mercado",
     "dinheiro.plano",
     "dinheiro.renda",
+    "dinheiro.renda-fontes",
     "habitos",
     "habitos.criar",
     "habitos.pausar",
@@ -1379,6 +1377,7 @@
     "dinheiro.mercado",
     "dinheiro.plano",
     "dinheiro.renda",
+    "dinheiro.renda-fontes",
     "habitos",
     "habitos.criar",
     "habitos.pausar",
@@ -1412,7 +1411,8 @@
     "dinheiro.guardar",
     "dinheiro.mercado",
     "dinheiro.plano",
-    "dinheiro.renda"
+    "dinheiro.renda",
+    "dinheiro.renda-fontes"
    ]
   },
   "house_posts": {
@@ -1479,6 +1479,7 @@
     "dinheiro.mercado",
     "dinheiro.plano",
     "dinheiro.renda",
+    "dinheiro.renda-fontes",
     "onboarding"
    ]
   },
@@ -1547,6 +1548,7 @@
     "dinheiro.mercado",
     "dinheiro.plano",
     "dinheiro.renda",
+    "dinheiro.renda-fontes",
     "perfil.pausa",
     "personalizacao.partes",
     "plus.limites"
@@ -1685,7 +1687,8 @@
     "dinheiro.guardar",
     "dinheiro.mercado",
     "dinheiro.plano",
-    "dinheiro.renda"
+    "dinheiro.renda",
+    "dinheiro.renda-fontes"
    ]
   },
   "push_log": {
@@ -1726,7 +1729,8 @@
     "dinheiro.guardar",
     "dinheiro.mercado",
     "dinheiro.plano",
-    "dinheiro.renda"
+    "dinheiro.renda",
+    "dinheiro.renda-fontes"
    ]
   },
   "shop_aisles": {
@@ -4082,6 +4086,7 @@
    "modulo": "dinheiro",
    "funcionalidades": [
     "dinheiro",
+    "dinheiro.plano",
     "dinheiro.seda"
    ]
   },
@@ -6025,7 +6030,8 @@
     "dinheiro.guardar",
     "dinheiro.mercado",
     "dinheiro.plano",
-    "dinheiro.renda"
+    "dinheiro.renda",
+    "dinheiro.renda-fontes"
    ]
   },
   "src/dados/duplas.ts": {
@@ -6109,8 +6115,7 @@
     "dinheiro.coach-negociar",
     "dinheiro.dividas-rota",
     "dinheiro.mes-flexivel",
-    "dinheiro.parcelas-cartao",
-    "dinheiro.renda-fontes"
+    "dinheiro.parcelas-cartao"
    ]
   },
   "src/dados/focoDoChat.ts": {
@@ -6521,6 +6526,7 @@
     "dinheiro.contas.repetir",
     "dinheiro.gastos",
     "dinheiro.renda",
+    "dinheiro.renda-fontes",
     "dinheiro.resumo"
    ]
   },
@@ -7431,9 +7437,9 @@
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 135,
-   "ligados": 117,
-   "justificados": 18,
+   "total": 134,
+   "ligados": 114,
+   "justificados": 20,
    "soPeloModulo": 0,
    "semClassificacao": 0
   },

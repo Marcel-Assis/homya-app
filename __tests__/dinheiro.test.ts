@@ -1,5 +1,5 @@
 /* Finanças: o valor de cada conta no mês, as atrasadas, a sobra e o livre para gastar. Hoje é quarta, 21/10/2026. */
-import { aPagarDoMes, atrasadas, notasDoMes, extratoDoMes, dividasDaConta, emReal, faltaPagar, fixoEm, guardarValorAntigo, livreHoje, linhaDaConta, mesDinheiro, pagaNumToque, partesDaConta, tipoDoGasto, totalDoMes, valorDoMes, type DadosDinheiro } from '../src/dados/regras/dinheiro';
+import { aPagarDoMes, atrasadas, notasDoMes, extratoDoMes, dividasDaConta, emReal, faltaPagar, fixoEm, guardarValorAntigo, livreHoje, linhaDaConta, mesDinheiro, pagaNumToque, partesDaConta, tipoDoGasto, totalDoMes, valorDoMes, type DadosDinheiro, quantoCadaUmPoe } from '../src/dados/regras/dinheiro';
 import { atualizarPrevisao, fontesParaPrevisao, movimentosPessoais, parcelasSimuladas, preverSaldo, testarCompra, type PlanoLocal } from '../src/dados/regras/previsaoPessoal';
 import { carroVence } from '../src/dados/regras/carro';
 import type { Conta, Pagamento } from '../src/dados/regras/hoje';
@@ -272,4 +272,15 @@ test('as notas fiscais do mês aparecem nos pagos: só as com CNPJ, do mês, a m
   expect(notasDoMes(d, '2026-10-01', 'casa', EU).map(p => p.id)).toEqual(['b', 'a']);
   expect(notasDoMes(d, '2026-10-01', 'tudo', EU).map(p => p.id)).toEqual(['b', 'minha', 'a']);
   expect(notasDoMes(d, '2026-10-01', 'tudo', ELA).map(p => p.id)).toEqual(['b', 'a']);
+});
+
+/* quanto cada um põe na casa (Gus 24/12/2026, DEC-M-231): o valor que a pessoa disse vale mais que a renda que a casa vê;
+   sem valor, a renda que a casa vê; a renda só da pessoa nunca entra */
+test('quanto cada um põe: o valor dito, senão a renda que a casa vê; o salário só da pessoa não conta', () => {
+  const d = base({
+    rendas: [{ user_id: EU, amount: 5000, shared: true, currency: null, months: {} }, { user_id: ELA, amount: 4000, shared: false, currency: null, months: {} }],
+    aportes: [{ user_id: EU, amount: 2500 }],
+  });
+  expect(totalDoMes(d, OUT, EU, H).M.renda).toBe(2500);
+  expect(quantoCadaUmPoe(d, OUT).map(x => [x.uid, x.v])).toEqual([[EU, 2500], [ELA, null]]);
 });

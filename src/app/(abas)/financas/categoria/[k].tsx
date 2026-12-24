@@ -105,7 +105,7 @@ function PaginaCategoria() {
                   icone={Gauge}
                   valor={L ? brl(L.L) : 'Sem limite'}
                   detalhe={L ? limiteTxt(L, brl) : 'avisa antes de passar'}
-                  aoTocar={() => (gratis ? planos.abrir('O plano do mês e os limites ficam no Homya Plus.') : router.push({ pathname: '/plano', params: { k, vista } }))}
+                  aoTocar={() => (gratis ? planos.abrir('O plano do mês e os limites ficam no Homya Plus.') : router.push('/financas'))}
                 />
               </Grupo>
             ) : null}

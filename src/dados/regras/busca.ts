@@ -19,7 +19,7 @@ export const FUNCOES: Funcao[] = [
   { id: 'precotempo', titulo: 'Preço de um produto ao longo do tempo', onde: 'Compras › Histórico › Preços', palavras: 'grafico preco subiu caiu variacao menor maior media por kg litro', ir: { rota: '/historico' } },
   { id: 'gastos', titulo: 'Novo gasto', onde: 'Finanças', palavras: 'gasto gastei despesa pix cartao paguei', ir: { janela: 'gasto' }, parte: 'bills' },
   { id: 'conta', titulo: 'Nova conta', onde: 'Finanças', palavras: 'conta boleto luz agua internet aluguel fatura vencimento', ir: { janela: 'conta' }, parte: 'bills' },
-  { id: 'renda', titulo: 'Renda', onde: 'Finanças', palavras: 'salario ganho entrada quanto sobra', ir: { janela: 'renda' }, parte: 'bills' },
+  { id: 'renda', titulo: 'Quanto cada um põe', onde: 'Finanças', palavras: 'renda salario ganho entrada quanto sobra poe casa aporte', ir: { rota: '/financas/renda' }, parte: 'bills' },
   { id: 'pix', titulo: 'Sua chave Pix', onde: 'Finanças', palavras: 'pix chave receber acerto', ir: { janela: 'pix' }, parte: 'bills' },
   { id: 'bolsos', titulo: 'Bolsos', onde: 'Finanças', palavras: 'bolso separar casa pessoal empresa trabalho viagem categoria centro de custo renomear', ir: { rota: '/financas/bolsos' }, parte: 'bills' },
   { id: 'analises', titulo: 'Análises do dinheiro', onde: 'Finanças', palavras: 'analises graficos categorias categoria quanto gastei gasto por tipo para onde foi ano anual acerto quem deve', ir: { rota: '/analises' }, parte: 'bills' },
@@ -58,7 +58,7 @@ export const FUNCOES: Funcao[] = [
   { id: 'dividir', titulo: 'Dividir a conta do bar ou do restaurante', onde: 'Finanças › Novo gasto', palavras: 'dividir rachar conta bar restaurante amigos parte cada um', ir: { janela: 'gasto' }, parte: 'bills' },
   { id: 'acerto', titulo: 'Acertar com quem mora junto', onde: 'Finanças', palavras: 'acerto acertar quem deve devo dividir casa pagar de volta', ir: { rota: '/financas' }, parte: 'bills' },
   { id: 'guardar', titulo: 'Guardar e quitar', onde: 'Finanças › Plano', palavras: 'guardar juntar dinheiro economizar reserva divida quitar caixinha objetivo', ir: { rota: '/plano' }, parte: 'bills' },
-  { id: 'plano', titulo: 'Plano 50/30/20', onde: 'Finanças', palavras: 'plano divisao renda essencial desejos limite tipo', ir: { rota: '/plano' }, parte: 'bills' },
+  { id: 'plano', titulo: 'Quanto dá em cada gasto', onde: 'Finanças', palavras: 'orcamento plano limite tipo gasto mercado combinado quanto da', ir: { rota: '/financas' }, parte: 'bills' },
   { id: 'ano', titulo: 'O que saiu no ano', onde: 'Finanças › Análises', palavras: 'ano anual total meses comparar', ir: { rota: '/analises?periodo=ano' }, parte: 'bills' },
   { id: 'banco', titulo: 'Conferir com o banco', onde: 'Finanças › Gastos', palavras: 'banco saldo conta corrente extrato bater igualar diferenca conferir pix', ir: { rota: '/financas/gastos' }, parte: 'bills' },
   { id: 'cotacoes', titulo: 'Dólar e euro', onde: 'Finanças › Análises', palavras: 'dolar euro cotacao moeda cambio', ir: { rota: '/analises' }, parte: 'bills' },
@@ -125,7 +125,7 @@ export function buscar(texto: string, mostrar: (f: Funcao) => boolean = () => tr
 /* o que era só da pessoa e saiu do Homya, que agora é só da casa (Gus 22/12/2026, DEC-M-228: "no Homya tudo será compartilhado; no
    Nivo tudo será individual"): some do +, da busca e das fichas. Nada foi apagado; o Nivo é o app pessoal. */
 export const SO_DA_PESSOA = new Set([
-  'habito', 'treino', 'estudo', 'dieta', 'jejum', 'foradoplano', 'kcal', 'pomodoro', 'habitos', 'remedio', 'carro', 'abastecer', 'bolsos', 'plano',
+  'habito', 'treino', 'estudo', 'dieta', 'jejum', 'foradoplano', 'kcal', 'pomodoro', 'habitos', 'remedio', 'carro', 'abastecer', 'bolsos',
   'juntar', 'guardar', 'minhaslistas', 'filmes', 'respirar', 'rotina', 'semana', 'mes', 'pausar',
 ]);
 export const daCasa = (f: { id: string }) => !SO_DA_PESSOA.has(f.id);

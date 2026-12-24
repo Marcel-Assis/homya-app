@@ -299,10 +299,10 @@ export function mesDinheiro(d: DadosDinheiro, k: string, eu: string, hoje: strin
   // a renda: cada morador com a renda que a casa vê ou, se ela é "só eu", com o que disse que põe na casa; a sua "só eu" sem esse valor entra inteira
   const aporte = (uid: string) => Number(d.aportes.find(c => c.user_id === uid)?.amount) || 0;
   const minha = d.rendas.find(r => r.user_id === eu), minhaV = rendaDoMes(minha, k, q), meuAporte = aporte(eu);
-  const minhaParte = !minha ? 0 : minha.shared ? minhaV : meuAporte || minhaV;
   const daCasa = (uid: string) => {
+    if (aporte(uid)) return aporte(uid);
     const r = d.rendas.find(x => x.user_id === uid && x.shared);
-    return r ? rendaDoMes(r, k, q) : aporte(uid);
+    return r ? rendaDoMes(r, k, q) : 0;
   };
   // em "Seu", a sua parte da casa entra como um gasto seu: o que você disse que põe na casa; sem esse valor, o que pagou da casa no mês
   const porTudo = (): number => {
@@ -315,7 +315,9 @@ export function mesDinheiro(d: DadosDinheiro, k: string, eu: string, hoje: strin
   const xs = vista === 'casa' ? xsMes.filter(x => !x.private) : vista === 'eu' ? xsMes.filter(x => x.user_id === eu) : xsMes;
   const extra =
     vista === 'eu' ? soma(xs) : vista === 'casa' ? soma(xs) : soma(xsMes.filter(x => !x.private || (x.user_id === eu && !(minha && !minha.shared && meuAporte > 0))));
-  const renda = centavos(extra + (vista === 'eu' ? minhaV : d.membros.reduce((s, m) => s + (m.user_id === eu ? minhaParte : daCasa(m.user_id)), 0)));
+  /* o que entra na casa é o que cada um põe (Gus 24/12/2026, DEC-M-231: "quanto cada um põe na casa"): o valor que a pessoa disse ou,
+     de quem ainda não disse, a renda que já mostrava à casa; a renda "só eu" sem esse valor não entra mais (o salário vai para o Nivo) */
+  const renda = centavos(extra + (vista === 'eu' ? minhaV : d.membros.reduce((s, m) => s + daCasa(m.user_id), 0)));
   // gastos na visão aberta; em "Seu" com a sua parte da casa, os seus da casa já estão nela: somam só os "só eu"
   const gsVista = gTodos.filter(x => (vista === 'casa' ? !x.private : vista === 'eu' ? x.user_id === eu : true));
   const gs = parteCasa ? gsVista.filter(x => x.private) : gsVista;
@@ -648,4 +650,18 @@ export function conferirBanco(E: { totalEntrou: number; totalSaiu: number }, ban
   const app = centavos(inicio + E.totalEntrou - E.totalSaiu),
     dif = centavos(banco - app);
   return { app, v: Math.abs(dif), tipo: Math.abs(dif) < 0.01 ? ('igual' as const) : dif < 0 ? ('gasto' as const) : ('entrada' as const) };
+}
+
+/* quanto cada um põe na casa no mês (DEC-M-231): o valor que a pessoa disse ou, de quem ainda não disse, a renda que já mostrava à casa;
+   null = ainda não disse. Na ordem dos moradores */
+export function quantoCadaUmPoe(
+  d: { membros: { user_id: string; display_name: string; photo?: string | null; avatar?: string | null }[]; aportes: Aporte[]; rendas: Renda[]; cotacao?: Cotacao | null },
+  k: string,
+): { uid: string; nome: string; foto: string | null; emoji: string | null; v: number | null }[] {
+  return d.membros.map(m => {
+    const a = d.aportes.find(x => x.user_id === m.user_id);
+    const r = d.rendas.find(x => x.user_id === m.user_id && x.shared);
+    const v = a && Number(a.amount) ? centavos(Number(a.amount)) : r ? centavos(rendaDoMes(r, k, d.cotacao ?? null)) : null;
+    return { uid: m.user_id, nome: m.display_name, foto: m.photo ?? null, emoji: m.avatar ?? null, v };
+  });
 }
