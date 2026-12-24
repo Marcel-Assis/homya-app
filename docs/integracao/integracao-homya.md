@@ -85,10 +85,7 @@ O Supabase ainda não aceita permissões próprias no OAuth (só openid, email, 
 - Essa porta só abre para o token do Nivo. Token de outro app, de outra IA ou do próprio Homya recebe 403.
 - O Homya reconhece o Nivo pelo client_id gravado no banco do Homya (`app_config.flags.nivo_client_id`), nunca pelo nome do app. Sem esse número no banco, a porta fica fechada.
 
-O que falta para ligar (uma vez, no painel do Supabase do Homya, com o ok do Gus ou do Marcel):
-1. Authentication › OAuth Server › Add client: nome "Nivo", tipo **Public** (sem segredo, PKCE), redirect URI `https://nivo.marcel-hrzn.workers.dev/homya/volta`.
-2. Copiar o client_id e gravar em `app_config.flags.nivo_client_id` (o lado do Homya manda o SQL pronto).
-3. Passar o client_id para o lado do Nivo (não é segredo).
+**client_id do Nivo: `2c48ec98-8186-429f-8f47-18ee078e93c9`** (cliente Public, sem segredo, PKCE, redirect `https://nivo.marcel-hrzn.workers.dev/homya/volta`; criado pelo Gus no painel do Homya em 24/12/2026). Não é segredo: pode ir no código do Nivo.
 
 O fluxo, do lado do Nivo:
 1. O PWA gera o code_verifier e abre `https://btxhdniugpyfmhtspiqj.supabase.co/auth/v1/oauth/authorize?response_type=code&client_id=<client_id>&redirect_uri=https://nivo.marcel-hrzn.workers.dev/homya/volta&code_challenge=<S256>&code_challenge_method=S256&scope=email&state=<aleatório>`.
