@@ -9,8 +9,9 @@
 const CACHE = 'homya-web-2'; // 2: a cópia de antes pode ter guardado a página no lugar de um arquivo do app
 const PAGINA = '/';
 /* as páginas soltas de public/ (não são o app). O site responde /admin.html com um redirecionamento para /admin, e o navegador
-   pede /admin de novo por aqui: sem o endereço sem o .html nesta lista, ele abria o app (o Hoje) no lugar do painel (12/11). */
-const PAGINA_SOLTA = /^\/(admin|privacidade|termos|excluir-conta|conectar-ia)(\.html)?\/?$/;
+   pede /admin de novo por aqui: sem o endereço sem o .html nesta lista, ele abria o app (o Hoje) no lugar do painel (12/11).
+   /nivo/*: as páginas das lojas do Nivo, o app pessoal, que moram aqui enquanto ele não tem domínio (Gus 24/12/2026). */
+const PAGINA_SOLTA = /^\/(admin|privacidade|termos|excluir-conta|conectar-ia|nivo\/(privacidade|termos|excluir-conta|suporte))(\.html)?\/?$/;
 
 self.addEventListener('install', e => {
   e.waitUntil(

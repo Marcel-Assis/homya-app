@@ -1,0 +1,17 @@
+:root{--papel:#F4F2EC;--tinta:#15140F;--cinza:#5C5A52;--lima:#D7FF3C;--linha:#E4E1D8}
+@media (prefers-color-scheme: dark){:root{--papel:#100F0C;--tinta:#F2F0E8;--cinza:#A9A699;--linha:#24231F}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papel);color:var(--tinta);font:17px/1.6 "Instrument Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:680px;margin:0 auto;padding:32px 20px 72px}
+.marca{font:700 26px/1 "Bricolage Grotesque",-apple-system,sans-serif;letter-spacing:-.04em;margin:0 0 28px}
+.marca i{font-style:normal;background:linear-gradient(transparent 60%,var(--lima) 60%,var(--lima) 96%,transparent 96%)}
+h1{font:700 32px/1.15 "Bricolage Grotesque",-apple-system,sans-serif;letter-spacing:-.03em;margin:0 0 6px}
+h2{font:700 22px/1.25 "Bricolage Grotesque",-apple-system,sans-serif;letter-spacing:-.03em;margin:36px 0 8px}
+.sub{color:var(--cinza);font-size:15px;margin:0 0 24px}
+mark{background:linear-gradient(transparent 60%,var(--lima) 60%,var(--lima) 96%,transparent 96%);color:inherit}
+@media (prefers-color-scheme: dark){mark,.marca i{background:none;color:var(--lima)}}
+ul,ol{padding-left:22px}
+li{margin:4px 0}
+a{color:inherit;text-decoration-thickness:2px;text-underline-offset:3px}
+.rodape{margin-top:48px;color:var(--cinza);font-size:15px}
+.rodape a{margin-right:16px;display:inline-block;padding:10px 0}
