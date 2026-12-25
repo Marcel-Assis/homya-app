@@ -24,7 +24,7 @@ Palavras que levam aqui: perfil, seu perfil, ajustes, conta, cadastro, apelido, 
   leva à Você (`ForaDoHomya`). Coisa nova no Homya nasce da casa; o que for da vida de uma pessoa vai para o Nivo. Nada se apaga no banco sem o ok do Gus ou do Marcel.
 <!-- /manual -->
 
-## Funcionalidades (9)
+## Funcionalidades (10)
 
 Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o que existe no código; validação = o que comprova.
 
@@ -38,6 +38,7 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 | · `perfil.avaliar` | Pedir avaliação nas lojas | — | implementada | celular |
 | · `perfil.pausa` | Pausar por uns dias (férias) | — | implementada | todos |
 | · `perfil.voce` | Aba Você e o Homya só da casa | aba Você (/eu) | implementada | todos |
+| · · `perfil.voce.hoje-junto-nivo` | Hoje junto com o Nivo (o Hoje de um app mostra o que é do outro) | o Hoje (bloco Do Nivo), Ajustes › Nivo e as portas POST homya-mcp/nivo/{ligar,hoje,feito,do-nivo,feitos-no-homya,escolha,desligar} | implementada | todos |
 | · · `perfil.voce.levar-nivo` | Entrar com o Homya (levar o lado pessoal para o Nivo) | homya.app/oauth/consent (quando quem pede é o Nivo), POST homya-mcp/nivo/levar e o Seu lado pessoal da aba Você | implementada | todos |
 
 ### O que cada uma faz
@@ -47,11 +48,12 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 - **Seu perfil numa página só (o que era Ajustes)** (`perfil.ajustes`): Homya Seda, lote 2 (Gus aprovou em 04/12/2026 às 18:48Z): a página Ajustes saiu e o endereço antigo leva a Seu perfil, com os blocos Você, Ajuda e contato, Privacidade e dados (preços das notas, valores no widget) e Conta (sair e excluir cadastro no fim). Avisos junta a chave do aparelho e O que avisar; Personalizar virou O que aparece nas telas. A chave de toda lista é a ChaveSeda. Redesenho etapa 2 (Gus, 10/12/2026, print 17-perfil): no alto a foto, o nome e a casa (o selo do plano saiu no perfil compacto, DEC-M-178: o cartão do plano logo abaixo diz o plano); o cartão do Plus numa linha e o Sua Mya (Plus) ou Seu plano (Grátis); quatro grupos: Sua casa (Minhas casas, Quem mora aqui, Chamar alguém para a casa), Você, Ajuda e Privacidade e conta. O nível e os pontos ficam na página do seu perfil (tocar na foto; saíram da Liga em 21/12/2026, DEC-M-208); o aviso de notificações bloqueadas saiu (é o ponto no sino); a chave IA do Homya virou A Mya pode ler seus dados; Privacidade e Termos viraram uma linha (a página da privacidade leva aos termos). Nenhuma função saiu.
 - **Atualize o Homya (build antigo do app instalado)** (`perfil.atualizar`): Quem está num build abaixo do mínimo vê só a tela "Atualize o Homya", com o botão da loja, com ou sem login (Gus, 13/12/2026, DEC-M-175). O mínimo é o número do build de cada aparelho, guardado em app_config.versao_minima (v233) e mudado pelo admin no painel (Ajustes), sem build novo. _Também: versão mínima, bloquear versão antiga, forçar atualização, atualizar o app._
 - **Aba Você e o Homya só da casa** (`perfil.voce`): Gus, 22/12/2026 (DEC-M-228: "no Homya tudo será compartilhado; no Nivo tudo será individual"; print 1-menu-voce): a aba Pessoal virou Você, com o seu perfil, Sua parte na casa (as suas tarefas de hoje e quanto você pagou de contas e gastos da casa no mês), Seu lado pessoal só para quem já tinha coisas só suas (o que é, quantos, e Baixar o que é meu) e Mais (Abrir o Nivo, Sua Mya, Ajustes, Ajuda e Relatar). O que era só da pessoa (hábitos, rotina, dupla, remédios, carro, Para assistir, Minhas listas, anotações e tarefas Só eu, bolsos, dívidas, check-up, imprevisto) saiu da vista, da busca, do + e do Resumo; nada foi apagado no banco. _Também: você, aba você, homya só da casa, tudo compartilhado, seu lado pessoal, abrir o nivo, nivo, sua parte na casa._
+- **Hoje junto com o Nivo (o Hoje de um app mostra o que é do outro)** (`perfil.voce.hoje-junto-nivo`): Gus, 24/12/2026 ("ver as tarefas do Homya no Nivo e vice-versa, pelo Hoje"; ok aos prints hoje-junto em 25/12; combinado integracao-homya v9, seção 10; DEC-M-241): quem usa os dois apps liga o Hoje junto pelo Nivo (Entrar com o Homya) e escolhe onde ver tudo (No Homya, No Nivo ou Nos dois, uma escolha para os dois apps). No Hoje do Homya aparece o bloco Do Nivo, depois das coisas da casa, com os passos dos planos e os hábitos de hoje, só para a pessoa; marcar ali vale no Nivo. Quando o principal é o Nivo, o Hoje daqui mostra só a linha "Seu dia todo está no Nivo". O Nivo recebe as tarefas da casa da pessoa de hoje e as contas que ela paga, sem o valor, e marca feito ou paga por lá. Em Ajustes, a seção Nivo liga, escolhe e desliga (nos dois apps). _Também: hoje junto, juntar o hoje com o nivo, do nivo, da casa no nivo, onde ver tudo, nivo_hoje, nivo_ligacao._
 - **Entrar com o Homya (levar o lado pessoal para o Nivo)** (`perfil.voce.levar-nivo`): Gus, 22/12/2026 (levar pelo login com o mesmo e-mail; combinado integracao-homya v4, seções 4 e 7; DEC-M-232): no Nivo a pessoa toca em Trazer do Homya, entra no Homya e vê a tela Entrar com o Homya (o que vai, o que fica só no Homya), toca em Permitir e o Nivo busca uma vez o pacote do que é só dela. A aba Você passa a dizer "Levado para o Nivo em DD/MM"; o cartão Seu lado pessoal ganha a linha Abrir o Nivo ("planos e hábitos só seus; leva tudo num toque", depois "seu lado pessoal continua lá"; Gus 24/12/2026, print nivo-marketing/aviso-no-homya) e o Baixar o que é meu vira só uma cópia em arquivo. _Também: entrar com o homya, levar para o nivo, trazer do homya, nivo levar, levado para o nivo, nivo_client_id._
 
 ### Regras
 
-Estado das regras das 9 funcionalidades: 1 nos-filhos, 1 parcial, 4 nao-verificado, 3 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+Estado das regras das 10 funcionalidades: 1 nos-filhos, 1 parcial, 4 nao-verificado, 4 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
 - O painel (homya.app/admin.html) é para o computador, na Homya Seda: menu do lado, aba Plus logo depois da Visão geral (pedido do Marcel, 07/12/2026). (`perfil.admin`; evidência: `public/admin.html`)
 - Na aba Plus o admin busca a pessoa por nome, e-mail ou casa e, na ficha à direita, dá o Plus Casa ou o Plus Só Eu por 14 dias, 30 dias, 3 meses, 1 ano, até uma data ou para sempre, com o motivo; também dá pedidos da IA de cortesia (somam só no mês) e tira o Plus. Dar o Plus tira o teste do presente (cota cheia). Tudo fica em admin_log. (`perfil.admin`; evidência: `supabase/migrations/20261207140000_v205_painel_plus.sql`)
@@ -73,6 +75,9 @@ Estado das regras das 9 funcionalidades: 1 nos-filhos, 1 parcial, 4 nao-verifica
 - O remédio (tarefa com opts.rem) é da saúde de uma pessoa: sai do Hoje e de Tarefas mesmo quando estava como da casa, e conta no Seu lado pessoal (um por remédio, com todos os horários juntos). Os avisos (lembrete da hora, resumo da manhã, fechar o dia, atrasadas) não falam de tarefa Só eu, de remédio nem de conta Só eu, que o app já não mostra (24/12/2026). (`perfil.voce`; evidência: `src/dados/regras/soCasa.ts#ladoPessoal`)
 - Saíram também o widget Hábitos, a Rotina em O que aparece nas telas, o primeiro passo "Criar um hábito para você", o "Comi isto" do cardápio e as perguntas e guias de hábitos, dieta, treino, remédio, carro e rotina na Ajuda (24/12/2026). (`perfil.voce`; evidência: `src/components/comum/Personalizar.tsx#SECOES_PERSONALIZAR`)
 - Quem abre uma página antiga do lado pessoal (aviso, favorito, link) cai na aba Você. (`perfil.voce`; evidência: `src/dados/regras/soCasa.ts#ehDoNivo`)
+- Só passa o que é da pessoa e de hoje: para o Nivo, a tarefa da casa (não Só eu) com ela ou sem ninguém, de hoje ou atrasada desde ontem, e a conta que ela paga e vence hoje ou venceu ontem, sem valor, sem nome de outro morador e sem household_id. Tarefa de outro morador, compras e o dinheiro da casa nunca vão. (`perfil.voce.hoje-junto-nivo`; evidência: `supabase/functions/homya-mcp/nivo-hoje.ts#tarefasParaONivo`)
+- O que vem do Nivo fica em public.nivo_hoje (v241), sem household_id e com RLS só da pessoa: a casa, a Mya e o conector não leem, e não conta na Liga. A marca feita no Homya vale até o Nivo pegar (nivo_pegar_mudancas). (`perfil.voce.hoje-junto-nivo`; evidência: `supabase/migrations/20261225010000_v241_hoje_junto_nivo.sql`)
+- Onde ver tudo é uma escolha só para os dois apps: No Homya e Nos dois mostram o bloco Do Nivo; No Nivo mostra só a linha que abre o Nivo. Desligar num app desliga nos dois e apaga a lista guardada aqui. (`perfil.voce.hoje-junto-nivo`; evidência: `src/dados/regras/hojeJunto.ts#comoMostrar`)
 - O Nivo é reconhecido só pelo client_id do OAuth gravado em app_config.flags.nivo_client_id (nunca pelo nome, que qualquer cliente escolhe); sem ele, a porta fica fechada. O token do Nivo só abre /nivo/levar, e /nivo/levar só abre para o token do Nivo. (`perfil.voce.levar-nivo`; evidência: `supabase/functions/homya-mcp/nivo.ts#portaDoNivo`)
 - O pacote leva só o que é da pessoa e pessoal (hábitos, registros, objetivos de guardar, tarefas, feitas, anotações, listas, compromissos, contas e gastos Só eu, bolsos, notas e resumos da semana), de todas as casas dela, com o id de cada coisa e sem household_id nem quem criou; uma segunda trava confere cada linha depois da consulta. (`perfil.voce.levar-nivo`; evidência: `supabase/functions/homya-mcp/nivo.ts#limparLinhas`)
 - Nada é apagado no Homya; a marca user_metadata.nivo_levado_em só muda o texto da aba Você, e levar de novo não duplica no Nivo (ele guarda o id). (`perfil.voce.levar-nivo`; evidência: `src/dados/regras/soCasa.ts#textoDoLevado`)
@@ -91,16 +96,16 @@ Estado das regras das 9 funcionalidades: 1 nos-filhos, 1 parcial, 4 nao-verifica
 | `I31` | perfil → transversal | existente | Baixar meus dados (meusDados) no Seu perfil; a importação do PWA foi pela função importar-pwa. |
 | `I43` | tarefas → perfil | existente | tarefaFeita conta as conclusões e, pelas regras de avaliar.ts, pede a janela de estrelas do sistema. |
 
-## Código (48 arquivos, 4747 linhas)
+## Código (50 arquivos, 4900 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/components/eu/Perfil.tsx` | 351 | Você no Eu (o perfil do PWA): | PaginaPerfil, JanelaEditarPerfil, EMOJIS_DO_PERFIL, PaginaTitulo, PaginaBordas, fotoDe, emojiDe |
-| `src/app/(abas)/voce.tsx` | 310 | Seu perfil (o SHEETS.settings do PWA): | SeuPerfil |
+| `src/app/(abas)/voce.tsx` | 344 | Seu perfil (o SHEETS.settings do PWA): | SeuPerfil |
 | `src/dados/regras/perfil.ts` | 303 | O perfil, sem tela (js/house.js, js/bordas.js e js/core.js do PWA): | LEVELS, EMOJIS_VOCE, BORDERS, STEP_TITLE, STEP_BORDER, STAGE3_TITLE, STAGE4_BORDER, GIFT_GOAL, GIFT_DAY, GIFT_STEP, SEQ_BORDERS, GIFT_RARITY, GIFT_BORDERS, gif… |
-| `src/dados/regras/ajuda.ts` | 286 | Ajuda, "Como faço…" e Novidades do app novo (help.js, guide.js e o CHANGELOG do PWA, com textos próprios: | normalizar, palavras, acha, COMO_FACO, FAQ, NOVIDADES, versaoMenor, temNovidade, avisosParaMim, TIPOS, perguntaDo, naoVistas, SENHA_DICA, problemaDaSenha, MAX_… |
+| `src/dados/regras/ajuda.ts` | 287 | Ajuda, "Como faço…" e Novidades do app novo (help.js, guide.js e o CHANGELOG do PWA, com textos próprios: | normalizar, palavras, acha, COMO_FACO, FAQ, NOVIDADES, versaoMenor, temNovidade, avisosParaMim, TIPOS, perguntaDo, naoVistas, SENHA_DICA, problemaDaSenha, MAX_… |
 | `src/components/eu/Ajuda.tsx` | 281 | Ajustes › Ajuda, Novidades, Fale com a gente e Mensagens da equipe (SHEETS.help, news, feedback e replies do … | Ajuda, Novidades, JanelaFale, Mensagens |
 | `src/components/eu/EspacoSeda.tsx` | 273 | Seu espaço (o Pessoal no redesenho aprovado pelo Gus em 10/12/2026, prints 5-pessoal-v2 e 5b-pessoal-registra… | CartaoHabitosHoje, LinhaDoEspaco, JanelaComida, JanelaLeitura |
 | `src/components/eu/AvisosSeda.tsx` | 251 | Ajustes › Avisos na Seda (Gus, 10/12/2026, redesenho etapa 2, print 18-aparencia-avisos). | AvisosSeda |
@@ -108,7 +113,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/perfil.ts` | 149 | O perfil e o plano, com as gravações (saveProfile, saveBorder, open_gift, set_hide do PWA). | useNivelDe, useEscolhaDoAnel, useFinancas, usePerfil |
 | `src/components/eu/Conta.tsx` | 137 | Ajustes › Sua conta: | abrirPainel, abrirPrivacidade, useBaixarDados, abrirTermos, JanelaExcluir, JanelaSenha |
 | `src/components/eu/DetalheDaEnergia.tsx` | 135 | O estado da Mya explicado, em Sua Mya (Gus 21/12/2026: | DetalheDaEnergia |
-| `src/dados/regras/soCasa.ts` | 124 | O Homya é só da casa (Gus, 22/12/2026, DEC-M-228): | soDaCasa, ladoPessoal, NIVO_URL, enderecoDoNivo, clienteDoNivo, O_QUE_VAI_PARA_O_NIVO, textoDoLevado, textoDoLadoPessoal, ehDoNivo |
+| `src/dados/regras/soCasa.ts` | 127 | O Homya é só da casa (Gus, 22/12/2026, DEC-M-228): | soDaCasa, ladoPessoal, NIVO_URL, enderecoDoNivo, clienteDoNivo, O_QUE_VAI_PARA_O_NIVO, textoDoLevado, textoDoLadoPessoal, ehDoNivo |
 | `src/components/eu/AnaliseHabito.tsx` | 123 | A análise da página do hábito (Gus, 10/12/2026, DEC-M-063; prints em project-files/metricas-paginas/v1): | useSugestaoDaIA, AnaliseHabito, LinhaDescoberta |
 | `src/components/eu/MarcosParar.tsx` | 119 | Os marcos do "Parar de" (Gus 21/12/2026, print 5-parar-de aprovado, DEC-M-212): | MarcosParar, CartaoDoMarco |
 | `src/components/eu/SemanaComIA.tsx` | 118 | A semana com a IA (Gus 06/12/2026, DEC-M-054; prints 6 e 7 do plano do Plus, ok 21:35Z): | SemanaComIA |
@@ -121,6 +126,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/eu/CaixaDaPerda.tsx` | 73 | O que a pessoa está perdendo sem o Plus (Gus, 06/12/2026 20:02Z: | CaixaDaPerda |
 | `src/components/eu/SeuPlano.tsx` | 72 | Ajustes › o cartão "Seu plano" (Gus, 06/12/2026, plano de vender o Plus, print 4): | CartaoSeuPlano |
 | `src/components/eu/CartaoVoce.tsx` | 68 | Você, no alto do Pessoal (Gus 21/12/2026, print 2-perfil aprovado: | CartaoVoce |
+| `src/dados/regras/hojeJunto.ts` | 65 | Hoje junto com o Nivo (Gus 24/12/2026, ok aos prints hoje-junto/1-hoje-do-homya 25/12 01:24Z; DEC-M-241; comb… | OPCOES_ONDE, ATE_NIVO, CAMINHO_DE_LIGAR, ondeValido, lerNivoHoje, doNivoHoje, detalheDoNivo, comoMostrar, textoDaLinhaDoNivo, TEXTO_O_QUE_VAI |
 | `src/components/eu/Suporte.tsx` | 61 | Código de suporte (SHEETS.supportcode do PWA): | JanelaSuporte |
 | `src/dados/regras/exportar.ts` | 61 | Baixar meus dados (exportData do PWA, portabilidade da LGPD): | meusDados |
 | `src/dados/atualizar.ts` | 55 | Lê o build mínimo (app_config.versao_minima) e diz se este aparelho precisa atualizar. | buildDoApp, usePrecisaAtualizar, versaoComBuild |
@@ -128,6 +134,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/seda/AtualizeOHomya.tsx` | 52 | A tela "Atualize o Homya" (Gus 13/12/2026, DEC-M-175): | AtualizeOHomya |
 | `src/dados/avaliar.ts` | 52 | Pedir a avaliação nas lojas: | tarefaFeita, abrirAvaliacao |
 | `src/dados/regras/avaliar.ts` | 51 | Pedir a avaliação nas lojas (Gus, 01/11: | DIAS_ANTES_DE_PEDIR, FEITAS_ANTES_DE_PEDIR, DIAS_ENTRE_PEDIDOS, PEDIDOS_POR_ANO, ESPERA_DO_PEDIDO_MS, ESTADO_INICIAL, podePedirAvaliacao, contarFeita, marcarPe… |
+| `src/dados/hojeJunto.ts` | 50 | Hoje junto com o Nivo (DEC-M-241): | useHojeJunto |
 | `src/components/eu/EscolherFundo.tsx` | 46 | O desenho do fundo (Homya Seda): | EscolherFundo |
 | `src/components/eu/AceiteSaude.tsx` | 44 | Antes de anotar o ciclo ou um remédio (Gus 12/12/2026, P0 da avaliação, F-011, print s1, na Homya Seda, DEC-M… | JanelaAceiteSaude |
 | `src/components/eu/BotaoMaisPedidos.tsx` | 44 | "Mais Mya neste mês" (Gus 10/12/2026; sem o número de pedidos desde 13/12/2026, DEC-M-163: | BotaoMaisPedidos |
@@ -135,21 +142,19 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/chavesDoAdmin.ts` | 38 | As chaves do admin de teste, guardadas no aparelho e lidas por todas as telas ao mesmo tempo. | useLiberarTudo |
 | `src/dados/regras/atualizar.ts` | 36 | Atualize o Homya (Gus 13/12/2026, thread "Bloquear Android desatualizado"): | lerVersaoMinima, numeroDoBuild, precisaAtualizar, LOJA |
 | `src/dados/regras/perfilSeda.ts` | 36 | As contas do Seu perfil na Seda (redesenho etapa 2, Gus 10/12/2026, print 17-perfil): | seloDoPlano, quemMora, QUANTOS_AVISOS, nomeDoLimite |
-| `src/dados/conta.ts` | 28 | Excluir cadastro exige confirmação do servidor. | excluirCadastro |
-| `src/dados/adminDoApp.ts` | 25 | É admin do app? (app_admins no banco, is_app_admin): | useAdminDoApp |
-| … | | +8 arquivos | |
+| … | | +10 arquivos | |
 
 ## Banco (o que o código deste módulo lê e grava)
 
 Tabelas: `app_config` (le), `members` (altera).
 
-Funções do banco: `aceite_saude`, `is_app_admin`, `open_gift`, `set_aceite_saude`, `set_away`, `set_hide`, `set_photo`, `set_semana_ia`.
+Funções do banco: `aceite_saude`, `is_app_admin`, `nivo_desligar`, `nivo_escolher`, `nivo_marcar`, `open_gift`, `set_aceite_saude`, `set_away`, `set_hide`, `set_photo`, `set_semana_ia`.
 
 Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/ajuda.test.ts`, `__tests__/atualizar.test.ts`, `__tests__/avaliar.test.ts`, `__tests__/compartilhar-arquivo.test.ts`, `__tests__/exportar.test.ts`, `__tests__/habitos-pwa.test.ts`, `__tests__/mcp-pessoal.test.ts`, `__tests__/morador.test.ts`, `__tests__/nivo-levar.test.ts`, `__tests__/perfil-seda.test.ts`, `__tests__/perfil.test.ts`. Rodar: `npx jest __tests__/ajuda.test.ts __tests__/atualizar.test.ts __tests__/avaliar.test.ts __tests__/compartilhar-arquivo.test.ts __tests__/exportar.test.ts __tests__/habitos-pwa.test.ts __tests__/mcp-pessoal.test.ts __tests__/morador.test.ts __tests__/nivo-levar.test.ts __tests__/perfil-seda.test.ts __tests__/perfil.test.ts`.
+`__tests__/ajuda.test.ts`, `__tests__/atualizar.test.ts`, `__tests__/avaliar.test.ts`, `__tests__/compartilhar-arquivo.test.ts`, `__tests__/exportar.test.ts`, `__tests__/habitos-pwa.test.ts`, `__tests__/hoje-junto.test.ts`, `__tests__/mcp-pessoal.test.ts`, `__tests__/morador.test.ts`, `__tests__/nivo-levar.test.ts`, `__tests__/perfil-seda.test.ts`, `__tests__/perfil.test.ts`. Rodar: `npx jest __tests__/ajuda.test.ts __tests__/atualizar.test.ts __tests__/avaliar.test.ts __tests__/compartilhar-arquivo.test.ts __tests__/exportar.test.ts __tests__/habitos-pwa.test.ts __tests__/hoje-junto.test.ts __tests__/mcp-pessoal.test.ts __tests__/morador.test.ts __tests__/nivo-levar.test.ts __tests__/perfil-seda.test.ts __tests__/perfil.test.ts`.
 
 ## Problemas conhecidos (6, das auditorias de 24/11)
 

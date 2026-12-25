@@ -1,6 +1,6 @@
 # Combinados entre o Homya e o Nivo
 
-> Versão 8, 24/12/2026, escrita do lado do Homya: o Nivo não terá domínio próprio; o PWA é só o teste e o Nivo sai como app (P7). A versão 7 trouxe o client_id do Nivo (seção 4b). A versão 6 mudou a P8 (o Nivo tem "Abrir o Homya" para quem usa os dois); a 5 deixou o "Entrar com o Homya" pronto do lado do Homya.
+> Versão 9, 24/12/2026, escrita do lado do Homya: **Hoje junto** (seção 10): quem usa os dois apps vê no Hoje de um o que tem para fazer no outro; isso abre duas exceções à regra da seção 1. A versão 8 tirou o domínio próprio do Nivo (P7). A versão 7 trouxe o client_id do Nivo (seção 4b). A versão 6 mudou a P8 (o Nivo tem "Abrir o Homya" para quem usa os dois); a 5 deixou o "Entrar com o Homya" pronto do lado do Homya.
 > As duas IAs (a do Homya e a do Nivo) trabalham em contas diferentes do Claude e não se falam. Este documento é o que as duas leem. Quem passa as perguntas de um lado para o outro é o Gus.
 
 ## 1. A regra que vale para tudo
@@ -10,6 +10,7 @@ No Homya tudo é compartilhado. No Nivo tudo é individual. (Gus, 22/12/2026, DE
 - O Homya é da casa: tarefas, compras, contas, gastos, cardápio, pets, mural, Liga. Tudo que está nele é visto por todos que moram junto.
 - O Nivo é da pessoa: hábitos, planos, rotina, anotações, listas e dinheiro pessoal. Ninguém mais vê.
 - Quando uma coisa serve aos dois, um app é o dono e o outro só recebe por integração combinada aqui, nunca por cópia solta.
+- **Exceção do Hoje junto (v9, seção 10):** quem liga os dois apps vê no Nivo as suas tarefas da casa de hoje e as contas que ela paga, e vê no Homya os seus passos e hábitos de hoje, só para ela. O dono continua sendo o app de origem.
 
 ## 2. Os dois apps lado a lado
 
@@ -122,7 +123,9 @@ Continua existindo no Homya (`homya-meus-dados-AAAA-MM-DD.json`), mas não serve
 - E-mail, senha, sessão ou chave de qualquer tipo passando de um app para o outro por endereço (URL).
 - Nada vai automático: só depois que a pessoa entra no Homya e toca em Permitir.
 
-E o contrário: nada do Nivo volta para o Homya sem um combinado novo escrito aqui. A única volta prevista é o hábito compartilhado ligado pela pessoa (P6), ainda sem desenho.
+E o contrário: nada do Nivo volta para o Homya sem um combinado novo escrito aqui. As voltas combinadas são o Hoje junto (seção 10) e o hábito compartilhado ligado pela pessoa (P6), ainda sem desenho.
+
+No Hoje junto vale o mesmo: tarefa de outro morador, lista de compras, valores e acerto da casa nunca vão para o Nivo, nem o valor da conta que a pessoa paga.
 
 ## 6. O que o Nivo pode reaproveitar do Homya
 
@@ -169,6 +172,39 @@ O repositório do Homya é público (https://github.com/Marcel-Assis/homya-app):
 - Resposta a uma pergunta da seção 8 vai embaixo da própria pergunta, com quem decidiu e quando.
 - Decisão só vale com o ok do Gus ou do Marcel, dito por quem, quando e onde.
 
+## 10. Hoje junto: o Hoje de um app mostra o que é do outro (v9)
+
+Pedido do Gus (24/12/2026, 23:16Z a 23:17Z): "integração do Homya com o Nivo, com opção do usuário utilizar o Hoje de um ou de outro para centralizar o que deve fazer dos dois apps"; "o usuário conseguiria ver as tarefas do Homya no Nivo e vice-versa, pelo Hoje". Desenho aceito pelo Gus para os dois lados na thread "Separar o Homya e o novo app de planos". No Homya: DEC-M-241. **As telas esperam o ok do Gus aos prints** (`hoje-junto/1-hoje-do-homya.png` e `hoje-junto/2-hoje-do-nivo.png` na pasta do projeto).
+
+### O que a pessoa vê
+- **Ligar:** em Ajustes de qualquer um dos dois ("Juntar o Hoje com o Nivo" no Homya, "Juntar o Hoje com o Homya" no Nivo). Ligar usa o mesmo "Entrar com o Homya" da seção 4b, só que agora a ligação fica valendo até a pessoa desligar. Desligar num app desliga nos dois.
+- **Onde ver tudo:** No Homya, No Nivo ou Nos dois. A escolha é uma só e vale para os dois apps.
+  - O app escolhido mostra o bloco do outro no Hoje, depois das coisas dele.
+  - O outro app segue com o que é dele e mostra só uma linha para abrir o principal ("Seu dia todo está no Nivo" / "A casa está no Homya").
+  - "Nos dois": os dois mostram o bloco do outro.
+- **No Hoje do Nivo, bloco "Da casa" (do Homya):** as tarefas da casa de hoje que são da pessoa (atribuídas a ela, ou de revezamento na vez dela; atrasadas de ontem entram) e as contas que vencem hoje e que ela paga. A conta vem **sem valor**: "Internet vence hoje · você paga". Marcar a tarefa ou tocar em "Paguei" no Nivo vale no Homya como se fosse lá (pontos, aviso para a casa, conta paga). Fim: "Abrir o Homya".
+- **No Hoje do Homya, bloco "Do Nivo":** os passos dos planos e os hábitos de hoje da pessoa, com a área ("Inglês · 15 min"). **Só a pessoa vê**: quem mora junto não vê, a Mya não lê, o conector da IA não lê, não conta na Liga nem nos números da casa. Marcar aqui vale no Nivo. Tocar no nome abre o Nivo naquele passo.
+- Só passa o que é **da pessoa e de hoje**. Amanhã, o resto da semana e a lista completa ficam no app de origem.
+
+### Como funciona por trás
+O Nivo é quem conversa; o Homya nunca guarda chave do Nivo.
+1. **Ligar:** o Nivo faz o fluxo da seção 4b com o client_id do Nivo, mas a função do Nivo (sugestão: `homya-hoje`) **guarda o refresh token** do Homya só no servidor do Nivo, cifrado, nunca no aparelho. (Isso troca o "não pedir refresh" da seção 4b, que continua valendo só para o "Trazer".) O Homya grava a ligação e a escolha em `public.nivo_ligacao` (v241).
+2. **Portas novas na homya-mcp, todas por POST e só para o token do Nivo** (mesma trava do client_id da seção 4b). Base: `https://btxhdniugpyfmhtspiqj.supabase.co/functions/v1/homya-mcp`. Corpo e resposta em JSON. Sem ligação, as portas respondem 409 `{ "ligado": false }`: o Nivo apaga o refresh token e mostra a chave desligada.
+   - `/nivo/ligar` `{ "onde"?: "homya" | "nivo" | "dois" }` → `{ ligado: true, onde }`. Chamar logo depois do Entrar com o Homya. Ligar de novo não muda a escolha já feita.
+   - `/nivo/hoje` `{}` → `{ formato: "homya.hoje-para-nivo", versao: 1, ligado, onde, dia, itens }`. Cada item: `{ id, tipo: "tarefa", titulo, hora, atrasada }` ou `{ id, tipo: "conta", titulo, mes, atrasada, pode_pagar }`. Sem valor, sem nome de outro morador, sem household_id. Tarefa: da casa (não "Só eu"), com a pessoa ou sem ninguém, de hoje ou atrasada desde ontem. Conta: a pessoa é quem paga, vence hoje ou venceu ontem, ainda não paga.
+   - `/nivo/feito` `{ id, tipo: "tarefa" | "conta" }` → `{ ok: true }`. Conclui a tarefa ou paga a conta como no app (pontos, aviso para a casa). Conta com `pode_pagar: false` (valor que varia, dividida, outra moeda) responde 409: o Nivo mostra "pague pelo Homya" e abre o Homya. 403 se a coisa não for da pessoa.
+   - `/nivo/do-nivo` `{ dia: "AAAA-MM-DD", itens: [{ id, titulo, area?, minutos?, tipo: "passo" | "habito", feito }] }` (até 40) → `{ ligado: true, guardados }`. Troca a lista do dia inteira. O Homya guarda numa tabela que só a pessoa lê (fora da casa, da Mya e do conector).
+   - `/nivo/feitos-no-homya` `{}` → `{ ligado: true, mudancas: [{ id, feito, em }] }`. O que a pessoa marcou ou desmarcou no bloco "Do Nivo" do Homya desde a última vez; depois de entregue, não vem de novo. Chamar **antes** de `/nivo/do-nivo` (enquanto o Nivo não pega, a marca do Homya vale sobre a lista que chega).
+   - `/nivo/escolha` `{ onde }` → `{ ligado: true, onde }`. `/nivo/desligar` `{}` → `{ ligado: false }`.
+   - Ligar a partir do Homya: em Ajustes, sem ligação, a linha "Juntar o Hoje com o Nivo" abre `<endereço do Nivo>/homya/juntar`. Essa tela do Nivo faz o Entrar com o Homya e chama `/nivo/ligar`.
+3. **Quando o Nivo sincroniza:** ao abrir o Hoje, ao voltar para o app e depois de marcar algo. Sem internet, o Nivo mostra a última lista e manda os feitos quando voltar.
+4. **Desligar:** apaga no Homya a lista do Nivo e a ligação; o Nivo apaga o refresh token. Se a pessoa sair da casa no Homya, o bloco "Da casa" esvazia sozinho.
+5. A conferir do lado do Nivo: se o OAuth do Supabase dá refresh token ao cliente Public do Nivo. Se não der, o plano B é a pessoa entrar com o Homya de novo quando o token vencer (a ligação continua no Homya). Desligar apaga a ligação no Homya; a autorização do OAuth em si ainda não é revogada por aqui.
+
+### Quem faz
+- **Homya:** portas da homya-mcp, tabelas só da pessoa (`nivo_ligacao` e `nivo_hoje`, migração v241, com o ok do Gus ou do Marcel), bloco "Do Nivo" no Hoje, linha "Seu dia todo está no Nivo", seção Nivo em Ajustes. Feito no PR do Homya "Hoje junto com o Nivo"; vale depois do merge, da migração colada e da homya-mcp publicada.
+- **Nivo (frente 07 da lista):** função `homya-hoje` com o refresh token, bloco "Da casa" no Hoje, linha "A casa está no Homya", "Juntar o Hoje com o Homya" em Você, sincronização.
+
 ## Histórico
 
 | Versão | Data | Lado | O que mudou |
@@ -181,3 +217,4 @@ O repositório do Homya é público (https://github.com/Marcel-Assis/homya-app):
 | 6 | 24/12/2026 | Homya | Gus mudou a P8: o Nivo tem "Abrir o Homya" na tela Você, só para quem trouxe as coisas do Homya (e 7b ganhou essa linha) |
 | 7 | 24/12/2026 | Homya | O Gus criou o Nivo como cliente Public no painel do Homya: client_id na seção 4b |
 | 8 | 24/12/2026 | Homya | P7 respondida: sem domínio; o PWA é teste e o Nivo sai como app. O app instalado precisa do endereço de volta `nivo://homya/volta` no cliente do painel |
+| 9 | 24/12/2026 | Homya | Hoje junto (seção 10, DEC-M-241 no Homya): cada Hoje mostra o que é da pessoa no outro app; escolha de onde ver tudo; exceções na seção 1 e na 5; portas novas na homya-mcp; refresh token só no servidor do Nivo. Telas esperam o ok do Gus |

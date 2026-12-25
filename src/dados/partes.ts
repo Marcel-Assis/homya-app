@@ -22,6 +22,7 @@ import type { Prato, Receita } from './regras/cardapio';
 import type { GastoPet, Pet } from './regras/pets';
 import type { ModeloTarefa } from './regras/tarefas';
 import type { Tela } from './regras/telas';
+import { lerNivoHoje, ondeValido } from './regras/hojeJunto';
 
 type Pedaco = Partial<Omit<TudoDaCasa, 'perfil'>>;
 type Resp = { data: unknown; error: unknown };
@@ -294,6 +295,20 @@ export const PARTES: Record<string, Parte> = {
     () => supabase.from('semanas_ia').select('semana,texto').gte('semana', somarDias(hojeStr(), -130)).order('semana', { ascending: false }).limit(20),
     n => ({ semanasIA: n.map(x => ({ ...x, semana: dia(x.semana) })) }),
   ),
+  /* o Hoje junto com o Nivo (v241): a lista de hoje que o Nivo mandou e a ligação, só da própria pessoa (RLS). Sem a tabela no banco
+     (a migração ainda não colada), fica sem ligação */
+  nivo: async () => {
+    const [h, l] = await Promise.all([
+      Promise.resolve(supabase.from('nivo_hoje').select('id,dia,titulo,area,minutos,tipo,feito,ordem').gte('dia', somarDias(hojeStr(), -1)).order('ordem').limit(80)).catch(() => null),
+      Promise.resolve(supabase.from('nivo_ligacao').select('onde').maybeSingle()).catch(() => null),
+    ]);
+    if (!h || !l) return null;
+    const semTabela = (x: typeof h | typeof l) => !!x.error && /PGRST205|42P01/.test(String(x.error.code));
+    if (semTabela(h) || semTabela(l)) return { nivoHoje: [], nivoLigacao: null };
+    if (h.error || l.error) return null;
+    const onde = ondeValido(l.data?.onde);
+    return { nivoHoje: lerNivoHoje(h.data ?? []), nivoLigacao: onde ? { onde } : null };
+  },
   metasSemana: uma<{ ws: string; goal: number }[]>(
     () => supabase.from('house_weeks').select('ws,goal').gte('ws', somarDias(hojeStr(), -120)),
     m => ({ metasSemana: Object.fromEntries(m.map(x => [dia(x.ws), Number(x.goal)])) }),

@@ -6,7 +6,7 @@
 
 | Rota | Arquivo | Módulo | Funcionalidades |
 |---|---|---|---|
-| `/` | `src/app/(abas)/index.tsx` | hoje | `hoje` |
+| `/` | `src/app/(abas)/index.tsx` | hoje | `hoje`, `perfil.voce.hoje-junto-nivo` |
 | `/adicionar` | `src/app/(abas)/adicionar.tsx` | widgets | `widgets` |
 | `/analises` | `src/app/(abas)/analises.tsx` | dinheiro | `dinheiro.analises` |
 | `/carro` | `src/app/(abas)/carro.tsx` | carro | `carro` |
@@ -90,7 +90,7 @@
 | `/rotina` | `src/app/(abas)/rotina.tsx` | rotina | `rotina` |
 | `/rotina/[tipo]` | `src/app/(abas)/rotina/[tipo].tsx` | rotina | `rotina` |
 | `/tarefas` | `src/app/(abas)/tarefas.tsx` | tarefas | `tarefas` |
-| `/voce` | `src/app/(abas)/voce.tsx` | perfil | `perfil`, `perfil.ajustes` |
+| `/voce` | `src/app/(abas)/voce.tsx` | perfil | `perfil`, `perfil.ajustes`, `perfil.voce.hoje-junto-nivo` |
 
 ## Janelas, páginas montadas e formulários (134)
 

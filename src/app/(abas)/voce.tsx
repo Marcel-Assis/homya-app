@@ -13,7 +13,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import {
   Bell, Blocks, CircleHelp, Download, EyeOff, FileText, Gift, House, Inbox, KeyRound, LayoutDashboard, ListChecks, LogOut, MessageCircle,
-  Palette, Pause, Receipt, Shield, Sparkles, Star, Trash2, UserPlus, Users,
+  Link2, Palette, Pause, Receipt, Send, Shield, Sparkles, Star, Trash2, Unlink, UserPlus, Users,
   HeartPulse,
 } from 'lucide-react-native';
 
@@ -26,6 +26,10 @@ import { abrirAvaliacao } from '@/dados/avaliar';
 import { useAdminDoApp } from '@/dados/adminDoApp';
 import { useHomya2Liberado, useIALiberada } from '@/dados/homya2';
 import { useDados } from '@/dados/dados';
+import { useHojeJunto } from '@/dados/hojeJunto';
+import { abrirLink } from '@/lib/abrirLink';
+import { OPCOES_ONDE, TEXTO_O_QUE_VAI } from '@/dados/regras/hojeJunto';
+import { PilulasEscolha } from '@/components/ui/PilulasEscolha';
 import { lerConsentimentoIA, retirarConsentimentoIA } from '@/dados/consentimentoIA';
 import { useLiberarTudo } from '@/dados/chavesDoAdmin';
 import { Tela } from '@/components/ui/Tela';
@@ -111,7 +115,8 @@ export default function SeuPerfil() {
   const { eu, dados } = useDados();
   const [okIA, setOkIA] = useState<boolean | null>(null);
   useFocusEffect(useCallback(() => { if (eu) void lerConsentimentoIA(eu).then(setOkIA); }, [eu]));
-  const [janela, setJanela] = useState<'' | 'senha' | 'fale' | 'excluir' | 'saude'>('');
+  const [janela, setJanela] = useState<'' | 'senha' | 'fale' | 'excluir' | 'saude' | 'nivo'>('');
+  const junto = useHojeJunto(); // o Hoje junto com o Nivo (DEC-M-241)
   const saude = useAceiteSaude(); // o aceite de dados de saúde (v220, DEC-M-104)
   if (!casa) return null;
   const pausa = pausaDeAgora(pausas, hojeStr());
@@ -170,6 +175,28 @@ export default function SeuPerfil() {
             <LinhaSeda icone={Blocks} titulo="Conectar a sua IA" valor="Em testes" aoTocar={() => router.push('/eu/homya2')} />
           </>
         ) : null}
+        </CartaoVidro>
+      </SecaoSeda>
+
+      {/* o Hoje junto com o Nivo (DEC-M-241, print hoje-junto/1-hoje-do-homya): sem ligar, a linha que começa pelo Nivo (o Entrar com o
+          Homya); ligado, a chave, onde ver tudo (uma escolha só para os dois apps), o que vai para o Nivo e desligar */}
+      <SecaoSeda titulo="Nivo">
+        <CartaoVidro>
+          {junto.ligacao ? (
+            <>
+              <LinhaSeda icone={Link2} titulo="Juntar o Hoje com o Nivo" detalhe="ligado" fim={<ChaveSeda ligado aoMudar={v => (v ? null : setJanela('nivo'))} rotulo="Juntar o Hoje com o Nivo" />} />
+              <DivisorSeda />
+              <View style={s.pilulas}>
+                <PilulasEscolha rotulo="Onde você quer ver tudo?" opcoes={OPCOES_ONDE} valor={junto.ligacao.onde} aoEscolher={junto.escolher} nota="O outro app mostra só o que é dele e uma linha para abrir este." />
+              </View>
+              <DivisorSeda />
+              <LinhaSeda icone={Send} titulo="O que vai para o Nivo" detalhe={TEXTO_O_QUE_VAI} />
+              <DivisorSeda />
+              <LinhaSeda icone={Unlink} titulo="Desligar" detalhe="desliga nos dois apps" aoTocar={() => setJanela('nivo')} />
+            </>
+          ) : (
+            <LinhaSeda icone={Link2} titulo="Juntar o Hoje com o Nivo" detalhe="veja no Hoje o que tem para fazer nos dois apps; liga pelo Nivo" aoTocar={() => void abrirLink(junto.enderecoDeLigar)} />
+          )}
         </CartaoVidro>
       </SecaoSeda>
 
@@ -287,6 +314,12 @@ export default function SeuPerfil() {
       <JanelaSenha aberta={janela === 'senha'} aoFechar={() => setJanela('')} />
       <JanelaFale aberta={janela === 'fale'} aoFechar={() => setJanela('')} />
       <JanelaExcluir aberta={janela === 'excluir'} aoFechar={() => setJanela('')} />
+      {/* desligar não tem desfazer daqui (ligar de novo é pelo Nivo): por isso pergunta antes */}
+      <JanelaSeda aberta={janela === 'nivo'} titulo="Desligar o Hoje junto?" aoFechar={() => setJanela('')}>
+        <Texto tom="suave">O Hoje do Homya deixa de mostrar o que é do Nivo, e o Nivo deixa de mostrar o que é da casa. Nada é apagado nos dois apps. Para ligar de novo, é pelo Nivo.</Texto>
+        <BotaoSeda titulo="Desligar" onPress={() => (junto.desligar(), setJanela(''), aviso('Hoje junto desligado'))} />
+        <BotaoSeda titulo="Manter ligado" contorno onPress={() => setJanela('')} />
+      </JanelaSeda>
       {/* apagar não tem volta: por isso aqui pergunta antes (o resto do app desfaz) */}
       <JanelaSeda aberta={janela === 'saude'} titulo="Tirar o aceite dos dados de saúde?" aoFechar={() => setJanela('')}>
         <Texto tom="suave">O Homya apaga o ciclo e os remédios que você anotou (e o humor de antes, se houver), em todos os aparelhos. Não dá para desfazer.</Texto>
@@ -306,4 +339,5 @@ const s = StyleSheet.create({
   secoes: { gap: ESPACO_SEDA[3], marginTop: ESPACO_SEDA[3] },
   rodape: { alignItems: 'center', gap: ESPACO_SEDA[1], marginTop: ESPACO_SEDA[6], marginBottom: ESPACO_SEDA[6] },
   rodapeTexto: { fontSize: tam(13), fontFamily: FONTE.regular },
+  pilulas: { paddingTop: ESPACO_SEDA[3] },
 });

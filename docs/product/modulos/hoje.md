@@ -98,13 +98,13 @@ Estado das regras das 10 funcionalidades: 4 lido-no-codigo, 6 nao-verificado (cr
 | `I19` | filmes → hoje | existente | A sessão marcada (quando, quem vai) aparece no Hoje (filmesNoHoje). |
 | `I34` | hoje → transversal | existente | montarHoje e linhaDoHoje juntam tarefas, contas, hábitos, refeições, remédios, compromissos, carro, filmes, etapas de projeto e a rotina numa linha do tempo; só o que é seu (forMe). |
 
-## Código (20 arquivos, 3456 linhas)
+## Código (21 arquivos, 3542 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/app/(abas)/index.tsx` | 613 | Hoje, na Homya Seda (Gus, 04/12/2026, DEC-M-020; prints v13 aprovados: | Hoje |
+| `src/app/(abas)/index.tsx` | 619 | Hoje, na Homya Seda (Gus, 04/12/2026, DEC-M-020; prints v13 aprovados: | Hoje |
 | `src/dados/regras/hoje.ts` | 452 | O que entra no Hoje, sem tela e sem rede (testado em __tests__/hoje.test.ts). | ehFreq, venceu, textoVenceu, ehMinha, deixada, MESES_ATRASADA, vencimento, inicioDaConta, contaNoMes, guardarDe, compromissoHoje, maesComDentro, blocosDoHoje, … |
 | `src/dados/regras/resumo.ts` | 309 | O resumo da semana (no domingo e na segunda) e do mês (do dia 1 ao 3), sem IA (P2 da avaliação crítica, 12/12… | resumoDeHoje, periodoDoResumo, rotuloDoPeriodo, chaveDoResumo, periodoAnterior, proximoPeriodo, textoDoMercado, emDiaNoPeriodo, quemFezNoPeriodo, contasNoPerio… |
 | `src/app/(abas)/resumo.tsx` | 218 | Um Resumo só (Gus aprovou os prints em 14/12/2026, DEC-M-190, project-files/campo-e-resumo/3-resumo): | PaginaResumo |
@@ -120,6 +120,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/hoje/Blocos.tsx` | 95 | Os primeiros passos do Hoje (casa nova neste aparelho). | usePrimeirosPassos, PrimeirosPassos |
 | `src/components/hoje/PassosSeda.tsx` | 89 | Os passos da tarefa embaixo dela no Hoje, na Seda (Gus 21/12/2026: | PassosSeda |
 | `src/components/hoje/PedirAvisos.tsx` | 84 | Avisos depois da 1ª coisa feita (Gus 12/12/2026, P0 da avaliação, print a1, na Homya Seda; retenção 21/12, pr… | JanelaPedirAvisos |
+| `src/components/hoje/DoNivo.tsx` | 80 | "Do Nivo" no Hoje (Gus 24/12/2026, print hoje-junto/1-hoje-do-homya aprovado 25/12 01:24Z; DEC-M-241). | DoNivo |
 | `src/components/hoje/DiaEscolhido.tsx` | 79 | Outro dia escolhido na barra do alto do Hoje (Gus 21/12/2026, print 1-hoje aprovado): | DiaEscolhido |
 | `src/components/hoje/useHojeDoDia.ts` | 69 | O seu dia, montado uma vez só para o Hoje e para o widget Hoje da tela inicial do celular (os dois mostram o … | minAgora, useDia, useHojeDoDia |
 | `src/dados/regras/barraDeDias.ts` | 64 | A barra de sete dias no alto do Hoje (Gus 21/12/2026, print 1-hoje aprovado; "mostrar o ontem", "mostrar a ba… | SEMANAS_PARA_O_LADO, semanaDaBarra, paginaDoDia, rotuloDaBarra, mesDaBarra, tituloDoDia, feitasNoDia, fraseDoDiaPassado |
@@ -163,7 +164,7 @@ Estados: em análise 12. Nada aqui está aprovado só por estar listado. Arquivo
 - `EVO-PROGRESS-009` [em análise] - Próxima passagem 2B: aprofundar Hoje, turnos/rotina/links, cômodos, mural, convites, perfis, faxina,…
 - `EVO-PROGRESS-014` [em análise] - Consolidação documental concluída: FINDINGS (106 IA + 44 F, 150 referências, 15 frentes, sem…
 
-## Decisões do proprietário (19)
+## Decisões do proprietário (20)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -186,3 +187,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-211` Gus, 21/12/2026: No alto do Hoje, uma barra de sete dias com hoje no meio: tocar escolhe o dia, deslizar muda a semana, tocar no mês abre o calendário, "Voltar a hoje" fora de hoje; o dia escolhido cheio e hoje contornado. Dia passado mostra o que foi feit… (thread "Resolver as anotações dos prints" (21/12/2026): print 1-hoje aprovado pelo Gus às 07:25Z ("ok"))
 - `DEC-M-219` Marcel, 21/12/2026: No alto do Hoje, a saudação vem logo abaixo do "homya." e a barra de sete dias fica embaixo dela, com o mês junto dos dias (sem o vão de antes); o "homya." passa de 22 para 26 px. A caixinha de cada passo da tarefa vai para a direita, na c… (thread "Arrumar topo da tela Hoje" (projeto Homya): "Arrume esse layout do boa tarde e do carrossel de dias, e do homya escrito" e "O checkbox das subtarefas precisa estar do lado direito tbm" às 20:02Z; "Aprovado" às 20:26Z sobre os prints project-files/topo-hoje)
 - `DEC-M-220` Marcel, 21/12/2026: Nas 5 abas, a primeira faixa do alto (o "homya.", o troféu, o sino e a Mya) fica parada no alto, independente da rolagem. Parada no alto da aba, ela não tem fundo; quando o conteúdo passa por baixo, ganha o vidro do menu (desfoque e a cor … (thread "Arrumar topo da tela Hoje" (projeto Homya): "Deixa fixo no topo a primeira faixa independente da rolagem" às 21:02Z, com o print do alto do Hoje)
+- `DEC-M-241` Gus, 24/12/2026, 25/12/2026: Hoje junto: quem usa o Homya e o Nivo liga os dois e escolhe onde ver tudo (No Homya, No Nivo ou Nos dois). No Hoje do Nivo entram as tarefas da casa da pessoa de hoje e as contas que ela paga, sem o valor; no Hoje do Homya entra o bloco D… (thread "Separar o Homya e o novo app de planos" (projeto Homya): "integração do Homya com o Nivo, com opção do usuário utilizar o Hoje de um ou de outro pra centralizar" e "o usuário conseguiria ver as tarefas do Homya no Nivo e vice-versa, pelo Hoje" (24/12, 23:16Z a 23:17Z); thread "Juntar o Hoje do Homya e do Nivo": "ok" aos prints hoje-junto/1-hoje-do-homya e 2-hoje-do-nivo (25/12, 01:24Z); combinado integracao-homya v9, seção 10)

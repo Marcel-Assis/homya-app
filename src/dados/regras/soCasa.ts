@@ -35,6 +35,9 @@ export function soDaCasa(d: TudoDaCasa): TudoDaCasa {
     /* só da pessoa: vão inteiros para o Nivo */
     notasSemana: [],
     semanasIA: [],
+    /* o Hoje junto com o Nivo (DEC-M-241): só o bloco Do Nivo e os Ajustes leem, de dadosInteiros */
+    nivoHoje: [],
+    nivoLigacao: null,
     duplas: [],
     bolsos: [],
     coach: null,

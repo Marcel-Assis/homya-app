@@ -35,6 +35,8 @@ export const TABELA_PARTES: Record<string, string[]> = {
   goal_entries: ['metas'],
   week_checks: ['notasSemana'],
   semanas_ia: ['semanasIA'],
+  nivo_hoje: ['nivo'], // o Hoje junto com o Nivo (v241), só da pessoa
+  nivo_ligacao: ['nivo'],
   house_weeks: ['metasSemana'],
   house_votes: ['votos'],
   house_posts: ['recados'],
@@ -57,6 +59,9 @@ export const TODAS_AS_PARTES = [...new Set(Object.values(TABELA_PARTES).flat())]
    a tela lê. Função fora daqui relê tudo (o seguro, para quem esquecer de pôr a nova). */
 export const RPC_TABELAS: Record<string, string[]> = {
   complete_task: ['tasks', 'completions'],
+  nivo_marcar: ['nivo_hoje'], // o Hoje junto com o Nivo (v241)
+  nivo_escolher: ['nivo_ligacao'],
+  nivo_desligar: ['nivo_hoje', 'nivo_ligacao'],
   mudar_de_casa: ['tasks', 'completions', 'bills', 'bill_payments', 'goals', 'goal_entries', 'shop_others', 'shop_lists'], // levar para outra casa (v209)
   remover_morador: ['members', 'tasks', 'bills'], // tirar alguém da casa (v209)
   set_como_conheceu: [], // "Como conheceu" (v197): o app não lê de volta
@@ -122,7 +127,7 @@ export function partesDe(tabelas: Iterable<string>): string[] {
 }
 
 /* tabelas cujo contador (house_revs, v97) o banco não sobe: a volta ao app relê sempre (são pequenas) */
-export const SEM_CONTADOR = ['week_checks', 'notes', 'movies', 'movie_people', 'semanas_ia'];
+export const SEM_CONTADOR = ['week_checks', 'notes', 'movies', 'movie_people', 'semanas_ia', 'nivo_hoje', 'nivo_ligacao'];
 
 /* volta ao app ou abertura com a cópia: as partes a reler, comparando os contadores de agora com os da última leitura.
    null: sem base para comparar (relê tudo). */

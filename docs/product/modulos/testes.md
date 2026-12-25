@@ -14,7 +14,7 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (205 arquivos, 20109 linhas)
+## Código (206 arquivos, 20243 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -57,10 +57,10 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/plus-dois-planos.test.ts` | 136 | Os dois planos do Plus (Casa e Só Eu), o cartão "Seu plano" e o que fica guardado no Grátis (Gus, 06/12/2026,… |  |
 | `__tests__/pontos-pwa.test.ts` | 136 | Pontos e prêmios e Quem fez o quê fecham igual nos dois apps. |  |
 | `__tests__/nivo-levar.test.ts` | 135 | Entrar com o Homya para o Nivo (supabase/functions/homya-mcp/nivo.ts, combinado integracao-homya v4): |  |
+| `__tests__/hoje-junto.test.ts` | 132 | Hoje junto com o Nivo (DEC-M-241, src/dados/regras/hojeJunto.ts e supabase/functions/homya-mcp/nivo-hoje.ts): |  |
 | `__tests__/remedios.test.ts` | 129 | Remédio com horário e prazo: |  |
 | `__tests__/dinheiro-pwa.test.ts` | 128 | O fechamento de cada mês confere, valor a valor, com o que o homya.app mostra. |  |
-| `__tests__/perfil.test.ts` | 128 | O perfil e os planos: |  |
-| … | | +165 arquivos | |
+| … | | +166 arquivos | |
 
 ## Testes
 

@@ -171,6 +171,7 @@ export const FAQ: Assunto[] = [
       ['Como vejo quanto ainda dá para gastar em cada tipo?', 'Em Finanças, em Quanto dá em cada gasto: cada limite mostra quanto já foi e quanto sobra. Toque em Pôr limite em outro gasto para criar um. Ao anotar um gasto, o aviso também diz quanto ainda dá naquele tipo.'],
       ['Onde foi parar o Plano do mês e a minha renda?', 'A divisão da renda (50/30/20) e o salário de cada um são da vida de cada pessoa e foram para o Nivo. No Homya, cada um diz quanto põe na casa, em Finanças › Entra na casa, e a casa vê só esse valor, nunca o salário.'],
       ['Como anoto o que entrou e saiu em meses passados?', 'Em Finanças, volte o mês com a seta ‹. O que você anotar ali fica naquele mês: a renda (Quanto entrou), o Novo gasto, que já começa no último dia do mês, e a Nova conta, que já vem como Uma vez e paga. Depois, compare os meses nas Análises.'],
+      ['Dá para ver o que tenho do Nivo no Hoje do Homya?', 'Dá. Em Ajustes › Nivo, ligue "Juntar o Hoje com o Nivo" (a ligação começa pelo Nivo) e escolha onde quer ver tudo. No Homya, os passos e hábitos de hoje aparecem em "Do Nivo", só para você. No Nivo aparecem as suas tarefas da casa de hoje e as contas que você paga, sem o valor. Marcar num app vale no outro.'],
       ['Quem vê os meus gastos?', 'Todos que moram com você. No Homya tudo é da casa: os gastos, as contas e o que cada um põe. O que é só seu fica no Nivo, o app para a vida de cada um.'],
     ],
   },

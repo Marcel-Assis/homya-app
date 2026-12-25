@@ -21,6 +21,8 @@ const FORA: Record<string, string> = {
   car_items: 'manutenção do carro ainda pendente (carro.gastos no catálogo)',
   week_checks: 'marca interna do resumo da semana',
   semanas_ia: 'a semana com a Mya é feita pela própria Mya',
+  nivo_hoje: 'o que é do Nivo, só da pessoa: a Mya e o conector não leem (DEC-M-241)',
+  nivo_ligacao: 'a ligação do Hoje junto com o Nivo, só da pessoa (DEC-M-241)',
   house_weeks: 'meta da semana do jogo, fora de vista (DEC-M-033)',
   duo_missions: 'missões do jogo, fora de vista (DEC-M-033)',
   movie_people: 'quem viu o filme sai junto de ver_filmes',
