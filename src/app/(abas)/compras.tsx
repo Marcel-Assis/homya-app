@@ -8,6 +8,7 @@
    acabando" fica logo abaixo do "Anotar item"; a lista sem o desenho do produto (a faixa e o preço da última vez); os preços que
    mudaram numa linha que abre o Histórico. */
 import { GuiaDaAba, useGuiaDaAba } from '@/components/previas/GuiasSeda';
+import { ComecarDaArea, useComecarDaArea } from '@/components/comecar/Comecar';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -72,6 +73,7 @@ export default function Compras() {
   const sugestoes = sugestoesDasCompras({ acabando: acabandoAgora, mercado: !!dados.mercado.dia, listaCheia: dados.compras.filter(i => !i.checked).length >= 8 });
 
   const guia = useGuiaDaAba('compras'); // o ? do alto abre o guia da aba de novo
+  const comeco = useComecarDaArea('compras');
   return (
     <TelaSeda
       /* o título é a aba (Gus 06/12/2026: "Mercado" repetia a aba de baixo); o nome da casa fica em cima, sem repetir "Compras" */
@@ -92,7 +94,8 @@ export default function Compras() {
         />
         </AlvoPasseio>
       }>
-      <GuiaDaAba aba="compras" controle={guia} />
+      <GuiaDaAba aba="compras" controle={{ ...guia, aberta: guia.aberta && !comeco.ocupada }} />
+      <ComecarDaArea controle={comeco} />
       <ListaMercado comIA={comIA} aoNovaLista={() => (cheio('others') ? planos.abrir('Outras listas além da do mercado são do Homya Plus. As que você já tem continuam aqui.') : setNova(true))} />
 
       <JanelaNovaLista

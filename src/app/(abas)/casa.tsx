@@ -3,7 +3,7 @@
    do mês numa linha (a Casa não é central de contas, DEC-M-099); as Próximas com o check à direita; os cômodos que pedem limpeza
    (Faxina no título); a votação que espera o seu voto; e Mais da casa. Sem fileira de atalhos: cada página abre pelo bloco dela.
    As regras puras moram em regras/casaSeda.ts. */
-import { MontarCasa } from '@/components/casa/MontarCasa';
+import { ComecarDaArea, useComecarDaArea } from '@/components/comecar/Comecar';
 import { GuiaDaAba, useGuiaDaAba } from '@/components/previas/GuiasSeda';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -62,7 +62,7 @@ export default function Casa() {
   const sino = useSino();
   const custo = useCustoDaCasa(eu ?? '', dados.membros.length > 1);
   const [faxina, setFaxina] = useState(false);
-  const [montar, setMontar] = useState(false);
+  const comeco = useComecarDaArea('casa');
   const [comodo, setComodo] = useState<string | null>(null);
   const [alvo, setAlvo] = useState<AlvoTarefa>(null);
   const { abrir } = useLocalSearchParams<{ abrir?: string }>();
@@ -98,7 +98,7 @@ export default function Casa() {
   /* a votação que espera o seu voto vem com a resposta na linha (o mesmo pedido do sino) */
   const pedidosDeVoto = sino.pedidos.filter(p => p.k === 'voto' && p.v);
   const abertas = dados.tarefas.filter(t => t.status === 'open').length;
-  /* casa nova (nenhuma tarefa e nada feito): o cartão do alto leva a Montar a casa, em etapas */
+  /* casa nova (nenhuma tarefa e nada feito): o bloco de Tarefas leva à folha Montar a Casa (DEC-M-246) */
   const nova = !abertas && !ctx.conclusoes.length;
   const comecar = nova && podeCasa && !ehDependente(dados.membros.find(m => m.user_id === eu));
   const outroMorador = dados.membros.find(m => m.user_id !== eu)?.display_name.split(/\s+/)[0] ?? null;
@@ -152,7 +152,8 @@ export default function Casa() {
           </AlvoPasseio>
         ) : undefined
       }>
-      <GuiaDaAba aba="casa" controle={guia} />
+      <GuiaDaAba aba="casa" controle={{ ...guia, aberta: guia.aberta && !comeco.ocupada }} />
+      <ComecarDaArea controle={comeco} linha={false} />
 
       <View style={s.blocos}>
         {/* A Casa organiza, o Hoje executa (Gus, 24/12/2026, DEC-M-240, print 2-telas de project-files/resumo-nas-abas): a tela inteira
@@ -160,7 +161,7 @@ export default function Casa() {
             dividir, programar). Marcar e fazer ficam no Hoje. Cada bloco some quando a parte não tem nada. */}
         <AlvoPasseio nome="casa.tarefas">
           {comecar ? (
-            <BlocoResumo icone={ListChecks} titulo="Tarefas" frase="Monte a casa em poucos passos" detalhe="Cômodos, as tarefas de cada um e quem faz. No fim, tudo já aparece aqui e no Hoje." acoes={[{ titulo: 'Montar a casa', principal: true, aoTocar: () => setMontar(true) }]} />
+            <BlocoResumo icone={ListChecks} titulo="Tarefas" frase="Monte a casa em poucos passos" detalhe="Cômodos, as tarefas de cada um e quem faz. No fim, tudo já aparece aqui e no Hoje." acoes={[{ titulo: 'Montar a casa', principal: true, aoTocar: comeco.montar.abrir }]} />
           ) : (
             <BlocoResumo
               icone={ListChecks}
@@ -268,7 +269,6 @@ export default function Casa() {
         <MaisDaCasa seda sem={semNoMais} moradores={varias ? undefined : { valor: 'Chamar alguém', aoTocar: () => router.push('/casa/moradores') }} />
       </View>
 
-      {montar ? <MontarCasa aberta aoFechar={() => setMontar(false)} /> : null}
       <JanelaFaxina aberta={faxina} aoFechar={() => setFaxina(false)} />
       <JanelaComodo id={comodo} aoFechar={() => setComodo(null)} />
       <JanelaTarefa alvo={alvo} aoFechar={() => setAlvo(null)} />

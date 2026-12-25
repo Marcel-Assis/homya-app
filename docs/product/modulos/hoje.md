@@ -98,13 +98,13 @@ Estado das regras das 10 funcionalidades: 4 lido-no-codigo, 6 nao-verificado (cr
 | `I19` | filmes → hoje | existente | A sessão marcada (quando, quem vai) aparece no Hoje (filmesNoHoje). |
 | `I34` | hoje → transversal | existente | montarHoje e linhaDoHoje juntam tarefas, contas, hábitos, refeições, remédios, compromissos, carro, filmes, etapas de projeto e a rotina numa linha do tempo; só o que é seu (forMe). |
 
-## Código (21 arquivos, 3542 linhas)
+## Código (21 arquivos, 3547 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/app/(abas)/index.tsx` | 619 | Hoje, na Homya Seda (Gus, 04/12/2026, DEC-M-020; prints v13 aprovados: | Hoje |
+| `src/app/(abas)/index.tsx` | 624 | Hoje, na Homya Seda (Gus, 04/12/2026, DEC-M-020; prints v13 aprovados: | Hoje |
 | `src/dados/regras/hoje.ts` | 452 | O que entra no Hoje, sem tela e sem rede (testado em __tests__/hoje.test.ts). | ehFreq, venceu, textoVenceu, ehMinha, deixada, MESES_ATRASADA, vencimento, inicioDaConta, contaNoMes, guardarDe, compromissoHoje, maesComDentro, blocosDoHoje, … |
 | `src/dados/regras/resumo.ts` | 309 | O resumo da semana (no domingo e na segunda) e do mês (do dia 1 ao 3), sem IA (P2 da avaliação crítica, 12/12… | resumoDeHoje, periodoDoResumo, rotuloDoPeriodo, chaveDoResumo, periodoAnterior, proximoPeriodo, textoDoMercado, emDiaNoPeriodo, quemFezNoPeriodo, contasNoPerio… |
 | `src/app/(abas)/resumo.tsx` | 218 | Um Resumo só (Gus aprovou os prints em 14/12/2026, DEC-M-190, project-files/campo-e-resumo/3-resumo): | PaginaResumo |

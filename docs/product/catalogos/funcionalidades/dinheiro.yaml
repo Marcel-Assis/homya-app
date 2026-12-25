@@ -223,19 +223,16 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.montarmes
-    mcp: {estado: parcial, blocos: [ver_contas, ver_gastos, anotar_gasto, pagar_conta], motivo: "O Montar o mês não tem bloco próprio; contas e plano sim."}
-    nome: Montar o seu mês
-    descricao: Configuração em etapas (renda, contas fixas, verba do mercado) feita uma vez, gravada no fim com um Desfazer só.
-    simbolos: [src/components/dinheiro/MontarMes.tsx#MontarMes, src/dados/regras/montarMes.ts#ETAPAS_DO_MES, src/dados/regras/montarMes.ts#CONTAS_FIXAS]
+    mcp: {estado: coberto, blocos: [criar_conta, editar_conta, apagar_conta], motivo: "No Plus, a Mya cria as contas de costume por frase, num cartão só."}
+    nome: Montar as Finanças (folha pulável da 1ª visita)
+    descricao: 'Gus 25/12/2026 (DEC-M-246, print 4-por-area-v2): na 1ª visita com Finanças vazia, abre sozinha uma folha com as contas de costume já com valor e dia (Aluguel, Luz, Água, Internet marcadas; Condomínio não), o valor muda ali mesmo, "+ Outra conta", "Mais contas comuns", "Já tem numa planilha? Colar as linhas" e Pular; o total das marcadas aparece no botão. Substitui o Montar o mês em etapas; quem pulou acha "Montar o mês da casa" no cartão do alto.'
+    simbolos: [src/components/comecar/MontarArea.tsx#MontarArea, src/dados/regras/comecar.ts#CONTAS_DO_PACOTE, src/dados/regras/comecar.ts#MAIS_CONTAS, src/dados/regras/comecar.ts#totalDasContas, src/dados/regras/comecar.ts#erroDaContaPronta, src/dados/regras/montarMes.ts#formDaConta]
     regras:
-    - regra: As etapas são renda, contas que chegam todo mês, quanto e quando vence cada uma, verba do mercado e pronto.
-      evidencia: src/dados/regras/montarMes.ts#ETAPAS_DO_MES
-    - regra: As contas sugeridas trazem se variam todo mês e o dia de costume (Luz e Água variam).
-      evidencia: src/dados/regras/montarMes.ts#CONTAS_FIXAS
-    - regra: 'As contas começam no mês que está sendo montado, mesmo com o dia já passado (antes iam para o mês seguinte e o Dinheiro pulava para ele; Marcel 07/12/2026). A que já venceu se resolve com "Já paguei".'
+    - regra: Os valores são ponto de partida (Gus 25/12/2026, 04:47Z); a conta que varia pode ficar sem valor, a fixa precisa de valor e o dia vai de 1 a 31.
+      evidencia: src/dados/regras/comecar.ts#erroDaContaPronta
+    - regra: 'As contas começam no mês de agora, mesmo com o dia já passado (Marcel 07/12/2026). No Grátis, as que passam de 3 repetidas entram uma vez só.'
       evidencia: src/dados/regras/montarMes.ts#formDaConta
-    - Tudo é gravado no fim, com um Desfazer só (descrição da funcionalidade; a gravação em MontarMes não foi lida).
-    regras_estado: parcial
+    regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.guardar
     mcp: {estado: parcial, blocos: [ver_metas, criar_meta, registrar_progresso], motivo: "Metas de guardar por criar_meta e registrar_progresso; a conta ligada não."}

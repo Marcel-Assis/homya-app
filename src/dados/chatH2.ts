@@ -504,3 +504,26 @@ export function resumoEditado(bloco: string, a: Record<string, unknown>, antes: 
   })();
   return r.slice(0, 160);
 }
+
+/* o cartão em pacote em grupos (Gus 25/12/2026, print 6-mya-reformula, DEC-M-246): com mudanças de tipos diferentes, as linhas se
+   juntam em Criar, Mudar e Tirar, cada grupo com a contagem; com um tipo só, fica a lista de sempre */
+export type GrupoDoPacote = 'criar' | 'mudar' | 'tirar';
+export const ROTULO_DO_GRUPO: Record<GrupoDoPacote, string> = { criar: 'CRIAR', mudar: 'MUDAR', tirar: 'TIRAR' };
+export function grupoDoBloco(bloco: string): GrupoDoPacote {
+  if (/^(apagar|tirar|parar|esquecer)_/.test(bloco)) return 'tirar';
+  if (/^(criar|adicionar|anotar|salvar|escrever|registrar|montar|lembrar|repetir|por|comprei)_/.test(bloco) || bloco === 'anotar') return 'criar';
+  return 'mudar';
+}
+export function gruposDoPacote<T extends Pick<PropostaNaConversa, 'bloco'>>(ps: T[]): [GrupoDoPacote, T[]][] | null {
+  const g: Record<GrupoDoPacote, T[]> = { criar: [], mudar: [], tirar: [] };
+  ps.forEach(p => g[grupoDoBloco(p.bloco)].push(p));
+  const cheios = (['criar', 'mudar', 'tirar'] as const).filter(k => g[k].length).map(k => [k, g[k]] as [GrupoDoPacote, T[]]);
+  return cheios.length > 1 ? cheios : null;
+}
+/* o valor de antes, riscado ao lado do novo, na conta que muda de valor ("R$ 1.800 → R$ 2.100") */
+export function valorDeAntes(p: Pick<PropostaNaConversa, 'bloco' | 'args'>, contas: { id: string; amount: number | string | null }[]): number | null {
+  if (p.bloco !== 'editar_conta' || p.args.valor == null || typeof p.args.conta_id !== 'string') return null;
+  const c = contas.find(x => x.id === p.args.conta_id);
+  if (!c || c.amount == null || Number(c.amount) === Number(p.args.valor)) return null;
+  return Number(c.amount);
+}

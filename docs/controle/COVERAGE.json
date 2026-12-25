@@ -818,19 +818,15 @@
     "casa.votos"
    ]
   },
-  "src/components/casa/MontarCasa.tsx#MontarCasa": {
+  "src/components/comecar/MontarArea.tsx#MontarArea": {
    "funcionalidades": [
-    "casa.montar"
+    "casa.montar",
+    "dinheiro.montarmes"
    ]
   },
   "src/components/dinheiro/MontarLimites.tsx#MontarLimites": {
    "funcionalidades": [
     "dinheiro.limites-por-area"
-   ]
-  },
-  "src/components/dinheiro/MontarMes.tsx#MontarMes": {
-   "funcionalidades": [
-    "dinheiro.montarmes"
    ]
   },
   "src/components/rotina/MontarRotina.tsx#MontarRotina": {
@@ -3114,6 +3110,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/comecar.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/comodo.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3427,10 +3427,6 @@
    "justificativa": "Teste"
   },
   "__tests__/metricas-do-assunto.test.ts": {
-   "modulo": "testes",
-   "justificativa": "Teste"
-  },
-  "__tests__/montar-casa.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -4555,12 +4551,6 @@
     "casa"
    ]
   },
-  "src/components/casa/MontarCasa.tsx": {
-   "modulo": "casa",
-   "funcionalidades": [
-    "casa.montar"
-   ]
-  },
   "src/components/casa/Morador.tsx": {
    "modulo": "casa",
    "funcionalidades": [
@@ -4631,6 +4621,37 @@
    "modulo": "gamificacao",
    "funcionalidades": [
     "gamificacao.liga"
+   ]
+  },
+  "src/components/comecar/Comecar.tsx": {
+   "modulo": "onboarding",
+   "funcionalidades": [
+    "onboarding.por-em-dia"
+   ]
+  },
+  "src/components/comecar/DeVolta.tsx": {
+   "modulo": "onboarding",
+   "funcionalidades": [
+    "onboarding.por-em-dia"
+   ]
+  },
+  "src/components/comecar/MontarArea.tsx": {
+   "modulo": "onboarding",
+   "funcionalidades": [
+    "casa.montar",
+    "dinheiro.montarmes"
+   ]
+  },
+  "src/components/comecar/Pecas.tsx": {
+   "modulo": "onboarding",
+   "funcionalidades": [
+    "onboarding.por-em-dia"
+   ]
+  },
+  "src/components/comecar/PorEmDia.tsx": {
+   "modulo": "onboarding",
+   "funcionalidades": [
+    "onboarding.por-em-dia"
    ]
   },
   "src/components/compras/CameraLeitora.tsx": {
@@ -4840,12 +4861,6 @@
    "modulo": "dinheiro",
    "funcionalidades": [
     "dinheiro.limites-por-area"
-   ]
-  },
-  "src/components/dinheiro/MontarMes.tsx": {
-   "modulo": "dinheiro",
-   "funcionalidades": [
-    "dinheiro.montarmes"
    ]
   },
   "src/components/dinheiro/Paginas.tsx": {
@@ -6553,6 +6568,14 @@
     "dinheiro.coach-negociar"
    ]
   },
+  "src/dados/regras/comecar.ts": {
+   "modulo": "onboarding",
+   "funcionalidades": [
+    "casa.montar",
+    "dinheiro.montarmes",
+    "onboarding.por-em-dia"
+   ]
+  },
   "src/dados/regras/comodo.ts": {
    "modulo": "casa",
    "funcionalidades": [
@@ -6991,12 +7014,6 @@
     "rotina.validarplano"
    ]
   },
-  "src/dados/regras/montarCasa.ts": {
-   "modulo": "casa",
-   "funcionalidades": [
-    "casa.montar"
-   ]
-  },
   "src/dados/regras/montarMes.ts": {
    "modulo": "dinheiro",
    "funcionalidades": [
@@ -7373,6 +7390,12 @@
     "sync.versao"
    ]
   },
+  "src/dados/voltou.ts": {
+   "modulo": "onboarding",
+   "funcionalidades": [
+    "onboarding.por-em-dia"
+   ]
+  },
   "src/lib/abrirLink.ts": {
    "modulo": "design-system",
    "funcionalidades": [
@@ -7522,8 +7545,8 @@
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 134,
-   "ligados": 114,
+   "total": 133,
+   "ligados": 113,
    "justificados": 20,
    "soPeloModulo": 0,
    "semClassificacao": 0
@@ -7543,8 +7566,8 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 819,
-   "ligados": 521,
+   "total": 823,
+   "ligados": 525,
    "justificados": 227,
    "soPeloModulo": 71,
    "semClassificacao": 0
