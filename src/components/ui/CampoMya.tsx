@@ -37,7 +37,7 @@ export function CampoMya({ sugestoes, aoTocar, aoFalar }: { sugestoes: string[];
   const atual = frases[Math.max(0, i) % n];
   const tamIcone = tam(20);
   return (
-    /* no Caderno, uma linha de texto sem caixa: a Mya, a sugestão em cinza e o microfone (DEC-M-242) */
+    /* no Caderno, uma linha de texto sem caixa: a Mya, a sugestão em cinza e o microfone (DEC-M-243) */
     <View style={[s.campo, caderno ? s.campoCaderno : { backgroundColor: cores.superficie, borderColor: cores['mya-1'] }]}>
       <Pressable
         onPress={aoTocar}

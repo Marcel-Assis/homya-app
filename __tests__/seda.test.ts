@@ -108,7 +108,7 @@ describe('papéis de parede do fundo', () => {
   });
 });
 
-/* o Caderno (DEC-M-242): o estilo do Nivo, papel e tinta. As mesmas regras AA, e o marca-texto lima: a tinta sobre a faixa lima (claro) e a
+/* o Caderno (DEC-M-243): o estilo do Nivo, papel e tinta. As mesmas regras AA, e o marca-texto lima: a tinta sobre a faixa lima (claro) e a
    palavra lima sobre o papel escuro; o anel do círculo de marcar 3:1 sobre o papel (o círculo sozinho, 1,2:1, não bastava) */
 describe.each(MODOS)('Caderno no tema %s', modo => {
   const { CADERNO, LIMA } = require('../src/tema/seda');

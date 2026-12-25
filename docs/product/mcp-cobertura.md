@@ -167,7 +167,7 @@
 - `compras.notafiscal` Nota fiscal (NFC-e): Usa a câmera ou a leitura do próprio aparelho.
 - `compras.precos.compartilhar` Compartilhar preços com outras casas: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `compras.seda` Compras na Homya Seda (Mercado): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
-- `design-system.caderno` Estilo Caderno (o padrão minimalista do Nivo, à escolha): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-242).
+- `design-system.caderno` Estilo Caderno (o padrão minimalista do Nivo, à escolha): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-243).
 - `design-system.computador` O Homya no computador (menu na lateral, coluna no meio): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `design-system.seda` Identidade Homya Seda (cores, luz do fundo e peças): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `dinheiro.conferir` Conferir com o banco: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).

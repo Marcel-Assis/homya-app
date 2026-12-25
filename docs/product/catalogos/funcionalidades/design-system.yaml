@@ -73,10 +73,10 @@ funcionalidades:
     estado: parcial
     validacao: __tests__/seda.test.ts; prints v12 aprovados pelo Gus em 04/12/2026
   - id: design-system.caderno
-    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-242)."}
+    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-243)."}
     nome: Estilo Caderno (o padrão minimalista do Nivo, à escolha)
     aliases: [caderno, estilo caderno, tema caderno, tema do nivo, minimalista, marca-texto, lima, papel, escolher estilo, estilo]
-    descricao: 'Um segundo estilo de tela, à escolha em Você › Aparência › Estilo (DEC-M-242): o mesmo padrão minimalista do Nivo. Quase só texto, sem cartão, contorno nem sombra, fundo de papel (#F4F2EC no claro, #100F0C no escuro) e um destaque só, o marca-texto lima (#D7FF3C) no que avança ou foi escolhido. Os títulos usam a Bricolage Grotesque. O Seda segue o padrão; claro e escuro valem para os dois.'
+    descricao: 'Um segundo estilo de tela, à escolha em Você › Aparência › Estilo (DEC-M-243): o mesmo padrão minimalista do Nivo. Quase só texto, sem cartão, contorno nem sombra, fundo de papel (#F4F2EC no claro, #100F0C no escuro) e um destaque só, o marca-texto lima (#D7FF3C) no que avança ou foi escolhido. Os títulos usam a Bricolage Grotesque. O Seda segue o padrão; claro e escuro valem para os dois.'
     onde: 'Cores e medidas em src/tema/seda.ts (EstiloVisual, ESTILOS, CADERNO, coresSeda com estilo); a escolha em src/tema/TemaProvider.tsx (estiloVisual, guardado no aparelho) e em src/components/eu/AparenciaSeda.tsx; as peças leem `caderno` de useSeda()'
     simbolos: [src/tema/seda.ts#coresSeda, src/tema/TemaProvider.tsx#useSeda, src/components/ui/Seda.tsx#Realce, src/components/ui/Seda.tsx#CartaoVidro, src/components/ui/Seda.tsx#LinhaAgenda, src/components/ui/Seda.tsx#MenuVidro, src/components/ui/BlocoResumo.tsx#BlocoResumo, src/components/ui/NumeroDoCartao.tsx#NumeroDoCartao, src/components/ui/FundoLuz.tsx#FundoLuz, src/components/ui/CampoMya.tsx#CampoMya, src/components/ui/SedaLista.tsx#FichasSeda]
     arquivos: [src/tema/seda.ts, src/tema/TemaProvider.tsx, src/components/eu/AparenciaSeda.tsx, src/components/ui/Seda.tsx, src/components/ui/BlocoResumo.tsx, src/components/ui/NumeroDoCartao.tsx, src/components/ui/FundoLuz.tsx, src/components/ui/CampoMya.tsx, src/components/ui/SedaLista.tsx, src/components/ui/TelaSeda.tsx, src/app/_layout.tsx]

@@ -14,7 +14,7 @@ export function NumeroDoCartao({ valor, unidade, frase, tom = 'texto' }: { valor
   if (!valor) return frase ? <Text style={[s.frase, { color: cores['texto-suave'] }]}>{frase}</Text> : null;
   return (
     <View style={s.linha} accessible accessibilityLiveRegion="polite" accessibilityLabel={[valor, unidade].filter(Boolean).join(' ')}>
-      {/* no Caderno o número vira o começo da frase grande, com o marca-texto (DEC-M-242) */}
+      {/* no Caderno o número vira o começo da frase grande, com o marca-texto (DEC-M-243) */}
       {caderno ? <Realce ativo={tom === 'texto'} estilo={[s.numeroCaderno, { color: cores[tom] }]}>{valor}</Realce> : <Text style={[NUMERO_DO_CARTAO, { color: cores[tom] }]}>{valor}</Text>}
       {unidade ? <Text style={[s.unidade, { color: cores['texto-suave'] }]}>{unidade}</Text> : null}
     </View>

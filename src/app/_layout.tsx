@@ -14,7 +14,7 @@ import {
   HankenGrotesk_600SemiBold,
   HankenGrotesk_700Bold,
 } from '@expo-google-fonts/hanken-grotesk';
-/* a letra dos títulos do Caderno (o estilo do Nivo, DEC-M-242) */
+/* a letra dos títulos do Caderno (o estilo do Nivo, DEC-M-243) */
 import { BricolageGrotesque_600SemiBold, BricolageGrotesque_700Bold } from '@expo-google-fonts/bricolage-grotesque';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';

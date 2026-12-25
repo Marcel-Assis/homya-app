@@ -208,7 +208,7 @@ export function FichasSeda<V extends string>({
             accessibilityLabel={extra ? `${nome}, ${extra}` : nome}
             style={({ pressed }) => [
               s.ficha,
-              /* no Caderno a escolha é só texto: a escolhida em negrito, com o marca-texto (DEC-M-242) */
+              /* no Caderno a escolha é só texto: a escolhida em negrito, com o marca-texto (DEC-M-243) */
               caderno ? s.fichaCaderno : on ? { backgroundColor: cores.acao, borderColor: cores.acao } : { borderColor: cores.borda, backgroundColor: cores.vidro },
               pressed && { opacity: 0.7 },
             ]}>

@@ -31,7 +31,7 @@ const TEM_DESFOQUE = Platform.OS !== 'android';
 export function CartaoVidro({ children, estilo, solido, semRecuo }: { children: ReactNode; estilo?: StyleProp<ViewStyle>; solido?: boolean; semRecuo?: boolean }) {
   const { cores, modo, caderno } = useSeda();
   const vidro = TEM_DESFOQUE && !solido;
-  /* no Caderno não há cartão: o bloco é só o texto sobre o papel, e a hierarquia vem da letra e do espaço (DEC-M-242) */
+  /* no Caderno não há cartão: o bloco é só o texto sobre o papel, e a hierarquia vem da letra e do espaço (DEC-M-243) */
   if (caderno) return <View style={[s.cartaoCaderno, estilo]}>{children}</View>;
   return (
     <View
@@ -117,7 +117,7 @@ export function ContornoNeon({ children, raio, forte, vivo }: { children: ReactN
   const menos = useMenosMovimento();
   const id = `neon${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const [t, setT] = useState({ w: 0, h: 0 });
-  /* no Caderno não há contorno nem luz: a Mya já diz que é a IA (DEC-M-242) */
+  /* no Caderno não há contorno nem luz: a Mya já diz que é a IA (DEC-M-243) */
   if (caderno) return <View>{children}</View>;
   const m = NEON.traco / 2;
   const r = Math.max(0, Math.min(raio, t.h / 2) - m);

@@ -75,7 +75,7 @@ export function BlocoResumo({ icone: I, titulo, link, aoAbrir, frase, detalhe, b
   );
 }
 
-/* O mesmo bloco no Caderno (DEC-M-242, prancha 1-abas de project-files/tema-caderno): sem cartão e sem barra; o nome da parte vira o título
+/* O mesmo bloco no Caderno (DEC-M-243, prancha 1-abas de project-files/tema-caderno): sem cartão e sem barra; o nome da parte vira o título
    do bloco, grande, com o link à direita em cinza; a frase e o detalhe embaixo; as ações em negrito, com + quando criam e seta quando
    abrem ("+ Tarefa", "Quem fez o quê →") */
 function BlocoCaderno({ titulo, link, aoAbrir, frase, detalhe, acoes, children }: Omit<Props, 'icone' | 'barra'>) {

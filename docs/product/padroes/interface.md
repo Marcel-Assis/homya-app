@@ -39,7 +39,7 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
   com a tela. O toque abre o chat já pronto para escrever (`pedirFocoNoChat`); o microfone abre o chat já ouvindo (`pedirFalaNoChat`); a
   última conversa continua se foi há menos de 1 hora, senão começa uma nova. Não há botão de IA no menu. O `CampoIA` segue como peça
   (guias e prévias). No computador fica igual, no alto da coluna do meio, e o atalho / abre o chat (o "Falar com a Mya" saiu do menu da
-  lateral). O + fica embaixo à direita, logo acima do menu (`ALTURA_DO_MENU_COM_FOLGA`), de vidro com contorno, com 52 px
+  lateral). O + fica embaixo à direita, logo acima do menu (`ALTURA_DO_MENU_COM_FOLGA`), cheio e invertido (cor `acao`, com sombra; DEC-M-242), com 52 px
   (`TAMANHO_DO_MAIS`), sempre à vista ao rolar (DEC-M-085; só sai enquanto um campo tem o foco, `aoDigitar`); o fim de cada aba rola até
   acima dele (`ALTURA_DOS_FLUTUANTES`). Nas outras páginas o + segue redondo e cheio, logo acima do menu; uma tela sem o que criar e com
   botão próprio embaixo tira o + com `tirarOMais` (`ui/rolagem.ts`).
@@ -96,7 +96,7 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
   limita a largura com `LARGURA_DO_CONTEUDO` ou `margemDaColuna`; botão flutuante novo some no computador (o menu da lateral faz o papel dele).
   O app instalado e a web estreita não mudam. Texto que diz onde algo fica ("no canto de baixo") muda no computador ("no menu da esquerda").
 
-## Estilo Caderno: o padrão do Nivo, à escolha (Gus, 25/12/2026, DEC-M-242)
+## Estilo Caderno: o padrão do Nivo, à escolha (Gus, 25/12/2026, DEC-M-243)
 O segundo estilo de tela, escolhido em Você › Aparência › Estilo (Caderno ou Seda; o Seda segue o padrão). Prints aprovados em
 project-files/tema-caderno. Toda tela feita com as peças da Seda já funciona no Caderno: as peças leem `caderno` de `useSeda()`.
 - Quase só texto: sem cartão, contorno nem sombra (CartaoVidro vira só o espaço). A hierarquia vem do tamanho, do peso e do espaço.

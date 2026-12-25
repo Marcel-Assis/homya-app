@@ -26,7 +26,7 @@ function Nota({ children }: { children: string }) {
   return <Text style={[s.nota, { color: cores['texto-suave'] }]}>{children}</Text>;
 }
 
-/* o estilo da tela (Gus 25/12/2026, DEC-M-242, print 2-aparencia de project-files/tema-caderno): Caderno ou Seda, cada um numa linha com
+/* o estilo da tela (Gus 25/12/2026, DEC-M-243, print 2-aparencia de project-files/tema-caderno): Caderno ou Seda, cada um numa linha com
    o que ele é em poucas palavras; o escolhido em negrito, com o marca-texto e o check */
 function EscolherEstilo() {
   const { cores } = useSeda();

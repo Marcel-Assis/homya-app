@@ -82,7 +82,7 @@ const BASE: Record<ModoSeda, CoresSeda> = {
   },
 };
 
-/* O estilo da tela (Gus, 25/12/2026, DEC-M-242): o Seda (vidro, luz e a cor da casa) ou o Caderno, o mesmo padrão minimalista do Nivo
+/* O estilo da tela (Gus, 25/12/2026, DEC-M-243): o Seda (vidro, luz e a cor da casa) ou o Caderno, o mesmo padrão minimalista do Nivo
    (pranchas em project-files/tema-caderno): quase só texto, sem cartão, contorno nem sombra, fundo de papel e um destaque só, o
    marca-texto lima. As 4 cores da casa e o fundo Vidro são do Seda: no Caderno ficam guardados e voltam quando a pessoa escolhe o Seda. */
 export type EstiloVisual = 'seda' | 'caderno';
@@ -206,7 +206,7 @@ export const BAIXO_DO_CAMPO_IA = tam(68) + tam(8) + tam(12);
 export const MENU_SEDA = { altura: tam(68), hoje: 46, subidaDoHoje: tam(14), margem: tam(16) } as const;
 /* os botões redondos flutuantes (o + e a Mya, Gus 10/12/2026: a Mya do tamanho do +) e onde o primeiro deles fica, logo acima do menu */
 export const TAMANHO_DO_FLUTUANTE = 56;
-/* o + das 5 abas, de vidro com contorno, no lugar de sempre (logo acima do menu, à direita). Foi menor (44 px) quando ficava acima da
+/* o + das 5 abas, cheio e invertido (DEC-M-242; foi de vidro com contorno de 11/12 a 25/12/2026), no lugar de sempre (logo acima do menu, à direita). Foi menor (44 px) quando ficava acima da
    Mya; com a Mya arrastável e o + sozinho embaixo, ficou um pouco maior (Gus 12/12/2026 10:36Z: "aumente um pouco o tamanho do +") */
 export const TAMANHO_DO_MAIS = 52;
 export const ALTURA_DO_MENU_COM_FOLGA = MENU_SEDA.altura + 8 + 16;

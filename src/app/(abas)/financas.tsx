@@ -570,7 +570,7 @@ export default function Financas() {
               {pilula && pilula.tom === 'erro' ? <Pilula tom={pilula.tom}>{pilula.texto}</Pilula> : null}
             </View>
             {caderno ? (
-              /* no Caderno o número leva o marca-texto (DEC-M-242) */
+              /* no Caderno o número leva o marca-texto (DEC-M-243) */
               <Realce ativo={!orc.negativo} estilo={[s.numeroCaderno, { color: orc.negativo ? cores.erro : cores.texto }]}>
                 {brl(orc.v)}
               </Realce>

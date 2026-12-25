@@ -25,7 +25,7 @@ export function FundoLuz({ modo, cor, desenho }: { modo: ModoSeda; cor?: CorDaCa
   const fundo = tema?.fundo ?? 'luz';
   const papel = papelDoFundo(desenho ?? fundo, modo, cor ?? COR_DA_CASA_PADRAO);
   const [area, setArea] = useState({ l: 0, a: 0 });
-  /* no Caderno o fundo é o papel liso, sem luz nem Vidro (DEC-M-242); a prévia de um desenho (desenho) mostra sempre o desenho */
+  /* no Caderno o fundo é o papel liso, sem luz nem Vidro (DEC-M-243); a prévia de um desenho (desenho) mostra sempre o desenho */
   if (tema?.estiloVisual === 'caderno' && !desenho)
     return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: coresSeda(modo, COR_DA_CASA_PADRAO, 'caderno').fundo }]} />;
   if (papel)

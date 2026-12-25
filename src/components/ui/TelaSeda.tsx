@@ -294,7 +294,7 @@ const s = StyleSheet.create({
   tituloLinha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], marginTop: ESPACO_SEDA[6] },
   tituloComFaixa: { marginTop: ESPACO_SEDA[6] },
   tituloToque: { flex: 1 },
-  /* o título do Caderno na Bricolage Grotesque, firme e apertado (fonte/min.css do Nivo, DEC-M-242) */
+  /* o título do Caderno na Bricolage Grotesque, firme e apertado (fonte/min.css do Nivo, DEC-M-243) */
   tituloCaderno: { fontFamily: CADERNO.fonteTitulo, letterSpacing: -tam(1.3) },
   titulo: { flexShrink: 0, fontSize: tam(34), lineHeight: tam(40), letterSpacing: -tam(1), fontFamily: FONTE.regular },
   conteudo: { marginTop: ESPACO_SEDA[4], gap: ESPACO_SEDA[4] },

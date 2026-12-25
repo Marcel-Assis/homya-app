@@ -27,7 +27,7 @@ type Tema = {
   /* o desenho do fundo (Vidro ou Luz, Gus 13/12/2026), escolhido em Aparência */
   fundo: FundoSeda;
   setFundo: (f: FundoSeda) => void;
-  /* o estilo da tela, Seda ou Caderno (Gus 25/12/2026, DEC-M-242), escolhido em Aparência */
+  /* o estilo da tela, Seda ou Caderno (Gus 25/12/2026, DEC-M-243), escolhido em Aparência */
   estiloVisual: EstiloVisual;
   setEstilo: (e: EstiloVisual) => void;
   /* as variáveis de cor, para o que abre fora da raiz (a Janela, que é um Modal) */
