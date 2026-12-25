@@ -54,7 +54,7 @@ describe.each(PARES)('Seda no tema %s, cor da casa %s', (modo, cor) => {
   test('o setor da linha do Hoje: 4,5:1 sobre o fundo, o cartão e o vidro', () => {
     for (const f of fundos) for (const k of ['cat-casa', 'anel-azul', 'cat-limpeza', 'cat-servicos', 'anel-lima'] as const) expect(contraste(c[k], f)).toBeGreaterThanOrEqual(4.5);
   });
-  /* o rótulo dos grupos do cartão em pacote da Mya ("CRIAR · 3", DEC-M-242) é texto pequeno sobre o vidro: 4,5:1 */
+  /* o rótulo dos grupos do cartão em pacote da Mya ("CRIAR · 3", DEC-M-243) é texto pequeno sobre o vidro: 4,5:1 */
   test('os grupos do cartão em pacote: 4,5:1 sobre o fundo, o cartão e o vidro', () => {
     for (const f of fundos) for (const k of ['ok', 'alerta', 'erro'] as const) expect(contraste(c[k], f)).toBeGreaterThanOrEqual(4.5);
   });

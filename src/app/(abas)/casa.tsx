@@ -98,7 +98,7 @@ export default function Casa() {
   /* a votação que espera o seu voto vem com a resposta na linha (o mesmo pedido do sino) */
   const pedidosDeVoto = sino.pedidos.filter(p => p.k === 'voto' && p.v);
   const abertas = dados.tarefas.filter(t => t.status === 'open').length;
-  /* casa nova (nenhuma tarefa e nada feito): o bloco de Tarefas leva à folha Montar a Casa (DEC-M-242) */
+  /* casa nova (nenhuma tarefa e nada feito): o bloco de Tarefas leva à folha Montar a Casa (DEC-M-243) */
   const nova = !abertas && !ctx.conclusoes.length;
   const comecar = nova && podeCasa && !ehDependente(dados.membros.find(m => m.user_id === eu));
   const outroMorador = dados.membros.find(m => m.user_id !== eu)?.display_name.split(/\s+/)[0] ?? null;

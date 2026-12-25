@@ -94,7 +94,7 @@ Base `392a23c03fb40f367f549dc2b6a38c88ab499d5a`, 26/11/2026. Ordinais por fonte 
 
 ## 10. montar-casa.test.ts — 7 casos
 
-Arquivo removido em 25/12/2026 (DEC-M-242): o Montar a casa em etapas virou a folha pulável da Casa, testada em `__tests__/comecar.test.ts`. Blob antigo `861ad559f23f9877a51667d37a041de1c24ce48d`.
+Arquivo removido em 25/12/2026 (DEC-M-243): o Montar a casa em etapas virou a folha pulável da Casa, testada em `__tests__/comecar.test.ts`. Blob antigo `861ad559f23f9877a51667d37a041de1c24ce48d`.
 
 **Quando usar:** Wizard residencial, cômodos, sugestões, rodízio e limites.
 

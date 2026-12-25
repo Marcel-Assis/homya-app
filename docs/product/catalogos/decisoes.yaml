@@ -2929,7 +2929,7 @@ decisoes:
   - assistente
   estado: aprovada pelo proprietário
   revisar_quando: Quando o Supabase aceitar permissões próprias no OAuth (trocar a trava do client_id por uma permissão só de leitura), ou quando o Nivo mudar de endereço.
-- id: DEC-M-242
+- id: DEC-M-243
   quem: Gus
   datas:
   - 25/12/2026
