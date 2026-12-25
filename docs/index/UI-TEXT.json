@@ -61,7 +61,7 @@
   "src/components/AdicionarRapido.tsx": [[149,"O que você quer adicionar"],[161,"Quanto (R$)"],[171,"Em quê (se quiser)"],[181,"Tipo"],[187,"Quando"],[215,"Quando"],[218,"Quem faz"],[234,"Costuma acabar · um toque põe na lista"],[247,"Mais detalhes"],[256,"Mais"]],
   "src/components/CriarJanela.tsx": [[76,"Fechar o Adicionar"],[86,"Adicionar"],[88,"Fechar"]],
   "src/components/Logo.tsx": [[27,"Homya"],[29,"homya"]],
-  "src/components/MenuBrilho.tsx": [[168,"plus"]],
+  "src/components/MenuBrilho.tsx": [[169,"plus"]],
   "src/components/MenuLateral.tsx": [[56,"Homya"],[57,"homya"],[64,"Criar (atalho N)"],[67,"Criar"],[95,"Atalhos:"],[95,"cria ·"],[95,"fala com a Mya"]],
   "src/components/RecuperarSenha.tsx": [[44,"Entre de novo com sua nova senha."],[45,"Verificando seu link de recuperação…"],[46,"O link não está válido. Solicite outro e abra no mesmo aparelho e navegador em que pediu a recuperação."],[48,"Nova senha"],[49,"Repita a nova senha"],[50,"Salvar nova senha"]],
   "src/components/Sino.tsx": [[72,"Avisos"],[74,"Para você responder"],[84,"Nada esperando a sua resposta."],[89,"Novo no Homya"],[93,"Novidades"],[110,"Tudo o que aconteceu na casa"]],
