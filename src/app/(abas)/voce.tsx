@@ -108,7 +108,7 @@ export default function SeuPerfil() {
   /* a IA do Homya (conector e chat), só para as contas com a flag homya_2 enquanto está em testes */
   const homya2 = useHomya2Liberado();
   const comIA = useIALiberada();
-  const { ctx: ctxP, jogo, pausas, plano } = usePerfil();
+  const { ctx: ctxP, jogo, pausas, plano, ligados } = usePerfil();
   const prefs = usePrefsAvisos();
   const precos = useCompartilharPrecos();
   const [valores, setValores] = useValoresNoWidget();
@@ -166,8 +166,13 @@ export default function SeuPerfil() {
           do Plus e da Mya mostram o resto (no Grátis, a página do Plus segue com a prévia do que a pessoa está perdendo) */}
       <SecaoSeda titulo="Plano e Mya">
         <CartaoVidro>
-        <LinhaSeda icone={Sparkles} titulo="Seu plano" valor={plano === 'plus' ? 'Plus' : 'Grátis'} aoTocar={() => router.push('/eu/plus')} />
-        <DivisorSeda />
+        {/* com os planos desligados (a web, o painel) a página do Plus volta para cá: a linha some, como sumiam os cartões */}
+        {ligados ? (
+          <>
+            <LinhaSeda icone={Sparkles} titulo="Seu plano" valor={plano === 'plus' ? 'Plus' : 'Grátis'} aoTocar={() => router.push('/eu/plus')} />
+            <DivisorSeda />
+          </>
+        ) : null}
         <LinhaSeda marca={<MarcaIA tamanho={tam(20)} />} titulo="Sua Mya" detalhe="como ela está e a aparência" aoTocar={() => router.push('/eu/mya')} />
         </CartaoVidro>
       </SecaoSeda>
