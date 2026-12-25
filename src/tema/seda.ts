@@ -82,6 +82,45 @@ const BASE: Record<ModoSeda, CoresSeda> = {
   },
 };
 
+/* O estilo da tela (Gus, 25/12/2026, DEC-M-242): o Seda (vidro, luz e a cor da casa) ou o Caderno, o mesmo padrão minimalista do Nivo
+   (pranchas em project-files/tema-caderno): quase só texto, sem cartão, contorno nem sombra, fundo de papel e um destaque só, o
+   marca-texto lima. As 4 cores da casa e o fundo Vidro são do Seda: no Caderno ficam guardados e voltam quando a pessoa escolhe o Seda. */
+export type EstiloVisual = 'seda' | 'caderno';
+export const ESTILO_PADRAO: EstiloVisual = 'seda';
+export const ESTILOS: { id: EstiloVisual; nome: string; descricao: string }[] = [
+  { id: 'caderno', nome: 'Caderno', descricao: 'Quase só texto, papel e marca-texto' },
+  { id: 'seda', nome: 'Seda', descricao: 'Vidro, luz e a cor da casa' },
+];
+/* o marca-texto do Caderno: a faixa atrás da palavra no claro (de 60% a 96% da altura) e a cor da palavra no escuro */
+export const LIMA = '#D7FF3C';
+/* as medidas do Caderno (fonte/min.css do Nivo): o círculo de marcar cheio e suave de 44 px, com um anel fino que dá 3:1 sobre o papel
+   (o círculo sozinho dava 1,2:1), o ponto de 8 px de onde a linha vem e os títulos na Bricolage Grotesque */
+export const CADERNO = {
+  circulo: { escuro: '#24231F', claro: '#E4E1D8' },
+  anel: { escuro: '#6E6B62', claro: '#8C887D' },
+  tamanhoDoCirculo: 44,
+  ponto: 8,
+  fonteTitulo: 'BricolageGrotesque_700Bold',
+  fonteFrase: 'BricolageGrotesque_600SemiBold',
+} as const;
+/* as cores do Caderno nos dois temas, nos mesmos nomes da Seda (as peças não mudam de conta): papel e tinta, o cartão é o próprio papel
+   e não tem vidro nem brilho; status, categorias e moradores seguem os da Seda, que passam no contraste sobre o papel */
+const papel = (modo: ModoSeda, c: Partial<CoresSeda>): CoresSeda => ({ ...BASE[modo], ...c });
+const CORES_CADERNO: Record<ModoSeda, CoresSeda> = {
+  claro: papel('claro', {
+    fundo: '#F4F2EC', superficie: '#F4F2EC', 'superficie-2': '#E4E1D8', vidro: '#F4F2EC00', 'vidro-menu': '#F4F2ECF5',
+    borda: '#15140F1A', brilho: '#F4F2EC00', linha: '#15140F14',
+    texto: '#15140F', 'texto-suave': '#5C5A52', acao: '#15140F', 'acao-texto': '#FFFFFF', marca: '#15140F', barra: '#E4E1D8',
+    'mya-1': '#5C7A00', 'mya-2': '#4F6B00', 'mya-3': '#6B8A00',
+  }),
+  escuro: papel('escuro', {
+    fundo: '#100F0C', superficie: '#100F0C', 'superficie-2': '#24231F', vidro: '#100F0C00', 'vidro-menu': '#100F0CF5',
+    borda: '#F2F0E81A', brilho: '#100F0C00', linha: '#F2F0E814',
+    texto: '#F2F0E8', 'texto-suave': '#A9A699', acao: '#F2F0E8', 'acao-texto': '#100F0C', marca: LIMA, barra: '#24231F',
+    'mya-1': LIMA, 'mya-2': '#B8E05E', 'mya-3': '#EFFF9E',
+  }),
+};
+
 /* as quatro cores da casa, que a pessoa troca em Aparência: o acento é o ponto do "homya." (AA sobre o fundo) e a luz do fundo usa
    a profunda (a dobra), a media (o corpo da dobra) e a viva (o brilho que vaza). No claro, a mesma ideia em quase branco */
 type Luz = { profunda: string; media: string; viva: string };
@@ -122,7 +161,8 @@ export function corDaPaleta(p: string | undefined): CorDaCasa {
 }
 const casa = (id: CorDaCasa) => CORES_DA_CASA.find(c => c.id === id) ?? CORES_DA_CASA[0];
 
-export function coresSeda(modo: ModoSeda, cor: CorDaCasa = COR_DA_CASA_PADRAO): CoresSeda {
+export function coresSeda(modo: ModoSeda, cor: CorDaCasa = COR_DA_CASA_PADRAO, estilo: EstiloVisual = ESTILO_PADRAO): CoresSeda {
+  if (estilo === 'caderno') return CORES_CADERNO[modo];
   const [m1, m2, m3] = casa(cor).mya[modo];
   return { ...BASE[modo], marca: casa(cor).acento[modo], 'mya-1': m1, 'mya-2': m2, 'mya-3': m3 };
 }

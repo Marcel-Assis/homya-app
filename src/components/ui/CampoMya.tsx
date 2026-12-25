@@ -26,7 +26,7 @@ import { useMenosMovimento } from './Movimento';
 export const ALTURA_DO_CAMPO_MYA = 48;
 
 export function CampoMya({ sugestoes, aoTocar, aoFalar }: { sugestoes: string[]; aoTocar: () => void; aoFalar?: () => void }) {
-  const { cores } = useSeda();
+  const { cores, caderno } = useSeda();
   const menos = useMenosMovimento();
   const [i, setI] = useState(-1);
   const [fala] = useState(falaDisponivel);
@@ -37,13 +37,14 @@ export function CampoMya({ sugestoes, aoTocar, aoFalar }: { sugestoes: string[];
   const atual = frases[Math.max(0, i) % n];
   const tamIcone = tam(20);
   return (
-    <View style={[s.campo, { backgroundColor: cores.superficie, borderColor: cores['mya-1'] }]}>
+    /* no Caderno, uma linha de texto sem caixa: a Mya, a sugestão em cinza e o microfone (DEC-M-242) */
+    <View style={[s.campo, caderno ? s.campoCaderno : { backgroundColor: cores.superficie, borderColor: cores['mya-1'] }]}>
       <Pressable
         onPress={aoTocar}
         accessibilityRole="search"
         accessibilityLabel={`Pedir à Mya. Exemplo: ${frases[0]}`}
         accessibilityHint="Abre a conversa com a Mya"
-        style={s.toque}>
+        style={[s.toque, caderno && s.toqueCaderno]}>
         <MarcaIA tamanho={14} parada={menos} />
         <Text numberOfLines={1} style={[s.texto, { color: cores['texto-suave'] }]}>
           {atual}
@@ -62,5 +63,7 @@ const s = StyleSheet.create({
   campo: { minHeight: ALTURA_DO_CAMPO_MYA, borderRadius: RAIO_SEDA.pilula, borderWidth: 1, flexDirection: 'row', alignItems: 'center', paddingRight: ESPACO_SEDA[1] },
   toque: { flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], paddingLeft: ESPACO_SEDA[3] },
   texto: { flex: 1, fontSize: tam(17), fontFamily: FONTE.regular },
+  campoCaderno: { borderWidth: 0, paddingRight: 0 },
+  toqueCaderno: { paddingLeft: 0 },
   mic: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
 });

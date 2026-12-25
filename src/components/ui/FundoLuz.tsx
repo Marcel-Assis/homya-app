@@ -10,7 +10,7 @@ import Svg, { ClipPath, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-
 
 import { encaixeDoPapel, papelDoFundo } from '@/tema/papeis';
 import { useTemaOpcional } from '@/tema/TemaProvider';
-import { COR_DA_CASA_PADRAO, DOBRA_DE_CIMA, DOBRA_PRINCIPAL, MASCARA_DO_FUNDO, luzDoFundo, type CorDaCasa, type FundoSeda, type ModoSeda } from '@/tema/seda';
+import { COR_DA_CASA_PADRAO, coresSeda, DOBRA_DE_CIMA, DOBRA_PRINCIPAL, MASCARA_DO_FUNDO, luzDoFundo, type CorDaCasa, type FundoSeda, type ModoSeda } from '@/tema/seda';
 
 const REGIAO_PRINCIPAL = `${DOBRA_PRINCIPAL} L 470 -60 L -60 -60 Z`;
 const FORA_DA_PRINCIPAL = `${DOBRA_PRINCIPAL} L 470 900 L -60 900 Z`;
@@ -21,9 +21,13 @@ const CAMADAS = 12;
 export function FundoLuz({ modo, cor, desenho }: { modo: ModoSeda; cor?: CorDaCasa; desenho?: FundoSeda }) {
   const id = useId().replace(/:/g, '');
   const l = useMemo(() => luzDoFundo(modo, cor), [modo, cor]);
-  const fundo = useTemaOpcional()?.fundo ?? 'luz';
+  const tema = useTemaOpcional();
+  const fundo = tema?.fundo ?? 'luz';
   const papel = papelDoFundo(desenho ?? fundo, modo, cor ?? COR_DA_CASA_PADRAO);
   const [area, setArea] = useState({ l: 0, a: 0 });
+  /* no Caderno o fundo é o papel liso, sem luz nem Vidro (DEC-M-242); a prévia de um desenho (desenho) mostra sempre o desenho */
+  if (tema?.estiloVisual === 'caderno' && !desenho)
+    return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: coresSeda(modo, COR_DA_CASA_PADRAO, 'caderno').fundo }]} />;
   if (papel)
     return (
       <View

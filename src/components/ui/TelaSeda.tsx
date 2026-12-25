@@ -16,7 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SeloRede } from '@/components/SeloRede';
 import { useSino } from '@/components/Sino';
 import { useSeda } from '@/tema/TemaProvider';
-import { ALTURA_DO_CAMPO_EMBAIXO, ALTURA_DOS_FLUTUANTES, BAIXO_DO_CAMPO_IA, DESFOQUE, ESPACO_SEDA, MENU_SEDA } from '@/tema/seda';
+import { ALTURA_DO_CAMPO_EMBAIXO, ALTURA_DOS_FLUTUANTES, BAIXO_DO_CAMPO_IA, CADERNO, DESFOQUE, ESPACO_SEDA, MENU_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 
 import { FundoLuz } from './FundoLuz';
@@ -76,7 +76,7 @@ const TEM_DESFOQUE = Platform.OS !== 'android';
 export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, aoTocarTitulo, ia, abas, fixo, aoRolarTela, alvoDaMya, faixa }: Props) {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
-  const { cores, modo, cor } = useSeda();
+  const { cores, modo, cor, caderno } = useSeda();
   const nav = useNavigation();
   /* no computador (src/tema/largura.ts): o "homya." mora no menu da lateral, e o conteúdo fica numa coluna no meio */
   const computador = useComputador();
@@ -139,7 +139,7 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
             accessibilityLabel={aoTocarTitulo ? `${titulo}${contexto ? `, ${contexto}` : ''}. ${aoTocarTitulo.rotulo}` : undefined}
             style={s.tituloToque}>
             <View style={s.tituloEContexto}>
-              <Text style={[s.titulo, { color: cores.texto }]} accessibilityRole="header" numberOfLines={1}>
+              <Text style={[s.titulo, caderno && s.tituloCaderno, { color: cores.texto }]} accessibilityRole="header" numberOfLines={1}>
                 {titulo}
               </Text>
               {faixa || !contexto ? null : (
@@ -237,11 +237,11 @@ function MyaDoAlto({ aoConversar }: { aoConversar?: () => void }) {
    troféu no alto do app, do lado de notificações, pra ficar mais visível"; DEC-M-099). Some com a liga desligada */
 function TrofeuDaLiga() {
   const { liga } = useJogo();
-  const { cores } = useSeda();
+  const { cores, caderno } = useSeda();
   const router = useRouter();
   if (!liga) return null;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel="Liga das casas" onPress={() => router.push('/casa/liga')} style={[s.redondo, { borderColor: cores.borda }]}>
+    <Pressable accessibilityRole="button" accessibilityLabel="Liga das casas" onPress={() => router.push('/casa/liga')} style={[s.redondo, { borderColor: caderno ? 'transparent' : cores.borda }]}>
       <Trophy color={cores.texto} size={tam(20)} strokeWidth={2.4} />
     </Pressable>
   );
@@ -250,13 +250,13 @@ function TrofeuDaLiga() {
 /* o sino num botão redondo de contorno fino; o número do que espera resposta no canto, invertido */
 function SinoSeda() {
   const { abrir, novo, n } = useSino();
-  const { cores } = useSeda();
+  const { cores, caderno } = useSeda();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={n ? `Avisos: ${n} para você responder` : novo ? 'Avisos: tem novidade' : 'Avisos'}
       onPress={abrir}
-      style={[s.redondo, { borderColor: cores.borda }]}>
+      style={[s.redondo, { borderColor: caderno ? 'transparent' : cores.borda }]}>
       <Bell color={cores.texto} size={tam(20)} strokeWidth={2.4} />
       {n ? (
         <View style={[s.numero, { backgroundColor: cores.acao, borderColor: cores.fundo }]}>
@@ -294,6 +294,8 @@ const s = StyleSheet.create({
   tituloLinha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], marginTop: ESPACO_SEDA[6] },
   tituloComFaixa: { marginTop: ESPACO_SEDA[6] },
   tituloToque: { flex: 1 },
+  /* o título do Caderno na Bricolage Grotesque, firme e apertado (fonte/min.css do Nivo, DEC-M-242) */
+  tituloCaderno: { fontFamily: CADERNO.fonteTitulo, letterSpacing: -tam(1.3) },
   titulo: { flexShrink: 0, fontSize: tam(34), lineHeight: tam(40), letterSpacing: -tam(1), fontFamily: FONTE.regular },
   conteudo: { marginTop: ESPACO_SEDA[4], gap: ESPACO_SEDA[4] },
 });

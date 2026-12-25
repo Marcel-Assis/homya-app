@@ -8,7 +8,7 @@ import { Platform, useColorScheme, View } from 'react-native';
 import { vars } from 'nativewind';
 
 import { ler, gravar } from '@/lib/guardado';
-import { coresSeda, corDaPaleta, CORES_DA_CASA, COR_DA_CASA_PADRAO, FUNDO_SEDA_PADRAO, FUNDOS_SEDA, paletaDaCor, VERSAO_DO_FUNDO, type CorDaCasa, type FundoSeda } from './seda';
+import { coresSeda, corDaPaleta, CORES_DA_CASA, COR_DA_CASA_PADRAO, ESTILO_PADRAO, ESTILOS, FUNDO_SEDA_PADRAO, FUNDOS_SEDA, paletaDaCor, VERSAO_DO_FUNDO, type CorDaCasa, type EstiloVisual, type FundoSeda } from './seda';
 import { coresDe, CORES, DALTONISMO, PALETA_PADRAO, type Cores, type Daltonismo, type Modo, type Paleta } from './tokens';
 
 export type PrefModo = 'auto' | Modo;
@@ -27,6 +27,9 @@ type Tema = {
   /* o desenho do fundo (Vidro ou Luz, Gus 13/12/2026), escolhido em Aparência */
   fundo: FundoSeda;
   setFundo: (f: FundoSeda) => void;
+  /* o estilo da tela, Seda ou Caderno (Gus 25/12/2026, DEC-M-242), escolhido em Aparência */
+  estiloVisual: EstiloVisual;
+  setEstilo: (e: EstiloVisual) => void;
   /* as variáveis de cor, para o que abre fora da raiz (a Janela, que é um Modal) */
   estilo: ReturnType<typeof vars>;
 };
@@ -41,11 +44,13 @@ export function TemaProvider({ children }: { children: ReactNode }) {
   const paleta: Paleta = paletaDaCor(corDaCasa);
   const [fundo, setFundo] = useState<FundoSeda>(FUNDO_SEDA_PADRAO);
   const [cvd, setCvd] = useState<Daltonismo>('off');
+  const [estilo, setEstilo] = useState<EstiloVisual>(ESTILO_PADRAO);
   const [pronto, setPronto] = useState(false);
 
   useEffect(() => {
-    ler(CHAVE, { modo: 'auto' as PrefModo, paleta: PALETA_PADRAO as Paleta, cor: undefined as CorDaCasa | undefined, fundo: FUNDO_SEDA_PADRAO as FundoSeda, fundoV: 0, cvd: 'off' as Daltonismo }).then(p => {
+    ler(CHAVE, { modo: 'auto' as PrefModo, paleta: PALETA_PADRAO as Paleta, cor: undefined as CorDaCasa | undefined, fundo: FUNDO_SEDA_PADRAO as FundoSeda, fundoV: 0, cvd: 'off' as Daltonismo, estilo: ESTILO_PADRAO as EstiloVisual }).then(p => {
       setPrefModo(p.modo);
+      setEstilo(ESTILOS.some(x => x.id === p.estilo) ? p.estilo : ESTILO_PADRAO);
       setCvd(DALTONISMO.some(x => x.id === p.cvd) ? p.cvd : 'off');
       /* quem já tinha escolhido uma cor de destaque no Suave começa na cor da casa mais perto dela */
       setCorDaCasa(CORES_DA_CASA.some(x => x.id === p.cor) ? (p.cor as CorDaCasa) : corDaPaleta(p.paleta));
@@ -55,13 +60,13 @@ export function TemaProvider({ children }: { children: ReactNode }) {
     });
   }, []);
   useEffect(() => {
-    if (pronto) gravar(CHAVE, { modo: prefModo, paleta, cor: corDaCasa, fundo, fundoV: VERSAO_DO_FUNDO, cvd });
-  }, [pronto, prefModo, paleta, corDaCasa, fundo, cvd]);
+    if (pronto) gravar(CHAVE, { modo: prefModo, paleta, cor: corDaCasa, fundo, fundoV: VERSAO_DO_FUNDO, cvd, estilo });
+  }, [pronto, prefModo, paleta, corDaCasa, fundo, cvd, estilo]);
 
   const modo: Modo = prefModo === 'auto' ? (sistema === 'dark' ? 'escuro' : 'claro') : prefModo;
   /* um tema só (Gus 01/11): a cor de destaque segue a cor da casa; o daltonismo segue desligado */
-  const cores = useMemo(() => coresDe(modo, paleta, 'off'), [modo, paleta]);
-  const estilo = useMemo(() => estiloDe(cores), [cores]);
+  const cores = useMemo(() => noEstilo(coresDe(modo, paleta, 'off'), modo, estilo), [modo, paleta, estilo]);
+  const estiloCss = useMemo(() => estiloDe(cores), [cores]);
   /* na web (homya.app instalado na tela inicial), a barra de status do celular segue o tema do app, não o do sistema:
      com o Escuro escolhido e o celular no claro, ela ficava branca sobre o app escuro (Gus, 01/11) */
   useEffect(() => {
@@ -70,14 +75,14 @@ export function TemaProvider({ children }: { children: ReactNode }) {
   const valor = useMemo(
     () => ({
       cores, modo, prefModo, paleta, cvd: 'off' as Daltonismo, setCvd, setPrefModo,
-      setPaleta: (p: Paleta) => setCorDaCasa(corDaPaleta(p)), corDaCasa, setCorDaCasa, fundo, setFundo, estilo,
+      setPaleta: (p: Paleta) => setCorDaCasa(corDaPaleta(p)), corDaCasa, setCorDaCasa, fundo, setFundo, estilo: estiloCss, estiloVisual: estilo, setEstilo,
     }),
-    [cores, modo, prefModo, paleta, corDaCasa, fundo, estilo],
+    [cores, modo, prefModo, paleta, corDaCasa, fundo, estiloCss, estilo],
   );
 
   return (
     <Ctx.Provider value={valor}>
-      <View style={[{ flex: 1, backgroundColor: cores.background }, estilo]}>{children}</View>
+      <View style={[{ flex: 1, backgroundColor: cores.background }, estiloCss]}>{children}</View>
     </Ctx.Provider>
   );
 }
@@ -97,6 +102,17 @@ export function corDaBarraDoSistema(cor: string, modo: Modo) {
   meta.removeAttribute('media');
   meta.setAttribute('content', cor);
   resto.forEach(m => m.remove());
+}
+
+/* no Caderno, as telas que ainda estão no Suave ganham o papel e a tinta do Caderno no fundo, no texto e no destaque, para não destoar */
+function noEstilo(c: Cores, modo: Modo, estilo: EstiloVisual): Cores {
+  if (estilo !== 'caderno') return c;
+  const k = coresSeda(modo, COR_DA_CASA_PADRAO, 'caderno');
+  return {
+    ...c, background: k.fundo, foreground: k.texto, 'card-foreground': k.texto, 'muted-foreground': k['texto-suave'],
+    card: modo === 'escuro' ? '#1A1915' : '#FBFAF6', capa: k.fundo, 'capa-texto': k.texto, vidro: `${k.fundo}F2`,
+    'luz-1': k.fundo, 'luz-2': k.fundo, 'luz-3': k.fundo, destaque: k.marca, ring: k.marca, nome: k.marca,
+  };
 }
 
 /* as variáveis de cor de um tema (o Homya Plus usa o escuro dentro de qualquer tema, com a paleta da pessoa) */
@@ -123,8 +139,10 @@ export function useTema() {
 
 /* as cores da identidade Homya Seda (src/tema/seda.ts) no tema da pessoa, com a cor da casa que ela escolheu em Aparência */
 export function useSeda(outra?: CorDaCasa) {
-  const { modo, corDaCasa } = useTema();
+  const { modo, corDaCasa, estiloVisual } = useTema();
   const cor = outra ?? corDaCasa;
-  const cores = useMemo(() => coresSeda(modo, cor), [modo, cor]);
-  return { cores, modo, cor };
+  /* a prévia de uma cor da casa (outra) mostra sempre a Seda, que é de onde a cor vem */
+  const estilo: EstiloVisual = outra ? 'seda' : estiloVisual;
+  const cores = useMemo(() => coresSeda(modo, cor, estilo), [modo, cor, estilo]);
+  return { cores, modo, cor, caderno: estilo === 'caderno' };
 }

@@ -96,6 +96,19 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
   limita a largura com `LARGURA_DO_CONTEUDO` ou `margemDaColuna`; botão flutuante novo some no computador (o menu da lateral faz o papel dele).
   O app instalado e a web estreita não mudam. Texto que diz onde algo fica ("no canto de baixo") muda no computador ("no menu da esquerda").
 
+## Estilo Caderno: o padrão do Nivo, à escolha (Gus, 25/12/2026, DEC-M-242)
+O segundo estilo de tela, escolhido em Você › Aparência › Estilo (Caderno ou Seda; o Seda segue o padrão). Prints aprovados em
+project-files/tema-caderno. Toda tela feita com as peças da Seda já funciona no Caderno: as peças leem `caderno` de `useSeda()`.
+- Quase só texto: sem cartão, contorno nem sombra (CartaoVidro vira só o espaço). A hierarquia vem do tamanho, do peso e do espaço.
+- Papel e tinta: fundo #F4F2EC e texto #15140F no claro, #100F0C e #F2F0E8 no escuro (`coresSeda(modo, cor, 'caderno')`). Sem luz nem Vidro.
+- Um destaque só, o marca-texto lima (`Realce`): no claro a faixa atrás da palavra, no escuro a palavra em lima. Só no que avança ou foi escolhido.
+- Títulos na Bricolage Grotesque (`CADERNO.fonteTitulo`); o resto segue na Hanken Grotesk.
+- Blocos: o nome da parte é o título (22), o link em cinza à direita, a frase, o detalhe e as ações em negrito com + (cria) ou → (abre).
+- Marcar: círculo cheio de 44 px com anel fino de 3:1. De onde a linha vem: ponto colorido antes do nome do setor, no lugar da faixa.
+- Menu: ícone pequeno e palavra, sem vidro; a ativa com o marca-texto. Ícones só no menu.
+- Cor da casa e fundo Vidro são do Seda: no Caderno somem de Aparência e ficam guardados. Status, categorias e moradores mantêm as cores.
+- Peça nova: se ela desenha cartão, borda, vidro ou pílula, decida o que ela vira no Caderno (normalmente, só o texto).
+
 ## Uma versão só de cada peça (Gus, 13/12/2026, DEC-M-158 a DEC-M-162)
 Regra do Gus: "tudo precisa estar conciso, nada pode estar diferente de outra coisa por algum motivo". A mesma peça é igual no app todo; a mudança se faz na peça de `src/components/ui`, não tela por tela.
 - **Janela** (`Janela`, `JanelaSeda`): nome à esquerda, X redondo à direita, sem "Salvar" no alto (o `aoSalvar` vira o botão fixo embaixo). Quem vê logo abaixo, sempre "A casa | Só eu" (`ChaveQuemVe`; na conta, no gasto e na entrada, `ChaveBolso` com os bolsos depois). Um botão cheio: "Criar" no novo, "Salvar" ao mudar.
