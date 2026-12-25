@@ -108,7 +108,7 @@ modulos:
     nome: Casa
     doc: docs/product/modulos/casa.md
     termos: [casa, moradores, morador, convite, convidar, cômodo, cômodos, mural, quem fez, atividade, na casa, em dia, pedido, pedidos, votação, dependente, responsável, parado, household, pet, pets, cachorro, gato, vacina, vermífugo, ração, carteirinha]
-    padroes: [src/components/casa/**, src/dados/casa.ts, src/dados/pets.ts, src/dados/carteirinha.ts, src/dados/regras/pets.ts, src/dados/editarCasa.ts, src/dados/morador.ts, src/dados/convite.ts, src/dados/conviteLink.ts, src/dados/equipe.ts, src/dados/parado.ts, src/dados/pedidos.ts, src/dados/aprovar.ts, src/dados/regras/casa.ts, src/dados/regras/casaSeda.ts, src/dados/regras/resumos.ts, src/dados/regras/comodo.ts, src/dados/regras/montarCasa.ts, src/dados/regras/linhasDaCasa.ts, src/dados/regras/atalhosDaCasa.ts, src/dados/regras/acesso.ts, src/dados/regras/pedidos.ts, src/dados/regras/editarCasa.ts, src/dados/regras/levarParaCasa.ts, "src/app/(abas)/casa.tsx", "src/app/(abas)/casa/**", "src/app/(abas)/comodo/**"]
+    padroes: [src/components/casa/**, src/dados/casa.ts, src/dados/pets.ts, src/dados/carteirinha.ts, src/dados/regras/pets.ts, src/dados/editarCasa.ts, src/dados/morador.ts, src/dados/convite.ts, src/dados/conviteLink.ts, src/dados/equipe.ts, src/dados/parado.ts, src/dados/pedidos.ts, src/dados/aprovar.ts, src/dados/regras/casa.ts, src/dados/regras/casaSeda.ts, src/dados/regras/resumos.ts, src/dados/regras/comodo.ts, src/dados/regras/linhasDaCasa.ts, src/dados/regras/atalhosDaCasa.ts, src/dados/regras/acesso.ts, src/dados/regras/pedidos.ts, src/dados/regras/editarCasa.ts, src/dados/regras/levarParaCasa.ts, "src/app/(abas)/casa.tsx", "src/app/(abas)/casa/**", "src/app/(abas)/comodo/**"]
   - id: plus
     nome: Homya Plus, planos e anúncios
     doc: docs/product/modulos/plus.md
@@ -123,7 +123,7 @@ modulos:
     nome: Boas-vindas, prévias e dicas
     doc: docs/product/modulos/onboarding.md
     termos: [boas-vindas, começo, primeiros passos, como funciona, prévia, dica, dicas, tutorial, onboarding]
-    padroes: [src/components/eu/BoasVindas.tsx, src/components/previas/**, src/components/entrada/**, src/dados/boasvindas.ts, src/dados/meioAMeio.ts, src/dados/dicas.ts, src/dados/regras/boasvindas.ts, src/dados/regras/dicas.ts, src/dados/regras/guias.ts, src/dados/regras/passeios.ts, src/dados/regras/passo.ts, src/components/eu/NovaCasa.tsx, src/dados/destinoDepois.ts, src/components/eu/DestinoDepois.tsx]
+    padroes: [src/components/eu/BoasVindas.tsx, src/components/comecar/**, src/dados/voltou.ts, src/dados/regras/comecar.ts, src/components/previas/**, src/components/entrada/**, src/dados/boasvindas.ts, src/dados/meioAMeio.ts, src/dados/dicas.ts, src/dados/regras/boasvindas.ts, src/dados/regras/dicas.ts, src/dados/regras/guias.ts, src/dados/regras/passeios.ts, src/dados/regras/passo.ts, src/components/eu/NovaCasa.tsx, src/dados/destinoDepois.ts, src/components/eu/DestinoDepois.tsx]
   - id: notificacoes
     nome: Avisos e notificações
     doc: docs/product/modulos/notificacoes.md

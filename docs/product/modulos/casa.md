@@ -22,7 +22,7 @@ Catálogo: [casa.yaml](../catalogos/funcionalidades/casa.yaml), [hoje.yaml](../c
 | · `casa.editar` | Editar casa (nome, emoji, título, moldura) | — | implementada | todos |
 | · `casa.faxina` | Dia da faxina | — | implementada | todos |
 | · `casa.levar-e-tirar` | Levar para outra casa e tirar da casa | Tarefa, conta, hábito e lista (Levar para outra casa); Casa › morador (Tirar da casa) | implementada | todos |
-| · `casa.montar` | Montar a casa | — | implementada | todos |
+| · `casa.montar` | Montar a Casa (folha pulável da 1ª visita) | — | implementada | todos |
 | · `casa.moradores` | Quem mora e acesso do morador | — | implementada | todos |
 | · `casa.mural` | Mural e regras da casa | — | implementada | todos |
 | · `casa.pets` | Pets | Casa › Mais da casa › Pets (/casa/pets) | implementada (__tests__/pets.test.ts; __tests__/mcp-nucleo.test.ts (executar: pets); supabase/tests/50_…) | todos (a Mya, a carteirinha por foto e o custo do ano são do Plus) |
@@ -39,6 +39,7 @@ Catálogo: [casa.yaml](../catalogos/funcionalidades/casa.yaml), [hoje.yaml](../c
 - **Cômodos** (`casa.comodos`): Os cômodos da casa, o que está em dia em cada um e o mais esquecido.
 - **Convidar para a casa** (`casa.convidar`): Convite com motivo (Gus 12/12/2026, print c1, DEC-M-104): a conta sem dono no Hoje, numa casa que ainda só tem você, oferece "Chamar alguém" ("para dividir a luz"); a mensagem nunca leva nada das contas, só quem chama, o código e o link (mensagemDoConvite), e sai pelo WhatsApp ou copiada. O link https://homya.app/?convite= abre o app instalado (iPhone pelo apple-app-site-association; Android pelo assetlinks.json com a SHA-256 da chave de assinatura da Play e o intentFilters do app.json, desde 07/12/2026). _Também: convite, link de convite._
 - **Levar para outra casa e tirar da casa** (`casa.levar-e-tirar`): Pedido do teste da Mya (Gus 10/12/2026, v209): tarefa, conta, hábito e lista vão para outra casa onde a pessoa também mora (Mover leva o histórico; Copiar começa do zero), e um responsável tira outra pessoa da casa. _Também: mover de casa, copiar para outra casa, transferir, remover morador, expulsar, tirar morador._
+- **Montar a Casa (folha pulável da 1ª visita)** (`casa.montar`): Gus 25/12/2026 (DEC-M-242, print 4-por-area-v2): na 1ª visita com a Casa vazia, abre sozinha uma folha com as tarefas de costume já marcadas (com os dias em pílulas), a pergunta do bicho (nenhum, cachorro, gato), "+ Outra tarefa", "Mais tarefas comuns" e Pular. Quem pulou acha "Montar a casa" no bloco de Tarefas. Substitui o Montar a casa em etapas.
 - **Quem mora e acesso do morador** (`casa.moradores`): Moradores, responsáveis e dependentes com permissões (PERMISSOES); quem está parado há 2 dias sai do revezamento.
 - **Mural e regras da casa** (`casa.mural`): Recados da casa (30 dias) e regras, só com quem mora junto. Abre pela linha "Mural" de Mais da casa (com quantos recados novos); /casa/mural?abrir=escrever abre já na janela de escrever (DEC-M-099).
 - **Pets** (`casa.pets`): Os pets da casa com os cuidados de cada um: vacina, vermífugo, antipulgas, banho, consulta e unhas viram tarefas que se repetem no Hoje de quem cuida (dá para revezar); a ração é contada pelo pacote; marcar feito pergunta quanto custou e o gasto vai para Finanças › Pet. O cartão diz quantos cuidados estão em dia (Gus 13/12/2026, DEC-M-135). _Também: pet, cachorro, gato, bicho, animal de estimação, vacina do cachorro, vermífugo, banho e tosa, ração._
@@ -50,11 +51,13 @@ Catálogo: [casa.yaml](../catalogos/funcionalidades/casa.yaml), [hoje.yaml](../c
 
 ### Regras
 
-Estado das regras das 16 funcionalidades: 1 nos-filhos, 11 nao-verificado, 4 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+Estado das regras das 16 funcionalidades: 1 nos-filhos, 10 nao-verificado, 5 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
 - O botão só aparece para quem mora em mais de uma casa. Só quem criou move; os outros só copiam o que a casa vê. Quem fazia ou pagava e não mora na casa de destino fica sem dono lá; a conta perde a divisão e o bolso. O banco confere tudo (mudar_de_casa). (`casa.levar-e-tirar`; evidência: `src/components/casa/LevarParaCasa.tsx#BotaoLevarParaCasa`)
 - Quem é dependente segue as permissões nas duas casas (tarefas, Compras; conta só um responsável move ou recebe). Lista com item de outra pessoa só copia. A casa de origem também relê o que saiu (v210). (`casa.levar-e-tirar`; evidência: `src/components/casa/LevarParaCasa.tsx#BotaoLevarParaCasa`)
 - Tirar da casa: só um responsável, nunca a si mesmo (para isso há Sair da casa). Não tem volta, então pede confirmação numa folha e espera o servidor; as tarefas e contas da pessoa ficam sem dono e ela volta só com um convite novo. (`casa.levar-e-tirar`; evidência: `src/dados/equipe.ts#tirarDaCasa`)
+- A folha abre sozinha uma vez por pessoa (a dica mtcasa), só com a Casa vazia e os dados já vindos do banco; Pular fecha sem gravar nada. (`casa.montar`; evidência: `src/components/comecar/MontarArea.tsx#useMontarArea`)
+- No Grátis, as tarefas que repetem passam do limite de rotinas: as que sobram entram uma vez só, para hoje (nada se perde), como a Nova tarefa. (`casa.montar`; evidência: `src/dados/regras/comecar.ts#colunasDoPacote`)
 - O pet novo pede só Quem vê, o nome e o tipo; "Lembrar de" já vem marcado com os cuidados de sempre do tipo (cão: vacinas de todo ano, vermífugo a cada 3 meses, antipulgas todo mês e banho a cada 15 dias; gato sem banho; os outros, sem lembrete). (`casa.pets`; evidência: `src/dados/regras/pets.ts#cuidadosDeSempre`)
 - Cada cuidado é uma tarefa que se repete (opts.pet = o pet e o tipo), com o título "Cuidado · Nome"; aparece no Hoje de quem cuida e reveza como as outras tarefas; a vacina de todo ano repete a cada 365 dias (v229 sobe o limite da repetição para 366). (`casa.pets`; evidência: `src/dados/regras/pets.ts#tarefaDoCuidado`)
 - Marcar feito pergunta o custo (opcional) e grava um gasto comum da Finanças na categoria Pet, ligado ao pet (expenses.pet_id), pago por quem marcou. (`casa.pets`; evidência: `src/dados/pets.ts#usePets.anotarGastoDoPet`)
@@ -90,7 +93,7 @@ Estado das regras das 16 funcionalidades: 1 nos-filhos, 11 nao-verificado, 4 lid
 | `I27` | casa → transversal | existente | PERMISSOES por morador (dependente) no app e my_perm nas regras de linha (RLS) do banco. |
 | `I36` | casa → tarefas | existente | A tarefa diz o cômodo (comodosDaTarefa); a página do cômodo mostra o que está em dia e o mais esquecido; o Dia da faxina cria os passos por cômodo. |
 
-## Código (49 arquivos, 7632 linhas)
+## Código (47 arquivos, 7317 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -103,7 +106,6 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/pets.ts` | 319 | Os pets da casa (v229, Gus 13/12/2026, prints aprovados em project-files/pets, DEC-M-135 a DEC-M-138), sem te… | TIPOS_PET, nomeDoTipo, TIPOS_CUIDADO, nomeDoCuidado, REPETE_CUIDADO, textoDoRepete, GRUPOS_CUIDADO, cuidadosDeSempre, gruposDoTipo, petDaTarefa, tituloDoCuidad… |
 | `src/app/(abas)/casa.tsx` | 303 | Casa na Homya Seda (DEC-M-020; enxuta pela DEC-M-120, Gus 12/12/2026): | Casa |
 | `src/dados/equipe.ts` | 244 | Ajustes › Ajuda: | versaoDoApp, useEquipe, mandarSugestao, temSenha, alterarSenha, useCompartilharPrecos, sairDaCasa, tirarDaCasa, CATEGORIAS_AVISO, SILENCIOS, HORAS_DA_MANHA, HO… |
-| `src/components/casa/MontarCasa.tsx` | 241 | "Montar a casa" (Gus, 31/10): | MontarCasa |
 | `src/components/casa/Mural.tsx` | 238 | Casa › Mural, como js/mural.js do PWA, numa página (Gus, 25/10): | DIAS_DO_RECADO, valorDoMural, PaginaMural |
 | `src/app/(abas)/comodo/[id].tsx` | 230 | A página do cômodo (Gus 25/10, "Páginas dedicadas"): |  |
 | `src/dados/regras/pedidos.ts` | 219 | Para você responder: | pedidos, numeroDoSino, pedidosDoHoje |
@@ -122,7 +124,6 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/convite.ts` | 88 | O convite para a casa: | pedirConvite, abrirConvite, useConvite, useConvidarAgora |
 | `src/components/casa/Quando.tsx` | 79 | Escolher o dia e a hora sem a roda do iPhone: | lerHora, LinhasDiaHora |
 | `src/dados/regras/atalhosDaCasa.ts` | 74 | Os atalhos do alto da Casa (as pílulas Compras, Tarefas, Faxina; Gus 01/11): | ATALHOS_DA_CASA, PREFIXO_ATALHO, chaveNaTela, atalhosQueExistem, atalhoLigado, atalhosNaOrdem, atalhosAVista, comOrdemDosAtalhos, LINHA_DO_ATALHO |
-| `src/dados/regras/montarCasa.ts` | 74 | "Montar a casa" (Gus, 31/10): | ETAPAS_DA_CASA, etapasDaCasa, PREMIOS_SUGERIDOS, ideiaComum, ideiasDoComodo, ideiasIniciais, chaveDaIdeia, comodoNovo, diasDaSemana, tarefasDaCasa, cabemTarefa… |
 | `src/components/casa/CustosDaCasa.tsx` | 68 | Os custos de manter a casa, no alto da Casa (Gus 12/12/2026, DEC-M-099): | useCustoDaCasa, CustoNaLinha |
 | `src/dados/pedidos.ts` | 68 | Os pedidos que esperam a sua resposta (regras em regras/pedidos.ts), com os dados de todas as áreas já carreg… | useSemanaParaMarcar, usePedidos |
 | `src/components/casa/Moradores.tsx` | 62 | Casa › Quem mora (curadoria de espaço, 01/11): | PaginaMoradores |
@@ -136,7 +137,9 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/casa/ConvidarAgora.tsx` | 31 | Chamar quem mora com você (Gus 12/12/2026, P0 da avaliação, print c1, na Homya Seda): | JanelaConvidarAgora |
 | `src/dados/conviteLink.ts` | 24 | O convite que chegou por link (homya.app/?convite=CÓDIGO ou homya://?convite=): | conviteGuardado, esquecerConvite, guardarConvite, useConviteDoLink |
 | `src/dados/regras/levarParaCasa.ts` | 24 | Os textos de Levar para outra casa (v209, Gus 10/12/2026), sem tela, testados em __tests__/levar-para-casa.te… | textoDoLevar, fraseDeTirar |
-| … | | +9 arquivos | |
+| `src/dados/aprovar.ts` | 23 | Os pontos que esperam o ok (approveDone do PWA, js/tasks.js): | useAprovarPontos |
+| `src/dados/morador.ts` | 19 | O perfil de outro morador (SHEETS.member do PWA): | useMudarAcesso |
+| … | | +7 arquivos | |
 
 ## Banco (o que o código deste módulo lê e grava)
 
@@ -148,7 +151,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/atalhos-casa.test.ts`, `__tests__/bolinhas.test.ts`, `__tests__/casa-pwa.test.ts`, `__tests__/casa-seda.test.ts`, `__tests__/casa.test.ts`, `__tests__/comodo.test.ts`, `__tests__/dicas.test.ts`, `__tests__/editar-casa.test.ts`, `__tests__/levar-para-casa.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/linhas-casa.test.ts`, `__tests__/mcp-casa.test.ts`, `__tests__/montar-casa.test.ts`, `__tests__/morador.test.ts`, `__tests__/paginas-casa.test.ts`, `__tests__/pedidos.test.ts`, `__tests__/pets.test.ts`, `__tests__/pontos-pwa.test.ts`, `__tests__/premios.test.ts`, `__tests__/redesenho-etapa1.test.ts`, `__tests__/resumos.test.ts`. Rodar: `npx jest __tests__/atalhos-casa.test.ts __tests__/bolinhas.test.ts __tests__/casa-pwa.test.ts __tests__/casa-seda.test.ts __tests__/casa.test.ts __tests__/comodo.test.ts __tests__/dicas.test.ts __tests__/editar-casa.test.ts __tests__/levar-para-casa.test.ts __tests__/ligacoes.test.tsx __tests__/linhas-casa.test.ts __tests__/mcp-casa.test.ts __tests__/montar-casa.test.ts __tests__/morador.test.ts __tests__/paginas-casa.test.ts __tests__/pedidos.test.ts __tests__/pets.test.ts __tests__/pontos-pwa.test.ts __tests__/premios.test.ts __tests__/redesenho-etapa1.test.ts __tests__/resumos.test.ts`.
+`__tests__/atalhos-casa.test.ts`, `__tests__/bolinhas.test.ts`, `__tests__/casa-pwa.test.ts`, `__tests__/casa-seda.test.ts`, `__tests__/casa.test.ts`, `__tests__/comodo.test.ts`, `__tests__/dicas.test.ts`, `__tests__/editar-casa.test.ts`, `__tests__/levar-para-casa.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/linhas-casa.test.ts`, `__tests__/mcp-casa.test.ts`, `__tests__/morador.test.ts`, `__tests__/paginas-casa.test.ts`, `__tests__/pedidos.test.ts`, `__tests__/pets.test.ts`, `__tests__/pontos-pwa.test.ts`, `__tests__/premios.test.ts`, `__tests__/redesenho-etapa1.test.ts`, `__tests__/resumos.test.ts`. Rodar: `npx jest __tests__/atalhos-casa.test.ts __tests__/bolinhas.test.ts __tests__/casa-pwa.test.ts __tests__/casa-seda.test.ts __tests__/casa.test.ts __tests__/comodo.test.ts __tests__/dicas.test.ts __tests__/editar-casa.test.ts __tests__/levar-para-casa.test.ts __tests__/ligacoes.test.tsx __tests__/linhas-casa.test.ts __tests__/mcp-casa.test.ts __tests__/morador.test.ts __tests__/paginas-casa.test.ts __tests__/pedidos.test.ts __tests__/pets.test.ts __tests__/pontos-pwa.test.ts __tests__/premios.test.ts __tests__/redesenho-etapa1.test.ts __tests__/resumos.test.ts`.
 
 ## Problemas conhecidos (9, das auditorias de 24/11)
 

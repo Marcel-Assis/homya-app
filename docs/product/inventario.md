@@ -92,7 +92,7 @@
 | `/tarefas` | `src/app/(abas)/tarefas.tsx` | tarefas | `tarefas` |
 | `/voce` | `src/app/(abas)/voce.tsx` | perfil | `perfil`, `perfil.ajustes`, `perfil.voce.hoje-junto-nivo` |
 
-## Janelas, páginas montadas e formulários (134)
+## Janelas, páginas montadas e formulários (133)
 
 | Componente | Onde | Funcionalidades |
 |---|---|---|
@@ -172,9 +172,8 @@
 | `JanelaTarefa` | `src/components/tarefas/JanelaTarefa.tsx:86` | `tarefas.criar` |
 | `JanelaVerba` | `src/components/dinheiro/Carro.tsx:357` | `carro.verba` |
 | `JanelaVoto` | `src/components/casa/Janelas.tsx:144` | `casa.votos` |
-| `MontarCasa` | `src/components/casa/MontarCasa.tsx:32` | `casa.montar` |
+| `MontarArea` | `src/components/comecar/MontarArea.tsx:73` | `casa.montar`, `dinheiro.montarmes` |
 | `MontarLimites` | `src/components/dinheiro/MontarLimites.tsx:29` | `dinheiro.limites-por-area` |
-| `MontarMes` | `src/components/dinheiro/MontarMes.tsx:33` | `dinheiro.montarmes` |
 | `MontarRotina` | `src/components/rotina/MontarRotina.tsx:70` | `rotina.montar` |
 | `Pagina` | `src/app/(abas)/eu/ajuda.tsx:5` | corpo da rota (perfil.ajuda) |
 | `Pagina` | `src/app/(abas)/eu/ajustes/avisos.tsx:5` | corpo da rota (notificacoes, perfil.ajustes) |

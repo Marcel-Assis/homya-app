@@ -12,7 +12,7 @@
    as contas são as mesmas do homya.app (js/bills.js). */
 import { historico } from '@/dados/regras/guardar';
 import { GuiaDaAba, useGuiaDaAba } from '@/components/previas/GuiasSeda';
-import { MontarMes } from '@/components/dinheiro/MontarMes';
+import { ComecarDaArea, useComecarDaArea } from '@/components/comecar/Comecar';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -113,7 +113,7 @@ export default function Financas() {
   const [colar, setColar] = useState(false);
   const [renda, setRenda] = useState(false);
   const guia = useGuiaDaAba('dinheiro'); // o ? do alto abre o guia da aba de novo
-  const [montar, setMontar] = useState(false);
+  const comeco = useComecarDaArea('financas');
   const [previsaoAberta, abrirPrevisao] = useState(false);
   const [sobra, setSobra] = useState(false);
   const [verPagas, setVerPagas] = useState(false);
@@ -554,7 +554,8 @@ export default function Financas() {
         </View>
         </AlvoPasseio>
       }>
-      <GuiaDaAba aba="dinheiro" controle={guia} />
+      <GuiaDaAba aba="dinheiro" controle={{ ...guia, aberta: guia.aberta && !comeco.ocupada }} />
+      <ComecarDaArea controle={comeco} linha={false} />
 
       {/* trocar a vista ou o mês: o que vem abaixo entra num fade curto */}
       <Troca chave={`${k}-${filtro}`}>
@@ -615,7 +616,7 @@ export default function Financas() {
                 </Text>
                 <AlvoPasseio nome={comecar ? 'financas.montar' : undefined}>
                 <View style={s.botoes}>
-                  <BotaoSeda titulo={comecar ? 'Montar o mês da casa' : passou ? `Quanto entrou em ${mes}` : 'Dizer quanto eu ponho'} onPress={() => (comecar ? setMontar(true) : abrirRenda())} />
+                  <BotaoSeda titulo={comecar ? 'Montar o mês da casa' : passou ? `Quanto entrou em ${mes}` : 'Dizer quanto eu ponho'} onPress={() => (comecar ? comeco.montar.abrir() : abrirRenda())} />
                 </View>
                 </AlvoPasseio>
               </View>
@@ -953,7 +954,6 @@ export default function Financas() {
       <JanelaLimite alvo={limite} k={k} vista="casa" aoFechar={() => setLimite(null)} />
       <JanelaRendaDoBolso bolso={doBolso ? bolso : null} aberta={rendaBolso} aoFechar={() => setRendaBolso(false)} />
       {planos.janela}
-      <MontarMes aberta={montar} mes={agora} aoFechar={() => setMontar(false)} aoSalvo={setK} />
       <JanelaPrevisao key={`${casaId}-${eu}-${hoje}`} aberta={previsaoAberta} aoFechar={() => abrirPrevisao(false)} />
       <JanelaSobra aberta={sobra} mes={k} vista={vista} aoFechar={() => setSobra(false)} aoExtrato={() => (setSobra(false), abrirGastos())} />
       <JanelaEntrada alvo={entrada} mes={k} vista={vista} bolso={bolso} aoFechar={() => setEntrada(null)} />

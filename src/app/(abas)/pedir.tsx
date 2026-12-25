@@ -43,6 +43,10 @@ import {
   lerConversaLocal,
   mensagemDaPessoa,
   partesDoPacote,
+  gruposDoPacote,
+  ROTULO_DO_GRUPO,
+  valorDeAntes,
+  type GrupoDoPacote,
   perguntar,
   semIds,
   buscarUso,
@@ -53,7 +57,7 @@ import {
 } from '@/dados/chatH2';
 import { guardarUso, useUsoGuardado } from '@/dados/usoIA';
 import { abrirLink } from '@/lib/abrirLink';
-import { mesChave } from '@/lib/datas';
+import { brl, mesChave } from '@/lib/datas';
 import { medirIA } from '@/dados/uso';
 import { useDados } from '@/dados/dados';
 import { aceitarConsentimentoIA, lerConsentimentoIA } from '@/dados/consentimentoIA';
@@ -336,11 +340,13 @@ function CartaoProposta({ p, desfazendo, aoAplicar, aoDispensar, aoDesfazer, aoE
 /* Proposta em pacote (Gus 04/12, bloco 2 do plano da IA): a rotina ou o plano inteiro num cartão só, um Aplicar e um Desfazer para
    tudo. Desde 10/12/2026 (Gus, print 8-ia-proposta), quando todas são do mesmo tipo, as pílulas valem para todas ("Quando" em cima,
    "Quem faz" embaixo), cada linha tem a marca à direita para tirar ou voltar, os minutos de cada tarefa e o tempo total. */
+const COR_DO_GRUPO: Record<GrupoDoPacote, 'ok' | 'alerta' | 'erro'> = { criar: 'ok', mudar: 'alerta', tirar: 'erro' };
 function CartaoPacote({ ps, desfazendo, aoAplicar, aoDispensar, aoDesfazer, aoTirar, aoVoltar, aoEditar }: {
   ps: PropostaNaConversa[]; desfazendo: boolean; aoAplicar: () => void; aoDispensar: () => void; aoDesfazer: () => void;
   aoTirar: (pid: string) => void; aoVoltar: (pid: string) => void; aoEditar: (pid: string, args: Record<string, unknown>, resumo: string) => void;
 }) {
   const { cores } = useSeda();
+  const { dados } = useDados();
   const [editando, setEditando] = useState<string | null>(null);
   const { aplicar, desfazer, feitas, total } = partesDoPacote(ps);
   const aplicando = ps.some(p => p.estado === 'aplicando');
@@ -376,19 +382,12 @@ function CartaoPacote({ ps, desfazendo, aoAplicar, aoDispensar, aoDesfazer, aoTi
   const tarefas = tipo === 'criar_tarefa';
   const soma = tarefas ? totalDoPacote(ps.filter(p => p.estado !== 'dispensada' && p.estado !== 'desfeita').map(p => p.args)) : null;
   const n = total - tiradas;
-  return (
-    <CartaoVidro estilo={s.proposta}>
-      <View style={s.propostaTopo}>
-        <Text style={[s.quemTexto, { color: cores['texto-suave'] }]}>{tarefas ? `${n} TAREFA${n === 1 ? '' : 'S'} NOVA${n === 1 ? '' : 'S'}` : `${n} MUDANÇA${n === 1 ? '' : 'S'} JUNTAS`}</Text>
-        {pilula ? <Pilula tom={pilula.tom}>{pilula.t}</Pilula> : null}
-      </View>
-      <Escolhas escolhas={escolhas.slice(0, 1)} propostas={argsAbertas} aoEscolher={escolher} />
-      {tarefas && curta ? <Text style={[s.rotuloGrupo, { color: cores['texto-suave'] }]}>Tarefas</Text> : null}
-      <View style={curta ? s.linhasJuntas : s.linhas}>
-        {ps.map(p => {
+  const grupos = curta ? null : gruposDoPacote(ps);
+  const linha = (p: PropostaNaConversa) => {
           if (editando === p.id)
             return <EdicaoDoCartao key={p.id} p={p} aoCancelar={() => setEditando(null)} aoPronto={(a, r) => { aoEditar(p.id, a, r); setEditando(null); }} />;
           const L = curta ? linhaCurta(p) : { titulo: p.resumo, detalhe: null };
+          const antes = valorDeAntes(p, dados.contas);
           const min = p.bloco === 'criar_tarefa' ? minutosDe(p.args) : null;
           const fora = p.estado === 'dispensada' || p.estado === 'desfeita';
           return (
@@ -400,6 +399,12 @@ function CartaoPacote({ ps, desfazendo, aoAplicar, aoDispensar, aoDesfazer, aoTi
                 accessibilityRole={editavel(p) ? 'button' : undefined}
                 accessibilityHint={editavel(p) ? 'Toque para mudar antes de aplicar' : undefined}>
                 <Text style={[s.linhaTexto, { color: fora ? cores['texto-suave'] : cores.texto }, p.estado === 'dispensada' && !dispensado ? s.riscada : null]}>{L.titulo}</Text>
+                {antes != null && typeof p.args.valor === 'number' ? (
+                  <Text style={[s.notaLinha, { color: cores['texto-suave'] }]}>
+                    <Text style={s.riscada}>{brl(antes)}</Text>
+                    {` ${brl(p.args.valor)}`}
+                  </Text>
+                ) : null}
                 {L.detalhe ? <Text style={[s.notaLinha, { color: cores['texto-suave'] }]}>{L.detalhe}</Text> : null}
                 {(p.estado === 'falhou' || p.estado === 'incerta') && p.nota ? (
                   <Text style={[s.notaLinha, { color: p.estado === 'falhou' ? cores.erro : cores['texto-suave'] }]}>{semIds(p.nota)}</Text>
@@ -415,8 +420,28 @@ function CartaoPacote({ ps, desfazendo, aoAplicar, aoDispensar, aoDesfazer, aoTi
               ) : null}
             </View>
           );
-        })}
+  };
+  return (
+    <CartaoVidro estilo={s.proposta}>
+      <View style={s.propostaTopo}>
+        <Text style={[s.quemTexto, { color: cores['texto-suave'] }]}>{tarefas ? `${n} TAREFA${n === 1 ? '' : 'S'} NOVA${n === 1 ? '' : 'S'}` : `${n} MUDANÇA${n === 1 ? '' : 'S'} JUNTAS`}</Text>
+        {pilula ? <Pilula tom={pilula.tom}>{pilula.t}</Pilula> : null}
       </View>
+      <Escolhas escolhas={escolhas.slice(0, 1)} propostas={argsAbertas} aoEscolher={escolher} />
+      {tarefas && curta ? <Text style={[s.rotuloGrupo, { color: cores['texto-suave'] }]}>Tarefas</Text> : null}
+      {grupos ? (
+        /* com tipos diferentes, em grupos (print 6-mya-reformula): Criar, Mudar e Tirar, cada um com a contagem */
+        grupos.map(([g, lista]) => (
+          <View key={g}>
+            <Text style={[s.rotuloGrupo, { color: cores[COR_DO_GRUPO[g]] }]} accessibilityRole="header">{`${ROTULO_DO_GRUPO[g]} · ${lista.filter(p => p.estado !== 'dispensada').length}`}</Text>
+            <View style={s.linhas}>{lista.map(linha)}</View>
+          </View>
+        ))
+      ) : (
+      <View style={curta ? s.linhasJuntas : s.linhas}>
+        {ps.map(linha)}
+      </View>
+      )}
       <Escolhas escolhas={escolhas.slice(1)} propostas={argsAbertas} aoEscolher={escolher} />
       {soma && !dispensado ? (
         <>
@@ -439,7 +464,7 @@ function CartaoPacote({ ps, desfazendo, aoAplicar, aoDispensar, aoDesfazer, aoTi
         ) : (
           /* um Aplicar só, largo (print 8-ia-proposta); "Agora não" fica como link embaixo */
           <View style={s.aplicarSo}>
-            <BotaoSeda titulo={feitas ? 'Aplicar o resto' : 'Aplicar'} enviando={aplicando} disabled={desfazendo} onPress={aoAplicar} rotulo={`Aplicar ${aplicar.length} mudanças`} />
+            <BotaoSeda titulo={feitas ? 'Aplicar o resto' : aplicar.length > 1 ? `Aplicar as ${aplicar.length}` : 'Aplicar'} enviando={aplicando} disabled={desfazendo} onPress={aoAplicar} rotulo={`Aplicar ${aplicar.length} mudanças`} />
             <Pressable accessibilityRole="button" onPress={aoDispensar} disabled={aplicando} style={s.agoraNao}>
               <Text style={[s.agoraNaoTexto, { color: cores['texto-suave'] }]}>Agora não</Text>
             </Pressable>

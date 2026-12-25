@@ -41,10 +41,16 @@ funcionalidades:
     estado: implementada
     validacao: __tests__/casa-seda.test.ts; prints v21-casa (mockup v19 aprovado pelo Gus em 04/12/2026)
   - id: casa.montar
-    mcp: {estado: parcial, blocos: [mudar_comodos, criar_tarefa], motivo: "Cria cômodos e tarefas; o Montar a casa inteiro não."}
-    nome: Montar a casa
-    simbolos: [src/components/casa/MontarCasa.tsx#MontarCasa, src/dados/regras/montarCasa.ts#ETAPAS_DA_CASA, src/dados/regras/montarCasa.ts#tarefasDaCasa]
-    regras_estado: nao-verificado
+    mcp: {estado: coberto, blocos: [criar_tarefa, editar_tarefa, apagar_tarefa], motivo: "No Plus, a Mya cria as tarefas de costume por frase, num cartão só."}
+    nome: Montar a Casa (folha pulável da 1ª visita)
+    descricao: 'Gus 25/12/2026 (DEC-M-242, print 4-por-area-v2): na 1ª visita com a Casa vazia, abre sozinha uma folha com as tarefas de costume já marcadas (com os dias em pílulas), a pergunta do bicho (nenhum, cachorro, gato), "+ Outra tarefa", "Mais tarefas comuns" e Pular. Quem pulou acha "Montar a casa" no bloco de Tarefas. Substitui o Montar a casa em etapas.'
+    simbolos: [src/components/comecar/MontarArea.tsx#MontarArea, src/components/comecar/MontarArea.tsx#useMontarArea, src/dados/regras/comecar.ts#tarefasDoPacote, src/dados/regras/comecar.ts#trocarBicho, src/dados/regras/comecar.ts#colunasDoPacote]
+    regras:
+    - regra: 'A folha abre sozinha uma vez por pessoa (a dica mtcasa), só com a Casa vazia e os dados já vindos do banco; Pular fecha sem gravar nada.'
+      evidencia: src/components/comecar/MontarArea.tsx#useMontarArea
+    - regra: 'No Grátis, as tarefas que repetem passam do limite de rotinas: as que sobram entram uma vez só, para hoje (nada se perde), como a Nova tarefa.'
+      evidencia: src/dados/regras/comecar.ts#colunasDoPacote
+    regras_estado: lido-no-codigo
     estado: implementada
   - id: casa.editar
     mcp: {estado: fora, motivo: "Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202)."}

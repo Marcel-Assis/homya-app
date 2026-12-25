@@ -47,6 +47,8 @@ import { TelaSeda } from '@/components/ui/TelaSeda';
 import { AvisoInstalar } from '@/components/hoje/Instalar';
 import { GuiaDaAba, OQueMudou, useGuiaDaAba } from '@/components/previas/GuiasSeda';
 import { PecaAoHomya } from '@/components/entrada/PecaAoHomya';
+import { DeVolta, useDeVolta } from '@/components/comecar/DeVolta';
+import { semVelhas } from '@/dados/regras/comecar';
 import { pedidosDoHoje } from '@/dados/regras/pedidos';
 import { MOEDAS } from '@/dados/regras/dinheiro';
 import { secaoDaAba } from '@/dados/regras/busca';
@@ -204,7 +206,9 @@ export default function Hoje() {
   const verba = telaCompras.ligado('verba', true) ? sobraDaVerba(dados.mercado, totalCarrinho(dados.compras), dados.idas, hojeStr()) : null;
   const mercado = linhaDoMercado(dados.mercado, dados.compras, precos, verba?.sobra ?? null, hojeStr());
 
-  const itens = useMemo(() => h?.itens ?? [], [h?.itens]);
+  /* quem volta depois de um tempo: o que ficou velho sai da lista e fica no cartão "Que bom te ver de volta!" (DEC-M-242) */
+  const deVolta = useDeVolta();
+  const itens = useMemo(() => (deVolta.visivel ? semVelhas(h?.itens ?? [], deVolta.velha, hojeStr()) : h?.itens ?? []), [h?.itens, deVolta.visivel, deVolta.velha]);
   const feitos = useMemo(() => feitosDoHoje(h?.feitas ?? [], dados.tarefas, habitosFeitos), [h?.feitas, dados.tarefas, habitosFeitos]);
   const dia_ = separarDoDia(ordemDaAgenda([...itens, ...feitos], agora));
   const agenda = dia_.agenda;
@@ -388,6 +392,7 @@ export default function Hoje() {
       <>
       <GuiaDaAba aba="hoje" controle={guia} />
       <OQueMudou />
+      {guia.aberta ? null : <DeVolta controle={deVolta} />}
       {/* a janela da IA espera o guia fechar, para não abrir uma por cima da outra */}
       {guia.aberta ? null : <PecaAoHomya comIA={comIA} />}
 

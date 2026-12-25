@@ -4,8 +4,8 @@
 
 | Estado | Quantas |
 |---|---|
-| coberto | 78 |
-| parcial | 38 |
+| coberto | 81 |
+| parcial | 36 |
 | pendente | 6 |
 | fora | 63 |
 | sem o campo | 0 |
@@ -32,7 +32,6 @@
 | `carro.verba` Verba do combustível | O limite do carro não tem bloco próprio. | ver_carro, abastecer |
 | `casa.faxina` Dia da faxina | A escala e as tarefas sim; o modo faxina não. | montar_escala, criar_tarefa |
 | `casa.levar-e-tirar` Levar para outra casa e tirar da casa | Lê quem mora; levar e tirar pessoas fica fora (segurança). | ver_moradores |
-| `casa.montar` Montar a casa | Cria cômodos e tarefas; o Montar a casa inteiro não. | mudar_comodos, criar_tarefa |
 | `casa.quemfez` Quem fez o quê | Lê quem fez cada tarefa (ver_detalhe); o placar não. | ver_detalhe, ver_tarefas |
 | `compras.historico` Histórico de compras | Registra e lê preços; a lista das idas ao mercado ainda não. | ver_precos, registrar_compra |
 | `compras.lista.frequentes` Costuma acabar | Repete itens da lista; a lista dos que mais compram não tem bloco próprio. | adicionar_compras, mudar_item_compra, tirar_da_lista |
@@ -46,7 +45,6 @@
 | `dinheiro.guardar` Guardar e quitar (objetivos de dinheiro) | Metas de guardar por criar_meta e registrar_progresso; a conta ligada não. | ver_metas, criar_meta, registrar_progresso |
 | `dinheiro.mercado` Mercado no mês (verba e previsão) | O gasto do mercado sai nos gastos; o cartão do mercado não. | ver_contas, ver_gastos, anotar_gasto, pagar_conta |
 | `dinheiro.mes` O mês numa tela e o mês que fechou | O mês sai em ver_periodo e ver_resumo; a tela do mês não. | ver_contas, ver_gastos, anotar_gasto, pagar_conta |
-| `dinheiro.montarmes` Montar o seu mês | O Montar o mês não tem bloco próprio; contas e plano sim. | ver_contas, ver_gastos, anotar_gasto, pagar_conta |
 | `dinheiro.revisao` Revisão do mês | A revisão das contas não tem bloco próprio. | ver_contas, ver_gastos, anotar_gasto, pagar_conta |
 | `gamificacao` Jogo da casa (pontos, meta e prêmio da semana) | Os pontos saem em ver_resumo; o jogo está fora de vista (DEC-M-033). | ver_resumo |
 | `habitos.agenda` Hábito com agenda em Tarefas | Os horários do hábito não têm bloco próprio. | ver_habitos, anotar_habito, criar_habito, editar_habito |
@@ -72,6 +70,7 @@
 - `carro.abastecer` Abastecer: ver_carro, abastecer
 - `casa` Casa: ver_moradores, ver_combinados, mudar_comodos
 - `casa.comodos` Cômodos: ver_moradores, ver_combinados, mudar_comodos
+- `casa.montar` Montar a Casa (folha pulável da 1ª visita): criar_tarefa, editar_tarefa, apagar_tarefa
 - `casa.moradores` Quem mora e acesso do morador: ver_moradores, ver_combinados, mudar_comodos
 - `casa.mural` Mural e regras da casa: ver_mural, escrever_no_mural
 - `casa.pets` Pets: ver_pets, salvar_pet, criar_cuidado_do_pet, comprei_racao
@@ -99,6 +98,7 @@
 - `dinheiro.contas.repetir` Repetição da conta: ver_contas, criar_conta, editar_conta, pagar_conta
 - `dinheiro.dividas-rota` Dívidas com juros, ordem e data de ficar livre: ver_dividas, mudar_divida
 - `dinheiro.gastos` Gastos do dia a dia: ver_gastos, anotar_gasto, editar_gasto
+- `dinheiro.montarmes` Montar as Finanças (folha pulável da 1ª visita): criar_conta, editar_conta, apagar_conta
 - `dinheiro.parcelas-cartao` Compras parceladas e Parcelas no cartão: ver_contas, ver_gastos, anotar_gasto, pagar_conta
 - `dinheiro.plano` Orçamento da casa (o início da Finanças): ver_plano, mudar_plano
 - `dinheiro.renda` Renda e entradas extras: ver_renda, mudar_renda, anotar_entrada
@@ -129,6 +129,7 @@
 - `hoje.voltartododia` Desde ontem na casa e Fechar o dia: fechar_o_dia, ver_resumo
 - `notas` Anotações: ver_anotacoes, anotar, editar_anotacao
 - `notificacoes.seudia` Resumo da manhã, Fechar o dia e O que a casa faz: ver_avisos, mudar_avisos
+- `onboarding.por-em-dia` Voltar e pôr em dia (Que bom te ver de volta): pagar_conta, apagar_conta, editar_tarefa, adiar_tarefa, apagar_tarefa, tirar_da_lista, criar_conta, criar_tarefa, adicionar_compras
 - `perfil` Seu perfil: ver_perfil
 - `perfil.pausa` Pausar por uns dias (férias): pausar_dias
 - `projetos` Projetos com etapas: ver_projetos, mudar_projeto

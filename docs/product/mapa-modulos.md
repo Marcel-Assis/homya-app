@@ -82,20 +82,20 @@ flowchart LR
 
 Quantos imports de arquivos de um módulo (linha) apontam para arquivos de outro (coluna). Só os 12 módulos com mais ligações; o resto em `docs/index/DEPENDENCIES.json` (chave `modulos`).
 
-| de \ para | design-system | dinheiro | sync | perfil | habitos | casa | hoje | compras | plus | assistente | tarefas | shell |
+| de \ para | design-system | sync | dinheiro | perfil | habitos | casa | hoje | compras | plus | assistente | onboarding | tarefas |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **design-system** | · |  | 4 | 2 |  |  | 1 |  |  | 9 | 1 | 1 |
-| **dinheiro** | 181 | · | 58 | 10 |  | 1 | 15 | 22 | 22 | 6 | 1 | 4 |
-| **sync** | 7 | 8 | · | 6 | 7 | 5 | 3 | 4 |  |  | 2 |  |
-| **perfil** | 138 | 4 | 34 | · | 16 | 7 | 6 | 3 | 16 | 6 |  |  |
-| **habitos** | 78 | 2 | 14 | 11 | · | 1 | 9 | 6 | 17 | 3 |  | 1 |
-| **casa** | 74 | 6 | 41 | 15 | 3 | · | 10 | 4 | 8 | 4 | 7 | 3 |
-| **hoje** | 59 | 3 | 17 | 7 | 9 | 9 | · | 6 | 3 | 6 | 6 |  |
-| **compras** | 82 | 4 | 30 | 2 | 3 | 8 | 2 | · | 12 | 3 |  | 6 |
-| **plus** | 64 | 6 | 10 | 5 |  |  | 1 | 1 | · | 1 |  |  |
-| **assistente** | 71 | 5 | 18 | 7 | 2 | 2 | 6 | 3 | 9 | · |  |  |
-| **tarefas** | 17 |  | 6 | 3 | 4 | 5 | 7 | 2 | 4 | 1 | · |  |
-| **shell** | 21 | 1 | 6 | 3 |  | 2 | 1 |  | 3 | 4 |  | · |
+| **design-system** | · | 4 |  | 2 |  |  | 1 |  |  | 9 | 3 | 1 |
+| **sync** | 7 | · | 8 | 6 | 7 | 5 | 3 | 4 |  |  |  | 2 |
+| **dinheiro** | 179 | 57 | · | 9 |  | 1 | 15 | 20 | 21 | 6 | 2 | 1 |
+| **perfil** | 138 | 34 | 4 | · | 16 | 7 | 6 | 3 | 16 | 6 | 3 |  |
+| **habitos** | 78 | 14 | 2 | 11 | · | 1 | 9 | 6 | 17 | 3 |  |  |
+| **casa** | 72 | 39 | 6 | 14 | 3 | · | 9 | 4 | 7 | 4 | 3 | 4 |
+| **hoje** | 59 | 17 | 3 | 7 | 9 | 9 | · | 6 | 3 | 6 | 11 | 6 |
+| **compras** | 82 | 30 | 4 | 2 | 3 | 8 | 2 | · | 12 | 3 | 2 |  |
+| **plus** | 64 | 10 | 6 | 5 |  |  | 1 | 1 | · | 1 | 1 |  |
+| **assistente** | 71 | 18 | 5 | 7 | 2 | 2 | 6 | 3 | 9 | · |  |  |
+| **onboarding** | 45 | 17 | 5 | 3 |  | 3 | 3 | 3 | 2 |  | · | 5 |
+| **tarefas** | 17 | 6 |  | 3 | 4 | 5 | 7 | 2 | 4 | 1 |  | · |
 
 ## Ciclos
 

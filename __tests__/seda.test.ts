@@ -54,6 +54,10 @@ describe.each(PARES)('Seda no tema %s, cor da casa %s', (modo, cor) => {
   test('o setor da linha do Hoje: 4,5:1 sobre o fundo, o cartão e o vidro', () => {
     for (const f of fundos) for (const k of ['cat-casa', 'anel-azul', 'cat-limpeza', 'cat-servicos', 'anel-lima'] as const) expect(contraste(c[k], f)).toBeGreaterThanOrEqual(4.5);
   });
+  /* o rótulo dos grupos do cartão em pacote da Mya ("CRIAR · 3", DEC-M-242) é texto pequeno sobre o vidro: 4,5:1 */
+  test('os grupos do cartão em pacote: 4,5:1 sobre o fundo, o cartão e o vidro', () => {
+    for (const f of fundos) for (const k of ['ok', 'alerta', 'erro'] as const) expect(contraste(c[k], f)).toBeGreaterThanOrEqual(4.5);
+  });
   test('o que se toca ou desenha informação: 3:1 sobre o fundo e o vidro', () => {
     for (const f of [c.fundo, vidro]) {
       for (const k of ['cat-casa', 'cat-limpeza', 'cat-compras', 'cat-servicos', 'cat-transporte', 'cat-saude', 'cat-lazer', 'cat-outros', 'texto-suave', 'alerta', 'anel-cobre', 'anel-prata', 'anel-ouro', 'anel-verde', 'anel-azul', 'anel-ametista', 'anel-ambar', 'anel-rosa', 'anel-vermelho', 'anel-ciano', 'anel-lima', 'anel-branco', 'mya-1', 'mya-2', 'mya-3'] as const)

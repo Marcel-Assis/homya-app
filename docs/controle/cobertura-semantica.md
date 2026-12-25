@@ -24,17 +24,17 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | **auth** | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 5 | 1 |
 | **compras** | 27 | 27 | 18 | 5 | 2 | 22 | 2 | 2 | 1 | 85 | 2 |
-| **dinheiro** | 32 | 32 | 21 | 4 | 0 | 25 | 6 | 0 | 1 | 105 | 5 |
+| **dinheiro** | 32 | 32 | 21 | 4 | 0 | 26 | 5 | 0 | 1 | 104 | 4 |
 | **habitos.dieta** | 5 | 1 | 1 | 0 | 0 | 3 | 2 | 0 | 0 | 9 | 2 |
 | **habitos.saude** | 7 | 1 | 0 | 0 | 0 | 7 | 0 | 0 | 0 | 12 | 0 |
 | **plus** | 4 | 4 | 1 | 0 | 3 | 2 | 0 | 2 | 0 | 28 | 0 |
 | **privacidade** | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 4 | 0 |
 | **sync** | 3 | 2 | 0 | 0 | 1 | 3 | 0 | 0 | 0 | 14 | 0 |
 | agenda | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
-| assistente | 7 | 7 | 7 | 0 | 0 | 6 | 0 | 0 | 1 | 85 | 0 |
+| assistente | 7 | 7 | 7 | 0 | 0 | 6 | 0 | 0 | 1 | 86 | 0 |
 | busca | 3 | 2 | 1 | 1 | 1 | 1 | 0 | 1 | 1 | 6 | 0 |
 | carro | 7 | 5 | 2 | 0 | 0 | 0 | 0 | 6 | 1 | 0 | 0 |
-| casa | 16 | 12 | 5 | 2 | 0 | 4 | 0 | 11 | 1 | 20 | 0 |
+| casa | 16 | 13 | 5 | 2 | 0 | 5 | 0 | 10 | 1 | 22 | 0 |
 | design-system | 2 | 2 | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 33 | 0 |
 | filmes | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | gamificacao | 5 | 5 | 3 | 1 | 1 | 1 | 0 | 3 | 1 | 3 | 0 |
@@ -47,7 +47,7 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | notas | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | notificacoes | 2 | 2 | 1 | 0 | 0 | 1 | 0 | 1 | 0 | 2 | 0 |
 | observabilidade | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
-| onboarding | 6 | 2 | 0 | 0 | 0 | 0 | 0 | 5 | 1 | 3 | 0 |
+| onboarding | 7 | 3 | 1 | 0 | 0 | 1 | 0 | 5 | 1 | 7 | 0 |
 | perfil | 10 | 7 | 5 | 0 | 2 | 4 | 1 | 4 | 1 | 26 | 0 |
 | personalizacao | 6 | 2 | 0 | 0 | 0 | 0 | 0 | 5 | 1 | 0 | 0 |
 | projetos | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
@@ -56,11 +56,11 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | shell | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | tarefas | 10 | 5 | 2 | 1 | 0 | 1 | 0 | 8 | 1 | 2 | 0 |
 | widgets | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 0 |
-| **Total** | 200 | 148 | 87 | 18 | 14 | 93 | 13 | 82 | 12 | 486 | 13 |
+| **Total** | 201 | 150 | 88 | 18 | 14 | 96 | 12 | 81 | 12 | 492 | 12 |
 
 Plano e plataforma vazios valem "todos" e "todas" (o esquema em docs/product/funcionalidades.md: só se escreve quando não vale em todos); só a exceção se escreve, então contagem baixa nessas colunas não é falta.
 
-Nos módulos priorizados: 65 de 80 funcionalidades com regras lidas no código (ou agrupadoras), 11 parciais e
+Nos módulos priorizados: 66 de 80 funcionalidades com regras lidas no código (ou agrupadoras), 10 parciais e
 4 não verificadas: `compras.mercado.escolher`, `compras.historico`, `plus.anuncios`, `plus.video`.
 
 ## Integrações (existentes)

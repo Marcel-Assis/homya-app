@@ -2929,6 +2929,21 @@ decisoes:
   - assistente
   estado: aprovada pelo proprietário
   revisar_quando: Quando o Supabase aceitar permissões próprias no OAuth (trocar a trava do client_id por uma permissão só de leitura), ou quando o Nivo mudar de endereço.
+- id: DEC-M-242
+  quem: Gus
+  datas:
+  - 25/12/2026
+  fonte: 'thread "Tirar a preguiça de começar no Homya" (projeto Homya): "me deu uma preguiça de cadastrar tudo", "parei de usar por um tempo, agora preciso atualizar o app com a minha vida atual", "melhor um onboarding pulável de cada área", "deveria dar pra Mya reformular o app todo" (04:37Z a 04:47Z); "ok aprovado" aos prints 4-por-area-v2, 5-voltar-por-area e 6-mya-reformula de project-files/comecar-sem-preguica (04:48Z)'
+  texto: 'Começar e voltar sem preguiça. A entrada pede só o nome e com quem mora. Casa, Compras e Finanças se montam na 1ª visita numa folha pulável com o de costume já marcado e com valores de ponto de partida, "+ Outra" e "Mais comuns"; quem pulou acha a linha de montar no alto da área. Quem volta vê no Hoje "Que bom te ver de volta!" com o que ficou velho em cada área, e cada área tem a folha "Pôr em dia" (contas que passaram, tarefas paradas, lista esquecida), tudo com Desfazer. No Plus, a pessoa conta à Mya o que mudou e a Mya propõe num cartão só o que criar, mudar e tirar; no Grátis, a prévia mostra o que ela faria.'
+  modulos:
+  - onboarding
+  - casa
+  - compras
+  - dinheiro
+  - hoje
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas pularem todas as folhas e as áreas seguirem vazias, ou se o cartão de volta aparecer para quem só ficou poucos dias fora.
 - id: DEC-M-241
   quem: Gus
   datas:
