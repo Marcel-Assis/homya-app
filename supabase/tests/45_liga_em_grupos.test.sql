@@ -1,5 +1,5 @@
--- v212 + v236 (DEC-M-207): a Liga da semana em grupos de até 5 casas da mesma liga e do mesmo tamanho; tudo dá ponto (tarefa,
--- conta paga, hábito); no fechamento da semana sobem as 2 primeiras (com ponto) e desce a última, sem voltar ao Bronze. Banco descartável.
+-- v212 + v236 (DEC-M-207) + v242 (DEC-M-244): a Liga da semana num ranking só com todas as casas (antes, grupos de até 5); tudo dá ponto (tarefa,
+-- conta paga, hábito); no fechamento da semana sobe o quarto de cima (com ponto) e desce o de baixo, sem voltar ao Bronze. Banco descartável.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
@@ -30,7 +30,7 @@ begin
     reset role;
   end loop;
 end $$;
--- a pessoa 7 mora na casa 6: a casa 6 tem 2 pessoas (desde a v238 disputa com as de uma pessoa; aqui fica de fora porque o grupo encheu)
+-- a pessoa 7 mora na casa 6: a casa 6 tem 2 pessoas (desde a v238 disputa com as de uma pessoa; desde a v242, no mesmo ranking)
 insert into members (household_id, user_id, display_name, role) select id, (select u from casas where n = 7), 'P7', 'admin' from casas where n = 6;
 update households set rank_public = true, league = 3 where id in (select id from casas);
 
@@ -72,24 +72,24 @@ end $$;
 select is((select count(*)::int from private.liga_grupos where mes = season_start_sp() and solo and household_id in (select id from casas)), 5,
           'as 5 casas de uma pessoa entram primeiro (pontuaram ou abriram antes)');
 select is((select count(distinct grp)::int from private.liga_grupos where mes = season_start_sp() and solo and household_id in (select id from casas)), 1,
-          'num grupo só, de até 5');
-select isnt((select grp from private.liga_grupos where mes = season_start_sp() and household_id = (select id from casas where n = 6)),
+          'num grupo só');
+select is((select grp from private.liga_grupos where mes = season_start_sp() and household_id = (select id from casas where n = 6)),
             (select grp from private.liga_grupos where mes = season_start_sp() and household_id = (select id from casas where n = 1)),
-            'a 6ª casa abre outro grupo (até 5 por grupo)');
-select is((select (r->>'houses')::int from rk where n = 5), 5, 'o ranking mostra as 5 casas do grupo');
-select is((select (r->>'up')::int from rk where n = 5), 2, 'num grupo de 5, sobem 2');
-select is((select (r->>'down')::int from rk where n = 5), 1, 'num grupo de 5, desce 1');
+            'a 6ª casa entra no mesmo ranking (v242: sem limite de 5)');
+select is((select (r->>'houses')::int from rk where n = 6), 6, 'o ranking mostra as 6 casas');
+select is((select (r->>'up')::int from rk where n = 6), 2, 'com 6 casas, sobe o quarto de cima (2)');
+select is((select (r->>'down')::int from rk where n = 6), 2, 'com 6 casas, desce o quarto de baixo (2)');
 select ok((select (r->>'semana')::boolean from rk where n = 5), 'o ranking diz que a temporada é a semana');
 select is((select (r->'rows'->0->>'id')::uuid from rk where n = 1), (select id from casas where n = 1), 'a casa com mais pontos lidera');
 
--- o fechamento da semana passada: sobem as 2 primeiras com ponto, desce a última
+-- o fechamento da semana passada: sobem as 2 primeiras com ponto, descem as 2 últimas
 update private.liga_grupos set mes = season_start_sp() - 7 where household_id in (select id from casas);
 update bill_payments set paid_on = season_start_sp() - 7 where household_id in (select id from casas);
 update goal_entries set on_day = season_start_sp() - 7 where household_id in (select id from casas);
 select lives_ok($$select public.close_house_month()$$, 'fecha a semana');
-select is((select count(*)::int from households where id in (select id from casas where n in (1, 2)) and league = 4), 2, 'as 2 primeiras do grupo sobem');
+select is((select count(*)::int from households where id in (select id from casas where n in (1, 2)) and league = 4), 2, 'as 2 primeiras sobem');
 select public.close_house_month();
-select is((select count(*)::int from households where id in (select id from casas) and league = 2), 1, 'a última desce uma vez só, mesmo fechando de novo');
+select is((select count(*)::int from households where id in (select id from casas) and league = 2), 2, 'as 2 últimas descem uma vez só, mesmo fechando de novo');
 
 select * from finish();
 rollback;

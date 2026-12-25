@@ -95,8 +95,8 @@ test('o fechamento do mês', () => {
   expect(f).not.toMatch(/Bronze/);
   // a liga em grupos (v212): o lugar no grupo e quem sobe e desce, sem voltar ao Bronze
   const [t2, f2] = textoDoMes({ month: '2026-10-01', league: 5, pos: 2, houses: 5, pts: 420 }, 'Na semana passada');
-  expect(t2).toBe('Na semana passada, a casa terminou em 2º no grupo da Liga Rubi');
-  expect(f2).toMatch(/a última desceu/);
+  expect(t2).toBe('Na semana passada, a casa terminou em 2º entre 5 casas');
+  expect(f2).toMatch(/O quarto de cima subiu/);
   expect(textoDoMes({ month: '2026-10-01', league: 9, pos: null, houses: null, pts: 1010 }, 'Na semana passada')[0]).toBe('Na semana passada, a casa chegou à Lenda');
 });
 

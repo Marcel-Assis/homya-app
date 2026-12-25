@@ -206,7 +206,7 @@ export default function Hoje() {
   const verba = telaCompras.ligado('verba', true) ? sobraDaVerba(dados.mercado, totalCarrinho(dados.compras), dados.idas, hojeStr()) : null;
   const mercado = linhaDoMercado(dados.mercado, dados.compras, precos, verba?.sobra ?? null, hojeStr());
 
-  /* quem volta depois de um tempo: o que ficou velho sai da lista e fica no cartão "Que bom te ver de volta!" (DEC-M-244) */
+  /* quem volta depois de um tempo: o que ficou velho sai da lista e fica no cartão "Que bom te ver de volta!" (DEC-M-246) */
   const deVolta = useDeVolta();
   const itens = useMemo(() => (deVolta.visivel ? semVelhas(h?.itens ?? [], deVolta.velha, hojeStr()) : h?.itens ?? []), [h?.itens, deVolta.visivel, deVolta.velha]);
   const feitos = useMemo(() => feitosDoHoje(h?.feitas ?? [], dados.tarefas, habitosFeitos), [h?.feitas, dados.tarefas, habitosFeitos]);

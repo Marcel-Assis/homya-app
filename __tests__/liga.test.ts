@@ -46,7 +46,7 @@ describe('o cartão da liga na Casa', () => {
   test('sozinha no ranking: sem lista e com o convite a pontuar', () => {
     const c = cartaoDaLiga({ ...D, rows: [casa(1, 10, true)], houses: 1, pts: 10 }, new Date('2026-12-04T12:00:00Z'));
     expect(c.vizinhas).toEqual([]);
-    expect(c.lugar).toBe('A casa entra no grupo ao fazer uma tarefa ou pagar uma conta');
+    expect(c.lugar).toBe('A casa entra no ranking ao fazer uma tarefa ou pagar uma conta');
   });
 });
 

@@ -17,7 +17,7 @@ test('fora dela: quanto falta para a 5ª', () => {
   const g = noGrupo(grupo(8));
   expect(g?.falta).toBe(31); // a 5ª tem 360, a 8ª 330
   expect(cartaoDaLiga(grupo(8)).subir?.texto).toBe('31 pts para subir à Safira');
-  expect(cartaoDaLiga(grupo(8)).lugar).toBe('8º lugar no grupo de 20 casas');
+  expect(cartaoDaLiga(grupo(8)).lugar).toBe('8º lugar entre 20 casas');
 });
 test('na zona de descida: quanto falta para sair dela', () => {
   const g = noGrupo(grupo(18));
@@ -33,7 +33,7 @@ test('as três zonas do grupo', () => {
   ]);
 });
 test('a dica explica a regra e que ninguém volta ao Bronze', () => {
-  expect(dicaDaLiga(grupo(8))).toBe('No domingo à noite, as 5 primeiras do grupo sobem uma liga e as 5 últimas descem uma. Tarefa, conta paga e compra dão pontos.');
+  expect(dicaDaLiga(grupo(8))).toBe('No domingo à noite, as 5 primeiras sobem uma liga e as 5 últimas descem uma. Tarefa, conta paga e compra dão pontos.');
 });
 test('a casa que passou vocês aparece no cartão', () => {
   const D = grupo(8);
@@ -42,7 +42,7 @@ test('a casa que passou vocês aparece no cartão', () => {
 });
 test('a trilha das ligas sem marcas de pontos', () => {
   const t = trilha({ ...grupo(8), since: null }, d => d);
-  expect(t.find(l => l.i === 4)?.sub).toBe('Próxima: fique entre as 5 primeiras do grupo no domingo');
+  expect(t.find(l => l.i === 4)?.sub).toBe('Próxima: fique entre as 5 primeiras no domingo');
 });
 test('sem a v212 (grupos ausente), as regras antigas continuam', () => {
   expect(noGrupo(grupo(8, { grupos: undefined }))).toBeNull();

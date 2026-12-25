@@ -505,7 +505,7 @@ export function resumoEditado(bloco: string, a: Record<string, unknown>, antes: 
   return r.slice(0, 160);
 }
 
-/* o cartão em pacote em grupos (Gus 25/12/2026, print 6-mya-reformula, DEC-M-244): com mudanças de tipos diferentes, as linhas se
+/* o cartão em pacote em grupos (Gus 25/12/2026, print 6-mya-reformula, DEC-M-246): com mudanças de tipos diferentes, as linhas se
    juntam em Criar, Mudar e Tirar, cada grupo com a contagem; com um tipo só, fica a lista de sempre */
 export type GrupoDoPacote = 'criar' | 'mudar' | 'tirar';
 export const ROTULO_DO_GRUPO: Record<GrupoDoPacote, string> = { criar: 'CRIAR', mudar: 'MUDAR', tirar: 'TIRAR' };

@@ -1,6 +1,6 @@
 jest.mock('../src/dados/supabase', () => ({ supabase: {} }));
 jest.mock('@react-native-async-storage/async-storage', () => ({ getItem: jest.fn(), setItem: jest.fn(), removeItem: jest.fn() }));
-/* Montar cada área e pôr em dia (Gus 25/12/2026, DEC-M-244): o pacote pronto de cada área e o que ficou velho para quem volta */
+/* Montar cada área e pôr em dia (Gus 25/12/2026, DEC-M-246): o pacote pronto de cada área e o que ficou velho para quem volta */
 import {
   areaVazia,
   coisaVelha,

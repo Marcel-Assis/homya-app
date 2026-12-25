@@ -2,14 +2,17 @@
    e o que falta para subir, o ranking de todas as casas (Gus 02/11) e Todas as ligas. Abre pelo troféu ao lado do sino (DEC-M-099),
    pelo sino, pelo resultado da semana e pela busca. Outra casa do ranking e as ligas abrem numa janela. As contas moram em
    src/dados/regras/ligas.ts. */
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { useFocusEffect } from 'expo-router';
 import { ChevronRight, Shield } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { Bloco, Blocos, Capa, Grupo, Icone, Janela, Linha, Texto, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useCtxCasa } from '@/dados/casa';
+import { useDados } from '@/dados/dados';
+import { marcarLigaVista } from '@/dados/liga';
 import { useCasaDaLiga } from '@/dados/ligaCasa';
 import { useJogo, usePode, usePublicarNaLiga, useRanking } from '@/dados/pontos';
 import { nomeDoTitulo } from '@/dados/regras/editarCasa';
@@ -66,6 +69,14 @@ function SecaoLiga({ ir, aoAbrirCasa }: { ir: () => void; aoAbrirCasa: (id: stri
   const { dep } = usePode();
   const publicar = usePublicarNaLiga();
   const [todas, setTodas] = useState(false);
+  /* aberta a Liga (só com ela à vista: a aba fica montada por trás), o pedido da liga desta semana sai do número do sino e do Hoje */
+  const { casaId } = useDados();
+  const ws = D?.ws;
+  useFocusEffect(
+    useCallback(() => {
+      if (casaId && ws) marcarLigaVista(casaId, ws);
+    }, [casaId, ws]),
+  );
   if (!ctx) return null;
   if (!D)
     return (
@@ -111,7 +122,7 @@ function SecaoLiga({ ir, aoAbrirCasa }: { ir: () => void; aoAbrirCasa: (id: stri
           <Linha titulo={`Ver todas as ${D.houses || D.rows.length} casas`} aoTocar={() => setTodas(true)} />
         </Grupo>
       ) : null}
-      <Grupo nota="Cada disputa dura uma semana, num grupo de até 5 casas, de todas as ligas e de todos os tamanhos (conta a média por morador). No domingo à noite, as 2 primeiras sobem uma liga e a última desce uma. Tarefa, conta paga e compra dão pontos.">
+      <Grupo nota="Cada disputa dura uma semana, com todas as casas num ranking só, de todas as ligas e de todos os tamanhos (conta a média por morador). No domingo à noite, o quarto de cima sobe uma liga e o quarto de baixo desce uma. Tarefa, conta paga e compra dão pontos.">
         <Linha icone={Shield} titulo="Todas as ligas" valor={`${D.league + 1} de 10`} aoTocar={ir} />
       </Grupo>
     </>
@@ -214,7 +225,7 @@ function PaginaLigas() {
   const base: Pick<Ranking, 'league' | 'best' | 'reached' | 'since' | 'marks'> & Partial<Pick<Ranking, 'grupos' | 'up'>> = D ?? { league: ctx?.info.liga ?? 0, best: ctx?.info.liga ?? 0, reached: null };
   return (
     <>
-      <Grupo nota="A liga muda só no domingo à noite: as 2 primeiras do grupo sobem uma liga e a última desce uma, nunca abaixo do Bronze. Num grupo com menos de 3 casas, sobe quem fizer a marca de pontos da próxima liga. A moldura de cada liga que vocês ganharam fica.">
+      <Grupo nota="A liga muda só no domingo à noite: o quarto de cima do ranking sobe uma liga e o quarto de baixo desce uma, nunca abaixo do Bronze. Com menos de 3 casas no ranking, sobe quem fizer a marca de pontos da próxima liga. A moldura de cada liga que vocês ganharam fica.">
         {trilha(base, curto).map(l => (
           <View key={l.i} className="min-h-toque flex-row items-center gap-3 px-4 py-2" accessible accessibilityLabel={`${l.nome}: ${l.sub}`}>
             <Escudo liga={l.i} estado={l.estado} tamanho={30} />
