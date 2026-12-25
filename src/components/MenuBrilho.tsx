@@ -147,7 +147,7 @@ const SEM_MAIS = new Set([
    da IA, e abre o No mercado; o Criar de Compras fica no campo da IA */
 // Nas abas da Seda o + segue o botão invertido (cores 'acao'/'acao-texto', nunca a cor da casa);
 // o visual antigo (bg-primary e brilho) fica só para as telas que ainda estão no Suave.
-/* discreto: nas 5 abas, o + de vidro com contorno (TAMANHO_DO_MAIS), no lugar de sempre, embaixo à direita; a Mya fica no alto
+/* discreto: nas 5 abas, o + invertido do tamanho TAMANHO_DO_MAIS (era de vidro com contorno até 25/12/2026), no lugar de sempre, embaixo à direita; a Mya fica no alto
    da aba, ao lado do troféu, e o campo dela abaixo do título (Gus 13/12/2026, DEC-M-171) */
 function BotaoMais({ onPress, baixo, rotulo = 'Criar', icone = Plus, numero, seda = false, discreto = false }: { onPress: () => void; baixo: number; rotulo?: string; icone?: LucideIcon; numero?: number; seda?: boolean; discreto?: boolean }) {
   const { cores } = useTema();
@@ -164,15 +164,16 @@ function BotaoMais({ onPress, baixo, rotulo = 'Criar', icone = Plus, numero, sed
   return (
     <Animated.View pointerEvents={escondido ? 'none' : 'box-none'} style={[{ position: 'absolute', right: 16, bottom: baixo }, anim]}>
       {discreto ? (
-        /* o + das abas é o primeiro ponto do passeio do Hoje (ui/Passeio.tsx) */
+        /* o + das abas é o primeiro ponto do passeio do Hoje (ui/Passeio.tsx). Volta a ser o botão invertido (cheio, na cor 'acao',
+           com sombra), como era antes da DEC-M-079: o "vidro com contorno" o deixava sem destaque (Gus 25/12/2026, DEC-M-242) */
         <AlvoPasseio nome="plus">
         <Apertavel
           quanto={0.92}
           accessibilityRole="button"
           accessibilityLabel={rotulo}
           onPress={onPress}
-          style={{ width: TAMANHO_DO_MAIS, height: TAMANHO_DO_MAIS, borderRadius: TAMANHO_DO_MAIS / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: sc.superficie, borderWidth: 1, borderColor: sc.borda }}>
-          <Icone icone={icone} cor="foreground" tamanho={24} corSeda={sc.texto} />
+          style={{ width: TAMANHO_DO_MAIS, height: TAMANHO_DO_MAIS, borderRadius: TAMANHO_DO_MAIS / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: sc.acao, shadowColor: sc.fundo, shadowOpacity: 0.35, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 6 }}>
+          <Icone icone={icone} cor="foreground" tamanho={26} corSeda={sc['acao-texto']} />
         </Apertavel>
         </AlvoPasseio>
       ) : (
@@ -229,7 +230,7 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
   /* o + no lugar de sempre, logo acima do menu, à direita, em todas as abas; a Mya e o campo dela ficam no alto das
      5 abas (Gus 13/12/2026, DEC-M-171) */
   const baixoDoMais = insets.bottom + ALTURA_DO_MENU_COM_FOLGA;
-  /* nas 5 abas o + é de vidro com contorno; nas outras páginas segue redondo e cheio. Uma tela sem o que criar tira o + (tirarOMais,
+  /* nas 5 abas o + é o invertido de 52 px (DEC-M-242); nas outras páginas segue redondo e cheio. Uma tela sem o que criar tira o + (tirarOMais,
      em rolagem.ts) */
   const nasAbas = ORDEM.includes(atual);
   const semMais = useSemMais();
