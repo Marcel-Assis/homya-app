@@ -14,6 +14,8 @@ import {
   HankenGrotesk_600SemiBold,
   HankenGrotesk_700Bold,
 } from '@expo-google-fonts/hanken-grotesk';
+/* a letra dos títulos do Caderno (o estilo do Nivo, DEC-M-243) */
+import { BricolageGrotesque_600SemiBold, BricolageGrotesque_700Bold } from '@expo-google-fonts/bricolage-grotesque';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -46,7 +48,7 @@ function Portao() {
   const atualizar = usePrecisaAtualizar(); // build abaixo do mínimo do painel: só a tela de atualizar (nunca na web)
   /* a fonte da marca vem junto com o app (sem internet também); se falhar, segue com a do sistema.
      Na web não espera por ela: o Safari do iPhone segurava a abertura por segundos; a letra troca sozinha quando chega */
-  const [fontes, erroFontes] = useFonts({ HankenGrotesk_300Light, HankenGrotesk_400Regular, HankenGrotesk_500Medium, HankenGrotesk_600SemiBold, HankenGrotesk_700Bold });
+  const [fontes, erroFontes] = useFonts({ HankenGrotesk_300Light, HankenGrotesk_400Regular, HankenGrotesk_500Medium, HankenGrotesk_600SemiBold, HankenGrotesk_700Bold, BricolageGrotesque_600SemiBold, BricolageGrotesque_700Bold });
   const pronto = !carregando && (fontes || !!erroFontes || Platform.OS === 'web');
   useRetomarConsentimento(!!sessao, pronto); // a IA pediu acesso antes do login
   if (!carregando) marcar('sessao');

@@ -107,3 +107,26 @@ describe('papéis de parede do fundo', () => {
     expect(pc.width / pc.height).toBeCloseTo(PROPORCAO_DO_PAPEL);
   });
 });
+
+/* o Caderno (DEC-M-243): o estilo do Nivo, papel e tinta. As mesmas regras AA, e o marca-texto lima: a tinta sobre a faixa lima (claro) e a
+   palavra lima sobre o papel escuro; o anel do círculo de marcar 3:1 sobre o papel (o círculo sozinho, 1,2:1, não bastava) */
+describe.each(MODOS)('Caderno no tema %s', modo => {
+  const { CADERNO, LIMA } = require('../src/tema/seda');
+  const c = coresSeda(modo, 'verde', 'caderno');
+  test('todas as cores existem, em hex, e a cor da casa não muda nada', () => {
+    for (const k of CORES_SEDA) expect(c[k]).toMatch(/^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$/);
+    for (const cor of CORES_DA_CASA) expect(coresSeda(modo, cor.id, 'caderno')).toEqual(c);
+  });
+  test('texto, texto suave, o ponto do homya. e o botão: 4,5:1', () => {
+    for (const k of ['texto', 'texto-suave', 'marca', 'erro', 'ok', 'alerta'] as const) expect(contraste(c[k], c.fundo)).toBeGreaterThanOrEqual(4.5);
+    expect(contraste(c.acao, c['acao-texto'])).toBeGreaterThanOrEqual(4.5);
+  });
+  test('o marca-texto lima: 4,5:1', () => {
+    if (modo === 'claro') expect(contraste(c.texto, LIMA)).toBeGreaterThanOrEqual(4.5);
+    else expect(contraste(LIMA, c.fundo)).toBeGreaterThanOrEqual(4.5);
+  });
+  test('o que se toca ou desenha informação: 3:1 sobre o papel', () => {
+    expect(contraste(CADERNO.anel[modo], c.fundo)).toBeGreaterThanOrEqual(3);
+    for (const k of ['cat-casa', 'cat-limpeza', 'cat-compras', 'cat-servicos', 'anel-azul', 'mya-1', 'mya-2', 'mya-3'] as const) expect(contraste(c[k], c.fundo)).toBeGreaterThanOrEqual(3);
+  });
+});
