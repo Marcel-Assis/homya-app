@@ -56,7 +56,7 @@ export function SinoProvider({ children }: { children: ReactNode }) {
       /* a anotação, o filme e os pontos são páginas da Casa (Gus, 25/10) */
       if (p.k === 'nota' && p.ref) router.navigate({ pathname: '/nota/[id]', params: { id: p.ref } });
       else if (p.k === 'filme' && p.ref) router.navigate({ pathname: '/casa/filme/[id]', params: { id: p.ref } });
-      else if (p.k === 'liga') router.navigate('/casa/liga');
+      else if (p.k === 'liga') router.navigate('/casa/liga'); // a página marca a liga vista (dados/liga.ts)
       else if (p.k === 'sequencia' || p.k === 'dupla') router.navigate({ pathname: '/casa/pontos', params: { aba: 'semana' } });
       else if (p.k === 'voto') router.navigate('/casa');
       else router.navigate('/');

@@ -8,6 +8,34 @@ import { semanaPassada, textoDoMes, type ResultadoDoMes } from './regras/ligas';
 import { supabase } from './supabase';
 import { gravar, ler } from '@/lib/guardado';
 
+/* a semana em que a pessoa abriu a Liga (pela página ou pelo pedido do sino): o pedido da liga sai do número do sino e do Hoje
+   (Gus 25/12/2026: tocava no aviso da liga e o número não saía). Guardada no aparelho, por casa; avisa quem lê na hora. */
+const kVista = (casa: string) => `homya-liga-vista-${casa}`;
+let vista: { casa: string; ws: string | null } | null = null;
+const ouvintesDaVista = new Set<() => void>();
+export function marcarLigaVista(casa: string, ws: string) {
+  if (vista?.casa === casa && vista.ws === ws) return;
+  vista = { casa, ws };
+  ouvintesDaVista.forEach(f => f());
+  void gravar(kVista(casa), ws);
+}
+export function useLigaVista(): string | null {
+  const { casaId } = useDados();
+  const [, setN] = useState(0);
+  useEffect(() => {
+    const f = () => setN(n => n + 1);
+    ouvintesDaVista.add(f);
+    if (casaId && vista?.casa !== casaId)
+      void ler<string | null>(kVista(casaId), null).then(ws => {
+        if (vista?.casa === casaId) return;
+        vista = { casa: casaId, ws };
+        ouvintesDaVista.forEach(g => g());
+      });
+    return () => void ouvintesDaVista.delete(f);
+  }, [casaId]);
+  return vista?.casa === casaId ? vista.ws : null;
+}
+
 export function useLugarNaLiga(): number | null {
   const { liga } = useJogo();
   return lugarNaLiga(useRanking(liga).D);

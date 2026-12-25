@@ -2929,6 +2929,16 @@ decisoes:
   - assistente
   estado: aprovada pelo proprietário
   revisar_quando: Quando o Supabase aceitar permissões próprias no OAuth (trocar a trava do client_id por uma permissão só de leitura), ou quando o Nivo mudar de endereço.
+- id: DEC-M-244
+  quem: Gus
+  datas:
+  - 25/12/2026
+  fonte: 'thread "Corrigir o aviso e o placar da Liga" (projeto Homya): "so esta aparecendo uma casa, de outra pessoa solo, é pra competir e aparecer todas, de todos os elos" (04:46Z) e o cartão "Trocar os grupos de 5 casas por um ranking só com todas as casas?", opção "Ranking único, 1/4 sobe e 1/4 desce" (04:56Z), sobre project-files/liga-todas-as-casas/1-ranking-unico.png'
+  texto: 'A Liga da semana volta a ser um ranking só, com todas as casas públicas que pontuaram ou usaram o app nos últimos 14 dias, de todas as ligas e de todos os tamanhos, cada uma com o seu elo (v242). No domingo à noite, o quarto de cima sobe uma liga (com ponto) e o quarto de baixo desce uma (arredondado, pelo menos uma casa; nunca abaixo do Bronze, e quem está no Bronze fica); com menos de 3 casas, sobe quem fizer a marca da semana. Substitui os grupos de até 5 casas da v238 e da DEC-M-207.'
+  modulos:
+  - gamificacao
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o ranking ficar grande demais para ler (muitas casas) ou se subir e descer um quarto por semana mexer demais nas ligas.
 - id: DEC-M-243
   quem: Gus
   datas:

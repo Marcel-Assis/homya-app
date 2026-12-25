@@ -65,6 +65,8 @@ export type Entrada = {
   paradoVisto?: boolean;
   /* o ranking da semana (house_ranking, v236), lido só nos 3 últimos dias da semana e com a liga ligada */
   ranking?: Ranking | null;
+  /* a semana (ranking.ws) em que a pessoa já abriu a Liga: o pedido da liga fica no sino, mas sai do número e do Hoje */
+  ligaVista?: string | null;
   agora?: number;
 };
 
@@ -86,7 +88,10 @@ export function pedidos(e: Entrada): Pedido[] {
   /* a liga no fim da semana: perto da próxima liga antes de a temporada fechar (só avisa; abre Pontos e prêmios) */
   const placar = e.placar ?? e.jogo;
   const lg = e.jogo ? pedidoDaLiga(e.ranking ?? null, new Date(agora)) : null;
-  if (lg) out.push({ id: 'liga', k: 'liga', texto: lg.texto, sub: lg.sub, tom: lg.hoje ? 'atencao' : undefined, hoje: lg.hoje, soSino: !lg.hoje, ord: 3 });
+  /* aberta a Liga nesta semana, o pedido para de contar no sino e sai do Hoje (o número não ficava preso, Gus 25/12/2026) */
+  const ligaVista = !!e.ranking && e.ligaVista === e.ranking.ws;
+  if (lg)
+    out.push({ id: 'liga', k: 'liga', texto: lg.texto, sub: lg.sub, tom: lg.hoje ? 'atencao' : undefined, hoje: lg.hoje && !ligaVista, soSino: !lg.hoje || ligaVista, novo: !ligaVista, ord: 3 });
 
   /* votações em que é a sua vez */
   for (const p of pedidosDaCasa(c, placar))
@@ -208,8 +213,8 @@ export function pedidos(e: Entrada): Pedido[] {
   return out.sort((a, b) => a.ord - b.ord);
 }
 
-/* o número do sino: os pedidos, e as tarefas passadas e a nota da semana que você ainda não viu */
-export const numeroDoSino = (ps: Pedido[]) => ps.filter(p => (p.k !== 'tarefa' && p.k !== 'semana') || p.novo).length;
+/* o número do sino: os pedidos, e as tarefas passadas, a nota da semana e a liga que você ainda não viu */
+export const numeroDoSino = (ps: Pedido[]) => ps.filter(p => (p.k !== 'tarefa' && p.k !== 'semana' && p.k !== 'liga') || p.novo).length;
 /* o Hoje: o que vence hoje vai inteiro no alto (um só); a linha "Para você responder" aparece quando há outro fora da vista */
 export function pedidosDoHoje(ps: Pedido[]) {
   const xs = ps.filter(p => p.k !== 'tarefa' && !p.soSino),
