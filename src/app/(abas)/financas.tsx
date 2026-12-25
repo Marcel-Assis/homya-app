@@ -22,7 +22,7 @@ import { ArrowUpDown, ChartPie, LifeBuoy, PiggyBank, ChevronLeft, ChevronRight, 
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { JanelaObjetivo, useGuardar } from '@/components/dinheiro/Guardar';
 import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
-import { AbasSeda, AlvoPasseio, LinhaRecolhida, BarraSeda, BotaoPilula, BotaoSeda, ChaveSeda, CartaoVidro, DivisorSeda, FichasSeda, JanelaSeda, LinhaAgenda, LinhaPorta, LinhaSeda, ListaOrdenar, Pilula, SecaoSeda, Troca, useAviso } from '@/components/ui';
+import { AbasSeda, AlvoPasseio, Realce, LinhaRecolhida, BarraSeda, BotaoPilula, BotaoSeda, ChaveSeda, CartaoVidro, DivisorSeda, FichasSeda, JanelaSeda, LinhaAgenda, LinhaPorta, LinhaSeda, ListaOrdenar, Pilula, SecaoSeda, Troca, useAviso } from '@/components/ui';
 import { useCalendario, useCoach, useDividas } from '@/dados/financas';
 import { mesLivreCurto, porMesDaRota, simular } from '@/dados/regras/dividas';
 import { caminho as caminhoDe, ehReserva, proximoPasso } from '@/dados/regras/caminho';
@@ -55,7 +55,7 @@ import { corDoTipo, mesQueFechou, cartaoDoMes, colunaDaConta, linhaDoAcerto, pil
 import { secaoDaAba } from '@/dados/regras/busca';
 import { brl, diasNoMes, hojeStr, mesChave, nomeMes, somarDias, somarMeses } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
-import { ESPACO_SEDA } from '@/tema/seda';
+import { CADERNO, ESPACO_SEDA } from '@/tema/seda';
 import { FONTE, NUMERO_DO_CARTAO, ROTULO_DO_CARTAO } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 
@@ -227,7 +227,7 @@ export default function Financas() {
   const mesesVelhas = [...new Set(velhas.map(x => nomeMes(x.k)))];
   const rotVelhas = mesesVelhas.length === 1 ? `De ${mesesVelhas[0]}` : 'De meses anteriores';
   const nome = (u: string, cap = false) => (u === eu ? (cap ? 'Você' : 'você') : (dados.membros.find(m => m.user_id === u)?.display_name ?? 'Alguém'));
-  const { cores } = useSeda();
+  const { cores, caderno } = useSeda();
   const abrirCriar = useAbrirCriar();
   /* a IA em testes: com a flag, o campo abre o pedido por frase; sem ela, o Criar com os blocos de Finanças */
   const comIA = useIALiberada();
@@ -570,9 +570,16 @@ export default function Financas() {
               <Text style={[s.rotulo, s.flex, { color: cores['texto-suave'] }]}>{abrindoContas ? 'Abrindo as contas…' : orc.rotulo}</Text>
               {pilula && pilula.tom === 'erro' ? <Pilula tom={pilula.tom}>{pilula.texto}</Pilula> : null}
             </View>
-            <Text style={[s.numero, { color: orc.negativo ? cores.erro : cores.texto }]} accessibilityLiveRegion="polite">
-              {brl(orc.v)}
-            </Text>
+            {caderno ? (
+              /* no Caderno o número leva o marca-texto (DEC-M-243) */
+              <Realce ativo={!orc.negativo} estilo={[s.numeroCaderno, { color: orc.negativo ? cores.erro : cores.texto }]}>
+                {brl(orc.v)}
+              </Realce>
+            ) : (
+              <Text style={[s.numero, { color: orc.negativo ? cores.erro : cores.texto }]} accessibilityLiveRegion="polite">
+                {brl(orc.v)}
+              </Text>
+            )}
             <Text style={[s.contagem, { color: cores['texto-suave'] }]}>{orc.legenda}</Text>
             {orc.teto ? (
               <View style={s.barraOrc}>
@@ -993,6 +1000,7 @@ const s = StyleSheet.create({
   ondeValor: { minWidth: tam(64), textAlign: 'right', fontSize: tam(15), fontFamily: FONTE.regular, fontVariant: ['tabular-nums'] },
   valorLinha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], flexWrap: 'wrap' },
   numero: { ...NUMERO_DO_CARTAO, marginTop: ESPACO_SEDA[2] },
+  numeroCaderno: { fontSize: tam(34), lineHeight: tam(42), letterSpacing: -tam(0.8), fontFamily: CADERNO.fonteFrase, marginTop: ESPACO_SEDA[2] },
   barra: { flexDirection: 'row', gap: tam(3), marginTop: ESPACO_SEDA[4] },
   segmento: { flex: 1, height: tam(6), borderRadius: tam(3) },
   contagem: { fontSize: tam(14), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[2], fontVariant: ['tabular-nums'] },

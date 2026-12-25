@@ -1,7 +1,7 @@
 /* Boas-vindas de quem ainda não tem casa. Entrada em 3 telas (Gus 12/12/2026, P0 da avaliação; prints e1-e3 em
    project-files/p0-avaliacao/prints, aprovados com "de resto ok"; DEC-M-104). Antes eram ~17 passos (abertura de 5 cartões, apelido,
    com quem mora, nome da casa, cor, tarefas, metas, montando, avisos, convite, como conheceu, presente, pronto).
-   (Gus 25/12/2026, DEC-M-243: a 2ª tela pede só o nome e com quem mora; cada área se monta na 1ª visita, em components/comecar.
+   (Gus 25/12/2026, DEC-M-244: a 2ª tela pede só o nome e com quem mora; cada área se monta na 1ª visita, em components/comecar.
    O texto abaixo é o desenho de 12/12, mantido como histórico.)
    1ª tela: entrar (src/app/entrar.tsx). 2ª (aqui): "O que vocês querem resolver primeiro?" (contas, tarefas ou compras), o que a casa
    já tem (escrito do seu jeito, pela leitura do Anotar, ou tocado nas fichas) e "Moro sozinho · Moro com alguém"; "Montar a casa"
@@ -188,7 +188,7 @@ export function BoasVindas() {
       </>
     );
   } else {
-    /* a entrada pede só o nome e com quem mora (Gus 25/12/2026, DEC-M-243: "preguiça de cadastrar tudo"); cada área se monta na
+    /* a entrada pede só o nome e com quem mora (Gus 25/12/2026, DEC-M-244: "preguiça de cadastrar tudo"); cada área se monta na
        1ª visita, com o de costume já pronto e Pular (components/comecar) */
     titulo = `${quem ? `Oi, ${quem}! ` : 'Oi! '}Com quem você mora?`;
     sub = 'Só isso. Casa, Compras e Finanças se montam em 1 minuto cada, quando você abrir, já com o de costume. Dá para pular.';

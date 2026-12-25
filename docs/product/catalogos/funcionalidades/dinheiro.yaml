@@ -225,7 +225,7 @@ funcionalidades:
   - id: dinheiro.montarmes
     mcp: {estado: coberto, blocos: [criar_conta, editar_conta, apagar_conta], motivo: "No Plus, a Mya cria as contas de costume por frase, num cartão só."}
     nome: Montar as Finanças (folha pulável da 1ª visita)
-    descricao: 'Gus 25/12/2026 (DEC-M-243, print 4-por-area-v2): na 1ª visita com Finanças vazia, abre sozinha uma folha com as contas de costume já com valor e dia (Aluguel, Luz, Água, Internet marcadas; Condomínio não), o valor muda ali mesmo, "+ Outra conta", "Mais contas comuns", "Já tem numa planilha? Colar as linhas" e Pular; o total das marcadas aparece no botão. Substitui o Montar o mês em etapas; quem pulou acha "Montar o mês da casa" no cartão do alto.'
+    descricao: 'Gus 25/12/2026 (DEC-M-244, print 4-por-area-v2): na 1ª visita com Finanças vazia, abre sozinha uma folha com as contas de costume já com valor e dia (Aluguel, Luz, Água, Internet marcadas; Condomínio não), o valor muda ali mesmo, "+ Outra conta", "Mais contas comuns", "Já tem numa planilha? Colar as linhas" e Pular; o total das marcadas aparece no botão. Substitui o Montar o mês em etapas; quem pulou acha "Montar o mês da casa" no cartão do alto.'
     simbolos: [src/components/comecar/MontarArea.tsx#MontarArea, src/dados/regras/comecar.ts#CONTAS_DO_PACOTE, src/dados/regras/comecar.ts#MAIS_CONTAS, src/dados/regras/comecar.ts#totalDasContas, src/dados/regras/comecar.ts#erroDaContaPronta, src/dados/regras/montarMes.ts#formDaConta]
     regras:
     - regra: Os valores são ponto de partida (Gus 25/12/2026, 04:47Z); a conta que varia pode ficar sem valor, a fixa precisa de valor e o dia vai de 1 a 31.

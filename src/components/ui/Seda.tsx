@@ -6,7 +6,7 @@
    - MenuVidro: Casa · Compras · Hoje · Finanças · Pessoal (DEC-M-179), com o Hoje no meio num botão que sobe; sem botão de IA.
    Cores só de useSeda() (src/tema/seda.ts); letras da Hanken Grotesk (FONTE). As telas passam a usar estas peças uma a uma, com prints antes. */
 import { useEffect, useId, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, ActivityIndicator, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { AccessibilityInfo, ActivityIndicator, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { BlurView } from 'expo-blur';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import Animated, { cancelAnimation, Easing, useAnimatedProps, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
@@ -15,7 +15,7 @@ import { Check, ChevronRight, Plus, type LucideIcon } from 'lucide-react-native'
 import { MarcaIA } from './MarcaIA';
 
 import { useSeda } from '@/tema/TemaProvider';
-import { DESFOQUE, ESPACO_SEDA, MENU_SEDA, MYA, NEON, RAIO_SEDA, TROCA_DA_SUGESTAO_MS, type CorSeda } from '@/tema/seda';
+import { CADERNO, DESFOQUE, ESPACO_SEDA, LIMA, MENU_SEDA, MYA, NEON, RAIO_SEDA, TROCA_DA_SUGESTAO_MS, type CorSeda } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 import type { CategoriaSeda } from '@/dados/regras/hojeSeda';
@@ -29,8 +29,10 @@ const TEM_DESFOQUE = Platform.OS !== 'android';
 
 /* semRecuo: as linhas encostam na borda (a lista agrupada, Grupo em ui/Lista.tsx, no mesmo vidro das abas) */
 export function CartaoVidro({ children, estilo, solido, semRecuo }: { children: ReactNode; estilo?: StyleProp<ViewStyle>; solido?: boolean; semRecuo?: boolean }) {
-  const { cores, modo } = useSeda();
+  const { cores, modo, caderno } = useSeda();
   const vidro = TEM_DESFOQUE && !solido;
+  /* no Caderno não há cartão: o bloco é só o texto sobre o papel, e a hierarquia vem da letra e do espaço (DEC-M-243) */
+  if (caderno) return <View style={[s.cartaoCaderno, estilo]}>{children}</View>;
   return (
     <View
       style={[
@@ -40,6 +42,21 @@ export function CartaoVidro({ children, estilo, solido, semRecuo }: { children: 
       ]}>
       {vidro ? <BlurView intensity={DESFOQUE.vidro * 2} tint={modo === 'escuro' ? 'dark' : 'light'} style={StyleSheet.absoluteFill} /> : null}
       <View style={semRecuo ? undefined : s.dentro}>{children}</View>
+    </View>
+  );
+}
+
+/* ---------- Realce (o marca-texto do Caderno) ---------- */
+/* a palavra que avança ou foi escolhida (quanto falta, a aba ativa, a escolha feita): no claro, a faixa lima atrás da palavra, de 60% a 96%
+   da altura; no escuro, a palavra em lima. Na Seda, o texto fica como está. Uma linha só. */
+export function Realce({ children, estilo, ativo = true, centro }: { children: ReactNode; estilo?: StyleProp<TextStyle>; ativo?: boolean; centro?: boolean }) {
+  const { cores, modo, caderno } = useSeda();
+  if (!caderno || !ativo) return <Text style={[{ color: cores.texto }, estilo]}>{children}</Text>;
+  if (modo === 'escuro') return <Text style={[estilo, { color: LIMA }]}>{children}</Text>;
+  return (
+    <View style={[s.realce, centro && s.realceCentro]}>
+      <View style={[s.faixaRealce, { backgroundColor: LIMA }]} />
+      <Text style={[estilo, { color: cores.texto }]}>{children}</Text>
     </View>
   );
 }
@@ -96,10 +113,12 @@ function LuzGirando({ w, h, r, cores }: { w: number; h: number; r: number; cores
 }
 
 export function ContornoNeon({ children, raio, forte, vivo }: { children: ReactNode; raio: number; forte?: boolean; vivo?: boolean }) {
-  const { cores, modo } = useSeda();
+  const { cores, modo, caderno } = useSeda();
   const menos = useMenosMovimento();
   const id = `neon${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const [t, setT] = useState({ w: 0, h: 0 });
+  /* no Caderno não há contorno nem luz: a Mya já diz que é a IA (DEC-M-243) */
+  if (caderno) return <View>{children}</View>;
   const m = NEON.traco / 2;
   const r = Math.max(0, Math.min(raio, t.h / 2) - m);
   return (
@@ -297,7 +316,7 @@ type LinhaAgendaProps = {
 };
 
 export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, feito, aoMarcar, aoTocar, rotuloTocar, figura, acao, pilula, semData, grande, atrasado, detalheCurto, setor }: LinhaAgendaProps) {
-  const { cores } = useSeda();
+  const { cores, modo, caderno } = useSeda();
   const fundoMorador = morador ? cores[morador.n === 1 ? 'morador-1' : 'morador-2'] : undefined;
   const letraMorador = morador ? cores[morador.n === 1 ? 'morador-1-texto' : 'morador-2-texto'] : undefined;
   return (
@@ -316,7 +335,8 @@ export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, fe
             </>
           )}
         </View>}
-        <View style={[s.faixa, { backgroundColor: atrasado && !feito ? cores.erro : cores[categoria] }]} />
+        {/* no Caderno a faixa sai: de onde a linha vem fica no ponto de 8 px do detalhe */}
+        {caderno ? null : <View style={[s.faixa, { backgroundColor: atrasado && !feito ? cores.erro : cores[categoria] }]} />}
         <View style={s.agendaTexto}>
           <Text style={[s.nome, { color: feito ? cores['texto-suave'] : cores.texto }, feito && s.riscado]}>{nome}</Text>
           {detalhe || morador || (setor && !feito) ? (
@@ -328,7 +348,8 @@ export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, fe
               ) : null}
               {detalhe || (setor && !feito) ? (
                 <Text numberOfLines={detalheCurto ? 1 : undefined} style={[s.detalhe, { color: atrasado && !feito ? cores.erro : cores['texto-suave'] }]}>
-                  {setor && !feito ? <Text style={[s.setor, { color: cores[setor.cor] }]}>{setor.texto}</Text> : null}
+                  {setor && !feito && caderno ? <Text style={{ color: cores[setor.cor] }}>{'● '}</Text> : null}
+                  {setor && !feito ? <Text style={[s.setor, { color: caderno ? cores['texto-suave'] : cores[setor.cor] }]}>{setor.texto}</Text> : null}
                   {setor && !feito && detalhe ? ' · ' : null}
                   {detalhe}
                 </Text>
@@ -343,8 +364,8 @@ export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, fe
           accessibilityRole="button"
           accessibilityLabel={pilula.rotulo ?? `${pilula.titulo}: ${nome}`}
           hitSlop={4}
-          style={({ pressed }) => [s.acaoLinha, { backgroundColor: cores.superficie, borderColor: cores.borda }, pressed && { opacity: 0.7 }]}>
-          <Text style={[s.acaoLinhaTexto, { color: cores.texto }]}>{pilula.titulo}</Text>
+          style={({ pressed }) => [s.acaoLinha, caderno ? s.acaoCaderno : { backgroundColor: cores.superficie, borderColor: cores.borda }, pressed && { opacity: 0.7 }]}>
+          <Text style={[s.acaoLinhaTexto, caderno && s.acaoCadernoTexto, { color: cores.texto }]}>{pilula.titulo}</Text>
         </Pressable>
       ) : null}
       {acao ? (
@@ -353,20 +374,27 @@ export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, fe
           accessibilityRole="button"
           accessibilityLabel={acao.rotulo ?? `${acao.titulo}: ${nome}`}
           hitSlop={4}
-          style={({ pressed }) => [s.acaoLinha, { backgroundColor: cores.superficie, borderColor: cores.borda }, pressed && { opacity: 0.7 }]}>
-          <Text style={[s.acaoLinhaTexto, { color: cores.texto }]}>{acao.titulo}</Text>
+          style={({ pressed }) => [s.acaoLinha, caderno ? s.acaoCaderno : { backgroundColor: cores.superficie, borderColor: cores.borda }, pressed && { opacity: 0.7 }]}>
+          <Text style={[s.acaoLinhaTexto, caderno && s.acaoCadernoTexto, { color: cores.texto }]}>{acao.titulo}</Text>
         </Pressable>
       ) : aoMarcar ? (
       <Pressable
         onPress={aoMarcar}
         hitSlop={10}
-        style={s.checkToque}
+        style={[s.checkToque, caderno && s.checkToqueCaderno]}
         accessibilityRole="checkbox"
         accessibilityState={{ checked: feito }}
         accessibilityLabel={nome}>
+        {caderno ? (
+          /* o círculo do Caderno: cheio e suave, de 44 px, com o anel fino que dá 3:1; feito = círculo de tinta com o check */
+          <View style={[s.checkCaderno, feito ? { backgroundColor: cores.texto, borderColor: cores.texto } : { backgroundColor: CADERNO.circulo[modo], borderColor: CADERNO.anel[modo] }]}>
+            {feito ? <Check color={cores.fundo} size={tam(20)} strokeWidth={2.6} /> : null}
+          </View>
+        ) : (
         <View style={[s.check, grande && s.checkGrande, feito ? { backgroundColor: cores.texto, borderColor: cores.texto } : { borderColor: cores['texto-suave'] }]}>
           {feito ? <Check color={cores.fundo} size={tam(grande ? 18 : 14)} strokeWidth={3} /> : null}
         </View>
+        )}
       </Pressable>
       ) : (
         <Pressable onPress={aoTocar} disabled={!aoTocar} style={s.checkToque} accessibilityElementsHidden importantForAccessibility="no">
@@ -396,11 +424,33 @@ export function MenuVidro({
   destaque?: string;
   novas?: ReadonlySet<string>;
 }) {
-  const { cores, modo } = useSeda();
+  const { cores, modo, caderno } = useSeda();
   const k0 = destaque ? abas.findIndex(a => a.id === destaque) : -1;
   const meio = k0 >= 0 ? k0 : Math.floor(abas.length / 2);
   const ponto = (id: string) => (novas?.has(id) && id !== ativa ? <View style={[s.novidade, { backgroundColor: cores.marca, borderColor: cores.fundo }]} /> : null);
   const rotulo = (a: AbaDoMenu) => (novas?.has(a.id) && a.id !== ativa ? `${a.nome} (novidade)` : a.nome);
+  /* no Caderno: o ícone pequeno e a palavra, sem vidro, sem contorno e sem o botão do meio; a aba ativa leva o marca-texto
+     (Gus 25/12/2026: os ícones ficam só no menu, porque 5 palavras soltas são difíceis de achar de relance) */
+  if (caderno)
+    return (
+      <View style={[s.menuCaderno, { backgroundColor: cores['vidro-menu'] }]} accessibilityRole="tablist">
+        {abas.map(a => {
+          const on = a.id === ativa;
+          const I = a.icone;
+          return (
+            <Pressable key={a.id} onPress={() => aoTocar(a.id)} style={s.aba} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={rotulo(a)}>
+              <View>
+                <I color={on ? cores.texto : cores['texto-suave']} size={tam(20)} strokeWidth={traco(tam(20))} />
+                {ponto(a.id)}
+              </View>
+              <Realce centro ativo={on} estilo={[s.abaNomeCaderno, { color: cores['texto-suave'] }, on && s.abaNomeCadernoOn]}>
+                {a.nome}
+              </Realce>
+            </Pressable>
+          );
+        })}
+      </View>
+    );
   return (
     <View
       style={[s.menu, { borderColor: cores.borda, borderTopColor: cores.brilho, backgroundColor: TEM_DESFOQUE ? cores['vidro-menu'] : cores.superficie }]}
@@ -439,6 +489,17 @@ export function MenuVidro({
 const s = StyleSheet.create({
   cartao: { borderRadius: RAIO_SEDA.cartao, borderWidth: 1, overflow: 'hidden' },
   dentro: { padding: ESPACO_SEDA[4] },
+  cartaoCaderno: { paddingVertical: ESPACO_SEDA[2] },
+  realce: { alignSelf: 'flex-start' },
+  realceCentro: { alignSelf: 'center' },
+  faixaRealce: { position: 'absolute', left: -2, right: -2, top: '60%', bottom: '4%' },
+  checkToqueCaderno: { width: CADERNO.tamanhoDoCirculo, height: CADERNO.tamanhoDoCirculo, marginRight: 0 },
+  checkCaderno: { width: CADERNO.tamanhoDoCirculo, height: CADERNO.tamanhoDoCirculo, borderRadius: CADERNO.tamanhoDoCirculo / 2, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  acaoCaderno: { borderWidth: 0, paddingHorizontal: 0 },
+  acaoCadernoTexto: { fontFamily: FONTE.forte, fontSize: tam(16) },
+  menuCaderno: { height: MENU_SEDA.altura, flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', paddingHorizontal: ESPACO_SEDA[2] },
+  abaNomeCaderno: { fontSize: tam(13), fontFamily: FONTE.regular },
+  abaNomeCadernoOn: { fontFamily: FONTE.forte },
   campo: { flexDirection: 'row', alignItems: 'center', gap: tam(10), marginVertical: -tam(4), minHeight: ESPACO_SEDA.toque - 8 },
   campoTexto: { flex: 1, fontSize: tam(17), fontFamily: FONTE.regular },
   campoCompactoToque: { flex: 1 },

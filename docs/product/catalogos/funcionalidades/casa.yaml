@@ -43,7 +43,7 @@ funcionalidades:
   - id: casa.montar
     mcp: {estado: coberto, blocos: [criar_tarefa, editar_tarefa, apagar_tarefa], motivo: "No Plus, a Mya cria as tarefas de costume por frase, num cartão só."}
     nome: Montar a Casa (folha pulável da 1ª visita)
-    descricao: 'Gus 25/12/2026 (DEC-M-243, print 4-por-area-v2): na 1ª visita com a Casa vazia, abre sozinha uma folha com as tarefas de costume já marcadas (com os dias em pílulas), a pergunta do bicho (nenhum, cachorro, gato), "+ Outra tarefa", "Mais tarefas comuns" e Pular. Quem pulou acha "Montar a casa" no bloco de Tarefas. Substitui o Montar a casa em etapas.'
+    descricao: 'Gus 25/12/2026 (DEC-M-244, print 4-por-area-v2): na 1ª visita com a Casa vazia, abre sozinha uma folha com as tarefas de costume já marcadas (com os dias em pílulas), a pergunta do bicho (nenhum, cachorro, gato), "+ Outra tarefa", "Mais tarefas comuns" e Pular. Quem pulou acha "Montar a casa" no bloco de Tarefas. Substitui o Montar a casa em etapas.'
     simbolos: [src/components/comecar/MontarArea.tsx#MontarArea, src/components/comecar/MontarArea.tsx#useMontarArea, src/dados/regras/comecar.ts#tarefasDoPacote, src/dados/regras/comecar.ts#trocarBicho, src/dados/regras/comecar.ts#colunasDoPacote]
     regras:
     - regra: 'A folha abre sozinha uma vez por pessoa (a dica mtcasa), só com a Casa vazia e os dados já vindos do banco; Pular fecha sem gravar nada.'
