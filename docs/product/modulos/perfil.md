@@ -96,7 +96,7 @@ Estado das regras das 10 funcionalidades: 1 nos-filhos, 1 parcial, 4 nao-verific
 | `I31` | perfil → transversal | existente | Baixar meus dados (meusDados) no Seu perfil; a importação do PWA foi pela função importar-pwa. |
 | `I43` | tarefas → perfil | existente | tarefaFeita conta as conclusões e, pelas regras de avaliar.ts, pede a janela de estrelas do sistema. |
 
-## Código (50 arquivos, 4900 linhas)
+## Código (50 arquivos, 4904 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -130,11 +130,11 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/eu/Suporte.tsx` | 61 | Código de suporte (SHEETS.supportcode do PWA): | JanelaSuporte |
 | `src/dados/regras/exportar.ts` | 61 | Baixar meus dados (exportData do PWA, portabilidade da LGPD): | meusDados |
 | `src/dados/atualizar.ts` | 55 | Lê o build mínimo (app_config.versao_minima) e diz se este aparelho precisa atualizar. | buildDoApp, usePrecisaAtualizar, versaoComBuild |
+| `src/dados/hojeJunto.ts` | 54 | Hoje junto com o Nivo (DEC-M-241): | useHojeJunto |
 | `src/components/eu/Ajustes.tsx` | 52 | As peças do que era Ajustes (SHEETS.prefs do PWA): | PausarDias |
 | `src/components/seda/AtualizeOHomya.tsx` | 52 | A tela "Atualize o Homya" (Gus 13/12/2026, DEC-M-175): | AtualizeOHomya |
 | `src/dados/avaliar.ts` | 52 | Pedir a avaliação nas lojas: | tarefaFeita, abrirAvaliacao |
 | `src/dados/regras/avaliar.ts` | 51 | Pedir a avaliação nas lojas (Gus, 01/11: | DIAS_ANTES_DE_PEDIR, FEITAS_ANTES_DE_PEDIR, DIAS_ENTRE_PEDIDOS, PEDIDOS_POR_ANO, ESPERA_DO_PEDIDO_MS, ESTADO_INICIAL, podePedirAvaliacao, contarFeita, marcarPe… |
-| `src/dados/hojeJunto.ts` | 50 | Hoje junto com o Nivo (DEC-M-241): | useHojeJunto |
 | `src/components/eu/EscolherFundo.tsx` | 46 | O desenho do fundo (Homya Seda): | EscolherFundo |
 | `src/components/eu/AceiteSaude.tsx` | 44 | Antes de anotar o ciclo ou um remédio (Gus 12/12/2026, P0 da avaliação, F-011, print s1, na Homya Seda, DEC-M… | JanelaAceiteSaude |
 | `src/components/eu/BotaoMaisPedidos.tsx` | 44 | "Mais Mya neste mês" (Gus 10/12/2026; sem o número de pedidos desde 13/12/2026, DEC-M-163: | BotaoMaisPedidos |

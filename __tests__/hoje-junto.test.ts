@@ -129,3 +129,20 @@ describe('o que o Nivo manda', () => {
     expect(H.lerOnde({ onde: 'outro' })).toBeNull();
   });
 });
+
+describe('Paguei pelo Nivo: o valor gravado', () => {
+  const conta = { amount: 100, amount_hist: [{ v: 80, to: '2026-12-01' }] };
+  it('o já anotado no mês vale primeiro, como no app', () => {
+    expect(H.valorParaPagar(conta, { amount: 150, paid: false }, '2026-12-01')).toBe(150);
+  });
+  it('sem anotação, o valor da conta naquele mês (o de antes de mudar vale para os meses antigos)', () => {
+    expect(H.valorParaPagar(conta, null, '2026-12-01')).toBe(100);
+    expect(H.valorParaPagar(conta, null, '2026-11-01')).toBe(80);
+  });
+  it('a fatura do cartão não se paga pelo Nivo (soma os gastos do mês)', () => {
+    const hoje = '2026-12-25';
+    const c = { id: 'b1', title: 'Cartão', amount: 500, category: 'Cartão', due_day: 25, recurring: true, active: true, assigned_to: 'eu', private: false, created_at: '2026-01-01' };
+    const r = H.contasParaONivo([c], [], 'eu', hoje);
+    if (r.length) expect(r[0].pode_pagar).toBe(false);
+  });
+});

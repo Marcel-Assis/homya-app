@@ -83,13 +83,23 @@ export function contasParaONivo(contas: Linha[], pagamentos: Linha[], eu: string
     const pg = pagamentos.find(p => p.bill_id === c.id && texto(p.month).slice(0, 10) === k);
     if (pg && (pg.paid !== false || pg.left_unpaid === true)) continue;
     const partes = (c.split as { parts?: unknown[] } | null)?.parts;
-    const podePagar = !c.variable && c.amount != null && !c.currency && !(Array.isArray(partes) && partes.length > 1);
+    // a fatura do cartão soma os gastos do mês: o valor certo só o app calcula (valorDoMes), então paga-se pelo Homya
+    const podePagar = !c.variable && c.amount != null && !c.currency && c.category !== "Cartão" && !(Array.isArray(partes) && partes.length > 1);
     out.push({ id: String(c.id), tipo: "conta", titulo: semGuardar(texto(c.title)).slice(0, 120), mes: k, atrasada: venc < hoje, pode_pagar: podePagar });
   }
   return out;
 }
 
 export type ItemDoNivo = { id: string; titulo: string; area: string | null; minutos: number | null; tipo: "passo" | "habito"; feito: boolean };
+
+/** O valor que o "Paguei" do Nivo grava, como o valorDoMes do app para a conta fixa: o já anotado no mês vale primeiro; senão o valor
+ *  da conta naquele mês (amount_hist guarda os valores de antes de uma mudança, como o fixoEm do app). */
+export function valorParaPagar(c: Linha, anotado: Linha | null, mes: string): number {
+  if (anotado && anotado.amount != null && Number.isFinite(Number(anotado.amount))) return Number(anotado.amount);
+  const hist = (Array.isArray(c.amount_hist) ? c.amount_hist : []) as Linha[];
+  const h = hist.filter(x => mes < texto(x.to).slice(0, 10)).sort((x, y) => texto(x.to).localeCompare(texto(y.to)))[0];
+  return h ? Number(h.v) : Number(c.amount);
+}
 
 /** A lista de hoje que o Nivo manda: confere cada item (o banco confere de novo). Erro em texto simples para o Nivo mostrar no log. */
 export function lerDoNivo(corpo: unknown, hoje: string): { dia: string; itens: ItemDoNivo[] } | { erro: string } {

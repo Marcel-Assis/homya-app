@@ -17,7 +17,7 @@ import { MAX_SAIDA, SISTEMA_SUGESTOES, lerResumo, lerSugestoes } from "./sugesto
 import { MAX_SAIDA_CARTEIRINHA, lerPedidoDaCarteirinha, lerVacinasDaResposta, sistemaDaCarteirinha } from "./carteirinha.ts";
 import { voltaDaReceita } from "./modulos-receitas.ts";
 import { clienteDoNivo, montarPacote, portaDoNivo } from "./nivo.ts";
-import { FORMATO_HOJE, VERSAO_HOJE, contasParaONivo, lerDoNivo, lerFeito, lerOnde, somarDias, tarefaDaPessoa, tarefasParaONivo, type RotaDoNivo } from "./nivo-hoje.ts";
+import { FORMATO_HOJE, VERSAO_HOJE, contasParaONivo, lerDoNivo, lerFeito, lerOnde, somarDias, tarefaDaPessoa, tarefasParaONivo, valorParaPagar, type RotaDoNivo } from "./nivo-hoje.ts";
 import { MAX_PROPOSTAS, PEDIDOS_DA_BUSCA, buscaCabe, PEDIDOS_EU, PEDIDOS_GRATIS, PEDIDOS_PLUS, PEDIDOS_TESTE, pedidosDaResposta, aplicavelNoServidor, usarBlocosDoConector, assuntosDoPedido, esforcoDoPedido, avisoDeLimite, blocoDeContexto, conversar, partesNoAssunto, jeitoDeFalar, lerRecentes, custoMicro, lerConversa, resumoDaProposta, type ChamarIa, type Cota } from "./chat.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -859,15 +859,15 @@ async function rotaHojeJunto(rota: Exclude<RotaDoNivo, "levar">, req: Request, d
           const { error } = await c.rpc("complete_task", { p_task_id: f.id, p_today: hoje, p_done_at: new Date().toISOString() });
           return error ? resp({ error: "O Homya recusou concluir a tarefa." }, 503) : resp({ ok: true, id: f.id });
         }
-        const { data: b } = await c.from("bills").select("id,title,amount,due_day,recurring,month,start_month,installments,yearly,active,variable,currency,split,assigned_to,private,created_at").eq("id", f.id).eq("household_id", casa).maybeSingle();
+        const { data: b } = await c.from("bills").select("id,title,amount,amount_hist,category,due_day,recurring,month,start_month,installments,yearly,active,variable,currency,split,assigned_to,private,created_at").eq("id", f.id).eq("household_id", casa).maybeSingle();
         if (!b) continue;
         const mes = hoje.slice(0, 8) + "01";
-        const { data: antes } = await c.from("bill_payments").select("id,bill_id,month,paid,left_unpaid").eq("bill_id", f.id).eq("month", mes).maybeSingle();
+        const { data: antes } = await c.from("bill_payments").select("id,bill_id,month,amount,paid,left_unpaid").eq("bill_id", f.id).eq("month", mes).maybeSingle();
         const item = contasParaONivo([b], antes ? [antes] : [], eu, hoje)[0];
         if (!item || item.tipo !== "conta") return resp({ error: "Esta conta não é sua para pagar hoje." }, 403);
         if (!item.pode_pagar) return resp({ error: "Esta conta precisa do valor: pague pelo Homya." }, 409);
         // a mesma linha do pagarMes do app; o gatilho push_bill_paid do banco avisa a casa
-        const row = { bill_id: f.id, month: mes, amount: Number(b.amount), paid: true, paid_by: eu, paid_on: hoje };
+        const row = { bill_id: f.id, month: mes, amount: valorParaPagar(b, antes, mes), paid: true, paid_by: eu, paid_on: hoje };
         const r = antes
           ? await c.from("bill_payments").update(row).eq("id", antes.id)
           : await c.from("bill_payments").insert({ household_id: casa, ...row });
@@ -886,7 +886,7 @@ async function rotaHojeJunto(rota: Exclude<RotaDoNivo, "levar">, req: Request, d
       const [t, b, p] = await Promise.all([
         c.from("tasks").select("id,title,status,assigned_to,private,due_date,due_time,opts").eq("household_id", casa).eq("status", "open").eq("private", false)
           .gte("due_date", somarDias(hoje, -1)).lte("due_date", hoje).limit(500),
-        c.from("bills").select("id,title,amount,due_day,recurring,month,start_month,installments,yearly,active,variable,currency,split,assigned_to,private,created_at")
+        c.from("bills").select("id,title,amount,category,due_day,recurring,month,start_month,installments,yearly,active,variable,currency,split,assigned_to,private,created_at")
           .eq("household_id", casa).eq("assigned_to", eu).eq("private", false).limit(500),
         c.from("bill_payments").select("bill_id,month,paid,left_unpaid").eq("household_id", casa).eq("month", mes).limit(1000),
       ]);

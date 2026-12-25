@@ -1,5 +1,6 @@
 /* Hoje junto com o Nivo (DEC-M-241): o que a tela usa. Lê de dadosInteiros (o filtro soDaCasa tira da vista o que é só da pessoa) e
    grava pela fila, com a tela mudando na hora: marcar um passo do Nivo, mudar onde ver tudo e desligar (nos dois apps). */
+import { useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
 
 import { useDados } from './dados';
@@ -9,7 +10,10 @@ import { enderecoDoNivo } from './regras/soCasa';
 import { hojeStr } from '@/lib/datas';
 
 export function useHojeJunto() {
-  const { dadosInteiros, mudar, casaId } = useDados();
+  const { dadosInteiros, mudar, casaId, recarregar } = useDados();
+  // as tabelas do Nivo ficam fora do tempo real (quem grava é o Nivo): ao entrar na tela, relê só essa parte, para a ligação feita
+  // lá ou o que a pessoa marcou no Nivo aparecerem mesmo voltando em menos de 30 s
+  useFocusEffect(useCallback(() => recarregar(['nivo']), [recarregar]));
   const ligacao = dadosInteiros.nivoLigacao;
   const nivo = enderecoDoNivo(dadosInteiros.perfil.flags);
 
