@@ -2955,3 +2955,14 @@ decisoes:
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Se as pessoas deixarem de achar a lista do mercado ou o Começar compra, ou quando Finanças e Você passarem para o mesmo molde.
+- id: DEC-M-242
+  quem: Gus
+  datas:
+  - 25/12/2026
+  fonte: 'thread "Devolver o destaque ao botão +" (projeto Homya): "o botao de + nao tem mais destaque" (04:47Z); print botao-mais/1-antes-e-proposta em project-files'
+  texto: 'O + das 5 abas volta a ser o botão cheio e invertido (cor de ação: claro no escuro, preto no claro, com sombra), com 52 px, no lugar de sempre. Ele ficou de vidro com contorno na DEC-M-079 só para não competir com a Mya, que ficava ao lado dele; com a Mya no alto (DEC-M-171), o motivo saiu. Revê a parte do + discreto da DEC-M-079.'
+  modulos:
+  - design-system
+  - shell
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o + cheio competir com outra ação principal da aba.

@@ -39,7 +39,7 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
   com a tela. O toque abre o chat já pronto para escrever (`pedirFocoNoChat`); o microfone abre o chat já ouvindo (`pedirFalaNoChat`); a
   última conversa continua se foi há menos de 1 hora, senão começa uma nova. Não há botão de IA no menu. O `CampoIA` segue como peça
   (guias e prévias). No computador fica igual, no alto da coluna do meio, e o atalho / abre o chat (o "Falar com a Mya" saiu do menu da
-  lateral). O + fica embaixo à direita, logo acima do menu (`ALTURA_DO_MENU_COM_FOLGA`), de vidro com contorno, com 52 px
+  lateral). O + fica embaixo à direita, logo acima do menu (`ALTURA_DO_MENU_COM_FOLGA`), cheio e invertido (cor `acao`, com sombra; DEC-M-242), com 52 px
   (`TAMANHO_DO_MAIS`), sempre à vista ao rolar (DEC-M-085; só sai enquanto um campo tem o foco, `aoDigitar`); o fim de cada aba rola até
   acima dele (`ALTURA_DOS_FLUTUANTES`). Nas outras páginas o + segue redondo e cheio, logo acima do menu; uma tela sem o que criar e com
   botão próprio embaixo tira o + com `tirarOMais` (`ui/rolagem.ts`).

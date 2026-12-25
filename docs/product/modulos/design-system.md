@@ -154,7 +154,7 @@ Estados: em análise 18, rejeitada 1. Nada aqui está aprovado só por estar lis
 - `EVO-IA-088` [em análise; P2] Resolver IA-088: tokens.ts 98,111,118,127 e Campo.tsx 38,43: exemplo claro #86869A sobre card #F5F2F0 = 3,20:1; escuro #7A7F98 sobre…
 - … +7 (veja o arquivo)
 
-## Decisões do proprietário (24)
+## Decisões do proprietário (25)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -182,3 +182,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-186` Gus, 14/12/2026: O cartão principal das 5 abas segue um molde só: rótulo em maiúsculas pequenas, o número grande com a palavra pequena ao lado (peça NumeroDoCartao, letra NUMERO_DO_CARTAO), a barra e uma linha. Hoje ("3 de 6 feitas") e Pessoal ("2 de 10 no… (thread "Melhorar a coerência do app inteiro" (projeto Homya), print 3 "O cartão do alto igual nas 5 abas" (project-files/coerencia-app/3-cartao.png) e mensagem do Gus às 10:18Z ("começe pelo A, mas ja faça as threads pro B, C e D"); aplicado na thread "Deixar as peças iguais no app todo", onde o Gus aprovou o print 3 às 10:35Z (cartão de decisão: "Aprovo o print 3"))
 - `DEC-M-187` Gus, 14/12/2026: No máximo um botão preto cheio por tela, só para a ação principal (Começar compra, Informar a renda, Montar a casa). O resto vira pílula na linha, como "Pôr na lista": o acerto da Finanças é uma linha (quem deve e quanto, a quem e o mês) c… (thread "Melhorar a coerência do app inteiro" (projeto Homya), print 3 (a regra do botão preto) e print 5 ("Acerto vira linha com pílula, sem botão preto"), aprovado pelo Gus às 10:18Z ("Gostei do design proposto do menu"))
 - `DEC-M-221` Marcel, 21/12/2026: Revisão geral pelas heurísticas de Nielsen: (1) o título das páginas usa o mesmo peso fino do título das abas; (2) o aviso de sem internet fica sempre logo abaixo do título, com o canto e o contorno dos cartões e numa linha só; (3) nas aba… (thread "Melhorar design geral do app" (projeto Homya): "Aprovado tudo, pode começar a fazer" às 21:33Z, sobre a página de prints antes e depois (artifact Homya: design geral, antes e depois); "Pode trocar o ícone do pessoal pra um que combine melhor com os outros?" às 21:35Z)
+- `DEC-M-242` Gus, 25/12/2026: O + das 5 abas volta a ser o botão cheio e invertido (cor de ação: claro no escuro, preto no claro, com sombra), com 52 px, no lugar de sempre. Ele ficou de vidro com contorno na DEC-M-079 só para não competir com a Mya, que ficava ao lado… (thread "Devolver o destaque ao botão +" (projeto Homya): "o botao de + nao tem mais destaque" (04:47Z); print botao-mais/1-antes-e-proposta em project-files)
