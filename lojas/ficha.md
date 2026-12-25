@@ -18,7 +18,7 @@ Textos para a App Store Connect e o Google Play Console, prontos para colar (pt-
 
 - **Subtítulo** (30): Sem ninguém precisar cobrar
 - **Texto promocional** (170, muda sem nova versão):
-  Pagou a luz? A casa toda recebe o aviso. É a sua vez da louça? O app lembra. Acabou o café? Já está na lista de todos. A casa combinada, sem cobrar.
+  Pagou a luz? A casa toda recebe o aviso. É a sua vez da louça? O app lembra. Acabou o café? Já está na lista. E a Mya organiza o resto por uma frase.
 - **Palavras-chave** (100, separadas por vírgula, sem espaço):
   casa,contas,dividir,orçamento,despesas,tarefas,compras,mercado,lista,casal,família,república,faxina
 - **Descrição** (4000): a mesma do Google Play, abaixo.
@@ -33,6 +33,8 @@ Textos para a App Store Connect e o Google Play Console, prontos para colar (pt-
 A casa combinada, sem ninguém precisar cobrar.
 
 O Homya é o app de quem mora junto. Casal, família ou república, até 6 pessoas na mesma casa. Vocês combinam uma vez, e o app avisa, reveza e lembra. Chega de cobrar no grupo da casa.
+
+E ainda tem a Mya, a ajudante da casa: peça numa frase e ela organiza o resto (Homya Plus).
 
 PAGOU? A CASA FICA SABENDO
 Cada conta com valor, vencimento e quem paga. Quando alguém paga, todo mundo da casa recebe o aviso. Conta atrasada fica à vista até ser paga, e a conta que repete todo mês se cria sozinha.
@@ -64,7 +66,7 @@ Tema claro e escuro e quatro cores para a casa.
 Seus dados são da sua casa: sem anúncios, e não vendemos nem compartilhamos nada para propaganda.
 ```
 
-- **Parágrafo da Mya e do Plus** (entra depois de "CHAME QUEM MORA COM VOCÊ"; os números batem com `src/dados/regras/planos.ts`, conferidos em `__tests__/ficha-lojas.test.ts`):
+- **Parágrafo da Mya e do Plus** (a Mya é a segunda ideia, Gus 25/12: "PEÇA EM UMA FRASE" entra logo depois da abertura, antes de "PAGOU?", e "HOMYA PLUS" no fim, antes de "FUNCIONA SEM INTERNET"; os números batem com `src/dados/regras/planos.ts`, conferidos em `__tests__/ficha-lojas.test.ts`):
 
 ```
 PEÇA EM UMA FRASE
@@ -121,9 +123,9 @@ O que o Homya guarda está em https://homya.app/privacidade (`public/privacidade
 - **Prints** (Gus 25/12/2026, v4, substitui a v3 de 13/12): iPhone 6,9" (1320 × 2868) e Android (1080 × 1920), os 8 em
   `project-files/homya-lojas-ideia` (pastas `iphone` e `android`; fonte HTML em `fonte/`, `python3 -I gerar.py` e `node foto.js`).
   Vendem uma ideia só, escolhida pelo Gus: **"A casa combinada, sem ninguém precisar cobrar."** Fundos fortes alternados (verde, claro e escuro), pouca tela e muita promessa,
-  com antes e depois (o grupo da casa × o Homya). Na ordem, com o título de cada um:
-  1. "A casa combinada, sem ninguém precisar cobrar." (aviso "Ana pagou a luz") 2. "Chega de cobrar no grupo." (grupo da casa × Homya)
-  3. "Pagou? A casa fica sabendo." 4. "Combinem uma vez. O app reveza." 5. "Quanto ainda dá para gastar? Sem planilha."
-  6. "Acabou? Já está na lista de todos." 7. "Chame quem mora com você. Pronto." 8. "Peça numa frase. A Mya organiza." (selo Plus)
+  com antes e depois (o grupo da casa × o Homya). A Mya é a segunda ideia (Gus 25/12). Na ordem, com o título de cada um:
+  1. "A casa combinada, sem ninguém precisar cobrar." (aviso "Ana pagou a luz") 2. "Peça numa frase. A Mya organiza o resto." (selo Plus)
+  3. "Chega de cobrar no grupo." (grupo da casa × Homya) 4. "Pagou? A casa fica sabendo." 5. "Combinem uma vez. O app reveza."
+  6. "Quanto ainda dá para gastar? Sem planilha." 7. "Acabou? Já está na lista de todos." 8. "Chame quem mora com você. Pronto."
   As telas dentro dos prints são desenhos na Seda com uma casa de exemplo (Ana, Bia, Rafa e o Thor); mudou uma tela de um jeito que o print mente, refaça o print.
 - **Roteiro do envio**: [docs/product/lancamento-lojas.md](../docs/product/lancamento-lojas.md).
