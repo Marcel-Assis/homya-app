@@ -1,15 +1,14 @@
 /* Você (Gus, 22/12/2026, DEC-M-228: "no Homya tudo será compartilhado; no Nivo tudo será individual"; print 1-menu-voce). A aba
    Pessoal virou Você: o seu perfil, a sua parte na casa (as suas tarefas de hoje e quanto você pagou no mês), o "Seu lado pessoal"
    só para quem já tinha coisas só suas (hábitos, tarefas e anotações "Só eu", contas pessoais…: ficam guardadas, dá para baixar e
-   vão para o Nivo), a linha que abre o Nivo e, embaixo, Sua Mya, Ajustes, Ajuda e Relatar. Hábitos, rotina, dupla, evolução e o
+   vão para o Nivo), a linha que abre o Nivo e, embaixo, Sua Mya e Ajuda. Os Ajustes abrem pela sua foto no alto de toda aba e
+   "Relatar um problema" virou o "Fale com a gente" de lá (Gus 25/12/2026, DEC-M-245). Hábitos, rotina, dupla, evolução e o
    resto do que era só da pessoa saíram da vista; nada foi apagado no banco. A versão antiga (Pessoal com hábitos) está no histórico do git. */
-import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Bug, CircleHelp, Download, ExternalLink, ListChecks, SlidersHorizontal, Wallet } from 'lucide-react-native';
+import { CircleHelp, Download, ExternalLink, ListChecks, Wallet, type LucideIcon } from 'lucide-react-native';
 
 import { CartaoVoce } from '@/components/eu/CartaoVoce';
-import { JanelaFale } from '@/components/eu/Ajuda';
 import { useBaixarDados } from '@/components/eu/Conta';
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { CartaoVidro, DivisorSeda, LinhaSeda, MarcaIA, SecaoSeda } from '@/components/ui';
@@ -29,7 +28,7 @@ import { ESPACO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 
-type Linha = { k: string; icone?: typeof Bug; marca?: React.ReactNode; titulo: string; detalhe?: string; valor?: string; aoTocar: () => void };
+type Linha = { k: string; icone?: LucideIcon; marca?: React.ReactNode; titulo: string; detalhe?: string; valor?: string; aoTocar: () => void };
 
 export default function Voce() {
   const router = useRouter();
@@ -39,7 +38,6 @@ export default function Voce() {
   const abrirCriar = useAbrirCriar();
   const comIA = useIALiberada();
   const baixar = useBaixarDados();
-  const [relatar, setRelatar] = useState(false);
   if (!casa) return null;
 
   /* a sua parte na casa: as suas tarefas de hoje e o que você pagou de contas e gastos da casa neste mês */
@@ -99,13 +97,10 @@ export default function Voce() {
           {linhas([
             { k: 'nivo', icone: ExternalLink, titulo: 'Abrir o Nivo', detalhe: 'o app para o que é só seu', aoTocar: () => void abrirLink(nivo) },
             ...(comIA ? [{ k: 'mya', marca: <MarcaIA tamanho={tam(20)} />, titulo: 'Sua Mya', detalhe: 'como ela está e a aparência', aoTocar: () => router.push('/eu/mya') }] : []),
-            { k: 'ajustes', icone: SlidersHorizontal, titulo: 'Ajustes', detalhe: 'avisos, aparência, privacidade e conta', aoTocar: () => router.navigate('/voce') },
             { k: 'ajuda', icone: CircleHelp, titulo: 'Ajuda', aoTocar: () => router.push('/eu/ajuda') },
-            { k: 'relatar', icone: Bug, titulo: 'Relatar um problema', aoTocar: () => setRelatar(true) },
           ])}
         </SecaoSeda>
       </View>
-      <JanelaFale aberta={relatar} aoFechar={() => setRelatar(false)} problema onde="Você" />
     </TelaSeda>
   );
 }
