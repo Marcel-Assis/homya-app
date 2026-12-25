@@ -16,9 +16,9 @@ Textos para a App Store Connect e o Google Play Console, prontos para colar (pt-
 
 ## App Store
 
-- **Subtítulo** (30): Contas, tarefas e compras
+- **Subtítulo** (30): Sem ninguém precisar cobrar
 - **Texto promocional** (170, muda sem nova versão):
-  Quem paga cada conta, quanto a casa gastou no mês e o que falta comprar. Avisa a casa quando alguém paga. Sem planilha.
+  Pagou a luz? A casa toda recebe o aviso. É a sua vez da louça? O app lembra. Acabou o café? Já está na lista de todos. A casa combinada, sem cobrar.
 - **Palavras-chave** (100, separadas por vírgula, sem espaço):
   casa,contas,dividir,orçamento,despesas,tarefas,compras,mercado,lista,casal,família,república,faxina
 - **Descrição** (4000): a mesma do Google Play, abaixo.
@@ -26,29 +26,31 @@ Textos para a App Store Connect e o Google Play Console, prontos para colar (pt-
 ## Google Play
 
 - **Título** (30): Homya: a casa em dia
-- **Descrição curta** (80): Contas, orçamento, tarefas e compras de quem mora junto, num app só.
+- **Descrição curta** (80): A casa combinada: contas, tarefas e compras, sem ninguém precisar cobrar.
 - **Descrição completa** (4000):
 
 ```
-O Homya é para quem mora junto organizar a casa: quem paga cada conta, quanto foi o mês, de quem é a vez da louça e o que falta no mercado. Casal, família ou república, até 6 pessoas na mesma casa.
+A casa combinada, sem ninguém precisar cobrar.
 
-CONTAS DA CASA
-Cada conta com valor, vencimento e quem paga. Quando alguém paga, a casa toda recebe o aviso. Conta atrasada fica à vista até ser paga, e a conta que repete todo mês se cria sozinha.
+O Homya é o app de quem mora junto. Casal, família ou república, até 6 pessoas na mesma casa. Vocês combinam uma vez, e o app avisa, reveza e lembra. Chega de cobrar no grupo da casa.
 
-O ORÇAMENTO DO MÊS, SEM PLANILHA
-Quanto a casa gastou, para onde foi o dinheiro e quanto ainda falta pagar. Divida as contas entre os moradores e veja no fim do mês quem deve para quem.
+PAGOU? A CASA FICA SABENDO
+Cada conta com valor, vencimento e quem paga. Quando alguém paga, todo mundo da casa recebe o aviso. Conta atrasada fica à vista até ser paga, e a conta que repete todo mês se cria sozinha.
 
-TAREFAS QUE SE REVEZAM
-Combine as tarefas da casa e o Homya reveza entre os moradores. Cada um vê a sua vez no dia certo e marca feito na própria linha. Errou? Desfazer.
+QUANTO AINDA DÁ PARA GASTAR?
+Sem planilha: o Homya mostra quanto a casa já gastou, para onde foi o dinheiro e quanto ainda dá para gastar este mês. Divida as contas entre os moradores e veja quanto cada um põe na casa.
 
-COMPRAS
-Lista do mercado compartilhada, carrinho com o total na hora, preço da última vez de cada produto e leitura do código de barras. No app, leia o QR da nota fiscal e o Homya guarda o que veio e quanto custou.
+DE QUEM É A VEZ? O APP REVEZA
+Combinem as tarefas da casa uma vez e o Homya reveza entre os moradores. Cada um recebe o lembrete no dia da sua vez e marca feito na própria linha. Errou? Desfazer.
 
-HOJE
-O dia da casa numa tela: as contas que vencem, a sua vez nas tarefas e os compromissos de hoje e de amanhã.
+ACABOU? JÁ ESTÁ NA LISTA DE TODOS
+Uma lista do mercado da casa toda, com o total na hora, o preço da última vez de cada produto e leitura do código de barras. Pagou no caixa? A compra já entra no mês. No app, leia o QR da nota fiscal e o Homya guarda o que veio e quanto custou.
 
-O SEU LADO
-Uma área só sua para as suas tarefas, listas e hábitos. O que é "Só eu" só você vê.
+HOJE: A SUA PARTE DO DIA
+Casa, Compras e Finanças organizam. O Hoje junta tudo numa tela: as contas que vencem, a sua vez nas tarefas, o que falta comprar e os compromissos da casa.
+
+CHAME QUEM MORA COM VOCÊ
+Mande o convite e, em um minuto, a casa toda está junta. O que um anota, o outro já vê.
 
 FUNCIONA SEM INTERNET
 O que você muda aparece na hora e vai para o servidor quando a internet voltar.
@@ -62,7 +64,7 @@ Tema claro e escuro e quatro cores para a casa.
 Seus dados são da sua casa: sem anúncios, e não vendemos nem compartilhamos nada para propaganda.
 ```
 
-- **Parágrafo da Mya e do Plus** (entra depois de "HOJE"; os números batem com `src/dados/regras/planos.ts`, conferidos em `__tests__/ficha-lojas.test.ts`):
+- **Parágrafo da Mya e do Plus** (entra depois de "CHAME QUEM MORA COM VOCÊ"; os números batem com `src/dados/regras/planos.ts`, conferidos em `__tests__/ficha-lojas.test.ts`):
 
 ```
 PEÇA EM UMA FRASE
@@ -116,11 +118,12 @@ O que o Homya guarda está em https://homya.app/privacidade (`public/privacidade
 ## Imagens
 
 - **Ícone**: 1024 × 1024 sem transparência (`assets/images/icon.png`); Google: 512 × 512 e a arte de destaque 1024 × 500.
-- **Prints** (Gus 13/12/2026, DEC-M-142, v3 aprovada): iPhone 6,9" (1320 × 2868) e Android (1080 × 1920), os 8 na Homya Seda (escuro, verde),
-  em `project-files/vender-pelo-que-se-conecta/v3` (fonte HTML em `fonte/`). O diferencial é "uma coisa ajuda a outra", dito para quem nunca viu o app,
-  com contas, tarefas e o dinheiro do mês na frente. Na ordem, com o título de cada um:
-  1. "A casa toda num app só." (quatro perguntas: Alguém pagou a luz? De quem é a vez da louça? Quanto sobra no mês? O que tem pro jantar?)
-  2. "Pagou? A casa fica sabendo." 3. "Quanto sobra no mês? Você vê na hora." 4. "De quem é a vez da louça? O app sabe."
-  5. "Fez a compra? Ela já entra no mês." 6. "O jantar da semana vira a lista." 7. "Abra o app e veja o seu dia." 8. "Peça como numa conversa." (selo Plus)
-  As telas dentro dos prints são desenhos na Seda com dados de exemplo; mudou uma tela de um jeito que o print mente, refaça o print.
+- **Prints** (Gus 25/12/2026, v4, substitui a v3 de 13/12): iPhone 6,9" (1320 × 2868) e Android (1080 × 1920), os 8 em
+  `project-files/homya-lojas-ideia` (pastas `iphone` e `android`; fonte HTML em `fonte/`, `python3 -I gerar.py` e `node foto.js`).
+  Vendem uma ideia só, escolhida pelo Gus: **"A casa combinada, sem ninguém precisar cobrar."** Fundos fortes alternados (verde, claro e escuro), pouca tela e muita promessa,
+  com antes e depois (o grupo da casa × o Homya). Na ordem, com o título de cada um:
+  1. "A casa combinada, sem ninguém precisar cobrar." (aviso "Ana pagou a luz") 2. "Chega de cobrar no grupo." (grupo da casa × Homya)
+  3. "Pagou? A casa fica sabendo." 4. "Combinem uma vez. O app reveza." 5. "Quanto ainda dá para gastar? Sem planilha."
+  6. "Acabou? Já está na lista de todos." 7. "Chame quem mora com você. Pronto." 8. "Peça numa frase. A Mya organiza." (selo Plus)
+  As telas dentro dos prints são desenhos na Seda com uma casa de exemplo (Ana, Bia, Rafa e o Thor); mudou uma tela de um jeito que o print mente, refaça o print.
 - **Roteiro do envio**: [docs/product/lancamento-lojas.md](../docs/product/lancamento-lojas.md).
