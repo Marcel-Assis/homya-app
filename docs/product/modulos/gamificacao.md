@@ -63,7 +63,7 @@ Estado das regras das 5 funcionalidades: 1 nos-filhos, 3 nao-verificado, 1 lido-
 | `I11` | tarefas → gamificacao | existente | complete_task (banco) grava a conclusão e os pontos; a meta da semana, o ranking e a liga somam no banco (league_of_pts, close_house_month). |
 | `I32` | gamificacao → plus | removida | As moedas são contadas de madrugada no banco (coin_award, cron homya-moedas) e trocadas por coin_redeem; a tela e o código do app saíram na limpeza de 04/12/2026 (Gus); o banco fica até o ok do Gus o… |
 
-## Código (18 arquivos, 2539 linhas)
+## Código (18 arquivos, 2575 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -73,14 +73,14 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/pontos.ts` | 404 | Pontos e prêmios e Quem fez o quê, sem tela e sem rede (testado em __tests__/pontos-pwa.test.ts, conferido co… | DUO_TITULO, DUO_BONUS, LIVRES_MAX, DIAS_DA_SEQUENCIA, ehBonusDupla, fmtPct, pontosPorSemana, semanasBatidas, historicoDeSemanas, PAUSA_MAX, pausaDeAgora, novaP… |
 | `src/dados/regras/ligas.ts` | 343 | As ligas entre casas, sem tela e sem rede (testado em __tests__/liga-mensal.test.ts). | LIGA_TOPO, MARCAS, corDaLiga, O_QUE_PONTUA, ligaLigada, minhaCasa, comMinhaCasa, ptsDoMes, rankingAVista, noGrupo, paraSubir, diasAteFechar, pedidoDaLiga, cont… |
 | `src/dados/pontos.ts` | 323 | Pontos e prêmios, Mural e Quem fez o quê: | usePode, useJogo, useSemanas, useSequencia, useHarmonia, useRanking, lugarNaLiga, usePublicarNaLiga, useLoja, valorDaLoja, useResponderMissao, useDupla, regras… |
-| `src/components/casa/Liga.tsx` | 235 | Casa › Liga, uma página só da liga (Gus 08/11: | PaginaDaLiga |
+| `src/components/casa/Liga.tsx` | 243 | Casa › Liga, uma página só da liga (Gus 08/11: | PaginaDaLiga |
 | `src/components/casa/Escudo.tsx` | 132 | O elo de uma liga: | fimDaCoroa, Escudo, NaCoroa |
+| `src/dados/liga.ts` | 79 | O lugar da casa na liga da semana, para a capa da Casa ("Liga Ouro · 3º lugar"), e o fechamento da semana que… | marcarLigaVista, useLigaVista, useLugarNaLiga, useResultadoDaLiga |
 | `src/components/bordas/arte.ts` | 70 | O desenho de cada borda: | ARTE |
 | `src/components/bordas/Borda.tsx` | 62 | A borda do avatar na Homya Seda: | nomeDoAnel, FAIXAS_DO_ANEL, ComBorda |
 | `src/components/bordas/anel.ts` | 61 | A cor do anel de luz que a pessoa escolhe (Gus 04/12/2026: | CORES_LIVRES, TONS_DO_NIVEL, TOKENS_DA_AURORA, tomDaBorda, NOME_DO_TOM, anelDe, escolhaValida |
 | `src/components/bordas/casa.ts` | 52 | As bordas da casa (css/telas.css do PWA, .hav.fr-*): | ARTE_CASA |
 | `src/dados/regras/premios.ts` | 52 | O vídeo premiado (Gus, 01/11: | VIDEOS_DA_CASA, VIDEOS_DA_SURPRESA, fraseDaSurpresaDoVideo, MOLDURAS_DO_VIDEO, modoDoPremio, fraseDaSurpresaDaCasa |
-| `src/dados/liga.ts` | 51 | O lugar da casa na liga da semana, para a capa da Casa ("Liga Ouro · 3º lugar"), e o fechamento da semana que… | useLugarNaLiga, useResultadoDaLiga |
 | `src/dados/ligaCasa.ts` | 38 | A liga vista de fora, como o PWA (js/ranking.js): | useCasaDaLiga |
 | `src/components/casa/ResultadoDaLiga.tsx` | 31 | O fechamento da semana da liga (v236; antes o mês, Gus 01/11), uma vez, na primeira abertura de segunda a qua… | ResultadoDaLiga |
 | `src/app/(abas)/eu/perfil/bordas.tsx` | 12 | Ajustes › Perfil › Bordas: | Pagina |

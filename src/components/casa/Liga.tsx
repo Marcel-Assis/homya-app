@@ -2,7 +2,7 @@
    e o que falta para subir, o ranking de todas as casas (Gus 02/11) e Todas as ligas. Abre pelo troféu ao lado do sino (DEC-M-099),
    pelo sino, pelo resultado da semana e pela busca. Outra casa do ranking e as ligas abrem numa janela. As contas moram em
    src/dados/regras/ligas.ts. */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { ChevronRight, Shield } from 'lucide-react-native';
 
@@ -10,6 +10,8 @@ import { Avatar } from '@/components/Avatar';
 import { Bloco, Blocos, Capa, Grupo, Icone, Janela, Linha, Texto, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useCtxCasa } from '@/dados/casa';
+import { useDados } from '@/dados/dados';
+import { marcarLigaVista } from '@/dados/liga';
 import { useCasaDaLiga } from '@/dados/ligaCasa';
 import { useJogo, usePode, usePublicarNaLiga, useRanking } from '@/dados/pontos';
 import { nomeDoTitulo } from '@/dados/regras/editarCasa';
@@ -66,6 +68,12 @@ function SecaoLiga({ ir, aoAbrirCasa }: { ir: () => void; aoAbrirCasa: (id: stri
   const { dep } = usePode();
   const publicar = usePublicarNaLiga();
   const [todas, setTodas] = useState(false);
+  /* aberta a Liga, o pedido da liga desta semana sai do número do sino e do Hoje */
+  const { casaId } = useDados();
+  const ws = D?.ws;
+  useEffect(() => {
+    if (casaId && ws) marcarLigaVista(casaId, ws);
+  }, [casaId, ws]);
   if (!ctx) return null;
   if (!D)
     return (

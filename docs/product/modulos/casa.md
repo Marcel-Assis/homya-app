@@ -50,7 +50,7 @@ Catálogo: [casa.yaml](../catalogos/funcionalidades/casa.yaml), [hoje.yaml](../c
 
 ### Regras
 
-Estado das regras das 16 funcionalidades: 1 nos-filhos, 11 nao-verificado, 4 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+Estado das regras das 16 funcionalidades: 1 nos-filhos, 10 nao-verificado, 5 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
 - O botão só aparece para quem mora em mais de uma casa. Só quem criou move; os outros só copiam o que a casa vê. Quem fazia ou pagava e não mora na casa de destino fica sem dono lá; a conta perde a divisão e o bolso. O banco confere tudo (mudar_de_casa). (`casa.levar-e-tirar`; evidência: `src/components/casa/LevarParaCasa.tsx#BotaoLevarParaCasa`)
 - Quem é dependente segue as permissões nas duas casas (tarefas, Compras; conta só um responsável move ou recebe). Lista com item de outra pessoa só copia. A casa de origem também relê o que saiu (v210). (`casa.levar-e-tirar`; evidência: `src/components/casa/LevarParaCasa.tsx#BotaoLevarParaCasa`)
@@ -72,6 +72,7 @@ Estado das regras das 16 funcionalidades: 1 nos-filhos, 11 nao-verificado, 4 lid
 - Cômodos mostra só os que pedem limpeza (a linha com cor) e uma linha que abre todos ("4 cômodos em dia, 1 sem tarefas · ver todos"); o que os outros fizeram saiu da Casa e fica no sino (Avisos › Na casa hoje e "Tudo o que aconteceu na casa"); a votação que espera o seu voto segue na Casa, em "Para votar" (DEC-M-079). (`casa.seda`; evidência: `src/app/(abas)/casa.tsx#Casa`)
 - A Casa não é central de contas (DEC-M-099): no cartão principal, só o custo de manter a casa no mês numa linha (DEC-M-120), puxado de Finanças (as contas da casa, os gastos divididos, o mercado e o carro); o toque abre Finanças, onde ficam pagar e o acerto. (`casa.seda`; evidência: `src/dados/regras/casaSeda.ts#custosDaCasa`)
 - O Mural, as Anotações e a Divisão da semana ficam em "Mais da casa"; a Divisão abre numa janela com a parte de cada um. A Liga saiu do cartão do alto e abre pelo troféu ao lado do sino, no alto das 5 abas (só com a liga ligada) (DEC-M-099). (`casa.seda`; evidência: `src/components/ui/TelaSeda.tsx#TelaSeda`)
+- O pedido da liga (perto de subir nos 3 últimos dias da semana) sai do número do sino e do Hoje assim que a pessoa abre a Liga naquela semana; continua na lista do sino, sem contar (Gus, 25/12/2026: tocava no aviso e o número não saía). (`hoje.pedidos`; evidência: `src/dados/regras/pedidos.ts#numeroDoSino`)
 
 ## Personalizações (3)
 
@@ -90,7 +91,7 @@ Estado das regras das 16 funcionalidades: 1 nos-filhos, 11 nao-verificado, 4 lid
 | `I27` | casa → transversal | existente | PERMISSOES por morador (dependente) no app e my_perm nas regras de linha (RLS) do banco. |
 | `I36` | casa → tarefas | existente | A tarefa diz o cômodo (comodosDaTarefa); a página do cômodo mostra o que está em dia e o mais esquecido; o Dia da faxina cria os passos por cômodo. |
 
-## Código (49 arquivos, 7632 linhas)
+## Código (49 arquivos, 7640 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -106,7 +107,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/casa/MontarCasa.tsx` | 241 | "Montar a casa" (Gus, 31/10): | MontarCasa |
 | `src/components/casa/Mural.tsx` | 238 | Casa › Mural, como js/mural.js do PWA, numa página (Gus, 25/10): | DIAS_DO_RECADO, valorDoMural, PaginaMural |
 | `src/app/(abas)/comodo/[id].tsx` | 230 | A página do cômodo (Gus 25/10, "Páginas dedicadas"): |  |
-| `src/dados/regras/pedidos.ts` | 219 | Para você responder: | pedidos, numeroDoSino, pedidosDoHoje |
+| `src/dados/regras/pedidos.ts` | 224 | Para você responder: | pedidos, numeroDoSino, pedidosDoHoje |
 | `src/dados/casa.ts` | 217 | As gravações da Casa, como no PWA (saveGoal, applyGoalLocal e syncWeekGoal em js/house.js; startVote, castVot… | ctxCasaDe, useCtxCasa, useCasa |
 | `src/components/casa/Morador.tsx` | 191 | A página de quem mora, como SHEETS.member do PWA (js/house.js), agora página (Gus, 25/10): | PaginaMorador |
 | `src/dados/regras/casaSeda.ts` | 189 | A Casa na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022; mockup v19 aprovado): | iniciais, tarefasDaSemana, cartaoDaSemana, semanaDoComodo, textoDaSemana, linhaDoComodo, sugestoesDaCasa, quandoDaTarefa, fraseDoEstado, divisaoDaSemana, tempo… |
@@ -123,8 +124,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/casa/Quando.tsx` | 79 | Escolher o dia e a hora sem a roda do iPhone: | lerHora, LinhasDiaHora |
 | `src/dados/regras/atalhosDaCasa.ts` | 74 | Os atalhos do alto da Casa (as pílulas Compras, Tarefas, Faxina; Gus 01/11): | ATALHOS_DA_CASA, PREFIXO_ATALHO, chaveNaTela, atalhosQueExistem, atalhoLigado, atalhosNaOrdem, atalhosAVista, comOrdemDosAtalhos, LINHA_DO_ATALHO |
 | `src/dados/regras/montarCasa.ts` | 74 | "Montar a casa" (Gus, 31/10): | ETAPAS_DA_CASA, etapasDaCasa, PREMIOS_SUGERIDOS, ideiaComum, ideiasDoComodo, ideiasIniciais, chaveDaIdeia, comodoNovo, diasDaSemana, tarefasDaCasa, cabemTarefa… |
+| `src/dados/pedidos.ts` | 71 | Os pedidos que esperam a sua resposta (regras em regras/pedidos.ts), com os dados de todas as áreas já carreg… | useSemanaParaMarcar, usePedidos |
 | `src/components/casa/CustosDaCasa.tsx` | 68 | Os custos de manter a casa, no alto da Casa (Gus 12/12/2026, DEC-M-099): | useCustoDaCasa, CustoNaLinha |
-| `src/dados/pedidos.ts` | 68 | Os pedidos que esperam a sua resposta (regras em regras/pedidos.ts), com os dados de todas as áreas já carreg… | useSemanaParaMarcar, usePedidos |
 | `src/components/casa/Moradores.tsx` | 62 | Casa › Quem mora (curadoria de espaço, 01/11): | PaginaMoradores |
 | `src/components/casa/Parado.tsx` | 61 | Tarefas: | TarefasDoParado |
 | `src/dados/editarCasa.ts` | 56 | Editar casa: | useLiberados, useSalvarCasa |

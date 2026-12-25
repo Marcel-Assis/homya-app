@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 
 import { useCtxCasa } from './casa';
+import { useLigaVista } from './liga';
 import { useDados } from './dados';
 import { useFinancas, usePerfil } from './perfil';
 import { useJogo, useRanking, useSequencia } from './pontos';
@@ -39,6 +40,7 @@ export function usePedidos(visto: string): Pedido[] {
     fimDoMes = hj.getDay() === 0 || hj.getDay() >= 5;
   const { D: ranking } = useRanking(liga && fimDoMes);
   const fin = useFinancas();
+  const ligaVista = useLigaVista();
   return useMemo(() => {
     if (!ctx) return [];
     return pedidos({
@@ -61,7 +63,8 @@ export function usePedidos(visto: string): Pedido[] {
       visto,
       parados: dados.perfil.parados ?? [],
       ranking: liga && fimDoMes ? ranking : null,
+      ligaVista,
       paradoVisto: ligadoNa(telaDe(dados.perfil.telas, 'hoje'), 'focovisto', false),
     });
-  }, [ctx, jogo, seq, dados, visto, liga, fimDoMes, ranking, fin]);
+  }, [ctx, jogo, seq, dados, visto, liga, fimDoMes, ranking, fin, ligaVista]);
 }

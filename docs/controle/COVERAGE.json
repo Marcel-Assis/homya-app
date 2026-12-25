@@ -6228,7 +6228,8 @@
   "src/dados/liga.ts": {
    "modulo": "gamificacao",
    "funcionalidades": [
-    "gamificacao.liga"
+    "gamificacao.liga",
+    "hoje.pedidos"
    ]
   },
   "src/dados/ligaCasa.ts": {

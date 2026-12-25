@@ -162,3 +162,15 @@ test('a liga perto da próxima nos últimos dias do mês fica no sino; no últim
 test('com o placar fora de vista (DEC-M-035), saem a dupla e a sequência; o jogo ligado segue valendo para a liga', () => {
   expect(pedidos(entrada({ jogo: true, placar: false, missoes: [missao], seq: { n: 12, falta: 1 } }))).toEqual([]);
 });
+
+test('aberta a Liga na semana, o pedido da liga fica no sino mas sai do número e do Hoje (Gus 25/12/2026)', () => {
+  const ranking = { ws: '2026-10-01', ends_at: '2026-11-01T03:00:00Z', league: 2, best: 2, public: true, up: 0, down: 0, mix: null, reached: null, rows: [], houses: 1, pts: 150 };
+  const agora = new Date('2026-10-31T12:00:00-03:00').getTime();
+  expect(numeroDoSino(pedidos(entrada({ ranking, agora })))).toBe(1);
+  const vista = pedidos(entrada({ ranking, agora, ligaVista: '2026-10-01' }));
+  expect(vista.some(p => p.k === 'liga')).toBe(true);
+  expect(numeroDoSino(vista)).toBe(0);
+  expect(pedidosDoHoje(vista).n).toBe(0);
+  /* vista numa semana passada, conta de novo */
+  expect(numeroDoSino(pedidos(entrada({ ranking, agora, ligaVista: '2026-09-24' })))).toBe(1);
+});

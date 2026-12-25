@@ -34,7 +34,7 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | assistente | 7 | 7 | 7 | 0 | 0 | 6 | 0 | 0 | 1 | 85 | 0 |
 | busca | 3 | 2 | 1 | 1 | 1 | 1 | 0 | 1 | 1 | 6 | 0 |
 | carro | 7 | 5 | 2 | 0 | 0 | 0 | 0 | 6 | 1 | 0 | 0 |
-| casa | 16 | 12 | 5 | 2 | 0 | 4 | 0 | 11 | 1 | 20 | 0 |
+| casa | 16 | 12 | 5 | 2 | 0 | 5 | 0 | 10 | 1 | 21 | 0 |
 | design-system | 2 | 2 | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 33 | 0 |
 | filmes | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | gamificacao | 5 | 5 | 3 | 1 | 1 | 1 | 0 | 3 | 1 | 3 | 0 |
@@ -56,7 +56,7 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | shell | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | tarefas | 10 | 5 | 2 | 1 | 0 | 1 | 0 | 8 | 1 | 2 | 0 |
 | widgets | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 0 |
-| **Total** | 200 | 148 | 87 | 18 | 14 | 93 | 13 | 82 | 12 | 486 | 13 |
+| **Total** | 200 | 148 | 87 | 18 | 14 | 94 | 13 | 81 | 12 | 487 | 13 |
 
 Plano e plataforma vazios valem "todos" e "todas" (o esquema em docs/product/funcionalidades.md: só se escreve quando não vale em todos); só a exceção se escreve, então contagem baixa nessas colunas não é falta.
 

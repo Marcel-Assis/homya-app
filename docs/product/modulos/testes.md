@@ -14,7 +14,7 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (206 arquivos, 20260 linhas)
+## Código (206 arquivos, 20272 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -46,9 +46,9 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/p1-somas.test.ts` | 185 | P1 da avaliação (Gus 12/12/2026): |  |
 | `__tests__/pets.test.ts` | 185 | Os pets da casa (v229): |  |
 | `__tests__/rotina.test.ts` | 185 | Rotina (Gus, 12/11): |  |
+| `__tests__/pedidos.test.ts` | 177 | Para você responder: |  |
 | `__tests__/boasvindas.test.ts` | 168 | Boas-vindas: |  |
 | `testes-web/dados.js` | 167 | Os dados de exemplo das telas (os mesmos dos prints das propostas): |  |
-| `__tests__/pedidos.test.ts` | 165 | Para você responder: |  |
 | `__tests__/casa.test.ts` | 162 | A Casa no app novo: |  |
 | `__tests__/energiaMya.test.ts` | 161 | A energia da Mya (Gus 13/12/2026, DEC-M-172 a 174): |  |
 | `__tests__/notas.test.ts` | 153 | As Anotações da Casa: |  |

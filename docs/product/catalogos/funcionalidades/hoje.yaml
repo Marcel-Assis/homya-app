@@ -117,8 +117,11 @@ funcionalidades:
     nome: Pedidos para você responder
     modulo: casa
     descricao: Votações, convites e pedidos que esperam a pessoa; o sino conta; o Hoje mostra inteiro só o que vence hoje.
-    simbolos: [src/dados/regras/pedidos.ts#pedidos, src/dados/regras/pedidos.ts#pedidosDoHoje, src/dados/regras/pedidos.ts#numeroDoSino, src/components/casa/Pedido.tsx#LinhaPedido]
-    regras_estado: nao-verificado
+    simbolos: [src/dados/regras/pedidos.ts#pedidos, src/dados/regras/pedidos.ts#pedidosDoHoje, src/dados/regras/pedidos.ts#numeroDoSino, src/components/casa/Pedido.tsx#LinhaPedido, src/dados/liga.ts#marcarLigaVista, src/dados/liga.ts#useLigaVista]
+    regras:
+    - regra: 'O pedido da liga (perto de subir nos 3 últimos dias da semana) sai do número do sino e do Hoje assim que a pessoa abre a Liga naquela semana; continua na lista do sino, sem contar (Gus, 25/12/2026: tocava no aviso e o número não saía).'
+      evidencia: src/dados/regras/pedidos.ts#numeroDoSino
+    regras_estado: lido-no-codigo
     estado: implementada
   - id: hoje.instalar
     mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
