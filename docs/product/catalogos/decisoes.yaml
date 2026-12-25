@@ -2981,6 +2981,17 @@ decisoes:
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Se as pessoas deixarem de achar a lista do mercado ou o Começar compra, ou quando Finanças e Você passarem para o mesmo molde.
+- id: DEC-M-245
+  quem: Gus
+  datas:
+  - 25/12/2026
+  fonte: 'thread "Deixar os ajustes mais à mão" (projeto Homya): "os ajustes do homya estao muito longe, deveria estar mais acessivel" (05:00Z) e "se quiser repensar na barra superior, comparado a outros apps e heuristicas, fique a vontade" (05:02Z); escolheu no cartão "Foto à esquerda abre os Ajustes" (05:05Z), prints ajustes-a-mao/1-caminhos e 2-recomendado'
+  texto: 'A sua foto volta ao alto de toda aba, no canto esquerdo, no lugar do "homya.", e abre os Ajustes a um toque (o troféu, o sino e a Mya seguem à direita, DEC-M-099 e DEC-M-171). Os Ajustes começam pelo que mais se usa: Você (Aparência, Avisos), depois Sua casa, Plano e Mya (duas linhas no lugar dos cartões), Nivo, Ajuda e, no fim, Privacidade e conta. Na aba Você saem a linha Ajustes e o Relatar um problema (o Fale com a gente dos Ajustes já tem o tipo Problema). No computador a foto fica igual, no alto da coluna; o "homya." segue no menu da lateral.'
+  modulos:
+  - perfil
+  - shell
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas procurarem os Ajustes em outro lugar, se a foto no alto confundir com a Mya, ou se a marca fizer falta no alto.
 - id: DEC-M-242
   quem: Gus
   datas:
