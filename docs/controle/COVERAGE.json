@@ -5785,7 +5785,8 @@
     "design-system.caderno",
     "design-system.computador",
     "design-system.seda",
-    "hoje"
+    "hoje",
+    "perfil"
    ]
   },
   "src/components/ui/Texto.tsx": {
