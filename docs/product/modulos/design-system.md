@@ -10,24 +10,32 @@ Palavras que levam aqui: peça, componente, botão, janela, cartão, capa, lista
 _Sem notas escritas à mão ainda. O que vale a pena dizer aqui: o porquê das regras, o que costuma dar errado, o que a pessoa espera._
 <!-- /manual -->
 
-## Funcionalidades (2)
+## Funcionalidades (3)
 
 Catálogo: [design-system.yaml](../catalogos/funcionalidades/design-system.yaml). Estado = o que existe no código; validação = o que comprova.
 
 | ID | Nome | Onde | Estado | Plano / plataforma |
 |---|---|---|---|---|
+| · `design-system.caderno` | Estilo Caderno (o padrão minimalista do Nivo, à escolha) | Cores e medidas em src/tema/seda.ts (EstiloVisual, ESTILOS, CADERNO, coresSeda com estilo); a escolha em src/tema/TemaProvider.tsx (estiloVisual, guardado no aparelho) e em src/components/eu/AparenciaSeda.tsx; as peças leem `caderno` de useSeda() | implementada (__tests__/seda.test.ts; prints 1-abas e 2-aparencia de project-files/tema-caderno aprovad…) | todos · todas |
 | · `design-system.computador` | O Homya no computador (menu na lateral, coluna no meio) | Regra em src/tema/largura.ts (useComputador); menu em src/components/MenuLateral.tsx, ligado pelo MenuBrilho e pelo tabBarPosition das abas; janelas no meio em src/components/ui/NoMeio.tsx | implementada (__tests__/computador.test.ts; prints do app real aprovados pelo Gus em 10/12/2026 (projec…) | todos · web |
 | · `design-system.seda` | Identidade Homya Seda (cores, luz do fundo e peças) | Peças em src/components/ui (FundoLuz, CartaoVidro, CampoIA, Pilula, LinhaAgenda, MenuVidro, TelaSeda); cores em src/tema/seda.ts; guia no design system Homya Seda | parcial (__tests__/seda.test.ts; prints v12 aprovados pelo Gus em 04/12/2026) | todos · todas |
 
 ### O que cada uma faz
 
+- **Estilo Caderno (o padrão minimalista do Nivo, à escolha)** (`design-system.caderno`): Um segundo estilo de tela, à escolha em Você › Aparência › Estilo (DEC-M-243): o mesmo padrão minimalista do Nivo. Quase só texto, sem cartão, contorno nem sombra, fundo de papel (#F4F2EC no claro, #100F0C no escuro) e um destaque só, o marca-texto lima (#D7FF3C) no que avança ou foi escolhido. Os títulos usam a Bricolage Grotesque. O Seda segue o padrão; claro e escuro valem para os dois. _Também: caderno, estilo caderno, tema caderno, tema do nivo, minimalista, marca-texto, lima, papel, escolher estilo, estilo._
 - **O Homya no computador (menu na lateral, coluna no meio)** (`design-system.computador`): Na web, a partir de 1024 px de largura (DEC-M-077), o menu de baixo vira um menu na lateral esquerda (o "homya.", o Criar, o Falar com a Mya e as abas com o Hoje primeiro), o conteúdo fica numa coluna de 720 px no meio e as janelas abrem no meio da tela. O app instalado e a web do celular não mudam. _Também: computador, desktop, notebook, tela larga, menu lateral, barra lateral, sidebar, atalhos do teclado, atalho, teclado, web larga._
 - **Identidade Homya Seda (cores, luz do fundo e peças)** (`design-system.seda`): A identidade visual nova (DEC-M-020): escuro por padrão, cartões de vidro sobre uma luz difusa que vaza sem querer, cor só em status, categoria e morador, e quatro cores da casa. As telas passam para elas uma a uma, com prints e ok: o Hoje e o menu de vidro (Pessoal · Casa · Hoje · Compras · Dinheiro) foram os primeiros (04/12); depois o Dinheiro e a janela Avisos do sino. _Também: seda, homya seda, identidade nova, vidro, cartão de vidro, luz do fundo, papel de parede, fundo vidro, papel de parede vidro, campo da ia, menu de vidro, cor da casa._
 
 ### Regras
 
-Estado das regras das 2 funcionalidades: 2 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+Estado das regras das 3 funcionalidades: 3 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
+- No Caderno não há cartão: CartaoVidro vira só o espaço, o BlocoResumo mostra o nome da parte como título grande com o link em cinza, a frase, o detalhe e as ações em negrito ("+ Tarefa", "Quem fez o quê →"); o fundo é o papel liso, sem luz nem Vidro; o campo da Mya é uma linha sem caixa. (`design-system.caderno`; evidência: `src/components/ui/BlocoResumo.tsx#BlocoResumo`)
+- O marca-texto (Realce): no claro, a faixa lima atrás da palavra, de 60% a 96% da altura; no escuro, a palavra em lima. Só no que avança ou foi escolhido: o número do cartão principal, a aba ativa do menu, a escolha feita. (`design-system.caderno`; evidência: `src/components/ui/Seda.tsx#Realce`)
+- Marcar é o círculo cheio de 44 px à direita, com um anel fino que dá 3:1 sobre o papel (o círculo sozinho dava 1,2:1); feito = círculo de tinta com o check. A faixa colorida sai e de onde a linha vem fica num ponto colorido antes do nome do setor. (`design-system.caderno`; evidência: `src/components/ui/Seda.tsx#LinhaAgenda`)
+- O menu é o ícone pequeno e a palavra, sem vidro e sem o botão do meio (Gus 25/12/2026: ícones só no menu, porque 5 palavras soltas são difíceis de achar); a aba ativa leva o marca-texto. (`design-system.caderno`; evidência: `src/components/ui/Seda.tsx#MenuVidro`)
+- As 4 cores da casa e o fundo Vidro são do Seda: no Caderno saem de Aparência e ficam guardados, e voltam como estavam quando a pessoa escolhe o Seda. A Mya ganha os tons de lima. Status (atrasado, pago), categorias e moradores seguem com as cores da Seda. (`design-system.caderno`; evidência: `src/components/eu/AparenciaSeda.tsx#AparenciaSeda`)
+- Contraste AA no Caderno: texto 4,5:1 sobre o papel, a tinta sobre o lima e o lima sobre o papel escuro; o anel do círculo, as categorias e a Mya 3:1. (`design-system.caderno`; evidência: `__tests__/seda.test.ts`)
 - É "computador" só na web e a partir de 1024 px de largura; o app instalado nunca muda, nem num tablet largo. (`design-system.computador`; evidência: `src/tema/largura.ts#ehComputador`)
 - O menu da lateral tem o Criar (botão invertido) no alto e as abas com o Hoje primeiro (o Falar com a Mya saiu em 13/12/2026, DEC-M-171: a Mya e o campo dela ficam no alto da coluna do meio, como no celular); aparece também no chat e no Plus, e só o modo mercado fica sem ele. (`design-system.computador`; evidência: `src/components/MenuLateral.tsx#MenuLateral`)
 - Atalhos: N abre o Criar e / abre a conversa com a Mya; não valem dentro de um campo de texto nem com Ctrl, Cmd ou Alt (o Ctrl+N do navegador continua dele). (`design-system.computador`; evidência: `src/tema/largura.ts#teclaDeAtalho`)
@@ -62,33 +70,34 @@ Estado das regras das 2 funcionalidades: 2 lido-no-codigo (critérios em [cobert
 - A liga das casas abre pelo troféu ao lado do sino, no alto das 5 abas (DEC-M-099; antes ficava em destaque na Casa, DEC-M-029): liga do mês, lugar, quanto falta para subir e o ranking do grupo. (`design-system.seda`; evidência: `src/components/casa/Liga.tsx#PaginaDaLiga`)
 - O anel de luz tem dez cores para escolher desde o começo e Cobre, Prata e Ouro pelo nível; sem escolha, segue o tom do nível (DEC-M-029). (`design-system.seda`; evidência: `src/components/bordas/anel.ts#anelDe`)
 
-## Código (68 arquivos, 8251 linhas)
+## Código (68 arquivos, 8459 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/ui/Seda.tsx` | 503 | As peças da identidade Homya Seda (Gus, 04/12/2026, DEC-M-020). | CartaoVidro, ContornoNeon, CampoIA, BotaoSeda, Pilula, LinhaAgenda, MenuVidro |
+| `src/components/ui/Seda.tsx` | 564 | As peças da identidade Homya Seda (Gus, 04/12/2026, DEC-M-020). | CartaoVidro, Realce, ContornoNeon, CampoIA, BotaoSeda, Pilula, LinhaAgenda, MenuVidro |
 | `src/components/ui/mya/Mya.tsx` | 502 | A Mya, a cara da IA do Homya (Gus, 10/12/2026: | FORMAS_MYA, coresDoBrilho, misturarCor, useMenosMovimentoMya, Mya, Desenho |
 | `src/components/ui/Graficos.tsx` | 426 | Gráficos de Finanças, como no PWA (js/charts.js): | corDaFatia, Rosca, Barras, PrecoNoTempo, Barra, ArcoQueEnche, Anel, BarraDividida |
-| `src/components/ui/SedaLista.tsx` | 346 | Peças de lista da Homya Seda (Gus, 04/12/2026, DEC-M-020), nascidas com Finanças e para as próximas telas: | SecaoSeda, DivisorSeda, LinhaSeda, BotaoPilula, LinhaAtencao, LinhaRecolhida, BarraSeda, FichasSeda, AbasSeda, ChaveSeda |
+| `src/components/ui/SedaLista.tsx` | 360 | Peças de lista da Homya Seda (Gus, 04/12/2026, DEC-M-020), nascidas com Finanças e para as próximas telas: | SecaoSeda, DivisorSeda, LinhaSeda, BotaoPilula, LinhaAtencao, LinhaRecolhida, BarraSeda, FichasSeda, AbasSeda, ChaveSeda |
+| `src/components/ui/TelaSeda.tsx` | 326 | A tela de aba na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): | useBalaoDaMya, TelaSeda |
 | `src/components/ui/Tela.tsx` | 324 | Tela de seção: | Tela |
-| `src/components/ui/TelaSeda.tsx` | 324 | A tela de aba na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): | useBalaoDaMya, TelaSeda |
 | `src/components/ui/Lista.tsx` | 304 | Lista agrupada, como nos Ajustes do iPhone: | Grupo, SecaoDoGrupo, Divisoria, AcaoNoPe, CaixaDoIcone, IconeTile, Linha, LinhaChave, Escolha, useAberta, QuemVe |
 | `src/tema/tokens.ts` | 282 | Tokens do design system do Homya: | PALETA_PADRAO, PALETAS, CORES, DEGRADE, COR_DO_ASSUNTO, CORES_DO_HABITO, corDoHabito, degradeDe, BRILHO_DO_BOTAO, NOMES_DO_HABITO, DALTONISMO, coresDe, FONTE, … |
 | `src/components/ui/LinhaItem.tsx` | 271 | A linha de um item (itemRowHtml do PWA): | LinhaItem, CirculoDoItem |
+| `src/tema/seda.ts` | 233 | Homya Seda: | COR_DA_CASA_PADRAO, FUNDO_SEDA_PADRAO, FUNDOS_SEDA, VERSAO_DO_FUNDO, MODO_SEDA_PADRAO, CORES_SEDA, ESTILO_PADRAO, ESTILOS, LIMA, CADERNO, CORES_DA_CASA, paleta… |
 | `src/components/ui/Passeio.tsx` | 225 | O passeio da aba (Gus 12/12/2026, prints ambientar-abas: | AlvoPasseio, ondeEsta, Passeio |
 | `src/components/ui/Comemorar.tsx` | 206 | O retorno de concluir (Gus 02/11: | vibrar, Estouro, ComemorarProvider, useComemorar |
 | `src/components/ui/Previa.tsx` | 202 | A prévia da seção (Gus, 31/10): | Previa, usePrevia, BotaoComoFunciona |
-| `src/tema/seda.ts` | 193 | Homya Seda: | COR_DA_CASA_PADRAO, FUNDO_SEDA_PADRAO, FUNDOS_SEDA, VERSAO_DO_FUNDO, MODO_SEDA_PADRAO, CORES_SEDA, CORES_DA_CASA, paletaDaCor, corDaPaleta, coresSeda, DOBRA_PR… |
 | `src/components/ui/PortasSeda.tsx` | 185 | Peças da Finanças completa (Gus, 12/12/2026), na Homya Seda: | LinhaPorta, EtapasSeda, DeslizarSeda, VezesSeda |
+| `src/components/ui/BlocoResumo.tsx` | 166 | O bloco de resumo das abas que organizam (Gus, 24/12/2026, DEC-M-240, print 2-telas de project-files/resumo-n… | BlocoResumo, BotaoCriarOutra |
 | `src/components/ui/mya/pose.ts` | 165 | A Mya (Gus, 10/12/2026): | MOMENTOS_MYA, NOME_DO_MOMENTO, MISTURA_S, DURACAO_DO_PRONTO_S, suave, piscar, misturar, pose, PULINHO_S, comJeito, comHumor |
 | `src/components/ui/Fichas.tsx` | 161 | Fichas de um toque, em pílula (as sugestões, os dias da semana, o que pesou): | Fichas, FiltroFichas, Atalhos |
 | `src/components/ui/Cartao.tsx` | 157 | O cartão de número: | CORES_DO_CARTAO, corDoCartao, Cartao, CartaoNovo, Cartoes |
+| `src/tema/TemaProvider.tsx` | 149 | Tema e paleta do app: | TemaProvider, corDaBarraDoSistema, estiloDe, TemaEscuro, useTemaOpcional, useTema, useSeda |
 | `src/components/ui/Aviso.tsx` | 143 | Aviso curto no alto da tela, logo abaixo da barra de status, como os avisos do iPhone: | AvisoProvider, useAviso |
 | `src/components/ui/ChaveQuemVe.tsx` | 132 | A chave do Quem vê no alto do formulário de criar (Gus, 12/12/2026, DEC-M-124): | EscolhaChave, ChaveQuemVe, ChaveQuemVeAntiga |
 | `src/components/ui/JanelaSeda.tsx` | 131 | A janela da Homya Seda (Gus, 04/12/2026, DEC-M-020): | JanelaSeda, FolhaSeda |
-| `src/tema/TemaProvider.tsx` | 131 | Tema e paleta do app: | TemaProvider, corDaBarraDoSistema, estiloDe, TemaEscuro, useTemaOpcional, useTema, useSeda |
 | `src/components/ui/Ordenar.tsx` | 126 | Ordenar do jeito da pessoa, como no Lembretes do iPhone: | BotaoOrdenar, TituloComAcao, ListaOrdenar |
 | `src/components/ui/Teclado.tsx` | 126 | "Concluir" no teclado, para guardar o teclado e continuar vendo o resto da tela (Gus 01/11). | useTecladoProps, BarraDoTeclado, ComBarraDoTeclado, BarraDaJanela, EntradaDeTexto, useMascara, SobeComTeclado, topoNoAndroid |
 | `src/components/ui/mya/partes.ts` | 126 | A Mya é feita de partes trocáveis (Gus, 10/12/2026: | MYA_PADRAO, PARTES_MYA, GRUPOS_MYA, GRUPOS_SO_DO_PLUS, DICA_DO_MEXER, EXEMPLO_DA_FALA, PRONTAS_MYA, aplicarPronta, prontaDaAparencia, parteLiberada, parteDoPlu… |
@@ -98,16 +107,15 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/Etapas.tsx` | 118 | A configuração em etapas (Gus, 31/10), como as boas-vindas: | Etapas, CabecaDoPasso, PeDoPasso |
 | `src/components/ui/mya/aparencia.ts` | 114 | A aparência que a pessoa escolheu em Sua Mya (Pessoal › Aparência › Sua Mya), guardada neste aparelho como o … | useAparenciaMya, jeitoDeFalarDaMya, trocarAparenciaMya, definirMyaAcesa, useMyaAcesa, definirHumorMya, useHumorMya, pularMya, usePulosMya |
 | `src/components/ui/rolagem.ts` | 105 | O + fica sempre à vista ao rolar, em todas as abas e páginas (Gus 11/12/2026: | VOLTA_AO_PARAR_MS, aoRolar, mostrarMais, aoDigitar, maisEscondido, useMaisEscondido, rolandoParaBaixo, useRolandoParaBaixo, irAoTopoDaAba, aoPedirTopo, recolhe… |
-| `src/components/ui/BlocoResumo.tsx` | 103 | O bloco de resumo das abas que organizam (Gus, 24/12/2026, DEC-M-240, print 2-telas de project-files/resumo-n… | BlocoResumo, BotaoCriarOutra |
-| `src/components/ui/FundoLuz.tsx` | 93 | O fundo da identidade Homya Seda. | FundoLuz |
+| `src/components/ui/FundoLuz.tsx` | 97 | O fundo da identidade Homya Seda. | FundoLuz |
 | `src/components/ui/PilulasProntas.tsx` | 83 | As pílulas prontas (formulários simples, Gus 12/12/2026, DEC-M-116): | PilulasProntas |
 | `src/components/ui/Botao.tsx` | 76 | Botão com o mesmo canto e o mesmo contorno do BotaoSeda (pente fino de consistência, Gus 13/12/2026: | Botao |
 | `src/components/ui/Sol.tsx` | 72 | O sol da marca, como na capa do brand book da Ticto: | Sol, LuzDoAlto |
 | `src/components/ui/Vazio.tsx` | 72 | Lista vazia que ensina (Gus 10/12/2026, redesenho etapa 2, print 21): | Vazio |
+| `src/components/ui/CampoMya.tsx` | 70 | O campo da Mya no alto das 5 abas (Gus 13/12/2026, DEC-M-171, prints em project-files/mya-no-topo): | ALTURA_DO_CAMPO_MYA, CampoMya |
 | `src/components/ui/VazioSeda.tsx` | 69 | A aba vazia que ensina o primeiro passo com um botão só (Gus 12/12/2026, prints ambientar-abas, 6-telas-vazia… | VazioSeda |
 | `src/lib/mascaras.ts` | 69 | Máscaras dos campos de número (Gus 02/11): | decimalDosDigitos, noFormatoDecimal, tempoDosDigitos, horaDosDigitos, dataDosDigitos, aplicarMascara, tecladoDaMascara, tamanhoDaMascara |
 | `src/components/ui/Seletores.tsx` | 68 | Escolher qualquer dia (Gus, 06/12/2026: | CalendarioDia |
-| `src/components/ui/CampoMya.tsx` | 67 | O campo da Mya no alto das 5 abas (Gus 13/12/2026, DEC-M-171, prints em project-files/mya-no-topo): | ALTURA_DO_CAMPO_MYA, CampoMya |
 | … | | +28 arquivos | |
 
 ## Testes
@@ -154,7 +162,7 @@ Estados: em análise 18, rejeitada 1. Nada aqui está aprovado só por estar lis
 - `EVO-IA-088` [em análise; P2] Resolver IA-088: tokens.ts 98,111,118,127 e Campo.tsx 38,43: exemplo claro #86869A sobre card #F5F2F0 = 3,20:1; escuro #7A7F98 sobre…
 - … +7 (veja o arquivo)
 
-## Decisões do proprietário (24)
+## Decisões do proprietário (26)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -182,3 +190,5 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-186` Gus, 14/12/2026: O cartão principal das 5 abas segue um molde só: rótulo em maiúsculas pequenas, o número grande com a palavra pequena ao lado (peça NumeroDoCartao, letra NUMERO_DO_CARTAO), a barra e uma linha. Hoje ("3 de 6 feitas") e Pessoal ("2 de 10 no… (thread "Melhorar a coerência do app inteiro" (projeto Homya), print 3 "O cartão do alto igual nas 5 abas" (project-files/coerencia-app/3-cartao.png) e mensagem do Gus às 10:18Z ("começe pelo A, mas ja faça as threads pro B, C e D"); aplicado na thread "Deixar as peças iguais no app todo", onde o Gus aprovou o print 3 às 10:35Z (cartão de decisão: "Aprovo o print 3"))
 - `DEC-M-187` Gus, 14/12/2026: No máximo um botão preto cheio por tela, só para a ação principal (Começar compra, Informar a renda, Montar a casa). O resto vira pílula na linha, como "Pôr na lista": o acerto da Finanças é uma linha (quem deve e quanto, a quem e o mês) c… (thread "Melhorar a coerência do app inteiro" (projeto Homya), print 3 (a regra do botão preto) e print 5 ("Acerto vira linha com pílula, sem botão preto"), aprovado pelo Gus às 10:18Z ("Gostei do design proposto do menu"))
 - `DEC-M-221` Marcel, 21/12/2026: Revisão geral pelas heurísticas de Nielsen: (1) o título das páginas usa o mesmo peso fino do título das abas; (2) o aviso de sem internet fica sempre logo abaixo do título, com o canto e o contorno dos cartões e numa linha só; (3) nas aba… (thread "Melhorar design geral do app" (projeto Homya): "Aprovado tudo, pode começar a fazer" às 21:33Z, sobre a página de prints antes e depois (artifact Homya: design geral, antes e depois); "Pode trocar o ícone do pessoal pra um que combine melhor com os outros?" às 21:35Z)
+- `DEC-M-243` Gus, 25/12/2026: O Homya ganha um segundo estilo de tela, o Caderno, à escolha em Você › Aparência › Estilo: o mesmo padrão minimalista do Nivo (quase só texto, sem cartão, contorno nem sombra, fundo de papel, títulos na Bricolage Grotesque e um destaque s… (thread "Levar o tema minimalista do Nivo ao Homya" (projeto Homya): "queria que o homya tivesse esse mesmo tema para alternar" (04:30Z); "ok" aos prints 1-abas e 2-aparencia de project-files/tema-caderno e ao nome Caderno (04:34Z); ícones só no menu, combinados na mesma thread (04:35Z))
+- `DEC-M-242` Gus, 25/12/2026: O + das 5 abas volta a ser o botão cheio e invertido (cor de ação: claro no escuro, preto no claro, com sombra), com 52 px, no lugar de sempre. Ele ficou de vidro com contorno na DEC-M-079 só para não competir com a Mya, que ficava ao lado… (thread "Devolver o destaque ao botão +" (projeto Homya): "o botao de + nao tem mais destaque" (04:47Z); print botao-mais/1-antes-e-proposta em project-files)

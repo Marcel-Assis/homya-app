@@ -2929,6 +2929,17 @@ decisoes:
   - assistente
   estado: aprovada pelo proprietário
   revisar_quando: Quando o Supabase aceitar permissões próprias no OAuth (trocar a trava do client_id por uma permissão só de leitura), ou quando o Nivo mudar de endereço.
+- id: DEC-M-243
+  quem: Gus
+  datas:
+  - 25/12/2026
+  fonte: 'thread "Levar o tema minimalista do Nivo ao Homya" (projeto Homya): "queria que o homya tivesse esse mesmo tema para alternar" (04:30Z); "ok" aos prints 1-abas e 2-aparencia de project-files/tema-caderno e ao nome Caderno (04:34Z); ícones só no menu, combinados na mesma thread (04:35Z)'
+  texto: 'O Homya ganha um segundo estilo de tela, o Caderno, à escolha em Você › Aparência › Estilo: o mesmo padrão minimalista do Nivo (quase só texto, sem cartão, contorno nem sombra, fundo de papel, títulos na Bricolage Grotesque e um destaque só, o marca-texto lima). O Seda continua o padrão. As 4 cores da casa e o fundo Vidro são do Seda: no Caderno saem da tela e voltam quando a pessoa escolhe o Seda. Os ícones ficam só no menu, com a palavra embaixo. O círculo de marcar ganha um anel fino para passar 3:1.'
+  modulos:
+  - design-system
+  - perfil
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas que escolherem o Caderno sentirem falta de separação entre os blocos, ou quando o Nivo mudar o padrão dele.
 - id: DEC-M-241
   quem: Gus
   datas:
@@ -2966,3 +2977,14 @@ decisoes:
   - shell
   estado: aprovada pelo proprietário
   revisar_quando: Se as pessoas procurarem os Ajustes em outro lugar, se a foto no alto confundir com a Mya, ou se a marca fizer falta no alto.
+- id: DEC-M-242
+  quem: Gus
+  datas:
+  - 25/12/2026
+  fonte: 'thread "Devolver o destaque ao botão +" (projeto Homya): "o botao de + nao tem mais destaque" (04:47Z); print botao-mais/1-antes-e-proposta em project-files'
+  texto: 'O + das 5 abas volta a ser o botão cheio e invertido (cor de ação: claro no escuro, preto no claro, com sombra), com 52 px, no lugar de sempre. Ele ficou de vidro com contorno na DEC-M-079 só para não competir com a Mya, que ficava ao lado dele; com a Mya no alto (DEC-M-171), o motivo saiu. Revê a parte do + discreto da DEC-M-079.'
+  modulos:
+  - design-system
+  - shell
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o + cheio competir com outra ação principal da aba.

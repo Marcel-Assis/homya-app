@@ -2,14 +2,14 @@
    numa linha só (no lugar da lista com ✓), a cor da casa em bolinhas num cartão, o fundo e o ícone do app. As escolhas e onde valem
    não mudaram: tudo fica só neste aparelho (TemaProvider), o Vidro no escuro e no claro. */
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ChevronRight } from 'lucide-react-native';
+import { Check, ChevronRight } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 
-import { CartaoVidro } from '@/components/ui/Seda';
+import { CartaoVidro, Realce } from '@/components/ui/Seda';
 import { Mya, PARTES_MYA, useAparenciaMya } from '@/components/ui/mya';
 import { FichasSeda, SecaoSeda } from '@/components/ui/SedaLista';
 import { useSeda, useTema, type PrefModo } from '@/tema/TemaProvider';
-import { CORES_DA_CASA, ESPACO_SEDA } from '@/tema/seda';
+import { CORES_DA_CASA, ESPACO_SEDA, ESTILOS } from '@/tema/seda';
 import { tam } from '@/tema/escala';
 import { FONTE } from '@/tema/tokens';
 import { EscolherFundo } from './EscolherFundo';
@@ -24,6 +24,37 @@ const MODOS: [PrefModo, string][] = [
 function Nota({ children }: { children: string }) {
   const { cores } = useSeda();
   return <Text style={[s.nota, { color: cores['texto-suave'] }]}>{children}</Text>;
+}
+
+/* o estilo da tela (Gus 25/12/2026, DEC-M-243, print 2-aparencia de project-files/tema-caderno): Caderno ou Seda, cada um numa linha com
+   o que ele é em poucas palavras; o escolhido em negrito, com o marca-texto e o check */
+function EscolherEstilo() {
+  const { cores } = useSeda();
+  const { estiloVisual, setEstilo } = useTema();
+  return (
+    <View accessibilityRole="radiogroup" accessibilityLabel="Estilo">
+      {ESTILOS.map(e => {
+        const sel = e.id === estiloVisual;
+        return (
+          <Pressable
+            key={e.id}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: sel }}
+            accessibilityLabel={`${e.nome}: ${e.descricao}`}
+            onPress={() => setEstilo(e.id)}
+            style={s.estilo}>
+            <View style={s.flex}>
+              <Realce ativo={sel} estilo={[s.estiloNome, { color: sel ? cores.texto : cores['texto-suave'], fontFamily: sel ? FONTE.forte : FONTE.regular }]}>
+                {e.nome}
+              </Realce>
+              <Text style={[s.nota, s.semMargem, { color: cores['texto-suave'] }]}>{e.descricao}</Text>
+            </View>
+            {sel ? <Check color={cores.texto} size={tam(20)} strokeWidth={2.4} /> : null}
+          </Pressable>
+        );
+      })}
+    </View>
+  );
 }
 
 /* a cor da casa: a bolinha na cor do ponto do "homya." (o acento), com o nome embaixo; a escolhida ganha o anel e o nome em negrito */
@@ -79,14 +110,23 @@ function SuaMya() {
 }
 
 export function AparenciaSeda() {
-  const { prefModo, setPrefModo } = useTema();
+  const { prefModo, setPrefModo, estiloVisual } = useTema();
+  const caderno = estiloVisual === 'caderno';
   return (
     <View style={s.pagina}>
       <SuaMya />
+      <SecaoSeda titulo="Estilo">
+        <EscolherEstilo />
+      </SecaoSeda>
       <SecaoSeda titulo="Tema">
         <FichasSeda rotulo="Tema" opcoes={MODOS} valor={prefModo} aoMudar={setPrefModo} />
         <Nota>Automático segue o celular. Vale só neste aparelho.</Nota>
       </SecaoSeda>
+      {/* a cor da casa e o fundo são do Seda: no Caderno saem da tela e ficam guardados para a volta */}
+      {caderno ? (
+        <Nota>A cor da casa e o fundo Vidro são do Seda. Ficam guardados e voltam como estavam se você escolher o Seda de novo.</Nota>
+      ) : (
+        <>
       <SecaoSeda titulo="Cor da casa">
         <CorDaCasa />
         <Nota>Muda a luz do fundo e o ponto do homya. Atrasado e pago continuam com as cores de sempre.</Nota>
@@ -96,6 +136,8 @@ export function AparenciaSeda() {
         <EscolherFundo />
         <Nota>O Vidro tem um jeito escuro e um claro, e muda junto com a cor da casa.</Nota>
       </SecaoSeda>
+        </>
+      )}
       <IconeDoApp />
     </View>
   );
@@ -112,5 +154,7 @@ const s = StyleSheet.create({
   mya: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3] },
   flex: { flex: 1 },
   myaTitulo: { fontFamily: FONTE.media, fontSize: tam(17) },
+  estilo: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], minHeight: 56, paddingVertical: ESPACO_SEDA[1] },
+  estiloNome: { fontSize: tam(18) },
   semMargem: { marginTop: 2, paddingHorizontal: 0 },
 });

@@ -21,6 +21,7 @@ import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA, type CorSeda } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
+import { Realce } from './Seda';
 
 const traco = (t: number) => (2 * 24) / t;
 
@@ -191,9 +192,9 @@ export function FichasSeda<V extends string>({
   icones?: Partial<Record<V, LucideIcon>>;
   valores?: Partial<Record<V, string | undefined>>;
 }) {
-  const { cores } = useSeda();
+  const { cores, caderno } = useSeda();
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel={rotulo} contentContainerStyle={s.fichas} style={s.fichasRolagem}>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel={rotulo} contentContainerStyle={[s.fichas, caderno && s.fichasCaderno]} style={s.fichasRolagem}>
       {opcoes.map(([v, nome]) => {
         const on = v === valor;
         const I: LucideIcon | undefined = icones?.[v];
@@ -205,10 +206,21 @@ export function FichasSeda<V extends string>({
             accessibilityRole={valor === null ? 'button' : 'tab'}
             accessibilityState={valor === null ? undefined : { selected: on }}
             accessibilityLabel={extra ? `${nome}, ${extra}` : nome}
-            style={({ pressed }) => [s.ficha, on ? { backgroundColor: cores.acao, borderColor: cores.acao } : { borderColor: cores.borda, backgroundColor: cores.vidro }, pressed && { opacity: 0.7 }]}>
-            {I ? <I color={on ? cores['acao-texto'] : cores['texto-suave']} size={tam(16)} strokeWidth={traco(tam(16))} /> : null}
-            <Text style={[s.fichaTexto, { color: on ? cores['acao-texto'] : cores.texto }]}>{nome}</Text>
-            {extra ? <Text style={[s.fichaValor, { color: on ? cores['acao-texto'] : cores['texto-suave'] }]}>{extra}</Text> : null}
+            style={({ pressed }) => [
+              s.ficha,
+              /* no Caderno a escolha é só texto: a escolhida em negrito, com o marca-texto (DEC-M-243) */
+              caderno ? s.fichaCaderno : on ? { backgroundColor: cores.acao, borderColor: cores.acao } : { borderColor: cores.borda, backgroundColor: cores.vidro },
+              pressed && { opacity: 0.7 },
+            ]}>
+            {I ? <I color={caderno ? (on ? cores.texto : cores['texto-suave']) : on ? cores['acao-texto'] : cores['texto-suave']} size={tam(16)} strokeWidth={traco(tam(16))} /> : null}
+            {caderno ? (
+              <Realce centro ativo={on} estilo={[s.fichaTexto, { color: on ? cores.texto : cores['texto-suave'], fontFamily: on ? FONTE.forte : FONTE.regular }]}>
+                {nome}
+              </Realce>
+            ) : (
+              <Text style={[s.fichaTexto, { color: on ? cores['acao-texto'] : cores.texto }]}>{nome}</Text>
+            )}
+            {extra ? <Text style={[s.fichaValor, { color: caderno ? cores['texto-suave'] : on ? cores['acao-texto'] : cores['texto-suave'] }]}>{extra}</Text> : null}
           </Pressable>
         );
       })}
@@ -294,6 +306,8 @@ const s = StyleSheet.create({
   barraCheia: { height: tam(6), borderRadius: tam(3) },
   fichasRolagem: { marginHorizontal: -ESPACO_SEDA[6], flexGrow: 0 },
   fichas: { gap: ESPACO_SEDA[2], paddingHorizontal: ESPACO_SEDA[6] },
+  fichasCaderno: { gap: ESPACO_SEDA[6] },
+  fichaCaderno: { borderWidth: 0, paddingHorizontal: 0 },
   ficha: { minHeight: ESPACO_SEDA.toque, borderRadius: RAIO_SEDA.pilula, borderWidth: 1, paddingHorizontal: tam(14), flexDirection: 'row', alignItems: 'center', gap: tam(6) },
   fichaMais: { paddingHorizontal: tam(12) },
   fichaTexto: { fontSize: tam(15), fontFamily: FONTE.media },

@@ -4354,6 +4354,7 @@
   "src/app/_layout.tsx": {
    "modulo": "shell",
    "funcionalidades": [
+    "design-system.caderno",
     "perfil.atualizar",
     "shell"
    ]
@@ -4953,6 +4954,7 @@
    "modulo": "perfil",
    "funcionalidades": [
     "P-APARENCIA-COR",
+    "design-system.caderno",
     "personalizacao.aparencia"
    ]
   },
@@ -5548,6 +5550,7 @@
   "src/components/ui/BlocoResumo.tsx": {
    "modulo": "design-system",
    "funcionalidades": [
+    "design-system.caderno",
     "design-system.seda"
    ]
   },
@@ -5567,7 +5570,8 @@
    "modulo": "design-system",
    "funcionalidades": [
     "assistente.campo-que-anota",
-    "assistente.chat-h2"
+    "assistente.chat-h2",
+    "design-system.caderno"
    ]
   },
   "src/components/ui/Capa.tsx": {
@@ -5620,6 +5624,7 @@
    "modulo": "design-system",
    "funcionalidades": [
     "P-APARENCIA-FUNDO",
+    "design-system.caderno",
     "design-system.seda"
    ]
   },
@@ -5694,6 +5699,7 @@
   "src/components/ui/NumeroDoCartao.tsx": {
    "modulo": "design-system",
    "funcionalidades": [
+    "design-system.caderno",
     "design-system.seda"
    ]
   },
@@ -5735,12 +5741,14 @@
    "modulo": "design-system",
    "funcionalidades": [
     "assistente.chat-h2",
+    "design-system.caderno",
     "design-system.seda"
    ]
   },
   "src/components/ui/SedaLista.tsx": {
    "modulo": "design-system",
    "funcionalidades": [
+    "design-system.caderno",
     "design-system.seda",
     "perfil.ajustes"
    ]
@@ -5774,6 +5782,7 @@
    "funcionalidades": [
     "assistente.campo-que-anota",
     "assistente.chat-h2",
+    "design-system.caderno",
     "design-system.computador",
     "design-system.seda",
     "hoje",
@@ -7412,6 +7421,7 @@
    "funcionalidades": [
     "P-APARENCIA-DALTONISMO",
     "P-APARENCIA-TEMA",
+    "design-system.caderno",
     "design-system.seda"
    ]
   },
@@ -7442,6 +7452,7 @@
    "modulo": "design-system",
    "funcionalidades": [
     "P-APARENCIA-COR",
+    "design-system.caderno",
     "design-system.seda"
    ]
   },
