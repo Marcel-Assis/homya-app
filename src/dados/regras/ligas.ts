@@ -76,7 +76,7 @@ export const ptsDoMes = (D: Ranking | null) => D?.pts ?? minhaCasa(D)?.pts ?? 0;
    antes dependia só dos pontos da sua casa, e a página dizia "só a sua casa pontuou" enquanto o cartão da Casa listava as outras */
 export const rankingAVista = (D: Ranking | null) => !!D && (D.rows || []).length >= 2 && (D.rows || []).some(r => r.pts > 0);
 
-/* (Gus 11/12/2026, DEC-M-084) a liga em grupos: no fim do mês as `up` primeiras do grupo sobem (com ponto) e as `down` últimas descem.
+/* (Gus 11/12/2026, DEC-M-084; desde 25/12/2026, DEC-M-243, um ranking só com todas as casas: grupos=true marca as zonas) a liga em grupos: no fim do mês as `up` primeiras do grupo sobem (com ponto) e as `down` últimas descem.
    null fora dos grupos (antes da v212, ou grupo com menos de 5 casas, onde vale a marca da próxima liga). falta: pts para entrar na zona
    de subida (0 = dentro); sair: pts para sair da zona de descida (0 = fora dela) */
 export type NoGrupo = { prox: number; ant: number; dentro: boolean; falta: number; desce: boolean; sair: number };
@@ -88,7 +88,8 @@ export function noGrupo(D: Ranking | null): NoGrupo | null {
     pts = me.pts;
   const alvo = D.rows.find(r => r.pos === D.up);
   const dentro = me.pos <= D.up && pts > 0;
-  const desce = D.down > 0 && me.pos > n - D.down;
+  /* (DEC-M-243) o quarto de baixo desce, menos quem está no Bronze, que fica */
+  const desce = D.down > 0 && me.pos > n - D.down && cur > 0;
   const limite = D.rows.find(r => r.pos === n - D.down);
   return {
     prox: Math.min(LIGA_TOPO, cur + 1),
@@ -163,7 +164,7 @@ export function fraseDaLiga(D: Ranking | null, ligaDaCasa = 0): FraseDaLiga {
 export function dicaDaLiga(D: Ranking) {
   const g = noGrupo(D);
   if (g) {
-    const sobe = `${D.up === 1 ? 'a primeira' : `as ${D.up} primeiras`} do grupo ${D.up === 1 ? 'sobe' : 'sobem'} uma liga`;
+    const sobe = `${D.up === 1 ? 'a primeira' : `as ${D.up} primeiras`} ${D.up === 1 ? 'sobe' : 'sobem'} uma liga`;
     const desce = D.down > 0 ? `${D.down === 1 ? 'a última desce' : `as ${D.down} últimas descem`} uma` : '';
     const regra = [sobe, desce].filter(Boolean).join(' e ');
     return `${regra ? `No domingo à noite, ${regra}. ` : ''}${O_QUE_PONTUA}`;
@@ -188,10 +189,10 @@ export function zonas(D: Ranking, perto = false): Zona[] {
     const cur = D.league || 0,
       zs: Zona[] = [];
     const sobe = rows.filter(r => r.pos <= D.up),
-      desce = D.down > 0 ? rows.filter(r => r.pos > n - D.down) : [],
+      desce = D.down > 0 ? rows.filter(r => r.pos > n - D.down && (r.lg ?? cur) > 0) : [],
       fica = rows.filter(r => !sobe.includes(r) && !desce.includes(r));
     /* (Marcel 21/12, v238) o grupo junta todas as ligas: cada casa sobe ou desce a partir da própria liga */
-    if (sobe.length) zs.push({ k: 'sobe', texto: cur >= LIGA_TOPO && sobe.every(r => (r.lg ?? cur) >= LIGA_TOPO) ? 'O topo do grupo' : 'Sobem uma liga', casas: sobe });
+    if (sobe.length) zs.push({ k: 'sobe', texto: cur >= LIGA_TOPO && sobe.every(r => (r.lg ?? cur) >= LIGA_TOPO) ? 'O topo do ranking' : 'Sobem uma liga', casas: sobe });
     if (fica.length) zs.push({ k: 'fica', texto: 'Ficam na mesma liga', casas: fica });
     if (desce.length) zs.push({ k: 'desce', texto: 'Descem uma liga', casas: desce });
     return zs;
@@ -218,7 +219,7 @@ export function trilha(D: Pick<Ranking, 'league' | 'best' | 'reached'> & { since
     marcas = marcasDe(D);
   return LIGAS.map((nome, i) => {
     const estado: 'feita' | 'atual' | 'bloqueada' = i < cur ? 'feita' : i === cur ? 'atual' : 'bloqueada';
-    const marca = grupos ? (i === cur + 1 ? `fique entre as ${D.up} primeiras do grupo no domingo` : '') : `${marcas[i]} pts por morador`;
+    const marca = grupos ? (i === cur + 1 ? `fique entre as ${D.up} primeiras no domingo` : '') : `${marcas[i]} pts por morador`;
     const sub =
       i < cur
         ? reached[i]
@@ -264,7 +265,7 @@ export function textoDoMes(r: ResultadoDoMes, nomeDoMes: string): [string, strin
   const nome = r.league >= LIGA_TOPO ? 'Lenda' : `Liga ${nomeDaLiga(r.league)}`;
   const lugar = r.pos && (r.houses ?? 0) >= 2 ? `Terminou em ${r.pos}º entre ${r.houses} casas, com ${r.pts} pts por morador.` : `Foram ${r.pts} pts por morador.`;
   if (r.pos && (r.houses ?? 0) >= 3)
-    return [`${nomeDoMes}, a casa terminou em ${r.pos}º no grupo da ${nome}`, `Foram ${r.pts} pts por morador. As primeiras de cada grupo subiram e a última desceu.`];
+    return [`${nomeDoMes}, a casa terminou em ${r.pos}º entre ${r.houses} casas`, `Foram ${r.pts} pts por morador na ${nome}. O quarto de cima subiu e o de baixo desceu.`];
   return [`${nomeDoMes}, a casa chegou à ${nome}`, `${lugar} Começou uma semana nova.`];
 }
 
@@ -316,7 +317,7 @@ export function cartaoDaLiga(D: Ranking, agora = new Date(), abaixoAntes: string
       ? `Faltam ${r.falta} pts para passar a ${r.casa.name}.`
       : me?.pos === 1 && casas > 1
         ? D.grupos
-          ? 'A sua casa lidera o grupo.'
+          ? 'A sua casa lidera o ranking.'
           : 'A sua casa lidera a liga.'
         : '';
   const g = noGrupo(D);
@@ -325,7 +326,7 @@ export function cartaoDaLiga(D: Ranking, agora = new Date(), abaixoAntes: string
   return {
     liga: D.league || 0,
     nome: `Liga ${nomeDaLiga(D.league)}`,
-    lugar: me && casas > 1 ? (D.grupos ? `${me.pos}º lugar no grupo de ${casas} casas` : `${me.pos}º lugar entre ${casas} casas`) : 'A casa entra no grupo ao fazer uma tarefa ou pagar uma conta',
+    lugar: me && casas > 1 ? `${me.pos}º lugar entre ${casas} casas` : 'A casa entra no ranking ao fazer uma tarefa ou pagar uma conta',
     pts,
     subir: g
       ? D.league >= LIGA_TOPO
