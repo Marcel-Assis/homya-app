@@ -1,4 +1,4 @@
--- v212 + v236 (DEC-M-207) + v242 (DEC-M-243): a Liga da semana num ranking só com todas as casas (antes, grupos de até 5); tudo dá ponto (tarefa,
+-- v212 + v236 (DEC-M-207) + v242 (DEC-M-244): a Liga da semana num ranking só com todas as casas (antes, grupos de até 5); tudo dá ponto (tarefa,
 -- conta paga, hábito); no fechamento da semana sobe o quarto de cima (com ponto) e desce o de baixo, sem voltar ao Bronze. Banco descartável.
 begin;
 create extension if not exists pgtap with schema extensions;

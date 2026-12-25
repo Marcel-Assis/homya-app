@@ -26,7 +26,8 @@
   A leitura relê só o que mudou (`src/dados/partes.ts`): função nova do banco na fila = uma linha em `RPC_TABELAS`; o cliente tem os tipos do banco (`src/dados/banco.tipos.ts`, gerado: depois de cada migração, gere de novo; `chamarFuncao` e `gravarLinha` só aceitam nome que existe, e `solto` é o cliente sem tipos para o argumento null de propósito); tabela nova = uma parte em `PARTES` e as linhas dela em `TABELA_PARTES` (`regras/leitura.ts`).
 - **Identidade visual: Homya Seda** (Gus, 04/12/2026, DEC-M-020; guia em [padroes/interface.md](docs/product/padroes/interface.md#homya-seda-a-identidade-nova-gus-04122026-dec-m-020)).
   Toda tela nova ou redesenhada segue a Seda à risca: cores de `src/tema/seda.ts` (`useSeda().cores`) e as peças `FundoLuz`, `CartaoVidro`, `CampoIA`,
-  `Pilula`, `LinhaAgenda` e `MenuVidro`. As telas antigas seguem no Suave (`src/tema/tokens.ts`: classes `bg-primary`… ou `useTema().cores`) até passarem,
+  `Pilula`, `LinhaAgenda` e `MenuVidro`. **Estilo Caderno** (DEC-M-243): o padrão do Nivo, à escolha em Aparência; as peças leem `caderno` de `useSeda()`, e peça nova
+  diz o que vira no Caderno ([guia](docs/product/padroes/interface.md#estilo-caderno-o-padrão-do-nivo-à-escolha-gus-25122026-dec-m-243)). As telas antigas seguem no Suave (`src/tema/tokens.ts`: classes `bg-primary`… ou `useTema().cores`) até passarem,
   uma a uma, com prints e ok. **Cores só por token**: nada de cor fixa. A cor só em status, categoria e morador; o botão é invertido.
 - **A Mya é a cara da IA** (Gus, 10/12/2026, DEC-M-069): onde a IA aparece, usa a peça `Mya` (`src/components/ui/mya`), nunca outro ícone; partes novas
   entram pelo catálogo `partes.ts`, sem mexer nas telas. Guia: [padroes/mya.md](docs/product/padroes/mya.md); fontes do desenho em `docs/design/mya/`.

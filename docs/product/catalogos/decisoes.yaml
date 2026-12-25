@@ -2929,7 +2929,7 @@ decisoes:
   - assistente
   estado: aprovada pelo proprietário
   revisar_quando: Quando o Supabase aceitar permissões próprias no OAuth (trocar a trava do client_id por uma permissão só de leitura), ou quando o Nivo mudar de endereço.
-- id: DEC-M-243
+- id: DEC-M-244
   quem: Gus
   datas:
   - 25/12/2026
@@ -2939,6 +2939,17 @@ decisoes:
   - gamificacao
   estado: aprovada pelo proprietário
   revisar_quando: Se o ranking ficar grande demais para ler (muitas casas) ou se subir e descer um quarto por semana mexer demais nas ligas.
+- id: DEC-M-243
+  quem: Gus
+  datas:
+  - 25/12/2026
+  fonte: 'thread "Levar o tema minimalista do Nivo ao Homya" (projeto Homya): "queria que o homya tivesse esse mesmo tema para alternar" (04:30Z); "ok" aos prints 1-abas e 2-aparencia de project-files/tema-caderno e ao nome Caderno (04:34Z); ícones só no menu, combinados na mesma thread (04:35Z)'
+  texto: 'O Homya ganha um segundo estilo de tela, o Caderno, à escolha em Você › Aparência › Estilo: o mesmo padrão minimalista do Nivo (quase só texto, sem cartão, contorno nem sombra, fundo de papel, títulos na Bricolage Grotesque e um destaque só, o marca-texto lima). O Seda continua o padrão. As 4 cores da casa e o fundo Vidro são do Seda: no Caderno saem da tela e voltam quando a pessoa escolhe o Seda. Os ícones ficam só no menu, com a palavra embaixo. O círculo de marcar ganha um anel fino para passar 3:1.'
+  modulos:
+  - design-system
+  - perfil
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas que escolherem o Caderno sentirem falta de separação entre os blocos, ou quando o Nivo mudar o padrão dele.
 - id: DEC-M-241
   quem: Gus
   datas:

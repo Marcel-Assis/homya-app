@@ -76,7 +76,7 @@ export const ptsDoMes = (D: Ranking | null) => D?.pts ?? minhaCasa(D)?.pts ?? 0;
    antes dependia só dos pontos da sua casa, e a página dizia "só a sua casa pontuou" enquanto o cartão da Casa listava as outras */
 export const rankingAVista = (D: Ranking | null) => !!D && (D.rows || []).length >= 2 && (D.rows || []).some(r => r.pts > 0);
 
-/* (Gus 11/12/2026, DEC-M-084; desde 25/12/2026, DEC-M-243, um ranking só com todas as casas: grupos=true marca as zonas) a liga em grupos: no fim do mês as `up` primeiras do grupo sobem (com ponto) e as `down` últimas descem.
+/* (Gus 11/12/2026, DEC-M-084; desde 25/12/2026, DEC-M-244, um ranking só com todas as casas: grupos=true marca as zonas) a liga em grupos: no fim do mês as `up` primeiras do grupo sobem (com ponto) e as `down` últimas descem.
    null fora dos grupos (antes da v212, ou grupo com menos de 5 casas, onde vale a marca da próxima liga). falta: pts para entrar na zona
    de subida (0 = dentro); sair: pts para sair da zona de descida (0 = fora dela) */
 export type NoGrupo = { prox: number; ant: number; dentro: boolean; falta: number; desce: boolean; sair: number };
@@ -88,7 +88,7 @@ export function noGrupo(D: Ranking | null): NoGrupo | null {
     pts = me.pts;
   const alvo = D.rows.find(r => r.pos === D.up);
   const dentro = me.pos <= D.up && pts > 0;
-  /* (DEC-M-243) o quarto de baixo desce, menos quem está no Bronze, que fica */
+  /* (DEC-M-244) o quarto de baixo desce, menos quem está no Bronze, que fica */
   const desce = D.down > 0 && me.pos > n - D.down && cur > 0;
   const limite = D.rows.find(r => r.pos === n - D.down);
   return {

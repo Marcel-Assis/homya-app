@@ -1,4 +1,4 @@
--- v242 (Gus, 25/12/2026, DEC-M-243): a Liga é um ranking só com todas as casas; o quarto de cima sobe e o de baixo desce. Banco descartável.
+-- v242 (Gus, 25/12/2026, DEC-M-244): a Liga é um ranking só com todas as casas; o quarto de cima sobe e o de baixo desce. Banco descartável.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;

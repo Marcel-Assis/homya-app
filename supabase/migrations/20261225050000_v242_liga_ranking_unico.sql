@@ -1,4 +1,4 @@
--- v242: a Liga volta a ser um ranking só, com todas as casas (Gus, 25/12/2026, thread "Corrigir o aviso e o placar da Liga", DEC-M-243).
+-- v242: a Liga volta a ser um ranking só, com todas as casas (Gus, 25/12/2026, thread "Corrigir o aviso e o placar da Liga", DEC-M-244).
 -- "só está aparecendo uma casa, de outra pessoa solo, é pra competir e aparecer todas, de todos os elos". Na semana de 21/12 havia 7 casas
 -- ativas: os grupos de até 5 (v238) ficaram 5 + 2, e a casa do Gus caiu no grupo de 2. Agora:
 --   * todas as casas públicas que pontuaram na semana ou usaram o app nos últimos 14 dias ficam num ranking só (grupo 1 da semana);
