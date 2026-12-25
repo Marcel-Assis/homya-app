@@ -5776,7 +5776,8 @@
     "assistente.chat-h2",
     "design-system.computador",
     "design-system.seda",
-    "hoje"
+    "hoje",
+    "perfil"
    ]
   },
   "src/components/ui/Texto.tsx": {

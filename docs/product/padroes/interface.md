@@ -20,7 +20,7 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
   No Android, ou com `solido`, vira `superficie`.
 - **Cor com significado**: o botão é invertido (`acao`/`acao-texto`), nunca verde. Cor só em status (`Pilula`: ok, alerta, erro), na faixa da
   categoria (`cat-casa`, `cat-limpeza`, `cat-compras`, `cat-servicos`, `cat-transporte`, `cat-saude`, `cat-lazer`, `cat-outros`) e na foto do
-  morador (`morador-1`, `morador-2`). A cor da casa (verde, azul, âmbar, ametista; `CORES_DA_CASA`) pinta só a luz do fundo e o ponto do "homya.".
+  morador (`morador-1`, `morador-2`). A cor da casa (verde, azul, âmbar, ametista; `CORES_DA_CASA`) pinta só a luz do fundo e o ponto do "homya." (na abertura e no menu da lateral; no alto das abas a foto ficou no lugar dele, DEC-M-245).
   O fundo padrão é o papel de parede Vidro, uma imagem por cor da casa e por tema (`EscolherFundo`, `src/tema/papeis.ts`, DEC-M-176,
   no lugar da Curva e da Dobra; a versão clara, perolada, é a DEC-M-195); a pessoa pode voltar à Luz. A imagem cobre a tela sem distorcer e só corta o alto (`encaixeDoPapel`).
   Papel novo entra nas quatro cores e nos dois temas, com o texto suave 4,5:1 sobre a imagem mesmo na luz de baixo (no escuro, teto de luminância; no claro, piso).
@@ -43,7 +43,7 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
   (`TAMANHO_DO_MAIS`), sempre à vista ao rolar (DEC-M-085; só sai enquanto um campo tem o foco, `aoDigitar`); o fim de cada aba rola até
   acima dele (`ALTURA_DOS_FLUTUANTES`). Nas outras páginas o + segue redondo e cheio, logo acima do menu; uma tela sem o que criar e com
   botão próprio embaixo tira o + com `tirarOMais` (`ui/rolagem.ts`).
-- **Topo enxuto** (DEC-M-033): no alto da aba só o "homya." com a Mya, o troféu, o sino e a foto, o título (30) com a linha pequena ao lado, em cinza, na mesma fileira (DEC-M-221), o campo
+- **Topo enxuto** (DEC-M-033): no alto da aba só a sua foto à esquerda (abre os Ajustes, DEC-M-245; no lugar do "homya.") e o troféu, o sino e a Mya à direita, o título (30) com a linha pequena ao lado, em cinza, na mesma fileira (DEC-M-221), o campo
   da Mya e as abas (`abas` da `TelaSeda`); logo depois, o cartão principal. Avisos e sugestões da IA vêm abaixo do cartão principal, nunca antes.
 - **Onde fica cada coisa** (Marcel 21/12/2026, DEC-M-222): uma ideia da Mya só por aba (`CartaoSugestaoIA todos`, logo abaixo do cartão principal); o que pede a
   resposta da pessoa (o acerto que é seu em Finanças, o convite para um hábito junto no Pessoal) fica logo abaixo do cartão; aba com campo próprio de escrever no

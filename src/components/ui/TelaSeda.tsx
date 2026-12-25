@@ -1,5 +1,5 @@
 /* A tela de aba na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): a luz do fundo (FundoLuz) atrás de tudo, parada como
-   um papel de parede (Gus 04/12: fica fixa na rolagem); no alto, o "homya." com o ponto na cor da casa, a Mya, o troféu, o sino e você em botões redondos, e o campo da Mya abaixo do título; a data em
+   um papel de parede (Gus 04/12: fica fixa na rolagem); no alto, a sua foto à esquerda (abre os Ajustes) e o troféu, o sino e a Mya em botões redondos, e o campo da Mya abaixo do título; a data em
    letras pequenas, a saudação grande e fina, e o conteúdo com margem de 16 px. Embaixo, espaço para o menu de vidro.
    Como a Tela do Suave: guarda a rolagem, volta ao alto no toque da aba aberta e mostra o selo de sem internet.
    Fica fora do index.ts pelo mesmo motivo da Tela (o sino usa as peças de lá). */
@@ -24,6 +24,10 @@ import { MOV } from './Movimento';
 import { CampoMya } from './CampoMya';
 import { BannerDaMya } from './BannerDaMya';
 import { usePerfil } from '@/dados/perfil';
+import { useSessao } from '@/dados/sessao';
+import { bordaDe, escolhaDoAnelDe } from '@/dados/regras/perfil';
+import { Avatar } from '@/components/Avatar';
+import { emojiDe, fotoDe } from '@/components/eu/Perfil';
 import type { AbaDoBanner } from '@/dados/regras/bannerDaMya';
 import { MarcaIA } from './MarcaIA';
 import { AlvoPasseio } from './Passeio';
@@ -165,7 +169,7 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
         </View>
       </Animated.ScrollView>
       </SobeComTeclado>
-      {/* a primeira faixa (o "homya.", o troféu, o sino e a Mya) fica parada no alto, independente da rolagem (Marcel 21/12/2026, DEC-M-220);
+      {/* a primeira faixa (a sua foto, o troféu, o sino e a Mya) fica parada no alto, independente da rolagem (Marcel 21/12/2026, DEC-M-220);
           o vidro por trás dela só aparece quando o conteúdo passa por baixo, como a barra do iPhone */}
       <View style={[s.alto, { paddingTop: insets.top + ESPACO_SEDA[2], paddingHorizontal: computador ? ESPACO_SEDA[8] : ESPACO_SEDA[6] }]} pointerEvents="box-none">
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, vidroDoAlto]}>
@@ -173,14 +177,13 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
           <View style={[StyleSheet.absoluteFill, { backgroundColor: cores['vidro-menu'], borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: cores.borda }]} />
         </Animated.View>
         <View style={computador ? s.coluna : undefined} pointerEvents="box-none">
-          <View style={[s.topo, computador && s.topoComputador]}>
-            {computador ? null : (
-              <Text style={[s.marca, { color: cores.texto }]} accessibilityRole="header" accessibilityLabel="Homya">
-                homya<Text style={{ color: cores.marca }}>.</Text>
-              </Text>
-            )}
+          <View style={s.topo}>
+            {/* a sua foto à esquerda, no lugar do "homya." (Gus 25/12/2026, DEC-M-245, print ajustes-a-mao/2-recomendado): os Ajustes a um
+                toque de qualquer aba, onde a pessoa já procura a conta (Nubank, X, Spotify, Gmail); o nome já está no ícone do app.
+                No computador também, no alto da coluna, igual (o "homya." segue no menu da lateral) */}
+            <FotoDoAlto />
             <View style={s.botoes}>
-              {/* a Mya maior no canto, no lugar da sua foto (Gus 21/12/2026, print 2-perfil aprovado); você mora no alto do Pessoal */}
+              {/* a Mya maior no canto (Gus 21/12/2026, print 2-perfil aprovado) */}
               <TrofeuDaLiga />
               <SinoSeda />
               {ia ? <MyaDoAlto aoConversar={gratis ? undefined : ia.aoTocar} /> : null}
@@ -233,6 +236,28 @@ function MyaDoAlto({ aoConversar }: { aoConversar?: () => void }) {
   );
 }
 
+/* a sua foto no canto esquerdo do alto abre os Ajustes (DEC-M-245); com o anel da borda quando o jogo está ligado, como no perfil */
+function FotoDoAlto() {
+  const router = useRouter();
+  const { casa } = useSessao();
+  const { ctx, jogo } = usePerfil();
+  if (!casa) return <View style={s.foto} />;
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={`${casa.display_name}. Abrir os Ajustes`} onPress={() => router.push('/voce')} style={s.foto} hitSlop={4}>
+      <View pointerEvents="none">
+        <Avatar
+          nome={casa.display_name}
+          tamanho={36}
+          borda={jogo && ctx ? bordaDe(ctx, ctx.eu) : null}
+          escolha={jogo && ctx ? escolhaDoAnelDe(ctx, ctx.eu) : null}
+          foto={ctx ? fotoDe(ctx) : null}
+          emoji={ctx ? emojiDe(ctx) : null}
+        />
+      </View>
+    </Pressable>
+  );
+}
+
 /* o troféu ao lado do sino abre a Liga das casas (Gus 12/12/2026 10:05Z: "a Liga não pode sair, seria interessante ter um ícone de
    troféu no alto do app, do lado de notificações, pra ficar mais visível"; DEC-M-099). Some com a liga desligada */
 function TrofeuDaLiga() {
@@ -276,13 +301,12 @@ const s = StyleSheet.create({
   /* a altura da faixa do alto (o mínimo dela e a margem de cima), para o título ficar onde sempre esteve */
   lugarDoTopo: { height: 48 + ESPACO_SEDA[2] },
   topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, marginTop: ESPACO_SEDA[2] },
-  topoComputador: { justifyContent: 'flex-end' },
   coluna: { width: '100%', maxWidth: LARGURA_DO_CONTEUDO, alignSelf: 'center' },
   campoBaixo: { position: 'absolute', left: ESPACO_SEDA[4], right: ESPACO_SEDA[4], flexDirection: 'row', alignItems: 'center' },
   fixo: { flex: 1 },
   abas: { marginTop: ESPACO_SEDA[3] },
   campoMya: { marginTop: ESPACO_SEDA[4] },
-  marca: { fontSize: tam(26), lineHeight: tam(32), fontFamily: FONTE.forte, letterSpacing: -tam(0.8) },
+  foto: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   botoes: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3] },
   mya: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   redondo: { width: 44, height: 44, borderRadius: tam(22), borderWidth: 1, alignItems: 'center', justifyContent: 'center' },

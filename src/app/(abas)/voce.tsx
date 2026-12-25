@@ -7,7 +7,9 @@
    Redesenho etapa 2 (Gus, 10/12/2026, print 17-perfil): quem você é no alto (foto, nome, casa e o selo do plano); o nível e os pontos
    foram para a Liga (Bordas e títulos seguem em Você); o cartão Sua Mya (Plus) ou Seu plano (Grátis); quatro grupos: Sua casa (com
    "Chamar alguém para a casa"), Você, Ajuda e Privacidade e conta. O aviso de notificações bloqueadas saiu daqui (é o ponto no sino) e
-   a chave "IA do Homya" virou "A Mya pode ler seus dados". Nenhuma função saiu. */
+   a chave "IA do Homya" virou "A Mya pode ler seus dados". Nenhuma função saiu.
+   Ajustes à mão (Gus 25/12/2026, DEC-M-245): abre pela sua foto no alto de toda aba; a ordem passa a ser Você (aparência e avisos),
+   Sua casa, Plano e Mya (duas linhas no lugar dos cartões), Nivo, Ajuda e, no fim, Privacidade e conta. */
 import { useCallback, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -37,15 +39,13 @@ import { JanelaFale } from '@/components/eu/Ajuda';
 import { JanelaExcluir, JanelaSenha, abrirPainel, abrirPrivacidade, useBaixarDados } from '@/components/eu/Conta';
 import { useAceiteSaude } from '@/dados/aceiteSaude';
 import { Avatar } from '@/components/Avatar';
-import { CartaoSuaMya } from '@/components/eu/CartaoSuaMya';
-import { CartaoDoPlus } from '@/components/eu/CartaoDoPlus';
+import { MarcaIA } from '@/components/ui/MarcaIA';
 import { abrirConvite } from '@/dados/convite';
 import { usePrefsAvisos } from '@/dados/equipe';
 import { versaoComBuild } from '@/dados/atualizar';
 import { nomeDoLimite, quemMora } from '@/dados/regras/perfilSeda';
 import { escolhaDoAnelDe } from '@/dados/regras/perfil';
 import { emojiDe, fotoDe } from '@/components/eu/Perfil';
-import { CartaoSeuPlano } from '@/components/eu/SeuPlano';
 import { useSino } from '@/components/SinoCtx';
 import { temSenha, useCompartilharPrecos, versaoDoApp } from '@/dados/equipe';
 import { naoVistas } from '@/dados/regras/ajuda';
@@ -125,35 +125,8 @@ export default function SeuPerfil() {
 
   return (
     <Tela titulo="Ajustes" voltar={['Hoje', '/']} cabecalho={<Cabecalho />}>
-      {/* no alto, a Mya (Plus) ou o seu plano com o que já usou do Grátis (Gus, 10/12/2026, print 17-perfil) */}
-      {/* no Plus, o cartão do plano (de onde veio, até quando, quem tem) e a Mya logo abaixo (Gus 12/12/2026, print k3) */}
-      <View style={s.plano}>
-        {plano === 'plus' ? (
-          <>
-            <CartaoDoPlus />
-            <CartaoSuaMya comIA={comIA} />
-          </>
-        ) : (
-          <>
-            <CartaoSeuPlano />
-            {/* a energia da Mya é de todo mundo (DEC-M-172): no Grátis o cartão leva à área dela, sem o uso da Mya no chat */}
-            <CartaoSuaMya comIA={false} />
-          </>
-        )}
-      </View>
-
       <View style={s.secoes}>
-      {/* a casa primeiro, com o convite à vista (o que faz o Homya crescer, antes escondido na Casa) */}
-      <SecaoSeda titulo="Sua casa">
-        <CartaoVidro>
-        <LinhaSeda icone={House} titulo="Minhas casas" valor={casas.length > 1 ? String(casas.length) : casa.name} aoTocar={() => router.push('/eu/casas')} />
-        <DivisorSeda />
-        <LinhaSeda icone={Users} titulo="Quem mora aqui" valor={eu ? quemMora(eu, dados.membros) : undefined} aoTocar={() => router.push('/casa/moradores')} />
-        <DivisorSeda />
-        <LinhaSeda icone={UserPlus} titulo="Chamar alguém para a casa" detalhe="Manda um convite por mensagem" aoTocar={abrirConvite} />
-        </CartaoVidro>
-      </SecaoSeda>
-
+      {/* o que mais se usa primeiro (Gus 25/12/2026, DEC-M-245: os Ajustes estavam longe): aparência e avisos no alto, sem rolar */}
       <SecaoSeda titulo="Você">
         <CartaoVidro>
         <LinhaSeda icone={Palette} titulo="Aparência" valor={[TEMA[prefModo], cor].filter(Boolean).join(' · ')} aoTocar={() => router.push('/eu/aparencia')} />
@@ -175,6 +148,27 @@ export default function SeuPerfil() {
             <LinhaSeda icone={Blocks} titulo="Conectar a sua IA" valor="Em testes" aoTocar={() => router.push('/eu/homya2')} />
           </>
         ) : null}
+        </CartaoVidro>
+      </SecaoSeda>
+
+      {/* a casa logo depois, com o convite à vista (o que faz o Homya crescer, antes escondido na Casa) */}
+      <SecaoSeda titulo="Sua casa">
+        <CartaoVidro>
+        <LinhaSeda icone={House} titulo="Minhas casas" valor={casas.length > 1 ? String(casas.length) : casa.name} aoTocar={() => router.push('/eu/casas')} />
+        <DivisorSeda />
+        <LinhaSeda icone={Users} titulo="Quem mora aqui" valor={eu ? quemMora(eu, dados.membros) : undefined} aoTocar={() => router.push('/casa/moradores')} />
+        <DivisorSeda />
+        <LinhaSeda icone={UserPlus} titulo="Chamar alguém para a casa" detalhe="Manda um convite por mensagem" aoTocar={abrirConvite} />
+        </CartaoVidro>
+      </SecaoSeda>
+
+      {/* o plano e a Mya viraram duas linhas (Gus 25/12/2026, DEC-M-245): os cartões grandes empurravam os ajustes para baixo; as páginas
+          do Plus e da Mya mostram o resto (no Grátis, a página do Plus segue com a prévia do que a pessoa está perdendo) */}
+      <SecaoSeda titulo="Plano e Mya">
+        <CartaoVidro>
+        <LinhaSeda icone={Sparkles} titulo="Seu plano" valor={plano === 'plus' ? 'Plus' : 'Grátis'} aoTocar={() => router.push('/eu/plus')} />
+        <DivisorSeda />
+        <LinhaSeda marca={<MarcaIA tamanho={tam(20)} />} titulo="Sua Mya" detalhe="como ela está e a aparência" aoTocar={() => router.push('/eu/mya')} />
         </CartaoVidro>
       </SecaoSeda>
 
@@ -206,7 +200,7 @@ export default function SeuPerfil() {
         <DivisorSeda />
         <LinhaSeda icone={Gift} titulo="Novidades" valor={equipe.novidade ? '1 nova' : undefined} tomValor="ok" aoTocar={() => router.push('/eu/novidades')} />
         <DivisorSeda />
-        <LinhaSeda icone={MessageCircle} titulo="Fale com a gente" aoTocar={() => setJanela('fale')} />
+        <LinhaSeda icone={MessageCircle} titulo="Fale com a gente" detalhe="Uma dúvida, uma ideia ou um problema" aoTocar={() => setJanela('fale')} />
         {equipe.respostas.length ? (
           <>
             <DivisorSeda />
@@ -335,7 +329,6 @@ const s = StyleSheet.create({
   cabecalho: { alignItems: 'center' },
   nome: { fontFamily: FONTE.semi, fontSize: tam(22), lineHeight: tam(28), marginTop: ESPACO_SEDA[2] },
   casa: { fontFamily: FONTE.regular, fontSize: tam(14), marginTop: 2 },
-  plano: { gap: ESPACO_SEDA[2] },
   secoes: { gap: ESPACO_SEDA[3], marginTop: ESPACO_SEDA[3] },
   rodape: { alignItems: 'center', gap: ESPACO_SEDA[1], marginTop: ESPACO_SEDA[6], marginBottom: ESPACO_SEDA[6] },
   rodapeTexto: { fontSize: tam(13), fontFamily: FONTE.regular },
