@@ -94,7 +94,7 @@ Quantos imports de arquivos de um módulo (linha) apontam para arquivos de outro
 | **compras** | 82 | 30 | 4 | 2 | 3 | 8 | 2 | · | 12 | 3 | 2 |  |
 | **plus** | 64 | 10 | 6 | 5 |  |  | 1 | 1 | · | 1 | 1 |  |
 | **assistente** | 71 | 18 | 5 | 7 | 2 | 2 | 6 | 3 | 9 | · |  |  |
-| **onboarding** | 45 | 17 | 5 | 3 |  | 3 | 3 | 3 | 2 |  | · | 5 |
+| **onboarding** | 45 | 17 | 6 | 3 |  | 4 | 3 | 3 | 2 |  | · | 5 |
 | **tarefas** | 17 | 6 |  | 3 | 4 | 5 | 7 | 2 | 4 | 1 |  | · |
 
 ## Ciclos

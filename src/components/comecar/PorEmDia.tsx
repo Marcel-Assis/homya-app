@@ -12,6 +12,7 @@ import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { useDinheiro } from '@/dados/dinheiro';
 import { coisaVelha, dataAoRecomecar, nomeDosMeses, velhaDaArea, type Area, type ContaQuePassou } from '@/dados/regras/comecar';
+import { valorDoMes } from '@/dados/regras/dinheiro';
 import { vencimento } from '@/dados/regras/hoje';
 import { proximaData, rotuloRepetir, regraDe } from '@/dados/regras/tarefas';
 import { useTarefas } from '@/dados/tarefas';
@@ -69,21 +70,28 @@ function ContasQuePassaram({ aoFechar }: { aoFechar: () => void }) {
   const [deixadas, setDeixadas] = useState<string[]>([]);
   const contas = coisaVelha(dados, eu ?? '', hoje).contas.filter(c => !deixadas.includes(c.id));
 
-  /* o valor de cada mês: o da conta, senão o último pago dela (a que varia), senão 0 */
-  const valorDoMes = (x: ContaQuePassou) => {
-    if (x.c.amount != null) return Number(x.c.amount);
-    const ult = dados.pagamentos.filter(p => p.bill_id === x.id && p.paid !== false).sort((a, b) => String(b.month).localeCompare(String(a.month)))[0];
-    return ult ? Number(ult.amount) : 0;
-  };
+  /* o valor de cada mês como Finanças calcula (o lançamento já anotado, o histórico do valor, o último pago da que varia); o mês sem
+     valor conhecido não vira zero: a conta abre em Finanças para a pessoa dizer quanto foi (achado do Codex no #543) */
+  const valores = (x: ContaQuePassou) => x.meses.map(k => [k, valorDoMes(x.c as Parameters<typeof valorDoMes>[0], k, dados.pagamentos, dados.gastos, hoje)] as const);
+  const sabe = (x: ContaQuePassou) => valores(x).every(([, v]) => !v.nada);
   /* paga cada mês na data em que venceu: não vira gasto de hoje */
-  const pagar = (x: ContaQuePassou) => x.meses.map(k => pagarMes(x.c, k, valorDoMes(x), true, { dia: vencimento(x.c, k) }));
+  const pagar = (x: ContaQuePassou) => valores(x).map(([k, v]) => pagarMes(x.c, k, v.v, true, { dia: vencimento(x.c, k) }));
+  const semValor = () => {
+    aoFechar();
+    router.push('/financas');
+  };
   const paguei = (x: ContaQuePassou) => {
+    if (!sabe(x)) return semValor();
     const volta = pagar(x);
     aviso(`${x.c.title} paga em ${nomeDosMeses(x.meses)}`, { desfazer: () => volta.forEach(f => f()) });
   };
   const pagueiTodas = () => {
-    const volta = contas.flatMap(pagar);
-    aviso(contas.length === 1 ? '1 conta paga nos meses dela' : `${contas.length} contas pagas nos meses delas`, { desfazer: () => volta.forEach(f => f()) });
+    const certas = contas.filter(sabe);
+    const faltam = contas.length - certas.length;
+    if (!certas.length) return semValor();
+    const volta = certas.flatMap(pagar);
+    const feitas = certas.length === 1 ? '1 conta paga nos meses dela' : `${certas.length} contas pagas nos meses delas`;
+    aviso(faltam ? `${feitas}. ${faltam === 1 ? '1 ficou' : `${faltam} ficaram`} sem valor: toque nela em Finanças para dizer quanto foi` : feitas, { desfazer: () => volta.forEach(f => f()) });
   };
   const cancelei = (x: ContaQuePassou) => {
     const r = tirarConta(x.c);

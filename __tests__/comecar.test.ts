@@ -5,6 +5,7 @@ import {
   areaVazia,
   coisaVelha,
   comConta,
+  comContaColada,
   comTarefa,
   contaEscrita,
   CONTAS_DO_PACOTE,
@@ -38,6 +39,10 @@ test('o pacote das Finanças: o de costume marcado, o total só das marcadas, se
   const lista = comConta(CONTAS_DO_PACOTE, contaEscrita('  luz '));
   expect(lista).toHaveLength(CONTAS_DO_PACOTE.length); // "luz" já está: não entra de novo
   expect(comConta(CONTAS_DO_PACOTE, contaEscrita('Academia')).at(-1)).toMatchObject({ titulo: 'Academia', marcada: true, dia: '10' });
+  // colada da planilha: a conta do pacote fica com o valor e o dia da pessoa
+  const colada = comContaColada(CONTAS_DO_PACOTE, { titulo: 'luz', valor: '250', dia: '22', varia: false, marcada: true });
+  expect(colada.find(c => c.titulo === 'Luz')).toMatchObject({ valor: '250', dia: '22', varia: false, marcada: true });
+  expect(colada).toHaveLength(CONTAS_DO_PACOTE.length);
   expect(erroDaContaPronta({ titulo: 'X', valor: '', dia: '10', varia: false, marcada: true })).not.toBeNull();
   expect(erroDaContaPronta({ titulo: 'X', valor: '', dia: '10', varia: true, marcada: true })).toBeNull(); // a que varia pode ficar sem valor
   expect(erroDaContaPronta({ titulo: 'X', valor: '120', dia: '40', varia: false, marcada: true })?.[0]).toBe('dia');

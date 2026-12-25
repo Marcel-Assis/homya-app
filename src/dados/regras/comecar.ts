@@ -43,6 +43,12 @@ export function comConta(lista: ContaPronta[], c: ContaPronta): ContaPronta[] {
   if (i < 0) return [...lista, c];
   return lista.map((x, j) => (j === i ? { ...x, marcada: true } : x));
 }
+/* a conta colada da planilha: a que já está no pacote fica com o valor, o dia e o "muda todo mês" da pessoa (achado do Codex no #543) */
+export function comContaColada(lista: ContaPronta[], c: ContaPronta): ContaPronta[] {
+  const i = lista.findIndex(x => dobrar(x.titulo) === dobrar(c.titulo));
+  if (i < 0) return [...lista, c];
+  return lista.map((x, j) => (j === i ? { ...x, valor: c.valor || x.valor, dia: c.dia, varia: c.varia, marcada: true } : x));
+}
 /* o total do mês das marcadas (a que varia entra pelo valor de costume; sem valor não entra) */
 export function totalDasContas(lista: ContaPronta[]) {
   const t = lista.filter(c => c.marcada).reduce((s, c) => s + (lerReais(c.valor) || 0), 0);

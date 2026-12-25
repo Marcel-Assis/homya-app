@@ -172,7 +172,7 @@
 | `JanelaTarefa` | `src/components/tarefas/JanelaTarefa.tsx:86` | `tarefas.criar` |
 | `JanelaVerba` | `src/components/dinheiro/Carro.tsx:357` | `carro.verba` |
 | `JanelaVoto` | `src/components/casa/Janelas.tsx:144` | `casa.votos` |
-| `MontarArea` | `src/components/comecar/MontarArea.tsx:73` | `casa.montar`, `dinheiro.montarmes` |
+| `MontarArea` | `src/components/comecar/MontarArea.tsx:77` | `casa.montar`, `dinheiro.montarmes` |
 | `MontarLimites` | `src/components/dinheiro/MontarLimites.tsx:29` | `dinheiro.limites-por-area` |
 | `MontarRotina` | `src/components/rotina/MontarRotina.tsx:70` | `rotina.montar` |
 | `Pagina` | `src/app/(abas)/eu/ajuda.tsx:5` | corpo da rota (perfil.ajuda) |

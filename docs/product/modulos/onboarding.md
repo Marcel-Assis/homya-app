@@ -48,19 +48,19 @@ Estado das regras das 7 funcionalidades: 5 nao-verificado, 1 nos-filhos, 1 lido-
 - Recomeçar leva a tarefa que repete para a próxima vez a partir de hoje, sem contar atraso; a de uma vez vem para hoje. (`onboarding.por-em-dia`; evidência: `src/dados/regras/comecar.ts#dataAoRecomecar`)
 - O pedido à Mya tem no máximo 1.900 letras e leva o que o Homya achou de velho. (`onboarding.por-em-dia`; evidência: `src/dados/regras/comecar.ts#pedidoDeVolta`)
 
-## Código (25 arquivos, 3243 linhas)
+## Código (25 arquivos, 3277 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/comecar/MontarArea.tsx` | 329 | "Montar" cada área na primeira vez (Gus 25/12/2026: | useMontarArea, MontarArea |
+| `src/components/comecar/MontarArea.tsx` | 349 | "Montar" cada área na primeira vez (Gus 25/12/2026: | useMontarArea, MontarArea |
 | `src/components/entrada/Abertura.tsx` | 317 | A abertura antes de entrar, v2 (Gus, 10/12/2026, redesenho etapa 2, print 16-abertura-v2: | ABERTURA_VISTA, TELAS_DA_ABERTURA, MarcaHomya, PontosDaAbertura, Abertura |
 | `src/dados/regras/boasvindas.ts` | 312 | Boas-vindas de quem ainda não tem casa (renderOnboarding, ONB_* e doOnboard em js/auth.js do PWA): | COM_QUEM, METAS, metasDe, metasNaPergunta, metasLigadas, PRIMEIRO_PASSO, ONDE_FICA, ondeFica, RESUMO, NOTA_PONTOS, resumoDe, ligadoNoResumo, FOCOS, passosDe, m… |
 | `src/components/previas/Previas.tsx` | 274 | As prévias de cada seção (a peça Previa, em components/ui): | PREVIAS, useComoFunciona, PreviaDaSecao |
 | `src/components/eu/BoasVindas.tsx` | 263 | Boas-vindas de quem ainda não tem casa. | BoasVindas |
-| `src/dados/regras/comecar.ts` | 233 | Começar sem preguiça (Gus 25/12/2026, prints em project-files/comecar-sem-preguica, aprovados 04:48Z): | CHAVE_MONTAR, NOME_DA_AREA, CONTAS_DO_PACOTE, MAIS_CONTAS, contaEscrita, comConta, totalDasContas, erroDaContaPronta, BICHOS, tarefasDoPacote, MAIS_TAREFAS, ta… |
-| `src/components/comecar/PorEmDia.tsx` | 212 | "Pôr em dia" de cada área para quem volta depois de um tempo (Gus 25/12/2026: | usePorEmDia, PorEmDia |
+| `src/dados/regras/comecar.ts` | 239 | Começar sem preguiça (Gus 25/12/2026, prints em project-files/comecar-sem-preguica, aprovados 04:48Z): | CHAVE_MONTAR, NOME_DA_AREA, CONTAS_DO_PACOTE, MAIS_CONTAS, contaEscrita, comConta, comContaColada, totalDasContas, erroDaContaPronta, BICHOS, tarefasDoPacote, … |
+| `src/components/comecar/PorEmDia.tsx` | 220 | "Pôr em dia" de cada área para quem volta depois de um tempo (Gus 25/12/2026: | usePorEmDia, PorEmDia |
 | `src/dados/boasvindas.ts` | 178 | Boas-vindas: | chaveMetas, comecarCasa, ficarComAConta, gravarComoConheceu, abrirPresente, tentarPresentePendente, pedirPresente |
 | `src/components/comecar/Pecas.tsx` | 174 | As peças das folhas de começar (Montar e Pôr em dia, Gus 25/12/2026): | Caixinha, LinhaMarcar, Pilulas, Acoes, Grupo, Nota, Caixa, Link |
 | `src/components/eu/NovaCasa.tsx` | 131 | Criar casa ou entrar com o código de convite (create_household e join_household, as mesmas funções do banco q… | NovaCasa |

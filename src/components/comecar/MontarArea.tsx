@@ -10,12 +10,14 @@ import { View } from 'react-native';
 import { BotaoSeda, Campo, JanelaSeda, useAviso } from '@/components/ui';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
+import { ehDependente } from '@/dados/regras/casa';
 import { useDicas } from '@/dados/dicas';
 import { useDinheiro } from '@/dados/dinheiro';
 import { useMercado } from '@/dados/mercado';
 import { usePerfil } from '@/dados/perfil';
 import { comprasDaEntrada, contasDaEntrada, quandoDaTarefa, type TarefaPronta } from '@/dados/regras/boasvindas';
 import {
+  comContaColada,
   areaVazia,
   BICHOS,
   CHAVE_MONTAR,
@@ -57,9 +59,11 @@ const DIAS: [string, string][] = [
 
 /* abre sozinha uma vez, na primeira visita à área vazia (marca como vista ao abrir); `abrir` é a linha "Montar" do alto */
 export function useMontarArea(area: Area) {
-  const { dados, carregando, doBanco } = useDados();
+  const { dados, eu, carregando, doBanco } = useDados();
   const { mostra, marcar } = useDicas();
-  const vazia = areaVazia(area, dados);
+  /* quem é dependente na casa não monta (o banco recusaria as tarefas e as contas): nem a folha nem a linha do alto */
+  const pode = !ehDependente(dados.membros.find(m => m.user_id === eu));
+  const vazia = pode && areaVazia(area, dados);
   const primeira = !carregando && doBanco && vazia && mostra(CHAVE_MONTAR[area]);
   const [aberta, setAberta] = useState(false);
   useEffect(() => {
@@ -234,6 +238,7 @@ function MontarFinancas({ aoFechar }: { aoFechar: () => void }) {
   const [erros, setErros] = useState<Record<number, string>>({});
   const [outra, setOutra] = useState('');
   const [escrevendo, setEscrevendo] = useState(false);
+  const [diaDe, setDiaDe] = useState<number | null>(null);
   const [colando, setColando] = useState(false);
   const [colado, setColado] = useState('');
   const total = totalDasContas(lista);
@@ -252,7 +257,7 @@ function MontarFinancas({ aoFechar }: { aoFechar: () => void }) {
   /* "luz 180 dia 10" por linha, pela mesma leitura do Anotar (sem a Mya) */
   const lerColado = () => {
     const lidas = contasDaEntrada(colado, []);
-    setLista(L => lidas.reduce((acc, c) => comConta(acc, { titulo: c.titulo, valor: c.valor != null ? String(c.valor).replace('.', ',') : '', dia: String(c.diaVence), varia: c.valor == null, marcada: true }), L));
+    setLista(L => lidas.reduce((acc, c) => comContaColada(acc, { titulo: c.titulo, valor: c.valor != null ? String(c.valor).replace('.', ',') : '', dia: String(c.diaVence), varia: c.valor == null, marcada: true }), L));
     setColado('');
     setColando(false);
     aviso(lidas.length ? `${lidas.length === 1 ? '1 conta lida' : `${lidas.length} contas lidas`}. Confira os valores` : 'Não achei contas nesse texto. Escreva uma por linha, como "luz 180 dia 10"');
@@ -293,12 +298,27 @@ function MontarFinancas({ aoFechar }: { aoFechar: () => void }) {
           <LinhaMarcar
             key={c.titulo}
             titulo={c.titulo}
-            detalhe={`dia ${c.dia}${c.varia ? ' · muda todo mês' : ''}`}
+            detalhe={`dia ${c.dia || '?'}${c.varia ? ' · muda todo mês' : ''} · trocar o dia`}
+            aoDetalhe={() => setDiaDe(diaDe === k ? null : k)}
             marcada={c.marcada}
             aoMarcar={() => mudar(k, { marcada: !c.marcada })}
             valor={c.valor}
             aoValor={v => mudar(k, { valor: v, marcada: true })}
             erro={erros[k] || null}
+            embaixo={
+              diaDe === k ? (
+                <Campo
+                  rotulo={`Dia em que ${c.titulo} vence`}
+                  value={c.dia}
+                  onChangeText={v => mudar(k, { dia: v.replace(/\D/g, '').slice(0, 2) })}
+                  keyboardType="number-pad"
+                  maxLength={2}
+                  autoFocus
+                  returnKeyType="done"
+                  onSubmitEditing={() => setDiaDe(null)}
+                />
+              ) : undefined
+            }
           />
         ))}
         {escrevendo ? (
