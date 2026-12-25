@@ -92,16 +92,6 @@ Base `392a23c03fb40f367f549dc2b6a38c88ab499d5a`, 26/11/2026. Ordinais por fonte 
 
 **Limites:** Não valida datas/horas semanticamente nem teclado real, colagem, cursor/seleção ou acessibilidade. Cruzar compras, dinheiro, hábitos e entrada de tempo.
 
-## 10. montar-casa.test.ts — 7 casos
-
-Arquivo removido em 25/12/2026 (DEC-M-243): o Montar a casa em etapas virou a folha pulável da Casa, testada em `__tests__/comecar.test.ts`. Blob antigo `861ad559f23f9877a51667d37a041de1c24ce48d`.
-
-**Quando usar:** Wizard residencial, cômodos, sugestões, rodízio e limites.
-
-**Asserções:** 1. Etapas por flags convivência/jogo e limites de navegação. 2. Ideias comuns marcadas, forno não, louça existente omitida. 3. Quarto similar herda cama, escritório não. 4. Novo nome limpo/id8, duplicado/vazio null. 5. Distribui três dias desde sábado6,0,1. 6. Rodízio a/b/a, opts c/r/w, data domingo, Eu faço atribui a, inválidos vazios, chave cozinha:louca. 7. Quota30−25=5, excesso0, ilimitado Infinity.
-
-**Limites:** Não cria tarefas/cômodos de verdade nem garante distribuição justa, consentimento, transação, unicidade ou quota de servidor.
-
 ## 11. montar-mes.test.ts — 6 casos
 
 [Fonte](../../../__tests__/montar-mes.test.ts) · blob `07436a50ba9493b2d05153e0ec899961a905d80f`.
