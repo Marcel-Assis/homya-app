@@ -3,7 +3,8 @@
  "rotas": {
   "/": {
    "funcionalidades": [
-    "hoje"
+    "hoje",
+    "perfil.voce.hoje-junto-nivo"
    ]
   },
   "/adicionar": {
@@ -436,7 +437,8 @@
   "/voce": {
    "funcionalidades": [
     "perfil",
-    "perfil.ajustes"
+    "perfil.ajustes",
+    "perfil.voce.hoje-junto-nivo"
    ]
   }
  },
@@ -1584,6 +1586,18 @@
   "nfce_falhas": {
    "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
   },
+  "nivo_hoje": {
+   "usadoPor": [
+    "src/dados/partes.ts#PARTES"
+   ],
+   "soPeloModulo": true
+  },
+  "nivo_ligacao": {
+   "usadoPor": [
+    "src/dados/partes.ts#PARTES"
+   ],
+   "soPeloModulo": true
+  },
   "notes": {
    "funcionalidades": [
     "notas",
@@ -2514,6 +2528,30 @@
   "next_market_day": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
+  "nivo_desligar": {
+   "funcionalidades": [
+    "perfil.voce.hoje-junto-nivo"
+   ]
+  },
+  "nivo_escolher": {
+   "funcionalidades": [
+    "perfil.voce.hoje-junto-nivo"
+   ]
+  },
+  "nivo_ligar": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "nivo_marcar": {
+   "funcionalidades": [
+    "perfil.voce.hoje-junto-nivo"
+   ]
+  },
+  "nivo_pegar_mudancas": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "nivo_trocar_hoje": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
   "open_gift": {
    "funcionalidades": [
     "P-PARTES",
@@ -3269,6 +3307,10 @@
    "justificativa": "Teste"
   },
   "__tests__/habitos-pwa.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/hoje-junto.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -4234,7 +4276,8 @@
   "src/app/(abas)/index.tsx": {
    "modulo": "hoje",
    "funcionalidades": [
-    "hoje"
+    "hoje",
+    "perfil.voce.hoje-junto-nivo"
    ]
   },
   "src/app/(abas)/mercado.tsx": {
@@ -4304,7 +4347,8 @@
    "modulo": "perfil",
    "funcionalidades": [
     "perfil",
-    "perfil.ajustes"
+    "perfil.ajustes",
+    "perfil.voce.hoje-junto-nivo"
    ]
   },
   "src/app/_layout.tsx": {
@@ -5288,6 +5332,12 @@
     "hoje.outrodia"
    ]
   },
+  "src/components/hoje/DoNivo.tsx": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "perfil.voce.hoje-junto-nivo"
+   ]
+  },
   "src/components/hoje/Instalar.tsx": {
    "modulo": "hoje",
    "funcionalidades": [
@@ -6149,6 +6199,12 @@
     "habitos.treino"
    ]
   },
+  "src/dados/hojeJunto.ts": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "perfil.voce.hoje-junto-nivo"
+   ]
+  },
   "src/dados/homya2.ts": {
    "modulo": "assistente",
    "funcionalidades": [
@@ -6837,6 +6893,12 @@
     "tarefas.passos"
    ]
   },
+  "src/dados/regras/hojeJunto.ts": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "perfil.voce.hoje-junto-nivo"
+   ]
+  },
   "src/dados/regras/hojeSeda.ts": {
    "modulo": "hoje",
    "funcionalidades": [
@@ -7454,23 +7516,23 @@
    "semClassificacao": 0
   },
   "tabelas": {
-   "total": 94,
+   "total": 96,
    "ligados": 47,
    "justificados": 34,
-   "soPeloModulo": 13,
+   "soPeloModulo": 15,
    "semClassificacao": 0
   },
   "funcoesDoBanco": {
-   "total": 211,
-   "ligados": 55,
-   "justificados": 126,
+   "total": 217,
+   "ligados": 58,
+   "justificados": 129,
    "soPeloModulo": 30,
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 815,
-   "ligados": 518,
-   "justificados": 226,
+   "total": 819,
+   "ligados": 521,
+   "justificados": 227,
    "soPeloModulo": 71,
    "semClassificacao": 0
   }

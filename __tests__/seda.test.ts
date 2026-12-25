@@ -52,7 +52,7 @@ describe.each(PARES)('Seda no tema %s, cor da casa %s', (modo, cor) => {
   });
   /* o nome do setor em cor no começo da linha do Hoje ("Casa · era ontem", DEC-M-240) é texto pequeno: 4,5:1 */
   test('o setor da linha do Hoje: 4,5:1 sobre o fundo, o cartão e o vidro', () => {
-    for (const f of fundos) for (const k of ['cat-casa', 'anel-azul', 'cat-limpeza', 'cat-servicos'] as const) expect(contraste(c[k], f)).toBeGreaterThanOrEqual(4.5);
+    for (const f of fundos) for (const k of ['cat-casa', 'anel-azul', 'cat-limpeza', 'cat-servicos', 'anel-lima'] as const) expect(contraste(c[k], f)).toBeGreaterThanOrEqual(4.5);
   });
   test('o que se toca ou desenha informação: 3:1 sobre o fundo e o vidro', () => {
     for (const f of [c.fundo, vidro]) {

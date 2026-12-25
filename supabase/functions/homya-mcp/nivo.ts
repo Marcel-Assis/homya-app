@@ -7,6 +7,7 @@
 // phone), então a trava é o client_id do token, que o Auth assina.
 // Tudo é lido com o token da pessoa: o RLS de sempre vale, e cada casa é lida com o cabeçalho x-casa, como no app.
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
+import { ROTAS_DO_NIVO, type RotaDoNivo } from "./nivo-hoje.ts";
 
 export const FORMATO_NIVO = "homya.levar-para-nivo";
 export const VERSAO_NIVO = 1;
@@ -18,10 +19,14 @@ export function clienteDoNivo(flags: unknown): string {
   return typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v) ? v.toLowerCase() : "";
 }
 
-/** O que pode passar: o token do Nivo só abre /nivo/levar, e /nivo/levar só abre para o token do Nivo. */
-export function portaDoNivo(caminho: string, cliente: string, nivo: string): "levar" | "segue" | "fechada" {
+/** O que pode passar: o token do Nivo só abre as portas /nivo/* (o pacote e o Hoje junto, nivo-hoje.ts), e elas só abrem para o
+ *  token do Nivo. Caminho /nivo/ que não existe fica fechado. */
+export function portaDoNivo(caminho: string, cliente: string, nivo: string): RotaDoNivo | "segue" | "fechada" {
   const doNivo = !!nivo && cliente.toLowerCase() === nivo;
-  if (caminho === "/nivo/levar") return doNivo ? "levar" : "fechada";
+  if (caminho.startsWith("/nivo/")) {
+    const rota = (ROTAS_DO_NIVO as Record<string, RotaDoNivo>)[caminho];
+    return doNivo && rota ? rota : "fechada";
+  }
   return doNivo ? "fechada" : "segue";
 }
 

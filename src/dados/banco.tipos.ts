@@ -2249,6 +2249,69 @@ export type Database = {
         }
         Relationships: []
       }
+      nivo_hoje: {
+        Row: {
+          area: string | null
+          dia: string
+          feito: boolean
+          id: string
+          minutos: number | null
+          mudou_no_homya_em: string | null
+          ordem: number
+          tipo: string
+          titulo: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          area?: string | null
+          dia: string
+          feito?: boolean
+          id: string
+          minutos?: number | null
+          mudou_no_homya_em?: string | null
+          ordem?: number
+          tipo: string
+          titulo: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          area?: string | null
+          dia?: string
+          feito?: boolean
+          id?: string
+          minutos?: number | null
+          mudou_no_homya_em?: string | null
+          ordem?: number
+          tipo?: string
+          titulo?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      nivo_ligacao: {
+        Row: {
+          ligado_em: string
+          onde: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          ligado_em?: string
+          onde?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          ligado_em?: string
+          onde?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       notes: {
         Row: {
           archived: boolean
@@ -5077,6 +5140,25 @@ export type Database = {
       next_market_day: {
         Args: { p_from: string; p_rep: string; p_val: number }
         Returns: string
+      }
+      nivo_desligar: { Args: never; Returns: undefined }
+      nivo_escolher: { Args: { p_onde: string }; Returns: undefined }
+      nivo_ligar: { Args: { p_onde?: string }; Returns: string }
+      nivo_marcar: {
+        Args: { p_feito: boolean; p_id: string }
+        Returns: undefined
+      }
+      nivo_pegar_mudancas: {
+        Args: never
+        Returns: {
+          em: string
+          feito: boolean
+          id: string
+        }[]
+      }
+      nivo_trocar_hoje: {
+        Args: { p_dia: string; p_itens: Json }
+        Returns: number
       }
       open_gift: { Args: never; Returns: Json }
       person_group_size: {

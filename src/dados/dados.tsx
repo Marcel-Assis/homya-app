@@ -41,6 +41,7 @@ import type { GastoPet, Pet } from './regras/pets';
 import type { ModeloTarefa } from './regras/tarefas';
 import type { Tela } from './regras/telas';
 import { soDaCasa } from './regras/soCasa';
+import type { NivoItem, OndeVer } from './regras/hojeJunto';
 
 /* compras: a lista inteira (o que falta e o que já está no carrinho); idas: as últimas compras finalizadas, com os itens delas */
 export type TudoDaCasa = Dados & {
@@ -90,6 +91,10 @@ export type TudoDaCasa = Dados & {
   notasSemana: NotaSemana[];
   /* o texto da semana com a IA (public.semanas_ia, v203): texto null = a IA não conseguiu escrever naquela semana */
   semanasIA: { semana: string; texto: unknown }[];
+  /* o Hoje junto com o Nivo (v241, DEC-M-241): os passos e hábitos de hoje que o Nivo mandou e onde a pessoa vê tudo. Só da pessoa
+     (sem household_id): o filtro soDaCasa tira da vista, e só o bloco "Do Nivo" do Hoje e os Ajustes leem de dadosInteiros */
+  nivoHoje: NivoItem[];
+  nivoLigacao: { onde: OndeVer } | null;
   /* o perfil: os números da casa (house_stats), a surpresa (gift_state), os planos (user_plans), as chaves do admin
      (app_config.flags) e as escolhas da pessoa (get_prefs: o que ela esconde, o nome no ranking). Sem resposta, fica o anterior */
   perfil: Perfil;
@@ -179,6 +184,8 @@ const VAZIO: TudoDaCasa = {
   entradas: [],
   notasSemana: [],
   semanasIA: [],
+  nivoHoje: [],
+  nivoLigacao: null,
   perfil: PERFIL_VAZIO,
   casa: INFO_VAZIA,
   metasSemana: {},
@@ -225,7 +232,8 @@ const C = createContext<Ctx | null>(null);
 type Base = { casa: string; revs: Record<string, number>; tudoEm: number };
 /* as tabelas da casa que avisam no tempo real (households vem à parte, pelo id) */
 /* semanas_ia é por pessoa (sem household_id): relida ao abrir Sua semana e na volta ao app (SEM_CONTADOR), sem tempo real */
-const TABELAS_AO_VIVO = Object.keys(TABELA_PARTES).filter(t => t !== 'households' && t !== 'perfil' && t !== 'semanas_ia');
+/* nivo_hoje e nivo_ligacao (v241) também são por pessoa: relidas na volta ao app e ao abrir o Hoje */
+const TABELAS_AO_VIVO = Object.keys(TABELA_PARTES).filter(t => !['households', 'perfil', 'semanas_ia', 'nivo_hoje', 'nivo_ligacao'].includes(t));
 
 export function DadosProvider({ children }: { children: ReactNode }) {
   const { casa, sessao } = useSessao();

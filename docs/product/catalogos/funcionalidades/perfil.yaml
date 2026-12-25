@@ -55,6 +55,24 @@ funcionalidades:
     testes: [__tests__/nivo-levar.test.ts]
     regras_estado: lido-no-codigo
     estado: implementada
+  - id: perfil.voce.hoje-junto-nivo
+    mcp: {estado: fora, motivo: "É a ligação do app Nivo (OAuth), não um pedido por conversa: o que é do Nivo é só da pessoa e a Mya e o conector não leem (DEC-M-241); as portas /nivo/* só abrem para o token do Nivo."}
+    nome: Hoje junto com o Nivo (o Hoje de um app mostra o que é do outro)
+    aliases: [hoje junto, juntar o hoje com o nivo, do nivo, da casa no nivo, onde ver tudo, nivo_hoje, nivo_ligacao]
+    descricao: 'Gus, 24/12/2026 ("ver as tarefas do Homya no Nivo e vice-versa, pelo Hoje"; ok aos prints hoje-junto em 25/12; combinado integracao-homya v9, seção 10; DEC-M-241): quem usa os dois apps liga o Hoje junto pelo Nivo (Entrar com o Homya) e escolhe onde ver tudo (No Homya, No Nivo ou Nos dois, uma escolha para os dois apps). No Hoje do Homya aparece o bloco Do Nivo, depois das coisas da casa, com os passos dos planos e os hábitos de hoje, só para a pessoa; marcar ali vale no Nivo. Quando o principal é o Nivo, o Hoje daqui mostra só a linha "Seu dia todo está no Nivo". O Nivo recebe as tarefas da casa da pessoa de hoje e as contas que ela paga, sem o valor, e marca feito ou paga por lá. Em Ajustes, a seção Nivo liga, escolhe e desliga (nos dois apps).'
+    onde: o Hoje (bloco Do Nivo), Ajustes › Nivo e as portas POST homya-mcp/nivo/{ligar,hoje,feito,do-nivo,feitos-no-homya,escolha,desligar}
+    arquivos: [supabase/functions/homya-mcp/nivo-hoje.ts, supabase/functions/homya-mcp/nivo.ts, supabase/functions/homya-mcp/index.ts, supabase/migrations/20261225010000_v241_hoje_junto_nivo.sql, src/dados/regras/hojeJunto.ts, src/dados/hojeJunto.ts, src/components/hoje/DoNivo.tsx, "src/app/(abas)/index.tsx", "src/app/(abas)/voce.tsx"]
+    simbolos: [supabase/functions/homya-mcp/nivo-hoje.ts#tarefasParaONivo, supabase/functions/homya-mcp/nivo-hoje.ts#contasParaONivo, supabase/functions/homya-mcp/nivo-hoje.ts#lerDoNivo, supabase/functions/homya-mcp/nivo.ts#portaDoNivo, src/dados/regras/hojeJunto.ts#comoMostrar, src/dados/regras/hojeJunto.ts#doNivoHoje, src/dados/hojeJunto.ts#useHojeJunto, src/components/hoje/DoNivo.tsx#DoNivo]
+    regras:
+    - regra: 'Só passa o que é da pessoa e de hoje: para o Nivo, a tarefa da casa (não Só eu) com ela ou sem ninguém, de hoje ou atrasada desde ontem, e a conta que ela paga e vence hoje ou venceu ontem, sem valor, sem nome de outro morador e sem household_id. Tarefa de outro morador, compras e o dinheiro da casa nunca vão.'
+      evidencia: supabase/functions/homya-mcp/nivo-hoje.ts#tarefasParaONivo
+    - regra: 'O que vem do Nivo fica em public.nivo_hoje (v241), sem household_id e com RLS só da pessoa: a casa, a Mya e o conector não leem, e não conta na Liga. A marca feita no Homya vale até o Nivo pegar (nivo_pegar_mudancas).'
+      evidencia: supabase/migrations/20261225010000_v241_hoje_junto_nivo.sql
+    - regra: 'Onde ver tudo é uma escolha só para os dois apps: No Homya e Nos dois mostram o bloco Do Nivo; No Nivo mostra só a linha que abre o Nivo. Desligar num app desliga nos dois e apaga a lista guardada aqui.'
+      evidencia: src/dados/regras/hojeJunto.ts#comoMostrar
+    testes: [__tests__/hoje-junto.test.ts]
+    regras_estado: lido-no-codigo
+    estado: implementada
   - id: perfil.ajustes
     mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     nome: Seu perfil numa página só (o que era Ajustes)

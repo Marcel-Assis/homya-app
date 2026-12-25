@@ -28,6 +28,7 @@ import { LinhaOntemDaMya } from '@/components/eu/EnergiaDaMya';
 import { PassosSeda } from '@/components/hoje/PassosSeda';
 import { BarraDeDias } from '@/components/hoje/BarraDeDias';
 import { DiaEscolhido } from '@/components/hoje/DiaEscolhido';
+import { DoNivo } from '@/components/hoje/DoNivo';
 import { agendaDoDia } from '@/dados/regras/tarefas';
 import { diaFechado, evolucao, hojeContraSemanaPassada, mostrarFechar, rotuloDoFechado, sobrouDoDia } from '@/dados/regras/voltar';
 import { pedirFalaNoChat, pedirFocoNoChat } from '@/dados/focoDoChat';
@@ -529,6 +530,11 @@ export default function Hoje() {
       </CartaoVidro>
       )}
       </AlvoPasseio>
+      {/* o Hoje junto com o Nivo (DEC-M-241, print hoje-junto/1-hoje-do-homya): depois das coisas da casa, o que é do Nivo hoje (só você
+          vê), ou uma linha para abrir o Nivo quando o principal é lá. daCasa: as suas tarefas da casa e as contas que você paga hoje */}
+      {diaEscolhido === hojeStr() ? (
+        <DoNivo daCasa={agenda.filter(i => (i.tipo === 'tarefa' && !i.t.private && (!i.t.assigned_to || i.t.assigned_to === eu)) || (i.tipo === 'conta' && i.c.assigned_to === eu)).length} />
+      ) : null}
       {/* Parar de: no dia de um marco (1, 3, 7, 15, 30… dias), o cartão com Compartilhar também no Hoje (DEC-M-212) */}
       {ctxH && diaEscolhido === hojeStr()
         ? ctxH.habitos

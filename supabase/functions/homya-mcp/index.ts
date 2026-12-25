@@ -17,6 +17,7 @@ import { MAX_SAIDA, SISTEMA_SUGESTOES, lerResumo, lerSugestoes } from "./sugesto
 import { MAX_SAIDA_CARTEIRINHA, lerPedidoDaCarteirinha, lerVacinasDaResposta, sistemaDaCarteirinha } from "./carteirinha.ts";
 import { voltaDaReceita } from "./modulos-receitas.ts";
 import { clienteDoNivo, montarPacote, portaDoNivo } from "./nivo.ts";
+import { FORMATO_HOJE, VERSAO_HOJE, contasParaONivo, lerDoNivo, lerFeito, lerOnde, somarDias, tarefaDaPessoa, tarefasParaONivo, valorParaPagar, type RotaDoNivo } from "./nivo-hoje.ts";
 import { MAX_PROPOSTAS, PEDIDOS_DA_BUSCA, buscaCabe, PEDIDOS_EU, PEDIDOS_GRATIS, PEDIDOS_PLUS, PEDIDOS_TESTE, pedidosDaResposta, aplicavelNoServidor, usarBlocosDoConector, assuntosDoPedido, esforcoDoPedido, avisoDeLimite, blocoDeContexto, conversar, partesNoAssunto, jeitoDeFalar, lerRecentes, custoMicro, lerConversa, resumoDaProposta, type ChamarIa, type Cota } from "./chat.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -798,6 +799,106 @@ async function rotaNivo(db: SupabaseClient, auth: string, eu: string): Promise<R
   }
 }
 
+/* As portas do Hoje junto (nivo-hoje.ts, combinado integracao-homya v9, seção 10), todas por POST e só com o token do Nivo.
+   O que é do Nivo fica em public.nivo_hoje e public.nivo_ligacao (v241), pelas funções do banco, sempre com o token da pessoa. */
+async function rotaHojeJunto(rota: Exclude<RotaDoNivo, "levar">, req: Request, db: SupabaseClient, auth: string, eu: string): Promise<Response> {
+  const corpo = await req.json().catch(() => ({}));
+  const semLigacao = (e: { code?: string; message?: string } | null) => !!e && (e.code === "P0002" || /sem ligação/.test(e.message ?? ""));
+  const naCasa = (casa: string) => createClient(URL_, ANON, { global: { headers: { Authorization: auth, "x-casa": casa } }, auth: { persistSession: false, autoRefreshToken: false } });
+  const ligacao = async () => (await db.from("nivo_ligacao").select("onde").eq("user_id", eu).maybeSingle()).data as { onde: string } | null;
+  const casasDaPessoa = async () => {
+    const { data, error } = await db.rpc("my_households");
+    if (error) throw new Error("casas");
+    return (data ?? []).map((c: { id: string }) => c.id) as string[];
+  };
+  try {
+    if (rota === "ligar") {
+      const { data, error } = await db.rpc("nivo_ligar", { p_onde: lerOnde(corpo) });
+      return error ? resp({ error: "Não deu para ligar agora. Tente de novo." }, 503) : resp({ ligado: true, onde: data });
+    }
+    if (rota === "escolha") {
+      const onde = lerOnde(corpo);
+      if (!onde) return resp({ error: "onde: homya, nivo ou dois" }, 400);
+      if (!(await ligacao())) return resp({ ligado: false }, 409);
+      const { error } = await db.rpc("nivo_escolher", { p_onde: onde });
+      return error ? resp({ error: "Não deu para mudar agora." }, 503) : resp({ ligado: true, onde });
+    }
+    if (rota === "desligar") {
+      const { error } = await db.rpc("nivo_desligar");
+      return error ? resp({ error: "Não deu para desligar agora." }, 503) : resp({ ligado: false });
+    }
+    if (rota === "feitos-no-homya") {
+      if (!(await ligacao())) return resp({ ligado: false }, 409);
+      const { data, error } = await db.rpc("nivo_pegar_mudancas");
+      return error ? resp({ error: "Não deu para ler agora." }, 503) : resp({ ligado: true, mudancas: data ?? [] });
+    }
+    if (rota === "do-nivo") {
+      const casas = await casasDaPessoa();
+      const tz = casas.length ? ((await naCasa(casas[0]).from("households").select("tz").eq("id", casas[0]).maybeSingle()).data?.tz || "America/Sao_Paulo") : "America/Sao_Paulo";
+      const lido = lerDoNivo(corpo, hojeNoFuso(tz));
+      if ("erro" in lido) return resp({ error: lido.erro }, 400);
+      const { data, error } = await db.rpc("nivo_trocar_hoje", { p_dia: lido.dia, p_itens: lido.itens });
+      if (semLigacao(error)) return resp({ ligado: false }, 409);
+      return error ? resp({ error: "Não deu para guardar agora." }, 503) : resp({ ligado: true, guardados: data });
+    }
+    // hoje e feito: as tarefas e as contas de cada casa da pessoa, cada casa com o cabeçalho x-casa, como no app
+    const lig = await ligacao();
+    if (!lig) return resp({ ligado: false }, 409);
+    const casas = await casasDaPessoa();
+    if (rota === "feito") {
+      const f = lerFeito(corpo);
+      if ("erro" in f) return resp({ error: f.erro }, 400);
+      for (const casa of casas) {
+        const c = naCasa(casa);
+        const { data: h } = await c.from("households").select("tz").eq("id", casa).maybeSingle();
+        const hoje = hojeNoFuso(h?.tz || "America/Sao_Paulo");
+        if (f.tipo === "tarefa") {
+          const { data: t } = await c.from("tasks").select("id,title,status,assigned_to,private,due_date,due_time,opts").eq("id", f.id).eq("household_id", casa).maybeSingle();
+          if (!t) continue;
+          if (!tarefaDaPessoa(t, eu) || String(t.due_date) > hoje) return resp({ error: "Esta tarefa não é sua hoje." }, 403);
+          const { error } = await c.rpc("complete_task", { p_task_id: f.id, p_today: hoje, p_done_at: new Date().toISOString() });
+          return error ? resp({ error: "O Homya recusou concluir a tarefa." }, 503) : resp({ ok: true, id: f.id });
+        }
+        const { data: b } = await c.from("bills").select("id,title,amount,amount_hist,category,due_day,recurring,month,start_month,installments,yearly,active,variable,currency,split,assigned_to,private,created_at").eq("id", f.id).eq("household_id", casa).maybeSingle();
+        if (!b) continue;
+        const mes = hoje.slice(0, 8) + "01";
+        const { data: antes } = await c.from("bill_payments").select("id,bill_id,month,amount,paid,left_unpaid").eq("bill_id", f.id).eq("month", mes).maybeSingle();
+        const item = contasParaONivo([b], antes ? [antes] : [], eu, hoje)[0];
+        if (!item || item.tipo !== "conta") return resp({ error: "Esta conta não é sua para pagar hoje." }, 403);
+        if (!item.pode_pagar) return resp({ error: "Esta conta precisa do valor: pague pelo Homya." }, 409);
+        // a mesma linha do pagarMes do app; o gatilho push_bill_paid do banco avisa a casa
+        const row = { bill_id: f.id, month: mes, amount: valorParaPagar(b, antes, mes), paid: true, paid_by: eu, paid_on: hoje };
+        const r = antes
+          ? await c.from("bill_payments").update(row).eq("id", antes.id)
+          : await c.from("bill_payments").insert({ household_id: casa, ...row });
+        return r.error ? resp({ error: "O Homya recusou marcar a conta como paga." }, 503) : resp({ ok: true, id: f.id });
+      }
+      return resp({ error: "Não achei esta tarefa ou conta." }, 404);
+    }
+    const itens = [];
+    let dia = "";
+    for (const casa of casas) {
+      const c = naCasa(casa);
+      const { data: h } = await c.from("households").select("tz").eq("id", casa).maybeSingle();
+      const hoje = hojeNoFuso(h?.tz || "America/Sao_Paulo");
+      dia ||= hoje;
+      const mes = hoje.slice(0, 8) + "01";
+      const [t, b, p] = await Promise.all([
+        c.from("tasks").select("id,title,status,assigned_to,private,due_date,due_time,opts").eq("household_id", casa).eq("status", "open").eq("private", false)
+          .gte("due_date", somarDias(hoje, -1)).lte("due_date", hoje).limit(500),
+        c.from("bills").select("id,title,amount,category,due_day,recurring,month,start_month,installments,yearly,active,variable,currency,split,assigned_to,private,created_at")
+          .eq("household_id", casa).eq("assigned_to", eu).eq("private", false).limit(500),
+        c.from("bill_payments").select("bill_id,month,paid,left_unpaid").eq("household_id", casa).eq("month", mes).limit(1000),
+      ]);
+      if (t.error || b.error || p.error) throw new Error("ler");
+      itens.push(...tarefasParaONivo(t.data ?? [], eu, hoje), ...contasParaONivo(b.data ?? [], p.data ?? [], eu, hoje));
+    }
+    return resp({ formato: FORMATO_HOJE, versao: VERSAO_HOJE, ligado: true, onde: lig.onde, dia, itens });
+  } catch {
+    return resp({ error: "Não deu para ler agora. Tente de novo." }, 503);
+  }
+}
+
 Deno.serve(async req => {
   const caminho = new URL(req.url).pathname.replace(/^.*?\/homya-mcp/, "") || "/";
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
@@ -824,13 +925,14 @@ Deno.serve(async req => {
   const { data: u } = await db.auth.getUser(token);
   const user = u?.user;
   if (!user) return semLogin("login vencido", base);
-  // o app Nivo (Entrar com o Homya, nivo.ts): o token dele só leva o pacote pessoal, e o pacote só sai para o token dele
+  // o app Nivo (Entrar com o Homya, nivo.ts): o token dele só abre as portas /nivo/* (o pacote e o Hoje junto), e elas só abrem para ele
   // (o login do próprio app não tem client_id: nem lê a configuração)
   const cliente = clienteDo(token);
-  const { data: cfg } = cliente === "sessao" && caminho !== "/nivo/levar" ? { data: null } : await db.from("app_config").select("value").eq("key", "flags").maybeSingle();
+  const { data: cfg } = cliente === "sessao" && !caminho.startsWith("/nivo/") ? { data: null } : await db.from("app_config").select("value").eq("key", "flags").maybeSingle();
   const porta = portaDoNivo(caminho, cliente, clienteDoNivo(cfg?.value));
   if (porta === "fechada") return resp({ error: "Este login não abre esta parte do Homya." }, 403);
   if (porta === "levar") return await rotaNivo(db, auth, user.id);
+  if (porta !== "segue") return await rotaHojeJunto(porta, req, db, auth, user.id);
   // o chat do app é de todos (Gus 06/12/2026): quem pode pedir e quanto decide a cota do banco (v200: só o Plus tem pedidos)
   if (caminho === "/chat") return await rotaChat(req, db, auth, user.id);
   // o conector da IA da própria pessoa segue em testes, só com a flag
