@@ -38,6 +38,11 @@ export function destinoDoAviso(url: unknown, vez = 'aviso'): Destino {
     return { rota: `/pedir?pedido=${encodeURIComponent(pedido)}&vez=${encodeURIComponent(vez)}${p.get('de') === 'eu' ? '&de=eu' : ''}`, casa };
   /* fechar o dia (DEC-M-128): o Hoje abre a folha (vez: cada toque abre de novo) */
   if ((p.get('aba') ?? 'hoje') === 'hoje' && p.get('fechar') === '1') return { rota: `/?fechar=${encodeURIComponent(vez)}`, casa };
+  /* o resumo da semana de domingo (DEC-M-247): o Resumo na parte da casa, na semana do aviso (de = a segunda-feira) */
+  if (p.get('aba') === 'resumo') {
+    const de = p.get('de') ?? '';
+    return { rota: `/resumo?tipo=semana&parte=casa${/^\d{4}-\d{2}-\d{2}$/.test(de) ? `&de=${de}` : ''}`, casa };
+  }
   return { rota: ABAS[p.get('aba') ?? ''] ?? '/', casa };
 }
 

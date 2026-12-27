@@ -427,8 +427,8 @@ describe('avisos', () => {
     expect(HORAS_DA_NOITE.every((m: number) => m >= 1200 && m <= 1320 && m % 30 === 0)).toBe(true);
     const enumCap = (LISTA.find(f => f.name === 'mudar_avisos')!.inputSchema.properties as any).avisos_por_dia.enum;
     expect(enumCap).toEqual(QUANTOS_AVISOS.map(([n]) => Number(n)));
-    // as categorias que set_push_cat aceita (v221) e "lembretes" (set_nudges)
-    const sql = readFileSync(join(raiz, 'supabase/migrations/20261212160000_v221_ideias_da_mya.sql'), 'utf8');
+    // as categorias que set_push_cat aceita (v243, com o resumo da semana) e "lembretes" (set_nudges)
+    const sql = readFileSync(join(raiz, 'supabase/migrations/20261227235000_v243_resumo_da_semana.sql'), 'utf8');
     const aceitas = /p_cat not in \(([^)]*)\)/.exec(sql)![1].replace(/'/g, '').split(',').map(x => x.trim());
     const cats = (LISTA.find(f => f.name === 'mudar_avisos')!.inputSchema.properties as any).categoria.enum as string[];
     expect([...cats.filter(c => c !== 'lembretes')].sort()).toEqual([...aceitas].sort());

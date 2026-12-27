@@ -170,7 +170,7 @@ personalizacoes:
   # ---------- Avisos ----------
   - id: P-AVISOS-CATEGORIAS
     modulo: notificacoes
-    nome: O que avisar (Tarefas, Compras, Contas, Desafio da semana, Lembretes)
+    nome: O que avisar (Tarefas, Contas, Compras, Lembretes, Resumo da semana, Ideias da Mya)
     onde: Seu perfil › Ajustes › O que avisar
     padrao: todas ligadas
     guardado: banco, função set_push_cat

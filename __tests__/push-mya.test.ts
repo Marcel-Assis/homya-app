@@ -71,8 +71,8 @@ describe('as ideias da Mya no celular (DEC-M-108)', () => {
     expect(ideiasDoHorario('19', base({ financas: { ...financas, mes: '2026-11' } }))).toEqual([]); // número de outro mês
   });
 
-  it('domingo 19h: a semana da pessoa', () => {
-    expect(ideiasDoHorario('19-dom', base({ semana: { tarefas: 18, contas: 3 } }))[0].body).toBe('Você fez 18 tarefas e pagou 3 contas. Toque para ver o que vem na próxima.');
+  it('domingo 19h é do resumo da semana da casa (DEC-M-247): nenhuma ideia da Mya no Plus', () => {
+    expect(ideiasDoHorario('19-dom', base({}))).toEqual([]);
   });
 
   it('depois da compra: o item que mais subiu, 15% ou mais', () => {

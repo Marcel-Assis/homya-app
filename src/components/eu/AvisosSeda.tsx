@@ -31,7 +31,7 @@ const DA_CATEGORIA: Record<string, [LucideIcon, string]> = {
   mya: [(({ size }: { size?: number }) => <Mya tamanho={Number(size) || tam(20)} parada />) as unknown as LucideIcon, 'Uma ideia por dia, quando dá para resolver'],
 };
 /* a ordem da tela: tarefas e contas primeiro (o foco na casa) */
-const ORDEM = ['tarefas', 'contas', 'compras', 'lembretes', 'mya'];
+const ORDEM = ['tarefas', 'contas', 'compras', 'lembretes', 'semana', 'mya'];
 
 function Nota({ children }: { children: string }) {
   const { cores } = useSeda();
