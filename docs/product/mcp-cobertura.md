@@ -4,7 +4,7 @@
 
 | Estado | Quantas |
 |---|---|
-| coberto | 81 |
+| coberto | 82 |
 | parcial | 36 |
 | pendente | 6 |
 | fora | 64 |
@@ -128,6 +128,7 @@
 - `hoje.resumodasemana` Resumo da semana e do mês: ver_dia, ver_resumo
 - `hoje.voltartododia` Desde ontem na casa e Fechar o dia: fechar_o_dia, ver_resumo
 - `notas` Anotações: ver_anotacoes, anotar, editar_anotacao
+- `notificacoes.semana` Resumo da semana no domingo: ver_avisos, mudar_avisos
 - `notificacoes.seudia` Resumo da manhã, Fechar o dia e O que a casa faz: ver_avisos, mudar_avisos
 - `onboarding.por-em-dia` Voltar e pôr em dia (Que bom te ver de volta): pagar_conta, apagar_conta, editar_tarefa, adiar_tarefa, apagar_tarefa, tirar_da_lista, criar_conta, criar_tarefa, adicionar_compras
 - `perfil` Seu perfil: ver_perfil

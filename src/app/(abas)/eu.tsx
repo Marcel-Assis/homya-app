@@ -15,7 +15,7 @@ import { TelaSeda } from '@/components/ui/TelaSeda';
 import { useDados } from '@/dados/dados';
 import { ehMinha, tarefasDeHoje } from '@/dados/regras/hoje';
 import { quemPagouNoMes } from '@/dados/regras/resultadoPlus';
-import { enderecoDoNivo, ladoPessoal, textoDoLadoPessoal, textoDoLevado } from '@/dados/regras/soCasa';
+import { abrirNivoEm, enderecoDoNivo, ladoPessoal, textoDoLadoPessoal, textoDoLevado } from '@/dados/regras/soCasa';
 import { useSessao } from '@/dados/sessao';
 import { abrirLink } from '@/lib/abrirLink';
 import { brl, mesChave } from '@/lib/datas';
@@ -79,7 +79,7 @@ export default function Voce() {
               </Text>
               <DivisorSeda />
               {/* Gus 24/12/2026 (print nivo-marketing/aviso-no-homya): a porta para o Nivo dentro do próprio cartão */}
-              <LinhaSeda icone={ExternalLink} titulo="Abrir o Nivo" detalhe={levado ? 'seu lado pessoal continua lá' : 'planos e hábitos só seus; leva tudo num toque'} aoTocar={() => void abrirLink(nivo)} />
+              <LinhaSeda icone={ExternalLink} titulo="Abrir o Nivo" detalhe={levado ? 'seu lado pessoal continua lá' : 'planos e hábitos só seus; leva tudo num toque'} aoTocar={() => void abrirLink(abrirNivoEm(nivo, levado))} />
               <DivisorSeda />
               <LinhaSeda icone={Download} titulo="Baixar o que é meu" detalhe="uma cópia em arquivo, para guardar" aoTocar={() => void baixar()} />
             </CartaoVidro>

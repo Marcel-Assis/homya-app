@@ -1,9 +1,10 @@
 // As ideias da Mya que viram aviso no celular (Gus aprovou em 12/12/2026, prints notificacoes-mya/1 e 2, DEC-M-108).
 // A mesma ideia que a Mya mostra na aba (src/dados/regras/cartaoDaIA.ts), só quando o caso acontece, num horário fixo da casa:
 // 9h (dia cheio, atrasadas), sábado 10h (tarefa fixa parada, compra que costuma acabar), 18h (hábito parado), domingo 18h (casa
-// desigual), 19h (limite e mês apertado, pelo que Finanças calculou no aparelho), domingo 19h (a semana) e logo depois de uma compra
-// (preço que subiu). No máximo 1 por dia (dentro do limite de avisos), a mesma ideia não volta por 7 dias (as do mês, no mês).
-// No Grátis (a Mya é do Plus, DEC-M-062): um aviso por semana, domingo 19h, com o que a Mya teria feito (o que a pessoa perde).
+// desigual), 19h (limite e mês apertado, pelo que Finanças calculou no aparelho) e logo depois de uma compra (preço que subiu). Domingo 19h
+// é do resumo da semana da casa (resumoDaSemana, DEC-M-247), que abre o Resumo com a ideia da Mya no fim: a "Sua semana com a Mya" saiu. No máximo 1 por dia (dentro do limite de avisos), a mesma ideia não volta por 7 dias (as do mês, no mês).
+// No Grátis (a Mya é do Plus, DEC-M-062): um aviso por semana, domingo 19h, com o que a Mya teria feito (o que a pessoa perde),
+// só quando o resumo da semana não saiu para ela.
 // Sem Deno nem rede: testado em __tests__/push-mya.test.ts. O index.ts lê o banco, escolhe o horário e manda.
 // @ts-ignore o Deno exige a extensão .ts; o tsc do app só aceitaria com allowImportingTsExtensions (os tipos continuam valendo)
 import { lista, primeiroNome, type Texto } from "./textos.ts";
@@ -25,7 +26,6 @@ export type DadosMya = {
   compras?: ComprasMya;
   habitos?: HabitoMya[]; // os hábitos ativos da pessoa, com o último registro
   financas?: FinancasMya | null;
-  semana?: { tarefas: number; contas: number }; // o que a pessoa fez nos últimos 7 dias
 };
 export type IdeiaMya = Texto & { chave: string; pedido: string; de?: "eu"; mensal?: boolean };
 
@@ -133,16 +133,6 @@ function apertado(d: DadosMya): IdeiaMya | null {
     pedido: "Este mês vai passar da minha renda. O que dá para adiar, dividir ou cortar?",
   };
 }
-function suaSemana(d: DadosMya): IdeiaMya {
-  const s = d.semana ?? { tarefas: 0, contas: 0 };
-  const feito = [s.tarefas ? `fez ${vezes(s.tarefas, "tarefa", "tarefas")}` : "", s.contas ? `pagou ${vezes(s.contas, "conta", "contas")}` : ""].filter(Boolean);
-  return {
-    chave: `p-semana-${d.hoje}`, title: "Sua semana com a Mya",
-    body: feito.length ? `Você ${feito.join(" e ")}. Toque para ver o que vem na próxima.` : "Toque para ver o que vem na próxima semana.",
-    pedido: "Como foi a minha semana e o que vem na próxima?",
-  };
-}
-
 /** as ideias de um horário, da mais urgente para a menos (o index.ts manda a primeira que ainda não saiu nos últimos dias) */
 export function ideiasDoHorario(h: Horario, d: DadosMya): IdeiaMya[] {
   const so = (...xs: (IdeiaMya | null)[]) => xs.filter((x): x is IdeiaMya => !!x);
@@ -151,7 +141,7 @@ export function ideiasDoHorario(h: Horario, d: DadosMya): IdeiaMya[] {
   if (h === "18") return so(habitoParado(d));
   if (h === "18-dom") return so(casaDesigual(d), habitoParado(d));
   if (h === "19") return so(limite(d), apertado(d));
-  return [suaSemana(d)];
+  return []; // domingo 19h: o resumo da semana da casa (index.ts, resumoSemanal)
 }
 
 /** depois de uma compra: o item que mais subiu (15% ou mais) desde a compra anterior dele */

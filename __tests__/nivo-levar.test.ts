@@ -1,7 +1,7 @@
 /* Entrar com o Homya para o Nivo (supabase/functions/homya-mcp/nivo.ts, combinado integracao-homya v4): a porta só abre para o
    token do Nivo e só para o pacote; o pacote leva só o que é da pessoa e pessoal, com id e sem household_id; a regra do app e a da
    função dizem o mesmo client_id; a marca "Levado para o Nivo". */
-import { clienteDoNivo as clienteNoApp, O_QUE_VAI_PARA_O_NIVO, textoDoLevado } from '../src/dados/regras/soCasa';
+import { abrirNivoEm, clienteDoNivo as clienteNoApp, O_QUE_VAI_PARA_O_NIVO, textoDoLevado } from '../src/dados/regras/soCasa';
 /* entra por require: o tsc do app não lê supabase/functions (só o Deno) */
 const N = require('../supabase/functions/homya-mcp/nivo');
 
@@ -130,5 +130,13 @@ describe('na tela', () => {
   });
   it('a lista da tela cobre as partes do pacote', () => {
     expect(O_QUE_VAI_PARA_O_NIVO.join(' ')).toMatch(/hábitos[\s\S]*Tarefas, anotações, listas e compromissos[\s\S]*contas, gastos, bolsos e objetivos[\s\S]*semana/);
+  });
+});
+
+describe('Abrir o Nivo leva tudo num toque (Marcel, 27/12/2026)', () => {
+  it('quem ainda não levou abre o Trazer do Nivo; quem já levou abre o começo', () => {
+    expect(abrirNivoEm('https://nivo.marcel-hrzn.workers.dev', '')).toBe('https://nivo.marcel-hrzn.workers.dev/homya/trazer');
+    expect(abrirNivoEm('https://nivo.exemplo.app/', null)).toBe('https://nivo.exemplo.app/homya/trazer');
+    expect(abrirNivoEm('https://nivo.marcel-hrzn.workers.dev', 'Levado para o Nivo em 24/12')).toBe('https://nivo.marcel-hrzn.workers.dev');
   });
 });

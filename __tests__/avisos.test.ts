@@ -8,6 +8,9 @@ describe('destino do aviso', () => {
     expect(destinoDoAviso('./?aba=contas').rota).toBe('/financas');
     expect(destinoDoAviso('./?aba=objetivos').rota).toBe('/eu');
     expect(destinoDoAviso('./?aba=placar&mural=1').rota).toBe('/casa');
+    // o resumo da semana de domingo (DEC-M-247): o Resumo na parte da casa, na semana do aviso
+    expect(destinoDoAviso('./?aba=resumo&de=2026-12-21&casa=11111111-2222-3333-4444-555555555555')).toEqual({ rota: '/resumo?tipo=semana&parte=casa&de=2026-12-21', casa: '11111111-2222-3333-4444-555555555555' });
+    expect(destinoDoAviso('./?aba=resumo&de=x').rota).toBe('/resumo?tipo=semana&parte=casa');
     expect(destinoDoAviso('./?aba=tarefas').rota).toBe('/');
   });
   it('sem aba, aba que não existe ou sem endereço, abre o Hoje', () => {

@@ -45,10 +45,10 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | habitos.treino | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 |
 | hoje | 10 | 9 | 4 | 0 | 1 | 4 | 0 | 6 | 0 | 17 | 0 |
 | notas | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
-| notificacoes | 2 | 2 | 1 | 0 | 0 | 1 | 0 | 1 | 0 | 2 | 0 |
+| notificacoes | 3 | 3 | 2 | 0 | 0 | 2 | 0 | 1 | 0 | 4 | 0 |
 | observabilidade | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | onboarding | 7 | 3 | 1 | 0 | 0 | 1 | 0 | 5 | 1 | 7 | 0 |
-| perfil | 10 | 7 | 5 | 0 | 2 | 4 | 1 | 4 | 1 | 26 | 0 |
+| perfil | 10 | 7 | 5 | 0 | 2 | 4 | 1 | 4 | 1 | 27 | 0 |
 | personalizacao | 6 | 2 | 0 | 0 | 0 | 0 | 0 | 5 | 1 | 0 | 0 |
 | projetos | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | remedios | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
@@ -56,7 +56,7 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | shell | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | tarefas | 10 | 5 | 2 | 1 | 0 | 1 | 0 | 8 | 1 | 2 | 0 |
 | widgets | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 0 |
-| **Total** | 202 | 151 | 89 | 19 | 15 | 98 | 12 | 80 | 12 | 499 | 12 |
+| **Total** | 203 | 152 | 90 | 19 | 15 | 99 | 12 | 80 | 12 | 502 | 12 |
 
 Plano e plataforma vazios valem "todos" e "todas" (o esquema em docs/product/funcionalidades.md: só se escreve quando não vale em todos); só a exceção se escreve, então contagem baixa nessas colunas não é falta.
 

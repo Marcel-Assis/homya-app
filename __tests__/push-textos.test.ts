@@ -34,7 +34,7 @@ describe('os textos dos avisos, mais amigáveis (DEC-M-107)', () => {
       X.agua('1,2 L', '2 L'),
       X.sequencia(5),
       X.sumiu(7, 4),
-      X.semanaDaCasa(120, 100, [{ nome: 'Ana', pts: 60 }, { nome: 'Beto', pts: 60 }]),
+      X.resumoDaSemana({ tarefas: 12, por: [{ nome: 'Ana', n: 6 }, { nome: 'Beto', n: 6 }], atrasadas: 1, contas: 3, idas: 2, sozinho: false })!,
       X.votacao('Ana', 'Regar plantas', ''),
     ];
     for (const t of todos) {
@@ -51,7 +51,6 @@ describe('os textos dos avisos, mais amigáveis (DEC-M-107)', () => {
     expect(X.contaVencendo([{ titulo: 'Luz', hoje: true, valor: 'R$ 180,00' }])).toEqual({ title: 'Luz vence hoje', body: 'R$ 180,00. Se já pagou, toque e a casa fica sabendo.' });
     expect(X.contaPaga('Ana', 'Luz', 180)).toEqual({ title: 'Ana pagou: Luz', body: 'R$ 180,00. Uma conta a menos este mês.' });
     expect(X.compraFeita('Ana', 12, 'Extra', 230).body).toBe('12 itens no Extra, R$ 230,00. A lista já foi atualizada.');
-    expect(X.semanaDaCasa(120, 100, [{ nome: 'Ana', pts: 60 }, { nome: 'Beto', pts: 60 }])).toEqual({ title: 'A casa bateu a meta!', body: '120 de 100 pontos. Ana fez 60 e Beto 60.' });
     expect(X.sumiu(7, 4)).toEqual({ title: 'Faz uma semana', body: 'Tem 4 tarefas esperando. Uma rapidinha já ajuda.' });
     expect(X.diaDeMercado(0).body).toBe('A lista está vazia. Que tal montar agora?');
   });
@@ -63,5 +62,15 @@ describe('os textos dos avisos, mais amigáveis (DEC-M-107)', () => {
     expect(X.feitoPor('Ana', ['Lavar a louça'], '', true)).toEqual({ title: 'Ana fez Lavar a louça', body: 'Era a sua vez. Uma coisa a menos para você.' });
     expect(X.fecharODia(['Lavar a louça']).body).toBe('Falta Lavar a louça. Marque o que fez, o resto vai para amanhã.');
     expect(X.fecharODia(['A', 'B', 'C'])).toEqual({ title: 'Fechar o dia?', body: 'Faltam 3 coisas: A, B e mais 1. Leva uns segundos.' });
+  });
+
+  it('o resumo da semana da casa, domingo 19h, em conversa (DEC-M-247)', () => {
+    const casa = { tarefas: 12, por: [{ nome: 'Ana', n: 7 }, { nome: 'Beto', n: 5 }], atrasadas: 1, contas: 3, idas: 2, sozinho: false };
+    expect(X.resumoDaSemana(casa)).toEqual({ title: 'Como foi a semana de vocês', body: 'Vocês fizeram 12 tarefas, pagaram 3 contas e foram 2 vezes ao mercado. Tudo bem dividido.' });
+    expect(X.resumoDaSemana({ ...casa, tarefas: 14, por: [{ nome: 'Beto', n: 2 }, { nome: 'Ana', n: 12 }], atrasadas: 0 })!.body).toBe('Vocês fizeram 14 tarefas, pagaram 3 contas e foram 2 vezes ao mercado. Ana puxou a fila. Nada ficou para trás.');
+    expect(X.resumoDaSemana({ ...casa, tarefas: 0, por: [], contas: 1, idas: 1 })!.body).toBe('Vocês pagaram 1 conta e foram 1 vez ao mercado. Quer ver como foi?');
+    expect(X.resumoDaSemana({ tarefas: 5, por: [{ nome: 'Ana', n: 5 }], atrasadas: 2, contas: 2, idas: 0, sozinho: true })).toEqual({ title: 'Como foi a sua semana', body: 'Você fez 5 tarefas e pagou 2 contas. Quer ver como foi?' });
+    expect(X.resumoDaSemana({ tarefas: 3, por: [{ nome: 'Ana', n: 3 }], atrasadas: 0, contas: 0, idas: 1, sozinho: true })!.body).toBe('Você fez 3 tarefas e foi 1 vez ao mercado. Nada ficou para trás.');
+    expect(X.resumoDaSemana({ ...casa, tarefas: 0, contas: 0, idas: 0, atrasadas: 3 })).toBeNull(); // semana vazia: sem aviso
   });
 });

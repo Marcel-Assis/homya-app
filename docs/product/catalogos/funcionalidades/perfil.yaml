@@ -19,7 +19,7 @@ funcionalidades:
     descricao: 'Gus, 22/12/2026 (DEC-M-228: "no Homya tudo será compartilhado; no Nivo tudo será individual"; print 1-menu-voce): a aba Pessoal virou Você, com o seu perfil, Sua parte na casa (as suas tarefas de hoje e quanto você pagou de contas e gastos da casa no mês), Seu lado pessoal só para quem já tinha coisas só suas (o que é, quantos, e Baixar o que é meu) e Mais (Abrir o Nivo, Sua Mya e Ajuda; a linha Ajustes saiu porque a foto do alto já leva, e Relatar um problema virou o Fale com a gente dos Ajustes, DEC-M-245). O que era só da pessoa (hábitos, rotina, dupla, remédios, carro, Para assistir, Minhas listas, anotações e tarefas Só eu, bolsos, dívidas, check-up, imprevisto) saiu da vista, da busca, do + e do Resumo; nada foi apagado no banco.'
     onde: aba Você (/eu)
     arquivos: ["src/app/(abas)/eu.tsx", src/dados/regras/soCasa.ts, src/components/comum/ForaDoHomya.tsx]
-    simbolos: ["src/app/(abas)/eu.tsx#Voce", src/dados/regras/soCasa.ts#soDaCasa, src/dados/regras/soCasa.ts#ladoPessoal, src/dados/regras/soCasa.ts#textoDoLadoPessoal, src/dados/regras/soCasa.ts#enderecoDoNivo, src/dados/regras/soCasa.ts#ehDoNivo, src/components/comum/ForaDoHomya.tsx#ForaDoHomya, src/dados/regras/busca.ts#daCasa]
+    simbolos: ["src/app/(abas)/eu.tsx#Voce", src/dados/regras/soCasa.ts#soDaCasa, src/dados/regras/soCasa.ts#ladoPessoal, src/dados/regras/soCasa.ts#textoDoLadoPessoal, src/dados/regras/soCasa.ts#enderecoDoNivo, src/dados/regras/soCasa.ts#abrirNivoEm, src/dados/regras/soCasa.ts#ehDoNivo, src/components/comum/ForaDoHomya.tsx#ForaDoHomya, src/dados/regras/busca.ts#daCasa]
     regras:
     - regra: 'Um filtro só, no DadosProvider, tira o que é privado ou só da pessoa de todas as telas (dados); o lado pessoal inteiro fica em dadosInteiros, para o Seu lado pessoal e o Baixar meus dados.'
       evidencia: src/dados/regras/soCasa.ts#soDaCasa
@@ -27,6 +27,8 @@ funcionalidades:
       evidencia: src/dados/regras/soCasa.ts#soDaCasa
     - regra: 'O endereço do Nivo é o provisório do Gus (https://nivo.marcel-hrzn.workers.dev); app_config.flags.nivo_url troca sem build novo. Abre por cima do Homya, sem moldura (o Safari não guarda o login dentro de uma).'
       evidencia: src/dados/regras/soCasa.ts#enderecoDoNivo
+    - regra: 'Marcel, 27/12/2026 ("achei que enviava os dados"): no Seu lado pessoal, quem ainda não levou abre /homya/trazer do Nivo, que pede a conta do Nivo e já abre o Entrar com o Homya; quem já levou abre o Nivo no começo.'
+      evidencia: src/dados/regras/soCasa.ts#abrirNivoEm
     - regra: 'Os projetos (Tarefas › Projetos) moram na mesma tabela dos hábitos (goals, kind steps), mas são da casa: o filtro guarda os projetos que não são Só eu e as etapas marcadas deles. Até 24/12/2026 sumiam de Tarefas junto com os hábitos.'
       evidencia: src/dados/regras/soCasa.ts#soDaCasa
     - regra: 'O remédio (tarefa com opts.rem) é da saúde de uma pessoa: sai do Hoje e de Tarefas mesmo quando estava como da casa, e conta no Seu lado pessoal (um por remédio, com todos os horários juntos). Os avisos (lembrete da hora, resumo da manhã, fechar o dia, atrasadas) não falam de tarefa Só eu, de remédio nem de conta Só eu, que o app já não mostra (24/12/2026).'
@@ -397,6 +399,24 @@ funcionalidades:
     - regra: 'user_state.morning e evening: null = ligado (o padrão); quem estava com o resumo desligado sem nunca ter escolhido volta ao padrão (v225, como a v182). As horas ficam em minutos do dia (morning_at 6h a 10h, evening_at 20h a 22h, de meia em meia hora). O resumo e o fechar saem na hora escolhida mesmo dentro do silêncio da pessoa, e contam no limite do dia.'
       evidencia: supabase/migrations/20261212220000_v225_voltar_todo_dia.sql
     - regra: 'Com "Só o que tem a ver comigo": a conta paga chega a quem vê a conta (billSees); a compra feita, só a quem pôs algum item dela na lista; a tarefa feita, só a quem era a vez ou a quem criou; item novo na lista não avisa. "Nada" não recebe nenhum desses; o que é direto (tarefa para você, horário, mural) segue igual.'
+      evidencia: supabase/functions/push/index.ts
+    regras_estado: lido-no-codigo
+    estado: implementada
+
+  - id: notificacoes.semana
+    mcp: {estado: coberto, blocos: [ver_avisos, mudar_avisos]}
+    modulo: notificacoes
+    nome: Resumo da semana no domingo
+    aliases: [resumo da semana, recap da semana, aviso de domingo, como foi a semana]
+    descricao: 'O aviso de domingo às 19h (Gus 27/12/2026, DEC-M-247): "Como foi a semana de vocês", em conversa ("Vocês fizeram 12 tarefas, pagaram 3 contas e foram 2 vezes ao mercado. Tudo bem dividido."), com o que a casa fez de segunda a domingo; o toque abre o Resumo na parte da casa, na semana do aviso. Semana vazia não avisa. Chave "Resumo da semana" em Seu perfil › Avisos.'
+    onde: Seu perfil › Avisos; função push do Supabase (domingo 19h)
+    arquivos: [supabase/functions/push/index.ts, supabase/functions/push/textos.ts, src/dados/regras/avisos.ts, public/sw.js, src/dados/equipe.ts, supabase/migrations/20261227235000_v243_resumo_da_semana.sql]
+    simbolos: [supabase/functions/push/textos.ts#resumoDaSemana, src/dados/regras/avisos.ts#destinoDoAviso, src/dados/equipe.ts#CATEGORIAS_AVISO]
+    testes: [__tests__/push-textos.test.ts, __tests__/avisos.test.ts, __tests__/push-mya.test.ts]
+    regras:
+    - regra: 'Sai no domingo entre 19h e 19h15 na hora da casa (agendamento de 5 em 5 min), uma vez por dia por pessoa (o tipo semana no push_log), dentro do limite de avisos e do silêncio; chave própria push_off semana (set_push_cat aceita semana desde a v243). Conta só o que é da casa (private = false) e de quem mora nela; semana sem tarefa, conta paga nem ida ao mercado não avisa.'
+      evidencia: supabase/functions/push/index.ts
+    - regra: 'No Grátis, a ideia da Mya do domingo 19h só vai quando o resumo da semana não saiu para a pessoa no dia; no Plus, o domingo 19h não tem ideia da Mya (o Resumo termina com ela).'
       evidencia: supabase/functions/push/index.ts
     regras_estado: lido-no-codigo
     estado: implementada

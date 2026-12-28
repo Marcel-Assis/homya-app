@@ -107,6 +107,15 @@ const destino = u => {
     }
     /* fechar o dia (DEC-M-128): o Hoje abre a folha */
     if (rota === '/' && p.get('fechar') === '1') q.set('fechar', String(Date.now()));
+    /* o resumo da semana de domingo (DEC-M-247): o Resumo na parte da casa, na semana do aviso */
+    if (p.get('aba') === 'resumo') {
+      q.set('tipo', 'semana');
+      q.set('parte', 'casa');
+      const de = p.get('de') || '';
+      if (/^\d{4}-\d{2}-\d{2}$/.test(de)) q.set('de', de);
+      const s = q.toString();
+      return '/resumo?' + s;
+    }
     const s = q.toString();
     return rota + (s ? '?' + s : '');
   } catch (_) {

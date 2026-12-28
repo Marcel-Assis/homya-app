@@ -8,7 +8,7 @@
    Desde 27/12/2026 (DEC-M-249): a faixa deste aparelho e três chaves (contas, tarefas, compras). */
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Bell, Check, CreditCard, ShoppingBasket, Smartphone, type LucideIcon } from 'lucide-react-native';
+import { Bell, CalendarDays, Check, CreditCard, ShoppingBasket, Smartphone, type LucideIcon } from 'lucide-react-native';
 
 import { CartaoVidro } from '@/components/ui/Seda';
 import { ChaveSeda, DivisorSeda, LinhaSeda, SecaoSeda } from '@/components/ui/SedaLista';
@@ -24,10 +24,12 @@ const DA_CATEGORIA: Record<string, [LucideIcon, string]> = {
   contas: [CreditCard, 'Vencendo e quando alguém pagou'],
   tarefas: [Check, 'A sua vez e o que venceu'],
   compras: [ShoppingBasket, 'A lista e o que está acabando'],
+  semana: [CalendarDays, 'Domingo às 19h, como foi a semana da casa'],
 };
-/* enxugado (Gus 27/12/2026, DEC-M-249): só as três chaves da casa. Quantos avisos por dia, o silêncio, o resumo da manhã, o fechar o
-   dia, o que a casa faz e avisar quando eu concluir saíram da tela: o Homya cuida sozinho do silêncio da noite e do limite do dia */
-const ORDEM = ['contas', 'tarefas', 'compras'];
+/* enxugado (Gus 27/12/2026, DEC-M-249): as três chaves da casa e o Resumo da semana (DEC-M-247, decidido junto). Quantos avisos por
+   dia, o silêncio, o resumo da manhã, o fechar o dia, o que a casa faz e avisar quando eu concluir saíram da tela: o Homya cuida
+   sozinho do silêncio da noite e do limite do dia */
+const ORDEM = ['contas', 'tarefas', 'compras', 'semana'];
 
 function Nota({ children }: { children: string }) {
   const { cores } = useSeda();

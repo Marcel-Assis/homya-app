@@ -28,7 +28,7 @@ import { useAdminDoApp } from '@/dados/adminDoApp';
 import { useHomya2Liberado, useIALiberada } from '@/dados/homya2';
 import { useDados } from '@/dados/dados';
 import { useHojeJunto } from '@/dados/hojeJunto';
-import { enderecoDoNivo } from '@/dados/regras/soCasa';
+import { abrirNivoEm, enderecoDoNivo, textoDoLevado } from '@/dados/regras/soCasa';
 import { abrirLink } from '@/lib/abrirLink';
 import { lerConsentimentoIA, retirarConsentimentoIA } from '@/dados/consentimentoIA';
 import { useLiberarTudo } from '@/dados/chavesDoAdmin';
@@ -151,7 +151,12 @@ export default function SeuPerfil() {
         <CartaoVidro>
           {/* só abrir o Nivo e a chave do Hoje junto (Gus 27/12/2026, DEC-M-249): "Onde você quer ver tudo?", o que vai e Desligar saíram;
               desligar a chave pergunta antes e desliga nos dois apps */}
-          <LinhaSeda icone={ExternalLink} titulo="Abrir o Nivo" detalhe="o app para o que é só seu" aoTocar={() => void abrirLink(enderecoDoNivo(dados.perfil.flags))} />
+          <LinhaSeda
+            icone={ExternalLink}
+            titulo="Abrir o Nivo"
+            detalhe="o app para o que é só seu"
+            aoTocar={() => void abrirLink(abrirNivoEm(enderecoDoNivo(dados.perfil.flags), textoDoLevado(sessao?.user.user_metadata)))}
+          />
           <DivisorSeda />
           {junto.ligacao ? (
             <LinhaSeda icone={Link2} titulo="Juntar o Hoje com o Nivo" detalhe="o Hoje mostra o que é seu no Nivo" fim={<ChaveSeda ligado aoMudar={v => (v ? null : setJanela('nivo'))} rotulo="Juntar o Hoje com o Nivo" />} />
