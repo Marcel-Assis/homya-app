@@ -30,7 +30,7 @@ import { usePerfil } from '@/dados/perfil';
 import { AbasSeda, AlvoPasseio, BlocoResumo, BotaoCriarOutra, BotaoPilula, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaSeda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
 import { JanelaSeda } from '@/components/ui/JanelaSeda';
-import { TelaSeda } from '@/components/ui/TelaSeda';
+import { CampoDaTela, TelaSeda } from '@/components/ui/TelaSeda';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { useIALiberada } from '@/dados/homya2';
@@ -77,9 +77,8 @@ export default function Compras() {
       contexto={dados.casa.nome ?? ''}
       titulo="Compras"
       semTitulo
-      /* em Compras o campo do alto é o "Anotar item" (DEC-M-222: dois campos de escrever, um em cima do outro, confundiam): o da Mya sai daqui,
-         e a Mya do alto continua abrindo a conversa */
-      ia={{ semCampo: true, sugestoes, aba: 'compras', dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push('/pedir')) : abrirCriar(secaoDaAba('compras'), 'compra')), aoFalar: comIA ? () => (pedirFalaNoChat(), router.push('/pedir')) : undefined }}
+      /* o campo da Mya fica abaixo da lista do mercado; com a lista aberta, quem escreve é o "Anotar item" (DEC-M-222) */
+      ia={{ sugestoes, aba: 'compras', dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push('/pedir')) : abrirCriar(secaoDaAba('compras'), 'compra')), aoFalar: comIA ? () => (pedirFalaNoChat(), router.push('/pedir')) : undefined }}
       /* as listas em abas sublinhadas (o filtro da Seda, DEC-M-022): o Mercado aqui, cada outra lista na página dela, + para uma nova */
       abas={
         <AlvoPasseio nome="compras.abas">
@@ -300,6 +299,10 @@ function ListaMercado({ comIA, aoNovaLista }: { comIA: boolean; aoNovaLista?: ()
         ) : null}
       </BlocoResumo>
       </AlvoPasseio>
+
+      {/* o campo da Mya logo abaixo do cartão principal, como nas outras abas (Gus 28/12/2026, opção C); com a lista aberta, o campo
+          é o Anotar item, para não ter dois campos de escrever juntos (DEC-M-222) */}
+      {verLista ? null : <CampoDaTela />}
 
       {/* a ideia da Mya logo abaixo do primeiro bloco (Gus 10/12/2026, EST-31) */}
       {comIA ? <CartaoSugestaoIA tela="compras" jeito="pergunta" todos /> : null}

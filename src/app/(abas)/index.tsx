@@ -358,12 +358,13 @@ export default function Hoje() {
           no pé, uma linha só com as feitas e o amanhã, que abre. Saiu a seção "Hoje" logo abaixo, que repetia o mesmo dia */}
       <AlvoPasseio nome="hoje.lista">
       {diaEscolhido !== hojeStr() ? (
-<>
+        /* o alvo do passeio embrulha tudo numa caixa: o mesmo vão de 16 da tela entre o cartão, o campo e a lista (Gus 28/12) */
+        <View style={s.pilha}>
         <DiaEscolhido dia={diaEscolhido} hoje={hojeStr()} aoAbrirTarefa={t => setAlvo({ t })} aoAbrirCompromisso={e => setComp({ e })} />
         <CampoDaTela />
-        </>
+        </View>
       ) : (
-      <>
+      <View style={s.pilha}>
       {/* o cartão Seu dia (prévia 4c-hoje-sem-titulo, Gus 28/12/2026): o número em palavras, a frase e a barra; a data saiu (a barra de
           dias já marca hoje), e o Fechar o dia saiu no enxugamento (DEC-M-249) */}
       <CartaoVidro>
@@ -386,9 +387,10 @@ export default function Hoje() {
       <CartaoVidro>
         {dia_.atencao.length ? (
           <View style={s.atencao} accessibilityLabel={`Precisa da sua atenção: ${dia_.atencao.length}`}>
-            {dia_.atencao.map(i => (
+            {/* o traço só entre as linhas: nenhum no alto do cartão (Gus 28/12/2026, cuidado com o espaço) */}
+            {dia_.atencao.map((i, k) => (
               <View key={i.id}>
-                <DivisorSeda />
+                {k ? <DivisorSeda /> : null}
                 {linhaAtencao(i)}
               </View>
             ))}
@@ -396,9 +398,9 @@ export default function Hoje() {
         ) : null}
         {agenda.length || soltos.length ? (
           <View style={dia_.atencao.length ? undefined : s.lista}>
-            {(agenda.length ? comPratos : soltos).map(x => (
+            {(agenda.length ? comPratos : soltos).map((x, k) => (
               <View key={'meal' in x ? `p:${x.id}` : x.id}>
-                <DivisorSeda />
+                {k || dia_.atencao.length ? <DivisorSeda /> : null}
                 {'meal' in x ? cardapio.linha(x) : linhaDoDia(x)}
               </View>
             ))}
@@ -471,7 +473,7 @@ export default function Hoje() {
         ) : null}
       </CartaoVidro>
       </SecaoSeda>
-      </>
+      </View>
       )}
       </AlvoPasseio>
       {/* o Hoje junto com o Nivo (DEC-M-241, print hoje-junto/1-hoje-do-homya): depois das coisas da casa, o que é do Nivo hoje (só você
@@ -521,6 +523,7 @@ export default function Hoje() {
 }
 
 const s = StyleSheet.create({
+  pilha: { gap: ESPACO_SEDA[4] },
   linhaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   rotulo: ROTULO_DO_CARTAO,
   barra: { flexDirection: 'row', gap: tam(3), marginTop: ESPACO_SEDA[4] },
@@ -529,8 +532,8 @@ const s = StyleSheet.create({
   secao: { fontSize: tam(18), fontFamily: FONTE.media },
   link: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center' },
   linkTexto: { fontSize: tam(15), fontFamily: FONTE.regular },
-  agendaLink: { flexDirection: 'row', alignItems: 'center', gap: tam(2), minHeight: ESPACO_SEDA.toque },
-  atencao: { marginTop: ESPACO_SEDA[3] },
+  atencao: {},
+  lista: {},
   lista: { marginTop: ESPACO_SEDA[3] },
   rotuloPe: { ...ROTULO_DO_CARTAO, marginTop: ESPACO_SEDA[3], marginBottom: ESPACO_SEDA[1] },
   vazio: { fontSize: tam(15), fontFamily: FONTE.regular, paddingVertical: ESPACO_SEDA[3] },
