@@ -54,7 +54,6 @@ Estado das regras das 3 funcionalidades: 3 lido-no-codigo (critérios em [cobert
 - O liga/desliga das telas Seda é a ChaveSeda (pílula que fica invertida, como o botão, quando ligada), nunca o Switch do sistema. (`design-system.seda`; evidência: `src/components/ui/SedaLista.tsx#ChaveSeda`)
 - Ícones do menu (Gus, 04/12/2026): pessoa (Pessoal), poltrona (Casa), linha do tempo (Hoje, ChartNoAxesGantt, parada; Gus escolheu às 15:41Z no lugar da órbita que girava), cesta (Compras) e pizza (Dinheiro). (`design-system.seda`; evidência: `src/components/ui/Seda.tsx#MenuVidro`)
 - A cor da casa (Verde, Azul, Âmbar, Ametista) se escolhe em Aparência, no lugar da cor de destaque, e fica só no aparelho; quem tinha uma paleta do Suave começa na cor mais perto (Gus aprovou em 04/12/2026 às 15:58Z). (`design-system.seda`; evidência: `src/components/eu/AparenciaSeda.tsx#AparenciaSeda`)
-- O fundo se escolhe em Aparência, logo abaixo da cor da casa (DEC-M-176, Gus 13/12/2026): Vidro (padrão) ou Luz. O Vidro é um papel de parede de planos de vidro com a luz embaixo, uma imagem por cor da casa (src/tema/papeis.ts), só no tema escuro; cobre a tela sem distorcer e corta só o alto (encaixeDoPapel). No claro fica a Luz. Fica só no aparelho. Curva e Dobra (DEC-M-044) saíram. (`design-system.seda`; evidência: `src/components/eu/EscolherFundo.tsx#EscolherFundo`)
 - Ponte para a Seda (lote 1, Gus aprovou em 04/12/2026 às 16:06Z): as telas que ainda usam as classes do Suave ganham o fundo, os cartões, o botão invertido e as cores de estado da Seda; a cor de destaque segue a cor da casa. (`design-system.seda`; evidência: `src/tema/tokens.ts#coresDe`)
 - As subpáginas (Tela) também têm a luz da Seda parada atrás; a luz desce até perto do menu e some devagar, sem parecer que acaba no meio (Gus, 04/12/2026). (`design-system.seda`; evidência: `src/components/ui/Tela.tsx#Tela`)
 - Tamanho do app em 85% (Gus escolheu em 04/12/2026 às 18:24Z: "parece que está com zoom"): letras, espaços, caixas, ícones e menu passam por tam(); a área de toque fica em 44 px e a letra dos campos de texto em 16 px (o iPhone aproxima a tela abaixo disso). (`design-system.seda`; evidência: `src/tema/escala.ts#tam`)
@@ -64,23 +63,22 @@ Estado das regras das 3 funcionalidades: 3 lido-no-codigo (critérios em [cobert
 - No mercado: a escolha do mercado fica nas abas sublinhadas logo abaixo do título (lote 6, Gus aprovou em 04/12/2026 às 20:28Z). (`design-system.seda`; evidência: `src/components/ui/SedaLista.tsx#AbasSeda`)
 - No Pessoal, Sua semana (Semana · Mês), cada hábito e cada projeto têm as seções nas abas sublinhadas logo abaixo do título, acima do cartão; escolha dentro de formulário segue no Segmentado (lote 7, Gus aprovou em 04/12/2026 às 20:37Z). (`design-system.seda`; evidência: `src/components/ui/SedaLista.tsx#AbasSeda`)
 - Entrada na Seda, abertura v2 (Gus aprovou em 10/12/2026, DEC-M-067): a tela de entrar é o fechamento da abertura, com "homya.", "A casa em ordem. A cabeça mais leve.", o cartão do que a casa ganha (contas com aviso de quem pagou, o mês no lugar da planilha, tarefas que revezam, a lista de compras de todos e "de graça para a casa toda", com 14 dias de Plus sem cartão; Gus 12/12/2026), Apple, Google e Continuar com e-mail, as três promessas curtas e os termos; o formulário de e-mail abre depois do toque. (`design-system.seda`; evidência: `src/app/entrar.tsx#Entrar`)
-- Com a IA liberada, a primeira vez no Hoje abre a janela "Peça à Mya", com a própria Mya no alto (do jeito que a pessoa deixou; Gus 10/12/2026) e três exemplos (tira dúvidas, monta estratégias, cria e lembra), uma vez por aparelho; as Novidades recomeçam em dezembro de 2026, com as antigas em "Versões anteriores". (`design-system.seda`; evidência: `src/components/entrada/PecaAoHomya.tsx#PecaAoHomya`)
 - A abertura conta uma história em 5 telas com a mesma casa de exemplo (Bia e Léo): a cobrança no grupo da casa, Falta pagar, a divisão pelo tempo e a Mya montando a faxina; os exemplos são figuras (o leitor de tela lê uma frase só) em cartões sólidos. (`design-system.seda`; evidência: `src/components/entrada/Abertura.tsx#Abertura`)
 - A abertura do app (web e splash das lojas) usa o fundo da Seda com a luz da cor da casa e um fio de luz no lugar do anel girando. (`design-system.seda`; evidência: `public/index.html`)
 - A liga das casas abre pelo troféu ao lado do sino, no alto das 5 abas (DEC-M-099; antes ficava em destaque na Casa, DEC-M-029): liga do mês, lugar, quanto falta para subir e o ranking do grupo. (`design-system.seda`; evidência: `src/components/casa/Liga.tsx#PaginaDaLiga`)
 - O anel de luz tem dez cores para escolher desde o começo e Cobre, Prata e Ouro pelo nível; sem escolha, segue o tom do nível (DEC-M-029). (`design-system.seda`; evidência: `src/components/bordas/anel.ts#anelDe`)
 
-## Código (68 arquivos, 8459 linhas)
+## Código (67 arquivos, 8390 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/ui/Seda.tsx` | 564 | As peças da identidade Homya Seda (Gus, 04/12/2026, DEC-M-020). | CartaoVidro, Realce, ContornoNeon, CampoIA, BotaoSeda, Pilula, LinhaAgenda, MenuVidro |
+| `src/components/ui/Seda.tsx` | 587 | As peças da identidade Homya Seda (Gus, 04/12/2026, DEC-M-020). | CartaoVidro, Realce, BordaQueGira, ContornoNeon, CampoIA, BotaoSeda, Pilula, LinhaAgenda, MenuVidro |
 | `src/components/ui/mya/Mya.tsx` | 502 | A Mya, a cara da IA do Homya (Gus, 10/12/2026: | FORMAS_MYA, coresDoBrilho, misturarCor, useMenosMovimentoMya, Mya, Desenho |
 | `src/components/ui/Graficos.tsx` | 426 | Gráficos de Finanças, como no PWA (js/charts.js): | corDaFatia, Rosca, Barras, PrecoNoTempo, Barra, ArcoQueEnche, Anel, BarraDividida |
-| `src/components/ui/SedaLista.tsx` | 360 | Peças de lista da Homya Seda (Gus, 04/12/2026, DEC-M-020), nascidas com Finanças e para as próximas telas: | SecaoSeda, DivisorSeda, LinhaSeda, BotaoPilula, LinhaAtencao, LinhaRecolhida, BarraSeda, FichasSeda, AbasSeda, ChaveSeda |
-| `src/components/ui/TelaSeda.tsx` | 326 | A tela de aba na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): | useBalaoDaMya, TelaSeda |
+| `src/components/ui/SedaLista.tsx` | 361 | Peças de lista da Homya Seda (Gus, 04/12/2026, DEC-M-020), nascidas com Finanças e para as próximas telas: | SecaoSeda, DivisorSeda, LinhaSeda, BotaoPilula, LinhaAtencao, LinhaRecolhida, BarraSeda, FichasSeda, AbasSeda, ChaveSeda |
+| `src/components/ui/TelaSeda.tsx` | 335 | A tela de aba na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): | CampoDaTela, useBalaoDaMya, TelaSeda |
 | `src/components/ui/Tela.tsx` | 324 | Tela de seção: | Tela |
 | `src/components/ui/Lista.tsx` | 304 | Lista agrupada, como nos Ajustes do iPhone: | Grupo, SecaoDoGrupo, Divisoria, AcaoNoPe, CaixaDoIcone, IconeTile, Linha, LinhaChave, Escolha, useAberta, QuemVe |
 | `src/tema/tokens.ts` | 282 | Tokens do design system do Homya: | PALETA_PADRAO, PALETAS, CORES, DEGRADE, COR_DO_ASSUNTO, CORES_DO_HABITO, corDoHabito, degradeDe, BRILHO_DO_BOTAO, NOMES_DO_HABITO, DALTONISMO, coresDe, FONTE, … |
@@ -94,7 +92,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/mya/pose.ts` | 165 | A Mya (Gus, 10/12/2026): | MOMENTOS_MYA, NOME_DO_MOMENTO, MISTURA_S, DURACAO_DO_PRONTO_S, suave, piscar, misturar, pose, PULINHO_S, comJeito, comHumor |
 | `src/components/ui/Fichas.tsx` | 161 | Fichas de um toque, em pílula (as sugestões, os dias da semana, o que pesou): | Fichas, FiltroFichas, Atalhos |
 | `src/components/ui/Cartao.tsx` | 157 | O cartão de número: | CORES_DO_CARTAO, corDoCartao, Cartao, CartaoNovo, Cartoes |
-| `src/tema/TemaProvider.tsx` | 149 | Tema e paleta do app: | TemaProvider, corDaBarraDoSistema, estiloDe, TemaEscuro, useTemaOpcional, useTema, useSeda |
+| `src/tema/TemaProvider.tsx` | 151 | Tema e paleta do app: | TemaProvider, corDaBarraDoSistema, estiloDe, TemaEscuro, useTemaOpcional, useTema, useSeda |
 | `src/components/ui/Aviso.tsx` | 143 | Aviso curto no alto da tela, logo abaixo da barra de status, como os avisos do iPhone: | AvisoProvider, useAviso |
 | `src/components/ui/ChaveQuemVe.tsx` | 132 | A chave do Quem vê no alto do formulário de criar (Gus, 12/12/2026, DEC-M-124): | EscolhaChave, ChaveQuemVe, ChaveQuemVeAntiga |
 | `src/components/ui/JanelaSeda.tsx` | 131 | A janela da Homya Seda (Gus, 04/12/2026, DEC-M-020): | JanelaSeda, FolhaSeda |
@@ -103,24 +101,24 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/mya/partes.ts` | 126 | A Mya é feita de partes trocáveis (Gus, 10/12/2026: | MYA_PADRAO, PARTES_MYA, GRUPOS_MYA, GRUPOS_SO_DO_PLUS, DICA_DO_MEXER, EXEMPLO_DA_FALA, PRONTAS_MYA, aplicarPronta, prontaDaAparencia, parteLiberada, parteDoPlu… |
 | `src/components/ui/Janela.tsx` | 122 | Janela: | Janela, useNoTopo |
 | `src/components/ui/Movimento.tsx` | 122 | O movimento do app: | MOV, useMenosMovimento, useAte, useAperto, Apertavel, Troca, Abre, abrindo, SetaQueGira |
-| `src/components/ui/GuiaSeda.tsx` | 121 | O guia de uso na Homya Seda (Gus 06/12/2026): | GuiaSeda, BotaoGuia |
 | `src/components/ui/Etapas.tsx` | 118 | A configuração em etapas (Gus, 31/10), como as boas-vindas: | Etapas, CabecaDoPasso, PeDoPasso |
-| `src/components/ui/mya/aparencia.ts` | 114 | A aparência que a pessoa escolheu em Sua Mya (Pessoal › Aparência › Sua Mya), guardada neste aparelho como o … | useAparenciaMya, jeitoDeFalarDaMya, trocarAparenciaMya, definirMyaAcesa, useMyaAcesa, definirHumorMya, useHumorMya, pularMya, usePulosMya |
+| `src/components/ui/FundoLuz.tsx` | 113 | O fundo da identidade Homya Seda. | FundoLuz |
+| `src/components/ui/mya/aparencia.ts` | 108 | A aparência que a pessoa escolheu em Sua Mya (Pessoal › Aparência › Sua Mya), guardada neste aparelho como o … | useAparenciaMya, jeitoDeFalarDaMya, trocarAparenciaMya, definirMyaAcesa, useMyaAcesa, definirHumorMya, useHumorMya, pularMya, usePulosMya |
 | `src/components/ui/rolagem.ts` | 105 | O + fica sempre à vista ao rolar, em todas as abas e páginas (Gus 11/12/2026: | VOLTA_AO_PARAR_MS, aoRolar, mostrarMais, aoDigitar, maisEscondido, useMaisEscondido, rolandoParaBaixo, useRolandoParaBaixo, irAoTopoDaAba, aoPedirTopo, recolhe… |
-| `src/components/ui/FundoLuz.tsx` | 97 | O fundo da identidade Homya Seda. | FundoLuz |
 | `src/components/ui/PilulasProntas.tsx` | 83 | As pílulas prontas (formulários simples, Gus 12/12/2026, DEC-M-116): | PilulasProntas |
+| `src/components/ui/CampoMya.tsx` | 78 | O campo da Mya no alto das 5 abas (Gus 13/12/2026, DEC-M-171, prints em project-files/mya-no-topo): | ALTURA_DO_CAMPO_MYA, CampoMya |
 | `src/components/ui/Botao.tsx` | 76 | Botão com o mesmo canto e o mesmo contorno do BotaoSeda (pente fino de consistência, Gus 13/12/2026: | Botao |
 | `src/components/ui/Sol.tsx` | 72 | O sol da marca, como na capa do brand book da Ticto: | Sol, LuzDoAlto |
 | `src/components/ui/Vazio.tsx` | 72 | Lista vazia que ensina (Gus 10/12/2026, redesenho etapa 2, print 21): | Vazio |
-| `src/components/ui/CampoMya.tsx` | 70 | O campo da Mya no alto das 5 abas (Gus 13/12/2026, DEC-M-171, prints em project-files/mya-no-topo): | ALTURA_DO_CAMPO_MYA, CampoMya |
 | `src/components/ui/VazioSeda.tsx` | 69 | A aba vazia que ensina o primeiro passo com um botão só (Gus 12/12/2026, prints ambientar-abas, 6-telas-vazia… | VazioSeda |
 | `src/lib/mascaras.ts` | 69 | Máscaras dos campos de número (Gus 02/11): | decimalDosDigitos, noFormatoDecimal, tempoDosDigitos, horaDosDigitos, dataDosDigitos, aplicarMascara, tecladoDaMascara, tamanhoDaMascara |
 | `src/components/ui/Seletores.tsx` | 68 | Escolher qualquer dia (Gus, 06/12/2026: | CalendarioDia |
-| … | | +28 arquivos | |
+| `src/components/ui/PilulasEscolha.tsx` | 67 | As pílulas de escolher com um toque (redesenho etapa 2, Gus 10/12/2026, print 20): | PilulasEscolha |
+| … | | +27 arquivos | |
 
 ## Testes
 
-`__tests__/abrir-link.test.ts`, `__tests__/analise-detalhes.test.ts`, `__tests__/analise-habito.test.ts`, `__tests__/apertavel.test.tsx`, `__tests__/casa-pwa.test.ts`, `__tests__/computador.test.ts`, `__tests__/concluir.test.tsx`, `__tests__/cor-do-habito.test.ts`, `__tests__/dinheiro-pwa.test.ts`, `__tests__/dupla.test.ts`, `__tests__/energiaMya.test.ts`, `__tests__/escala.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/mascaras.test.ts`, `__tests__/mya-olhar.test.ts`, `__tests__/mya.test.ts`, `__tests__/rolagem.test.ts`, `__tests__/seda.test.ts`, `__tests__/tokens.test.ts`, `__tests__/widgets.test.ts`. Rodar: `npx jest __tests__/abrir-link.test.ts __tests__/analise-detalhes.test.ts __tests__/analise-habito.test.ts __tests__/apertavel.test.tsx __tests__/casa-pwa.test.ts __tests__/computador.test.ts __tests__/concluir.test.tsx __tests__/cor-do-habito.test.ts __tests__/dinheiro-pwa.test.ts __tests__/dupla.test.ts __tests__/energiaMya.test.ts __tests__/escala.test.ts __tests__/ligacoes.test.tsx __tests__/mascaras.test.ts __tests__/mya-olhar.test.ts __tests__/mya.test.ts __tests__/rolagem.test.ts __tests__/seda.test.ts __tests__/tokens.test.ts __tests__/widgets.test.ts`.
+`__tests__/abrir-link.test.ts`, `__tests__/analise-detalhes.test.ts`, `__tests__/analise-habito.test.ts`, `__tests__/apertavel.test.tsx`, `__tests__/casa-pwa.test.ts`, `__tests__/computador.test.ts`, `__tests__/concluir.test.tsx`, `__tests__/cor-do-habito.test.ts`, `__tests__/dinheiro-pwa.test.ts`, `__tests__/dupla.test.ts`, `__tests__/escala.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/mascaras.test.ts`, `__tests__/mya-olhar.test.ts`, `__tests__/mya.test.ts`, `__tests__/rolagem.test.ts`, `__tests__/seda.test.ts`, `__tests__/tokens.test.ts`, `__tests__/widgets.test.ts`. Rodar: `npx jest __tests__/abrir-link.test.ts __tests__/analise-detalhes.test.ts __tests__/analise-habito.test.ts __tests__/apertavel.test.tsx __tests__/casa-pwa.test.ts __tests__/computador.test.ts __tests__/concluir.test.tsx __tests__/cor-do-habito.test.ts __tests__/dinheiro-pwa.test.ts __tests__/dupla.test.ts __tests__/escala.test.ts __tests__/ligacoes.test.tsx __tests__/mascaras.test.ts __tests__/mya-olhar.test.ts __tests__/mya.test.ts __tests__/rolagem.test.ts __tests__/seda.test.ts __tests__/tokens.test.ts __tests__/widgets.test.ts`.
 
 ## Problemas conhecidos (15, das auditorias de 24/11)
 

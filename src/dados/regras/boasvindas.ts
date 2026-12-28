@@ -116,8 +116,6 @@ export const passosDe = (c: Caminho): Passo[] => (c === 'entrar' ? ['codigo'] : 
 /* as necessidades que o foco liga (o Hoje mostra os primeiros passos por elas) */
 export const metasDoFoco = (f: Foco, sozinho: boolean): Meta[] =>
   f === 'contas' ? ['contas'] : f === 'dinheiro' ? ['gastos'] : f === 'tarefas' ? [sozinho ? 'lembrar' : 'dividir'] : ['mercado'];
-/* o endereço do check-up já com o objetivo das boas-vindas (a 1ª pergunta do check-up: regras/checkup.ts) */
-export const checkupComObjetivo = (objetivo: string) => `/financas/checkup?objetivo=${encodeURIComponent(objetivo)}`;
 
 /* as contas tocadas nas fichas, quando não vieram escritas: vencem no dia 10, sem valor (a pessoa ajusta depois) */
 export const CONTAS_PRONTAS = ['Luz', 'Internet', 'Água', 'Aluguel', 'Gás'];

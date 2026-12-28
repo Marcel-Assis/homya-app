@@ -59,13 +59,14 @@ export function linhaDoAcerto(de: string, para: string, eu: string | null, nome:
 
 /* as sugestões do campo da IA em Finanças: o que dá para pedir sobre as contas, os gastos e o acerto */
 /* as frases seguem o que a casa já tem (Gus 10/12/2026: "mesmo que eu já tenha feito algo ela continua aparecendo?"): o que já existe sai e vira uma pergunta sobre ele */
+/* as frases do campo da Mya são convites (Gus 28/12/2026): o que levaria vários passos à mão ou uma conclusão tirada dos dados;
+   nunca o que a tela já mostra ("O que falta hoje?") nem o que se faz num toque (atribuir uma tarefa, marcar que pagou) */
 export function sugestoesDoDinheiro(o: { conta?: string | null; acerto?: boolean; temLuz?: boolean; temRenda?: boolean }): string[] {
-  const L = [o.temLuz ? 'A luz subiu nos últimos meses?' : 'Luz dia 10, metade cada'];
-  if (o.temRenda === false) L.push('Minha renda é R$ 3.000 por mês');
-  if (o.conta) L.push(`Paguei a ${o.conta.toLowerCase()}`);
-  L.push('Quanto sobra este mês?');
+  const L = ['Quanto ainda dá para gastar até o fim do mês?'];
+  if (o.temRenda === false) L.push('Monta o orçamento da casa para este mês');
+  L.push('Onde dá para cortar este mês?');
+  if (o.temLuz) L.push('A luz subiu nos últimos meses?');
   if (o.acerto) L.push('Quem deve quanto na casa?');
-  L.push('Mercado R$ 287 no Pão de Açúcar');
   return L;
 }
 

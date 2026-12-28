@@ -771,7 +771,6 @@ oportunidades:
   arquivos:
   - src/app/(abas)/financas/categoria/[k].tsx
   - src/app/(abas)/financas/gastos.tsx
-  - src/components/dinheiro/Banco.tsx
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
   - beneficio

@@ -27,8 +27,9 @@ describe('catálogo: blocos novos e anotações', () => {
   const FM = N.FERRAMENTAS_MCP as { name: string; annotations: Linha; outputSchema?: Linha; inputSchema: Linha }[];
   const f = (n: string) => FM.find(x => x.name === n)!;
   test('os blocos de paridade estão no conector', () => {
-    for (const n of ['ver_detalhe', 'ver_projetos', 'mudar_projeto', 'adiar_tarefa', 'tempo_da_tarefa', 'fechar_o_dia', 'aprovar_tarefa', 'ver_moradores', 'mudar_receita', 'ver_capacidades'])
+    for (const n of ['ver_detalhe', 'ver_projetos', 'mudar_projeto', 'adiar_tarefa', 'tempo_da_tarefa', 'aprovar_tarefa', 'ver_moradores', 'mudar_receita', 'ver_capacidades'])
       expect(N.NOMES_MCP.has(n)).toBe(true);
+    expect(N.NOMES_MCP.has('fechar_o_dia')).toBe(false); // saiu com o Fechar o dia (DEC-M-249)
   });
   test('leitura é idempotente e não destrutiva; anotar não é destrutivo; apagar é', () => {
     expect(f('ver_detalhe').annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false, idempotentHint: true });
@@ -120,20 +121,6 @@ describe('tarefas: adiar, tempo, fechar o dia e aprovar', () => {
     });
     expect((await N.executar(ctx(b), 'tempo_da_tarefa', { tarefa_id: G(1), minutos: 25 })).isError).toBe(false);
     expect(args).toEqual({ p_completion_id: G(7), p_minutes: 25 });
-  });
-  test('fechar o dia passa para amanhã só o que é seu ou de ninguém', async () => {
-    const adiadas: unknown[] = [];
-    const b = bancoFalso(base({
-      tasks: [
-        { id: G(1), household_id: CASA, title: 'Minha', due_date: HOJE, status: 'open', assigned_to: EU },
-        { id: G(2), household_id: CASA, title: 'Da Ana', due_date: HOJE, status: 'open', assigned_to: ANA },
-        { id: G(3), household_id: CASA, title: 'De ninguém', due_date: '2026-12-13', status: 'open', assigned_to: null },
-      ], completions: [],
-    }), { postpone_task: a => (adiadas.push(a.p_task_id), { data: '2026-12-15', error: null }), close_day: () => ({ data: null, error: null }) });
-    expect((await N.executar(ctx(b), 'fechar_o_dia', {})).isError).toBe(true); // sem confirmar
-    const r = await N.executar(ctx(b), 'fechar_o_dia', { confirmado: true });
-    expect(textoDe(r)).toContain('2 tarefas');
-    expect(adiadas).toEqual([G(1), G(3)]);
   });
   test('aprovar: lista e aprova; moradores sem e-mail nem id', async () => {
     const b = bancoFalso(base({ completions: [{ id: G(7), household_id: CASA, user_id: ANA, title: 'Arrumar quarto', held: 10, completed_at: '2026-12-14T10:00:00Z' }] }), {
@@ -315,17 +302,5 @@ describe('achados da revisão do PR #511', () => {
     const p = (v.structuredContent as { projetos: { feitas: number; etapas: Linha[] }[] }).projetos[0]!;
     expect(p.feitas).toBe(1);
     expect(p.etapas[0]).toMatchObject({ feita: true, quem_fez: 'Ana', dia: '2026-12-12', pela_tarefa: true });
-  });
-  test('desfazer o fechar o dia volta todas as tarefas adiadas, mesmo com mais de 10', async () => {
-    const tasks = Array.from({ length: 11 }, (_, i) => ({ id: G(i + 1), household_id: CASA, title: `T${i}`, due_date: HOJE, status: 'open', assigned_to: EU }));
-    const b = bancoFalso(base({ tasks, completions: [] }), {
-      postpone_task: a => { const t = b.tabelas.tasks.find(x => x.id === a.p_task_id)!; t.due_date = '2026-12-15'; return { data: '2026-12-15', error: null }; },
-      close_day: () => ({ data: null, error: null }),
-    });
-    const c = ctx(b);
-    await N.executar(c, 'fechar_o_dia', { confirmado: true });
-    expect(b.tabelas.tasks.every(t => t.due_date === '2026-12-15')).toBe(true);
-    await N.executar(c, 'desfazer', { confirmado: true });
-    expect(b.tabelas.tasks.filter(t => t.due_date !== HOJE)).toHaveLength(0);
   });
 });

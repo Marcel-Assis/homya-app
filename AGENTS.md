@@ -26,15 +26,17 @@
   A leitura relê só o que mudou (`src/dados/partes.ts`): função nova do banco na fila = uma linha em `RPC_TABELAS`; o cliente tem os tipos do banco (`src/dados/banco.tipos.ts`, gerado: depois de cada migração, gere de novo; `chamarFuncao` e `gravarLinha` só aceitam nome que existe, e `solto` é o cliente sem tipos para o argumento null de propósito); tabela nova = uma parte em `PARTES` e as linhas dela em `TABELA_PARTES` (`regras/leitura.ts`).
 - **Identidade visual: Homya Seda** (Gus, 04/12/2026, DEC-M-020; guia em [padroes/interface.md](docs/product/padroes/interface.md#homya-seda-a-identidade-nova-gus-04122026-dec-m-020)).
   Toda tela nova ou redesenhada segue a Seda à risca: cores de `src/tema/seda.ts` (`useSeda().cores`) e as peças `FundoLuz`, `CartaoVidro`, `CampoIA`,
-  `Pilula`, `LinhaAgenda` e `MenuVidro`. **Estilo Caderno** (DEC-M-243): o padrão do Nivo, à escolha em Aparência; as peças leem `caderno` de `useSeda()`, e peça nova
-  diz o que vira no Caderno ([guia](docs/product/padroes/interface.md#estilo-caderno-o-padrão-do-nivo-à-escolha-gus-25122026-dec-m-243)). As telas antigas seguem no Suave (`src/tema/tokens.ts`: classes `bg-primary`… ou `useTema().cores`) até passarem,
+  `Pilula`, `LinhaAgenda` e `MenuVidro`. **Só a Seda** (DEC-M-249): o estilo Caderno, a cor da casa, o fundo e o ícone saíram da Aparência (fica o Tema);
+  os ramos `caderno` das peças ficam até serem limpos, e peça nova não precisa mais deles. **Seda mais limpa**: linhas com título 18 e linha de baixo 14, fundo liso. As telas antigas seguem no Suave (`src/tema/tokens.ts`: classes `bg-primary`… ou `useTema().cores`) até passarem,
   uma a uma, com prints e ok. **Cores só por token**: nada de cor fixa. A cor só em status, categoria e morador; o botão é invertido.
 - **A Mya é a cara da IA** (Gus, 10/12/2026, DEC-M-069): onde a IA aparece, usa a peça `Mya` (`src/components/ui/mya`), nunca outro ícone; partes novas
   entram pelo catálogo `partes.ts`, sem mexer nas telas. Guia: [padroes/mya.md](docs/product/padroes/mya.md); fontes do desenho em `docs/design/mya/`.
-  Nas 5 abas a Mya fica no alto, ao lado do troféu, e abre Sua Mya; o campo fino abaixo do título abre o chat pronto para escrever; o + fica embaixo à direita (DEC-M-171). Em todo texto que a pessoa lê, a IA do Homya
+  A Mya é a 5ª aba do menu de baixo, com as estrelinhas do Lucide só ali (exceção à DEC-M-069, DEC-M-250); no alto ficam o "homya.", o troféu, o sino e a foto (abre Você);
+  o campo fino da Mya fica logo abaixo do cartão principal da aba e abre o chat pronto para escrever (DEC-M-252); a sugestão dele convida para o que daria trabalho à mão, nunca o que a tela já mostra; o + fica embaixo à direita. Em todo texto que a pessoa lê, a IA do Homya
   se chama **Mya** (DEC-M-071); "IA" só para outras IAs (Conectar a sua IA) e nos nomes do código. A Mya e toda análise são só do Plus (DEC-M-062, DEC-M-064).
-- **Ordem de toda aba** (Gus, 10/12/2026, DEC-M-066): título, o cartão principal que responde uma pergunta, a ideia da Mya numa linha, "Precisa de atenção"
-  só quando há, a lista e "Mais de <aba>"; a ação fica na linha e o que já foi feito fica recolhido. Menu: Casa · Compras · Hoje (meio) · Finanças · Você (DEC-M-179; o Pessoal virou Você na DEC-M-228).
+- **Ordem de toda aba** (Gus, 10/12/2026, DEC-M-066; sem título desde a DEC-M-252): o cartão principal que responde uma pergunta, o campo da Mya, a ideia da Mya numa linha, "Precisa de atenção"
+  só quando há, a lista e "Mais de <aba>"; na lista, só a bolinha de marcar (tocar na linha abre o resto) e o que já foi feito fica recolhido. Menu: Casa · Compras · Hoje · Finanças · Mya, cada ícone na cor da área (DEC-M-250, DEC-M-251).
+- **Só o essencial da casa** (Gus, 27/12/2026, DEC-M-249): o Homya responde quanto a casa gasta e quem paga, o que fazer e quem faz, o que falta comprar e quem mora. Coisa nova que não responde a uma dessas perguntas pede o ok do Gus ou do Marcel antes.
 - **No Homya tudo é da casa** (Gus, 22/12/2026, DEC-M-228): tudo é compartilhado entre quem mora junto; o que é individual vai para o Nivo, o app pessoal. Nada nasce "Só eu"; o filtro `soDaCasa` (`src/dados/regras/soCasa.ts`) tira da vista o que é só da pessoa, sem apagar no banco.
 - **Contraste AA sempre** (texto 4,5:1; texto grande e o que se toca 3:1), conferido em `__tests__/seda.test.ts` (Seda) e `__tests__/tokens.test.ts` (Suave); cor nova entra lá. Detalhe em padroes/interface.md.
 - **Use as peças de `src/components/ui`** antes de criar outra; peça nova entra lá e no `index.ts`.

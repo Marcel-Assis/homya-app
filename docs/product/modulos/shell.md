@@ -26,14 +26,14 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 
 Estado das regras das 1 funcionalidades: 1 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
-## Código (8 arquivos, 758 linhas)
+## Código (8 arquivos, 721 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/MenuBrilho.tsx` | 292 | O menu de baixo. | ALTURA_MENU, MenuBrilho |
-| `src/app/(abas)/_layout.tsx` | 153 | O menu de baixo (MenuBrilho): | ErrorBoundary, Abas |
+| `src/components/MenuBrilho.tsx` | 279 | O menu de baixo. | ALTURA_MENU, MenuBrilho |
+| `src/app/(abas)/_layout.tsx` | 129 | O menu de baixo (MenuBrilho): | ErrorBoundary, Abas |
 | `src/components/MenuLateral.tsx` | 119 | O menu da lateral, no computador (Gus 10/12/2026: | MenuLateral |
 | `src/app/_layout.tsx` | 114 | A raiz: | Raiz |
 | `src/components/Logo.tsx` | 33 | A marca do Homya: | SIMBOLO_H, Simbolo, Logo |
@@ -71,10 +71,13 @@ Estados: em análise 8, planejada 1. Nada aqui está aprovado só por estar list
 - `EVO-IA-089` [em análise; P1] Resolver IA-089: MenuBrilho.tsx 115–127 oculta FAB por opacidade/transform e pointerEvents none; não define…
 - `EVO-ROAD-R13` [planejada] Pacote R13 (evolução): navegação personalizável, catálogo, captura universal, painéis e gamificação opcional (T11/T12)
 
-## Decisões do proprietário (3)
+## Decisões do proprietário (6)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
 - `DEC-053` Gus, 02/11/2026: Página nova = uma linha `Tabs.Screen` em `src/app/(abas)/_layout.tsx` (sem ela, o endereço aberto na web cai no Hoje); com item (`/habito/[id]`), `export default porItem(Pagina, 'id')` (`src/lib/porItem.tsx`), para o estado não passar de u… (main:CLAUDE.md#L167)
 - `DEC-M-161` Gus, 13/12/2026: O título de cada aba é o nome do menu (Casa, Compras, Finanças, Pessoal); o Hoje fica com a saudação. A linha pequena de cima diz de quem é: o nome da casa; no Pessoal, "Só você vê"; em Finanças, o mês. O fim de toda aba se chama "Mais de … (thread "Revisar a UX do app por heurísticas" (projeto Homya): print 6 e print 8 (decisão C), Gus às 11:47Z ("ok aprovado"; "decido tudo o que voce recomendou"))
 - `DEC-M-179` Gus, 14/12/2026: O menu de baixo fica na ordem Casa · Compras · Hoje · Finanças · Pessoal, com o Hoje no meio. A casa, que é o foco do produto, abre o menu; o que é da pessoa fica à direita, embaixo da foto do alto. O Pessoal troca o ícone da pessoa pelo b… (thread "Repensar o menu inferior do app" (projeto Homya): o Gus pediu uma avaliação do menu de baixo às 09:46Z e escolheu no cartão o caminho 2, "Ícones + nova ordem", às 09:54Z (prints em project-files/menu-inferior))
+- `DEC-M-250` Gus, 28/12/2026: O menu de baixo fica Casa · Compras · Hoje · Finanças · Mya. A aba Mya mostra Sua Mya (o uso em %), o campo para conversar, as conversas e Mais da Mya (Conhecer a Mya do Plus, Conectar a sua IA). No alto de toda aba, o "homya." à esquerda … (thread "Enxugar o Homya para o essencial da casa" (projeto Homya): "PODEMOS COLOCAR O VOCE (DO MENU INFERIOR) NO LUGAR DA MIA (NO MENU SUPERIOR) E TROCAR DE LUGAR OS DOIS?" (00:02Z), "O BOTAO DO MENU INFERIOR DA MYA PODE SER UM ICONE COERENTE" e escolheu no cartão "B: estrelinhas" (00:07Z))
+- `DEC-M-251` Gus, 28/12/2026: Cada ícone do menu de baixo fica sempre na cor da sua área: Casa verde, Compras azul, Finanças âmbar, Hoje na cor do texto e Mya rosa (tokens cat-casa, cat-compras, alerta, texto e anel-rosa). A aba aberta ganha uma pílula suave da mesma c… (thread "Enxugar o Homya para o essencial da casa" (projeto Homya): "JA QUE CADA AREA TEM SUA COR, NO MENU INFERIOR SERIA INTERESSANTE TERMOS ESSAS CORES PRA DIFERENCIAR?" (00:12Z), escolheu "B: cada ícone na cor dele" no cartão e deu "OK" ao print 9b-menu-selecionado (aba aberta))
+- `DEC-M-252` Gus, 28/12/2026: As 5 abas ficam sem o título escrito (o menu de baixo já diz onde a pessoa está): Finanças fica só com o mês e as setas, e a Casa mostra o nome da casa ao lado dos rostos; as páginas de dentro mantêm o título. O cartão Seu dia do Hoje fica… (thread "Enxugar o Homya para o essencial da casa" (projeto Homya): "PARA GANHARMOS ESPAÇO NA TELA PODEMOS TIRAR ESSE HOJE ESCRITO ... SE QUISER SUGERIR MAIS COISA PRA FICAR MAIS ENXUTA" (00:15Z) e "OK" ao print 4c-hoje-sem-titulo com as 3 sugestões (00:17Z); escolheu no cartão "C: campo abaixo do cartão" (00:22Z))

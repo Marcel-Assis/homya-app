@@ -151,8 +151,8 @@ const CHOSEN = new Set(["morning", "evening"]);
 const GAME_KINDS = new Set(["week", "goal", "goalclose", "rank", "streak"]);
 // placar fora de vista (DEC-M-034) e os restos dele saem (Gus 13/12/2026, pente fino de consistência, escolha B): desafio, meta, ranking e
 // sequência não saem para ninguém, porque o app não mostra mais nada disso
-const hidOff = (p: { hide: string[] }, cat: Cat, kind: string) =>
-  GAME_KINDS.has(kind.replace(/[@#].*$/, "")) || (p.hide.includes("bills") && cat === "contas");
+// o "O que você usa" saiu no enxugamento (DEC-M-249): um "bills" antigo guardado não cala mais os avisos de contas, igual ao app (partes.ts)
+const hidOff = (_p: { hide: string[] }, _cat: Cat, kind: string) => GAME_KINDS.has(kind.replace(/[@#].*$/, ""));
 const gameOff = async (uid: string) => (await prefOf(uid)).hide.includes("game");
 const goalsOff = async (uid: string) => (await prefOf(uid)).hide.includes("goals");
 // silêncio próprio (v62): só aumenta o da casa (22h às 7h)
@@ -297,7 +297,7 @@ async function daily() {
       }
       let n = 0;
       if (nudge) n = await sendGated([m.user_id], h, { ...nudge, tag: `nudge-${h.id}`, url }, "lembretes", "nudge");
-      if (!n && late.length + tod.length && !(await prefOf(m.user_id)).morning) { // quem ligou o resumo da manhã recebe as tarefas nele
+      if (!n && late.length + tod.length) { // sem o resumo da manhã (DEC-M-249), as tarefas do dia vão para todos por aqui
         const parts: string[] = [];
         if (tod.length) parts.push(plural(tod.length, "tarefa para hoje", "tarefas para hoje"));
         if (late.length) parts.push(plural(late.length, "atrasada", "atrasadas"));
@@ -684,8 +684,7 @@ async function remind() {
   sent += await noteRemind();
   sent += await eventRemind();
   if (now >= "09:00" && now < "21:00") sent += await noteDueRemind(); // documento vencendo: de dia, uma vez por limite
-  sent += await morningDigest();
-  sent += await eveningClose();
+  // o resumo da manhã e o fechar o dia saíram no enxugamento (Gus 27/12/2026, DEC-M-249): as funções ficam, sem ser chamadas
   // água, dieta, ciclo e planos pessoais saíram: o Homya é só da casa (Gus, 22/12/2026, DEC-M-228); as funções ficam para o Nivo
   sent += await resumoSemanal(); // antes das ideias da Mya: no Grátis, a do domingo 19h só vai sem o resumo
   sent += await myaIdeias();
@@ -696,90 +695,6 @@ async function remind() {
   for (const a of anuncios ?? []) sent += (await onAnnounce(a)).sent;
   sent += await doneDigest();
   return { sent };
-}
-
-// ---------- resumo da manhã (v141; v225, DEC-M-125): ligado por padrão (Seu perfil › Avisos desliga), um por dia, na hora escolhida
-// (morning_at) ou meia hora depois do fim do silêncio (7h30 no padrão), no fuso da casa, pelo sendGated (limite, casa desligada).
-// "2 tarefas, a luz vence amanhã, faltam leite e café no mercado, Dentista às 15h"; sem nada para o dia, não manda. Abre o Hoje. ----------
-async function morningDigest() {
-  const { data: st, error } = await sb.from("user_state").select("user_id").or("morning.is.null,morning.eq.true").limit(5000);
-  if (error) return 0;
-  let sent = 0;
-  for (const { user_id: u } of st ?? []) {
-    const p = await prefOf(u);
-    if (!p.morning) continue;
-    const { data: ms } = await sb.from("members").select("household_id").eq("user_id", u);
-    for (const { household_id: hid } of ms ?? []) {
-      const tz = await tzOf(hid), nm = toMin(hmIn(new Date(), tz)), at = p.mAt ?? p.qt * 60 + 30;
-      if (nm < at || nm >= at + 15) continue; // janela de 15 min (o agendamento roda a cada 5)
-      const h = await houseOf(hid); if (!h) continue;
-      const today = dayTz(tz), mem = await membersOf(hid), ids = mem.map((m) => m.user_id);
-      const { data: open0 } = await sb.from("tasks").select("id, title, due_date, assigned_to, private, created_by, opts").eq("household_id", hid).eq("status", "open").lte("due_date", today).order("due_date");
-      const tasks = (open0 ?? []).filter((t) => !t.opts?.b && seesTask(t, u, ids)), late = tasks.filter((t) => t.due_date < today).length;
-      const parts: string[] = [];
-      // a primeira tarefa vai pelo nome, para o botão "Feito" do aviso saber qual é (retenção, print B); as de antes primeiro
-      const t1 = tasks[0] as any;
-      if (tasks.length) parts.push(`${X.limpo(String(t1.title)).slice(0, 40)}${tasks.length > 1 ? ` e mais ${plural(tasks.length - 1, "tarefa", "tarefas")}` : ""}${late ? ` (${late} de antes)` : ""}`);
-      let c1: { b: any; d: string } | null = null;
-      if (!p.hide.includes("bills")) {
-        const bills = (await billsDue(h, today)).filter((x) => billSees(x.b, u, mem)), bt = bills.filter((x) => x.d === today), bm = bills.filter((x) => x.d !== today);
-        // a conta do botão "Paguei": a única do dia (ou de amanhã), com valor
-        const so = bt.length === 1 ? bt[0] : !bt.length && bm.length === 1 ? bm[0] : null;
-        if (so && so.b.amount != null) c1 = so;
-        if (bt.length === 1) parts.push(`${String(bt[0].b.title).trim()} vence hoje`);
-        else if (bt.length) parts.push(`${plural(bt.length, "conta vence", "contas vencem")} hoje`);
-        else if (bm.length === 1) parts.push(`${String(bm[0].b.title).trim()} vence amanhã`);
-        else if (bm.length) parts.push(`${plural(bm.length, "conta vence", "contas vencem")} amanhã`);
-      }
-      // o que falta no mercado (os 3 primeiros nomes) e se é dia de ir
-      const { data: falta } = await sb.from("shopping_items").select("title").eq("household_id", hid).eq("checked", false).order("created_at").limit(40);
-      const nomes = (falta ?? []).map((i: any) => String(i.title).trim().toLowerCase()).filter(Boolean);
-      if (h.market_day === today) parts.push(`hoje é dia de mercado${h.market_time ? `, às ${X.hora(h.market_time)}` : ""}${nomes.length ? ` (${plural(nomes.length, "item", "itens")})` : ""}`);
-      else if (nomes.length) parts.push(`${nomes.length === 1 ? "falta" : "faltam"} ${X.lista(nomes, 3)} no mercado`);
-      else if (h.market_day === addDays(today, 1)) parts.push("amanhã é dia de mercado");
-      // o compromisso de hoje (o primeiro), de quem pode ver
-      const { data: evs } = await sb.from("events").select("title, at_time, private, created_by, on_day, yearly").eq("household_id", hid).or(`on_day.eq.${today},yearly.eq.true`).limit(200);
-      const ev = (evs ?? []).filter((e: any) => (e.yearly ? String(e.on_day).slice(5) === today.slice(5) : true) && (!e.private || e.created_by === u))
-        .sort((x: any, y: any) => String(x.at_time ?? "99").localeCompare(String(y.at_time ?? "99")))[0];
-      if (ev) parts.push(`${String(ev.title).trim().slice(0, 40)}${ev.at_time ? ` às ${X.hora(ev.at_time)}` : ""}`);
-      if (!parts.length) continue;
-      const { data: eu } = await sb.from("members").select("display_name").eq("user_id", u).eq("household_id", hid).maybeSingle();
-      const acao = { ...(t1 ? { casa: hid, t: String(t1.id) } : {}), ...(c1 ? { casa: hid, b: String(c1.b.id), mes: today.slice(0, 8) + "01", v: Number(c1.b.amount) } : {}) };
-      const cat = t1 && c1 ? "homya_tarefa_conta" : t1 ? "homya_tarefa" : c1 ? "homya_conta" : undefined;
-      sent += await sendGated([u], h, { ...X.resumoDaManha(eu?.display_name, parts), tag: `morning-${hid}`, url: "./?aba=hoje", ...(cat ? { cat, acao } : {}) }, "resumo", "morning");
-    }
-  }
-  return sent;
-}
-
-// ---------- fechar o dia (v225, DEC-M-128): ligado por padrão, às 21h ou na hora escolhida (evening_at), só para quem ainda não
-// fechou e só quando sobrou algo de hoje que é seu (tarefa aberta de hoje, conta que vence hoje). Um por pessoa (a primeira casa). ----------
-async function eveningClose() {
-  const { data: st, error } = await sb.from("user_state").select("user_id").or("evening.is.null,evening.eq.true").limit(5000);
-  if (error) return 0;
-  let sent = 0;
-  for (const { user_id: u } of st ?? []) {
-    const p = await prefOf(u);
-    if (!p.evening) continue;
-    const { data: ms } = await sb.from("members").select("household_id").eq("user_id", u).order("created_at").limit(1);
-    const hid = ms?.[0]?.household_id; if (!hid) continue;
-    const tz = await tzOf(hid), nm = toMin(hmIn(new Date(), tz));
-    if (nm < p.eAt || nm >= p.eAt + 15) continue;
-    const today = dayTz(tz);
-    const { data: fechou } = await sb.from("day_closes").select("day").eq("user_id", u).eq("day", today).maybeSingle();
-    if (fechou) continue;
-    const h = await houseOf(hid); if (!h) continue;
-    const mem = await membersOf(hid), ids = mem.map((m) => m.user_id);
-    const { data: open0 } = await sb.from("tasks").select("id, title, due_date, assigned_to, private, created_by, opts").eq("household_id", hid).eq("status", "open").eq("due_date", today);
-    const minhas = (open0 ?? []).filter((t) => !t.opts?.b && seesTask(t, u, ids));
-    const titulos = minhas.map((t: any) => String(t.title));
-    if (!p.hide.includes("bills")) for (const x of (await billsDue(h, today)).filter((x) => x.d === today && billSees(x.b, u, mem))) titulos.push(String(x.b.title));
-    if (!titulos.length) continue;
-    // só uma coisa sobrou e é tarefa: os botões "Feita" e "Amanhã" no próprio aviso (retenção, print B)
-    const so = titulos.length === 1 && minhas.length === 1 ? { cat: "homya_tarefa", acao: { casa: hid, t: String((minhas[0] as any).id) } } : {};
-    sent += await sendGated([u], h, { ...X.fecharODia(titulos), tag: `evening-${u.slice(0, 8)}`, url: "./?aba=hoje&fechar=1", ...so }, "resumo", "evening");
-  }
-  return sent;
 }
 
 // ---------- lembrete das anotações (v108): só para quem escreveu, no dia e hora marcados (até 1 h de atraso; depois não avisa) ----------

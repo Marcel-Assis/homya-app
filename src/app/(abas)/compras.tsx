@@ -7,17 +7,15 @@
    "quanto falta e quanto vai custar" e tem o "Começar compra", que abre o modo mercado (o carrinho redondo saiu); "Pode estar
    acabando" fica logo abaixo do "Anotar item"; a lista sem o desenho do produto (a faixa e o preço da última vez); os preços que
    mudaram numa linha que abre o Histórico. */
-import { GuiaDaAba, useGuiaDaAba } from '@/components/previas/GuiasSeda';
 import { ComecarDaArea, useComecarDaArea } from '@/components/comecar/Comecar';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { usePratoDeHoje } from '@/components/compras/Cardapio';
-import { ChartLine, Check, ChefHat, ClipboardCheck, Clock, House, Lightbulb, MessageCircle, Plus, Receipt, Settings2, ShoppingBag, ShoppingBasket, Store } from 'lucide-react-native';
+import { CalendarDays, ChartLine, Check, ChefHat, ClipboardCheck, Clock, House, Lightbulb, MessageCircle, Plus, Receipt, ShoppingBag, ShoppingBasket, Store } from 'lucide-react-native';
 
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
-import { JanelaEmCasa } from '@/components/compras/EmCasa';
 import { JanelaItem } from '@/components/compras/Item';
 import { JanelaMercado, type PagMercado } from '@/components/compras/Mercado';
 import { JanelaNota } from '@/components/compras/NotaFiscal';
@@ -32,14 +30,14 @@ import { usePerfil } from '@/dados/perfil';
 import { AbasSeda, AlvoPasseio, BlocoResumo, BotaoCriarOutra, BotaoPilula, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaSeda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
 import { JanelaSeda } from '@/components/ui/JanelaSeda';
-import { TelaSeda } from '@/components/ui/TelaSeda';
+import { CampoDaTela, TelaSeda } from '@/components/ui/TelaSeda';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { useIALiberada } from '@/dados/homya2';
 import { escolherLojaDaCapa, useLimiteIda } from '@/dados/mercado';
 import { useTela } from '@/dados/telas';
 import {
-  candidatoRepetir, chaveDoMercado, chaveLoja, lojasParaComparar, precoDoItemNaLoja, precosPorLoja, previsaoNaLoja, costumaAcabar, podeAcabar, porSecao, somarQuantidade, sugestoesAoDigitar, emCasa, fraseVerba, listasOutras, posicaoDaSecao, previsao, proximaIda, quandoMercado, secaoDe,
+  candidatoRepetir, chaveDoMercado, chaveLoja, lojasParaComparar, precoDoItemNaLoja, precosPorLoja, previsaoNaLoja, costumaAcabar, podeAcabar, porSecao, somarQuantidade, sugestoesAoDigitar, fraseVerba, listasOutras, posicaoDaSecao, previsao, proximaIda, quandoMercado, nomeRepeteMercado, secaoDe,
   sequenciaDasSecoes, sobraDaIda, sobraDaVerba, textoDaLista, totalCarrinho, ultimosPrecos, produtos, variacoesDePreco, type ItemLista,
 } from '@/dados/regras/compras';
 import { cartaoDoMercado, fraseDoLimite, sugestoesDasCompras } from '@/dados/regras/comprasSeda';
@@ -72,16 +70,15 @@ export default function Compras() {
   const acabandoAgora = dados.frequentes.find(f => f.stock === 1)?.title ?? null;
   const sugestoes = sugestoesDasCompras({ acabando: acabandoAgora, mercado: !!dados.mercado.dia, listaCheia: dados.compras.filter(i => !i.checked).length >= 8 });
 
-  const guia = useGuiaDaAba('compras'); // o ? do alto abre o guia da aba de novo
   const comeco = useComecarDaArea('compras');
   return (
     <TelaSeda
       /* o título é a aba (Gus 06/12/2026: "Mercado" repetia a aba de baixo); o nome da casa fica em cima, sem repetir "Compras" */
       contexto={dados.casa.nome ?? ''}
       titulo="Compras"
-      /* em Compras o campo do alto é o "Anotar item" (DEC-M-222: dois campos de escrever, um em cima do outro, confundiam): o da Mya sai daqui,
-         e a Mya do alto continua abrindo a conversa */
-      ia={{ semCampo: true, sugestoes, aba: 'compras', dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push('/pedir')) : abrirCriar(secaoDaAba('compras'), 'compra')), aoFalar: comIA ? () => (pedirFalaNoChat(), router.push('/pedir')) : undefined }}
+      semTitulo
+      /* o campo da Mya fica abaixo da lista do mercado; com a lista aberta, quem escreve é o "Anotar item" (DEC-M-222) */
+      ia={{ sugestoes, aba: 'compras', dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push('/pedir')) : abrirCriar(secaoDaAba('compras'), 'compra')), aoFalar: comIA ? () => (pedirFalaNoChat(), router.push('/pedir')) : undefined }}
       /* as listas em abas sublinhadas (o filtro da Seda, DEC-M-022): o Mercado aqui, cada outra lista na página dela, + para uma nova */
       abas={
         <AlvoPasseio nome="compras.abas">
@@ -94,7 +91,6 @@ export default function Compras() {
         />
         </AlvoPasseio>
       }>
-      <GuiaDaAba aba="compras" controle={{ ...guia, aberta: guia.aberta && !comeco.ocupada }} />
       <ComecarDaArea controle={comeco} />
       <ListaMercado comIA={comIA} aoNovaLista={() => (cheio('others') ? planos.abrir('Outras listas além da do mercado são do Homya Plus. As que você já tem continuam aqui.') : setNova(true))} />
 
@@ -133,14 +129,12 @@ function ListaMercado({ comIA, aoNovaLista }: { comIA: boolean; aoNovaLista?: ()
   /* o check do item já pergunta o preço, a quantidade e a marca, para ele ir ao carrinho preenchido; "Pular" põe como está */
   const [pondo, setPondo] = useState<ItemLista | null>(null);
   const [mercado, setMercado] = useState<PagMercado | null>(null);
-  const [estoque, setEstoque] = useState(false);
   const [nota, setNota] = useState(false);
   const [registrando, setRegistrando] = useState(false);
   /* da busca do Anotar: abre a página do mercado da casa que a pessoa procurou */
   const { abrir } = useLocalSearchParams<{ abrir?: string }>();
   useEffect(() => {
-    if (abrir === 'emcasa') setEstoque(true);
-    else if (abrir === 'nota') setNota(true);
+    if (abrir === 'nota') setNota(true);
     else if (abrir === 'registrar') setRegistrando(true);
     else if (abrir === 'verba' || abrir === 'dia' || abrir === 'ordem') setMercado(abrir);
   }, [abrir]);
@@ -179,7 +173,6 @@ function ListaMercado({ comIA, aoNovaLista }: { comIA: boolean; aoNovaLista?: ()
   const carrinho = totalCarrinho(dados.compras);
   const verba = mostra('verba') ? (limite ? sobraDaIda(limite, carrinho) : sobraDaVerba(dados.mercado, carrinho, dados.idas, hojeStr())) : null;
   const ida = mostra('mercado') ? proximaIda(dados.mercado, hojeStr()) : null;
-  const acabando = useMemo(() => emCasa(dados.frequentes, dados.compras, dados.itensIdas, dados.idas).filter(x => x.nivel < 2 && !x.naLista).length, [dados.frequentes, dados.compras, dados.itensIdas, dados.idas]);
   /* Enviar a lista (revisão do produto, ok do Gus 22/12/2026, DEC-M-226): o texto da lista levava o convite da CASA inteira, e quem
      recebia entrava vendo contas, tarefas e gastos. Agora a pessoa escolhe: só a lista (sem convite) ou chamar para morar na casa */
   const [envio, setEnvio] = useState(false);
@@ -306,6 +299,10 @@ function ListaMercado({ comIA, aoNovaLista }: { comIA: boolean; aoNovaLista?: ()
         ) : null}
       </BlocoResumo>
       </AlvoPasseio>
+
+      {/* o campo da Mya logo abaixo do cartão principal, como nas outras abas (Gus 28/12/2026, opção C); com a lista aberta, o campo
+          é o Anotar item, para não ter dois campos de escrever juntos (DEC-M-222) */}
+      {verLista ? null : <CampoDaTela />}
 
       {/* a ideia da Mya logo abaixo do primeiro bloco (Gus 10/12/2026, EST-31) */}
       {comIA ? <CartaoSugestaoIA tela="compras" jeito="pergunta" todos /> : null}
@@ -487,12 +484,14 @@ function ListaMercado({ comIA, aoNovaLista }: { comIA: boolean; aoNovaLista?: ()
             aoTocar={() => router.navigate({ pathname: '/historico', params: !gratis && variacoes.length ? { aba: 'precos' } : {} })}
           />
           <DivisorSeda />
+          {/* o Dia do mercado abre direto (Gus 27/12/2026, DEC-M-249): a página Mercado da casa saiu com o Em casa, o Limite (que mora em
+              Finanças) e a Ordem das seções */}
           <LinhaSeda
-            icone={Settings2}
-            titulo="Mercado da casa"
-            valor={[ida ? quandoMercado(ida, dados.mercado.hora, hojeStr()) : '', acabando ? `${acabando} acabando` : ''].filter(Boolean).join(' · ') || undefined}
+            icone={CalendarDays}
+            titulo="Dia do mercado"
+            valor={dados.mercado.repete ? nomeRepeteMercado(dados.mercado.repete, dados.mercado.val) : ida ? quandoMercado(ida, dados.mercado.hora, hojeStr()) : 'Escolher'}
             tomValor="texto-suave"
-            aoTocar={() => router.push('/compras/mercado-da-casa')}
+            aoTocar={() => setMercado('dia')}
           />
         </CartaoVidro>
       </SecaoSeda>
@@ -500,7 +499,6 @@ function ListaMercado({ comIA, aoNovaLista }: { comIA: boolean; aoNovaLista?: ()
       <JanelaItem item={aberto} aoFechar={() => setAberto(null)} />
       <JanelaPreco rapido item={pondo} aoFechar={() => setPondo(null)} />
       <JanelaMercado inicio={mercado} aoFechar={() => setMercado(null)} />
-      <JanelaEmCasa aberta={estoque} aoFechar={() => setEstoque(false)} aoNota={() => (setEstoque(false), setNota(true))} />
       <JanelaNota aberta={nota} aoFechar={() => setNota(false)} />
       <JanelaRegistrar aberta={registrando} aoFechar={() => setRegistrando(false)} aoNota={() => setNota(true)} />
       <JanelaSeda aberta={envio} titulo="Enviar a lista" aoFechar={() => setEnvio(false)}>

@@ -3,7 +3,7 @@ import { chamandoAMya, exemplosDaPagina } from '@/dados/regras/myaDasPaginas';
 
 describe('exemplos da Mya por página', () => {
   it('as páginas de conteúdo têm exemplos', () => {
-    for (const c of ['/financas/dividas', '/financas/limites', '/tarefas', '/habito/hw', '/habito/hg/e1', '/casa/pets', '/compras/cardapio', '/compras/lista/Farmácia', '/conta/b1']) {
+    for (const c of ['/financas/limites', '/tarefas', '/habito/hw', '/habito/hg/e1', '/compras/cardapio', '/compras/lista/Farmácia', '/conta/b1']) {
       expect(exemplosDaPagina(c)?.length).toBeGreaterThan(0);
     }
   });
@@ -13,7 +13,7 @@ describe('exemplos da Mya por página', () => {
     }
   });
   it('a barra no fim e o ?parâmetro não mudam a página', () => {
-    expect(exemplosDaPagina('/financas/dividas/')).toEqual(exemplosDaPagina('/financas/dividas'));
+    expect(exemplosDaPagina('/financas/limites/')).toEqual(exemplosDaPagina('/financas/limites'));
     expect(exemplosDaPagina('/tarefas?de=hoje')).toEqual(exemplosDaPagina('/tarefas'));
   });
 });
@@ -36,10 +36,7 @@ describe('o exemplo combina com a página (DEC-M-180)', () => {
   it('o Histórico é das compras', () => {
     expect(exemplosDaPagina('/historico')?.[0]).toMatch(/mercado/);
   });
-  it('as páginas do caminho das dívidas não repetem o mesmo pedido', () => {
-    const primeiros = ['checkup', 'coach', 'negociar', 'imprevisto', 'quitei', 'virada'].map(p => exemplosDaPagina(`/financas/${p}`)?.[0]);
-    expect(new Set(primeiros).size).toBe(6);
-  });
+
   it('o hábito pelo tipo; o comum fica com os da página', () => {
     expect(exemplosDoHabito('sleep')[0]).toBe('dormi das 23h às 7h');
     expect(exemplosDoHabito('mood')).toBeUndefined(); // o humor saiu do app (DEC-M-200)

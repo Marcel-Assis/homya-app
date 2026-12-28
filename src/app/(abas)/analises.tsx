@@ -17,7 +17,6 @@ import { Mya } from '@/components/ui/mya';
 
 import { AbasSeda, BotaoSeda, CartaoVidro, DivisorSeda, LinhaSeda, SecaoSeda, Troca, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
-import { PainelCotacoes } from '@/components/dinheiro/Cotacoes';
 import { PreviaPlus } from '@/components/eu/Plus';
 import { PreviaDivisao } from '@/components/eu/Previas';
 import { nomeDoTipo } from '@/components/dinheiro/tipos';
@@ -562,9 +561,6 @@ export default function Analises() {
           ) : null}
         </Troca>
       </PreviaPlus>
-      <View style={s.cotacoes}>
-        <PainelCotacoes />
-      </View>
     </Tela>
   );
 }
@@ -603,5 +599,4 @@ const s = StyleSheet.create({
   colunaValor: { fontSize: tam(11), fontFamily: FONTE.regular },
   colunaTrilho: { flex: 1, width: '70%', borderRadius: RAIO_SEDA.pilula, justifyContent: 'flex-end', overflow: 'hidden' },
   media: { position: 'absolute', right: 0, top: -ESPACO_SEDA[2], fontSize: tam(11), fontFamily: FONTE.regular },
-  cotacoes: { marginTop: ESPACO_SEDA[6] },
 });

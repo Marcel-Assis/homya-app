@@ -60,13 +60,15 @@ test('a faixa da categoria e as sugestões do campo da IA', () => {
   expect(categoriaDoItem({ tipo: 'tarefa' })).toBe('cat-limpeza');
   expect(categoriaDoItem({ tipo: 'compromisso' })).toBe('cat-servicos');
   const s = sugestoesDoHoje({ conta: 'Luz', mercado: true });
-  expect(s).toContain('Como está a conta de luz?');
-  expect(s).toContain('O que falta no mercado?');
+  expect(s).toContain('A luz subiu nos últimos meses?');
+  expect(s).toContain('O que dá para jantar com o que tem em casa?');
+  /* convites, nunca o que a tela já mostra (Gus 28/12/2026) */
+  expect(s).not.toContain('O que falta hoje?');
   expect(new Set(s).size).toBe(s.length);
 });
 
 test('as frases do Hoje seguem o que já existe (Gus 10/12/2026)', () => {
-  expect(sugestoesDoHoje({ lixo: true })).toContain('De quem é o lixo hoje?');
-  expect(sugestoesDoHoje({})).not.toContain('Passar a faxina para amanhã');
-  expect(sugestoesDoHoje({ faxinaHoje: true })).toContain('Passar a faxina para amanhã');
+  expect(sugestoesDoHoje({ lixo: true })).toContain('Monta o rodízio do lixo da semana');
+  expect(sugestoesDoHoje({})).not.toContain('Divide a faxina de hoje entre a casa');
+  expect(sugestoesDoHoje({ faxinaHoje: true })).toContain('Divide a faxina de hoje entre a casa');
 });

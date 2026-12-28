@@ -18,7 +18,7 @@ funcionalidades:
     aliases: [esta semana, casa na semana, casa seda, agenda da semana]
     descricao: 'A aba na identidade Seda (DEC-M-020). Desde a DEC-M-240 (Gus, 24/12/2026: as abas organizam, o Hoje executa) a tela inteira é uma pilha de blocos de resumo (BlocoResumo), um por parte que a casa usa: Tarefas, Cômodos, Pets, Mural, Custo da casa e Anotações, cada um com o estado em uma frase e os botões de organizar (+ Tarefa, Quem fez o quê, Dia da faxina, + Cômodo, Pôr ração na lista, Escrever no mural); depois Para votar, "Criar outra coisa na casa" e Mais da casa sem as linhas que já têm bloco.'
     onde: aba Casa (/casa)
-    arquivos: [src/components/casa/CustosDaCasa.tsx]
+    arquivos: [src/components/casa/CustosDaCasa.tsx, src/dados/regras/atalhosDaCasa.ts, src/dados/regras/atalhos.ts, src/dados/regras/linhasDaCasa.ts, src/dados/regras/telas.ts]
     simbolos: ["src/app/(abas)/casa.tsx#Casa", src/components/casa/CustosDaCasa.tsx#useCustoDaCasa, src/dados/regras/resumos.ts#resumoDasTarefas, src/dados/regras/resumos.ts#resumoDosComodos, src/dados/regras/resumos.ts#resumoDoMural, src/dados/regras/resumos.ts#resumoDasNotas, src/components/casa/CustosDaCasa.tsx#CustoNaLinha, src/dados/regras/casaSeda.ts#cartaoDaSemana, src/dados/regras/casaSeda.ts#tarefasDaSemana, src/dados/regras/casaSeda.ts#linhaDoComodo, src/dados/regras/casaSeda.ts#sugestoesDaCasa, src/components/casa/Pedido.tsx#LinhaPedido]
     regras:
     - regra: 'Blocos de resumo (DEC-M-240): Tarefas diz quanto falta até domingo ("Faltam 4 até domingo", "8 de 12 feitas · 1 atrasada: <nome>", barra âmbar com atrasada); Cômodos põe na frase o que mais pede limpeza e conta os outros; Pets, a ração acabando primeiro; Mural, o último recado e há quanto tempo; Anotações, quantas e a mais nova (sem nenhuma, ensina para que servem). Cada bloco some quando a parte não tem nada; marcar como feita fica no Hoje.'
@@ -109,13 +109,10 @@ funcionalidades:
     regras_estado: nao-verificado
     estado: implementada
   - id: casa.mural
-    mcp: {estado: coberto, blocos: [ver_mural, escrever_no_mural]}
     nome: Mural e regras da casa
-    descricao: Recados da casa (30 dias) e regras, só com quem mora junto. Abre pela linha "Mural" de Mais da casa (com quantos recados novos); /casa/mural?abrir=escrever abre já na janela de escrever (DEC-M-099).
-    arquivos: ["src/app/(abas)/casa/mural.tsx"]
-    simbolos: [src/components/casa/Mural.tsx#PaginaMural, src/dados/pontos.ts#useMural, src/dados/pontos.ts#regrasDe]
+    descricao: 'Saiu no enxugamento (Gus 27/12/2026, DEC-M-249): o Homya ficou só com o essencial da casa. O código saiu; os dados ficam no banco.'
     regras_estado: nao-verificado
-    estado: implementada
+    estado: removida
   - id: casa.quemfez
     mcp: {estado: parcial, blocos: [ver_detalhe, ver_tarefas], motivo: "Lê quem fez cada tarefa (ver_detalhe); o placar não."}
     nome: Quem fez o quê
@@ -133,48 +130,17 @@ funcionalidades:
     regras_estado: nao-verificado
     estado: implementada
   - id: casa.pets
-    mcp: {estado: coberto, blocos: [ver_pets, salvar_pet, criar_cuidado_do_pet, comprei_racao]}
     nome: Pets
     aliases: [pet, cachorro, gato, bicho, animal de estimação, vacina do cachorro, vermífugo, banho e tosa, ração]
-    descricao: 'Os pets da casa com os cuidados de cada um: vacina, vermífugo, antipulgas, banho, consulta e unhas viram tarefas que se repetem no Hoje de quem cuida (dá para revezar); a ração é contada pelo pacote; marcar feito pergunta quanto custou e o gasto vai para Finanças › Pet. O cartão diz quantos cuidados estão em dia (Gus 13/12/2026, DEC-M-135).'
-    onde: Casa › Mais da casa › Pets (/casa/pets)
-    arquivos: ["src/app/(abas)/casa/pets.tsx"]
-    simbolos: [src/components/casa/Pets.tsx#PaginaPets, src/components/casa/Pets.tsx#PetsNaCasa, src/dados/pets.ts#usePets, src/dados/regras/pets.ts#cuidadosDeSempre, src/dados/regras/pets.ts#racaoDoPet, src/dados/regras/pets.ts#tarefaDoCuidado]
-    plano: todos (a Mya, a carteirinha por foto e o custo do ano são do Plus)
-    regras:
-    - regra: 'O pet novo pede só Quem vê, o nome e o tipo; "Lembrar de" já vem marcado com os cuidados de sempre do tipo (cão: vacinas de todo ano, vermífugo a cada 3 meses, antipulgas todo mês e banho a cada 15 dias; gato sem banho; os outros, sem lembrete).'
-      evidencia: src/dados/regras/pets.ts#cuidadosDeSempre
-    - regra: 'Cada cuidado é uma tarefa que se repete (opts.pet = o pet e o tipo), com o título "Cuidado · Nome"; aparece no Hoje de quem cuida e reveza como as outras tarefas; a vacina de todo ano repete a cada 365 dias (v229 sobe o limite da repetição para 366).'
-      evidencia: src/dados/regras/pets.ts#tarefaDoCuidado
-    - regra: Marcar feito pergunta o custo (opcional) e grava um gasto comum da Finanças na categoria Pet, ligado ao pet (expenses.pet_id), pago por quem marcou.
-      evidencia: src/dados/pets.ts#usePets.anotarGastoDoPet
-    - regra: 'A ração conta os dias desde o pacote aberto (food_since + food_days); faltando 5 dias ou menos, sobe para "Precisa de atenção" na Casa, com "Pôr na lista" (some quando já está na lista).'
-      evidencia: src/dados/regras/pets.ts#racaoAcabando
-    - regra: 'Quem vê o pet fica como nasceu: mudar depois deixaria os cuidados (tarefas) à vista de quem não vê mais o pet; o banco recusa (pet_private_fixo, v229) e a janela de mudar não mostra a chave.'
-      evidencia: supabase/migrations/20261213020000_v229_pets_da_casa.sql
-    - regra: Apagar o pet apaga os cuidados abertos dele (gatilho pet_delete_tasks, mesmo de quem não criou a tarefa) e deixa os gastos na Finanças, sem a ligação.
-      evidencia: src/dados/pets.ts#usePets.excluirPet
-    - regra: 'O banco não deixa o gasto ou a tarefa apontar para o pet de outra casa nem para o "só meu" de outra pessoa (pet_ok, v229).'
-      evidencia: supabase/migrations/20261213020000_v229_pets_da_casa.sql
-    regras_estado: lido-no-codigo
-    estado: implementada
-    validacao: "__tests__/pets.test.ts; __tests__/mcp-nucleo.test.ts (executar: pets); supabase/tests/50_pets.test.sql; prints em project-files/pets (aprovados pelo Gus em 13/12/2026 às 10:33Z)"
+    descricao: 'Saiu no enxugamento (Gus 27/12/2026, DEC-M-249): o Homya ficou só com o essencial da casa. O código saiu; os dados ficam no banco.'
+    regras_estado: nao-verificado
+    estado: removida
   - id: casa.pets.plus
-    mcp: {estado: fora, motivo: "Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202)."}
     nome: Carteirinha por foto e custo do pet no ano
     aliases: [carteirinha de vacina, foto da carteirinha, quanto custa o pet, custo do cachorro]
-    descricao: 'No Plus, a Mya lê a foto da carteirinha de vacina (as vacinas, a última dose e a próxima), a pessoa confere e cria os lembretes; e o cartão "Custo no ano" soma ração, banho, saúde e outros dos últimos 12 meses. No Grátis os dois mostram a prévia real com o convite do Plus (DEC-M-137).'
-    onde: Casa › Pets
-    simbolos: [src/components/casa/Pets.tsx#JanelaCarteirinha, src/dados/carteirinha.ts#lerCarteirinha, src/dados/regras/pets.ts#custoDoAno, src/dados/regras/pets.ts#lembreteDaVacina, supabase/functions/homya-mcp/carteirinha.ts#lerVacinasDaResposta]
-    plano: Plus
-    regras:
-    - regra: 'A foto é diminuída para 1.280 px no aparelho e vai para a rota /chat do homya-mcp com { carteirinha }; gasta 1 pedido da Mya; nada é gravado nem guardado no servidor.'
-      evidencia: src/dados/carteirinha.ts#lerCarteirinha
-    - regra: 'A última dose não pode ser depois de hoje e a próxima só vale se a carteirinha escreve; sem a próxima, o lembrete fica para depois da última pelo intervalo do cuidado: vacina 1 ano, vermífugo 3 meses, antipulgas 1 mês.'
-      evidencia: src/dados/regras/pets.ts#cuidadoDaCarteirinha
-    regras_estado: lido-no-codigo
-    estado: implementada
-    validacao: __tests__/pets.test.ts
+    descricao: 'Saiu no enxugamento (Gus 27/12/2026, DEC-M-249): o Homya ficou só com o essencial da casa. O código saiu; os dados ficam no banco.'
+    regras_estado: nao-verificado
+    estado: removida
   - id: casa.trocar
     mcp: {estado: coberto, blocos: [ver_casas]}
     nome: Minhas casas (trocar, criar, sair)
@@ -200,7 +166,7 @@ funcionalidades:
     modulo: gamificacao
     nome: Liga da casa
     descricao: 'Liga da semana (Gus 21/12/2026, retenção, print C, DEC-M-207, v236): a temporada é a semana (segunda a domingo, fecha na segunda às 0h); desde 25/12/2026 (Gus, DEC-M-244, v242) todas as casas públicas disputam num ranking só, de todas as ligas e de todos os tamanhos, pela média por morador que pontuou; o quarto de cima sobe e o quarto de baixo desce (pelo menos uma; quem está no Bronze fica), e com menos de 3 casas sobe pela marca da semana (10 a 250 pts). Antes, grupos de até 5 casas (DEC-M-223, v238), que com poucas casas deixavam alguém quase sozinho. Tarefa, conta paga (10 pts, até 3 por dia), compra (Ida ao mercado) e hábito registrado (5 pts por hábito, até 4 por dia) dão pontos, só na Liga (private.liga_pontos); a tarefa "Só eu" segue sem ponto, menos na casa de uma pessoa (v238). A casa que pontua, ou que usou o app nos últimos 14 dias (v238), entra sozinha no ranking. Antes era o mês com grupos de 20 (DEC-M-084, v212). A página da Liga (aberta pelo troféu ao lado do sino, DEC-M-099) mostra o ranking sempre que há outra casa e alguém pontuou no mês, mesmo com a sua casa em 0 pts (Gus, 08/12/2026, PR #410).'
-    arquivos: ["src/app/(abas)/casa/liga.tsx", supabase/migrations/20261211010000_v212_liga_em_grupos.sql, supabase/migrations/20261221100000_v236_liga_da_semana.sql, supabase/migrations/20261221230000_v238_liga_todas_as_ligas.sql, supabase/migrations/20261225050000_v242_liga_ranking_unico.sql]
+    arquivos: ["src/app/(abas)/casa/liga.tsx", supabase/migrations/20261211010000_v212_liga_em_grupos.sql, supabase/migrations/20261221100000_v236_liga_da_semana.sql, supabase/migrations/20261221230000_v238_liga_todas_as_ligas.sql, supabase/migrations/20261225050000_v242_liga_ranking_unico.sql, src/components/bordas/Borda.tsx, src/components/bordas/anel.ts]
     simbolos: [src/components/casa/Liga.tsx#PaginaDaLiga, src/dados/regras/ligas.ts#cartaoDaLiga, src/components/casa/Escudo.tsx#Escudo, src/components/casa/ResultadoDaLiga.tsx#ResultadoDaLiga, src/dados/liga.ts#useResultadoDaLiga, src/dados/regras/ligas.ts#MARCAS, src/dados/regras/ligas.ts#rival, src/dados/regras/ligas.ts#rankingAVista, src/dados/regras/ligas.ts#noGrupo, src/dados/regras/ligas.ts#quemPassou, src/dados/regras/ligas.ts#zonas]
     regras:
     - regra: 'Liga da semana num ranking só (DEC-M-244, v242; antes grupos de até 5, DEC-M-207/DEC-M-223): todas as casas de todas as ligas e de todos os tamanhos (cada casa sobe ou desce a partir da própria liga); sobe o quarto de cima (com ponto na semana) e desce o quarto de baixo, arredondado e pelo menos uma (nunca abaixo do Bronze: quem está no Bronze fica); com menos de 3 casas, sobe pela marca. A página mostra as zonas "Sobem", "Ficam" e "Descem", quanto falta para subir ou sair da descida, e o cartão avisa quando uma casa passou a sua.'
@@ -212,15 +178,11 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: gamificacao.bordas
-    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     modulo: gamificacao
     nome: Anel de luz (borda do perfil e da casa) e títulos
-    descricao: 'Homya Seda (Gus, 04/12/2026, escolheu "A. Anel de luz"): perfis e casas ganham um anel fino com luz difusa; o tom segue o nível (cobre 1 a 3, prata 4 a 6, ouro 7 a 9, a cor da casa do 10). Não se escolhe borda; as 73 bordas antigas e a surpresa do dia com vídeo saíram (o banco das bordas e de gift_state fica como está).'
-    onde: Seu perfil › Perfil › Bordas; avatar da casa
-    arquivos: ["src/app/(abas)/eu/perfil/bordas.tsx", "src/app/(abas)/eu/perfil/titulo.tsx"]
-    simbolos: [src/components/eu/Perfil.tsx#PaginaBordas, src/components/eu/Perfil.tsx#PaginaTitulo, src/components/bordas/Borda.tsx#ComBorda, src/components/bordas/anel.ts#tomDaBorda, src/components/bordas/anel.ts#anelDe, src/components/bordas/anel.ts#CORES_LIVRES, src/components/bordas/Borda.tsx#nomeDoAnel, src/dados/regras/perfil.ts#nivelDe]
+    descricao: 'Saiu no enxugamento (Gus 27/12/2026, DEC-M-249): o Homya ficou só com o essencial da casa. O código saiu; os dados ficam no banco.'
     regras_estado: nao-verificado
-    estado: implementada
+    estado: removida
   - id: gamificacao.moedas
     modulo: gamificacao
     nome: Moedas e recompensas do Plus

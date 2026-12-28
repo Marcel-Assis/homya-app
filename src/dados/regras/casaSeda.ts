@@ -94,11 +94,13 @@ export function linhaDoComodo(c: CtxCasa, id: string): { parte: number | null; t
 
 /* o que o campo da IA sugere na Casa (troca a cada 1,5 s) */
 /* as frases seguem o que a casa já tem (Gus 10/12/2026: "mesmo que eu já tenha feito algo ela continua aparecendo?"): o que já existe sai e vira uma pergunta sobre ele */
+/* as frases do campo da Mya são convites (Gus 28/12/2026): o que levaria vários passos à mão ou uma conclusão tirada dos dados;
+   nunca o que a tela já mostra ("O que falta hoje?") nem o que se faz num toque (atribuir uma tarefa, marcar que pagou) */
 export function sugestoesDaCasa(o: { outro?: string | null; faxina?: boolean; louca?: boolean; lixoReveza?: boolean }): string[] {
-  const L = [o.louca ? 'Quem lavou mais a louça este mês?' : o.outro ? `${o.outro} lava a louça às terças` : 'Lavar a louça às terças'];
-  L.push('Quem está com mais tarefas?');
-  L.push(o.faxina ? 'Passar a faxina para domingo' : 'Montar a faxina de sábado');
-  L.push(o.lixoReveza ? 'De quem é o lixo esta semana?' : 'Revezar o lixo entre todos');
+  const L = [o.louca ? 'Quem lavou mais a louça este mês?' : o.outro ? `Reveza a louça da semana entre mim e ${o.outro}` : 'Reveza a louça da semana entre nós'];
+  L.push('Quem está fazendo mais esta semana?');
+  L.push(o.faxina ? 'Divide a faxina de sábado entre nós' : 'Monta a faxina de sábado');
+  L.push(o.lixoReveza ? 'O rodízio do lixo está justo?' : 'Monta o rodízio do lixo entre todos');
   return L;
 }
 

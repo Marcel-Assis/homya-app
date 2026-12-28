@@ -78,6 +78,7 @@ funcionalidades:
     aliases: [boleto, conta fixa, conta do mês]
     descricao: Contas fixas, variáveis, parceladas e de cartão, com vencimento, quem paga e repetição.
     onde: Dinheiro › lista de contas; /conta/[id]
+    arquivos: [src/dados/cotacao.ts, src/dados/regras/parcelas.ts, src/dados/regras/dividas.ts]
     simbolos: ["src/app/(abas)/conta/[id].tsx#PaginaConta", src/components/dinheiro/Janelas.tsx#JanelaConta, src/dados/dinheiro.ts#useDinheiro.salvarConta, src/dados/dinheiro.ts#useDinheiro.tirarConta, src/dados/regras/dinheiro.ts#contasDoMes, src/dados/regras/dinheiro.ts#linhaDaConta]
     plano: "Grátis: até 3 contas que se repetem; passado o limite, entra de uma vez"
     regras:
@@ -235,12 +236,11 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.guardar
-    mcp: {estado: parcial, blocos: [ver_metas, criar_meta, registrar_progresso], motivo: "Metas de guardar por criar_meta e registrar_progresso; a conta ligada não."}
+    mcp: {estado: fora, motivo: "Os objetivos saíram no enxugamento (DEC-M-249): o conector e a Mya recusam criar_meta e ver_metas (SAIU_DO_HOMYA)."}
     nome: Guardar e quitar (objetivos de dinheiro)
     aliases: [caixinha, juntar dinheiro, quitar dívida, objetivo]
     descricao: Objetivo de juntar ou quitar, com lançamentos, ritmo e prazo; contas ligadas contam no progresso. A dívida ativa aparece também no cartão do topo de Finanças.
-    onde: Finanças › Guardar e quitar e o cartão do topo; /financas/objetivo/[id]
-    arquivos: ["src/app/(abas)/financas/objetivo/[id].tsx"]
+    onde: Finanças › Guardar e quitar e o cartão do topo
     simbolos: [src/components/dinheiro/Guardar.tsx#JanelaEditarObjetivo, src/components/dinheiro/Guardar.tsx#GrupoGuardar, src/components/dinheiro/Guardar.tsx#JanelaObjetivo, src/components/dinheiro/Guardar.tsx#JanelaLancar, src/components/dinheiro/Guardar.tsx#FormObjetivo, src/dados/dinheiro.ts#useDinheiro.salvarObjetivo, src/dados/dinheiro.ts#useDinheiro.lancar, src/dados/regras/guardar.ts#progresso, src/dados/regras/guardar.ts#ritmo, src/dados/regras/guardar.ts#dividaDoTopo, supabase/functions/homya-mcp/blocos.ts#lerNovaMeta]
     integracoes: [I22]
     regras:
@@ -290,15 +290,10 @@ funcionalidades:
     regras_estado: parcial
     estado: implementada
   - id: dinheiro.conferir
-    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     nome: Conferir com o banco
-    descricao: Compara o saldo que a pessoa vê no banco com o que o Homya calcula e mostra a diferença.
-    simbolos: [src/components/dinheiro/Banco.tsx#JanelaBanco, src/dados/regras/dinheiro.ts#conferirBanco]
-    regras:
-    - regra: O Homya espera ter o saldo do começo do mês mais o que entrou menos o que já saiu; a diferença com o banco vira um gasto (banco com menos) ou uma entrada (banco com mais); abaixo de 1 centavo é igual.
-      evidencia: src/dados/regras/dinheiro.ts#conferirBanco
-    regras_estado: lido-no-codigo
-    estado: implementada
+    descricao: 'Saiu no enxugamento (Gus 27/12/2026, DEC-M-249): o Homya ficou só com o essencial da casa. O código saiu; os dados ficam no banco.'
+    regras_estado: nao-verificado
+    estado: removida
   - id: dinheiro.revisao
     mcp: {estado: parcial, blocos: [ver_contas, ver_gastos, anotar_gasto, pagar_conta], motivo: "A revisão das contas não tem bloco próprio."}
     nome: Revisão do mês
@@ -312,17 +307,10 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.cotacoes
-    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     nome: Dólar e euro
-    descricao: Cotações buscadas fora do banco e guardadas no aparelho; conta em outra moeda.
-    simbolos: [src/components/dinheiro/Cotacoes.tsx#PainelCotacoes, src/dados/cotacao.ts#useCotacao, src/dados/regras/partes.ts#MOEDAS]
-    regras:
-    - regra: A cotação só é buscada quando há conta, renda ou entrada em outra moeda e a guardada passou da validade; sem internet, fica a última.
-      evidencia: src/dados/cotacao.ts#useCotacao
-    - regra: A cotação nova fica no aparelho e é oferecida à casa (set_house_fx; o banco só aceita a cada 6 horas).
-      evidencia: src/dados/cotacao.ts#useCotacao
-    regras_estado: lido-no-codigo
-    estado: implementada
+    descricao: 'Saiu no enxugamento (Gus 27/12/2026, DEC-M-249): o Homya ficou só com o essencial da casa. O código saiu; os dados ficam no banco.'
+    regras_estado: nao-verificado
+    estado: removida
   - id: dinheiro.assinaturas
     mcp: {estado: parcial, blocos: [ver_contas, ver_gastos, anotar_gasto, pagar_conta], motivo: "Assinaturas são contas; a lista própria não."}
     nome: Assinaturas nos gastos
@@ -365,12 +353,10 @@ funcionalidades:
     aliases: [exportar csv, planilha, excel, google planilhas, colar extrato, importar extrato]
     descricao: Leva o mês num CSV para Excel ou Google Planilhas e transforma as linhas coladas do extrato do banco em gastos, conferidos antes de anotar (DEC-M-043).
     onde: aba Dinheiro › Mais de Finanças
-    simbolos: [src/components/dinheiro/Planilha.tsx#useLevarParaPlanilha, src/components/dinheiro/Planilha.tsx#JanelaColarExtrato, src/dados/regras/planilha.ts#csvDoMes, src/dados/regras/extrato.ts#lerExtrato]
+    simbolos: [src/components/dinheiro/Planilha.tsx#useLevarParaPlanilha, src/dados/regras/planilha.ts#csvDoMes]
     regras:
     - regra: O CSV usa ponto e vírgula, vírgula nos centavos e data dd/mm/aaaa, com BOM para o Excel abrir os acentos.
       evidencia: src/dados/regras/planilha.ts#csvDoMes
-    - regra: Do extrato, as entradas ficam de fora por padrão; cada gasto passa pela fila e um só Desfazer tira todos.
-      evidencia: src/dados/regras/extrato.ts#lerExtrato
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.renda-fontes
@@ -389,79 +375,29 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.dividas-rota
-    mcp: {estado: coberto, blocos: [ver_dividas, mudar_divida]}
     nome: Dívidas com juros, ordem e data de ficar livre
     aliases: [sair das dívidas, quitar dívidas, juros mais altos primeiro, menor primeiro, bola de neve, avalanche, livre das dívidas]
-    descricao: 'Cada dívida com quanto falta, juros por mês, parcela mínima e dia; o controle deslizante de quanto dá para pagar por mês muda ao vivo o mês em que a pessoa fica livre, quanto adianta e quanto economiza de juros contra pagar só as mínimas. Tudo por conta, sem a Mya e sem indicar banco, empréstimo ou investimento (DEC-M-086).'
-    onde: Finanças › Dívidas (/financas/dividas)
-    simbolos: ["src/app/(abas)/financas/dividas.tsx#PaginaDividas", src/dados/financas.ts#useDividas, src/dados/financas.ts#useCoach, src/dados/regras/dividas.ts#simular, src/dados/regras/dividas.ts#ganhoSobreAMinima, src/dados/regras/dividas.ts#nuncaAcaba, src/dados/regras/dividas.ts#faixaDoDeslizar]
-    regras:
-    - regra: Mês a mês, cada dívida cresce pelos juros; pagam-se as mínimas de todas e o resto do valor por mês vai para a primeira da ordem (juros mais altos ou a menor); quando uma acaba, o dela passa para a próxima.
-      evidencia: src/dados/regras/dividas.ts#simular
-    - regra: Sem mínima escrita, conta 3% do saldo (pelo menos R$ 20); o deslizar começa na soma das mínimas.
-      evidencia: src/dados/regras/dividas.ts#minimaDe
-    - regra: Quanto vai por mês é o mesmo em toda tela (Dívidas, Seu caminho, check-up, quitei, resumo do Plus) — o escolhido no deslizar ou, antes de escolher, o sugerido (30% acima das mínimas, no passo do deslizar).
-      evidencia: src/dados/regras/dividas.ts#porMesDaRota
-    - regra: Quando os juros do mês são do tamanho da mínima, a dívida "nunca acaba" pagando só ela, e a página avisa com o porquê.
-      evidencia: src/dados/regras/dividas.ts#nuncaAcaba
-    - regra: Os juros, a mínima e o dia moram em goals.cfg; o valor por mês e a ordem, no plano pessoal (money_coach, v217, só a própria pessoa lê). A dívida nova nasce Só eu.
-      evidencia: src/dados/financas.ts#useDividas
-    regras_estado: lido-no-codigo
-    estado: implementada
+    descricao: 'Saiu no enxugamento (Gus 27/12/2026, DEC-M-249): o Homya ficou só com o essencial da casa. O código saiu; os dados ficam no banco.'
+    regras_estado: nao-verificado
+    estado: removida
   - id: dinheiro.caminho
-    mcp: {estado: parcial, blocos: [ver_contas, ver_gastos, anotar_gasto, pagar_conta], motivo: "O caminho do dinheiro não tem bloco próprio."}
     nome: Seu caminho e as portas de Finanças
     aliases: [seu caminho, etapa, portas, o mês, pra onde foi, objetivos, reserva de emergência]
-    descricao: 'No alto de Finanças, a etapa (sair do vermelho, montar a reserva de 3 meses, planejar o mês, juntar para um objetivo) com o próximo passo numa frase; abaixo, as portas O mês, Pra onde foi, Dívidas e Objetivos na lista do app, com faixa de cor, número e seta (opção A, Gus 12/12/2026 09:56Z, DEC-M-086).'
-    onde: aba Finanças; Finanças › Objetivos (/financas/objetivos)
-    simbolos: [src/dados/regras/caminho.ts#caminho, src/dados/regras/caminho.ts#proximoPasso, src/dados/regras/caminho.ts#ehReserva, "src/app/(abas)/financas/objetivos.tsx#PaginaObjetivos", src/components/ui/PortasSeda.tsx#LinhaPorta]
-    regras:
-    - regra: Com dívida com saldo, a etapa é 1 e o passo é a parcela do mês da primeira da ordem; sem dívida, a reserva até cobrir 3 meses das contas; depois os limites do Plano; depois um objetivo.
-      evidencia: src/dados/regras/caminho.ts#caminho
-    - regra: 'Na aba, um cartão só "Seu próximo passo · N de 4" (DEC-M-188) mostra o próximo passo nesta ordem: a parcela da dívida (some quando já foi paga no mês), montar os limites (com renda e sem limites), o check-up (ainda não feito) e depois o passo do caminho. As ações em pílulas: Feito/Montar/Começar/Guardar e Ver o caminho.'
-      evidencia: src/dados/regras/caminho.ts#proximoPasso
-    - regra: '"Para onde foi" e "Guardar e quitar" saíram do meio da aba e viraram as portas Pra onde foi (Análises), Dívidas e Objetivos; as dívidas saíram de dentro do cartão do mês.'
-      evidencia: "src/app/(abas)/financas.tsx#Financas"
-    regras_estado: lido-no-codigo
-    estado: implementada
+    descricao: 'Saiu no enxugamento (Gus 27/12/2026, DEC-M-249): o Homya ficou só com o essencial da casa. O código saiu; os dados ficam no banco.'
+    regras_estado: nao-verificado
+    estado: removida
   - id: dinheiro.checkup
-    mcp: {estado: pendente, motivo: "O check-up do mês ainda não tem bloco (lote 3 seguinte)."}
     nome: Check-up do dinheiro, trilha e o momento quitei
     aliases: [check-up, checkup, onboarding de finanças, objetivo, trilha, quitei, dívida quitada, só eu, compromisso pessoal]
-    descricao: 'Só no Plus (Gus 12/12/2026 10:43Z): 5 perguntas de um toque (o objetivo, como fecha o mês, dívida com juros, imprevisto, se anota) e o resultado com o anel do estado (no vermelho, apertado, no controle), a frase grande e os 3 próximos passos; sem dívida, a trilha (sair do vermelho, reserva, planejar o mês). A dívida tem Quem vê (Só eu ou A casa) e "Quitei esta dívida"; quando uma dívida sua chega a zero, abre uma vez a tela "<nome> quitado!" com para onde vai o dinheiro dela (telas v2-1, v2-2, v3-1, v3-2 e v3-3, DEC-M-088).'
-    onde: Finanças › Seu caminho › Check-up (/financas/checkup); Finanças › Dívidas › (dívida) e /financas/quitei
-    simbolos: ["src/app/(abas)/financas/checkup.tsx#PaginaCheckup", "src/app/(abas)/financas/quitei.tsx#PaginaQuitei", src/dados/regras/checkup.ts#estadoDe, src/dados/regras/checkup.ts#passosDe, src/dados/regras/checkup.ts#fraseDoResultado, src/dados/regras/checkup.ts#lerCheckup]
-    regras:
-    - regra: As respostas ficam no plano pessoal (money_coach.data.checkup), só a pessoa lê; "Refazer o check-up" muda tudo, com Desfazer.
-      evidencia: "src/app/(abas)/financas/checkup.tsx#PaginaCheckup"
-    - regra: Estado - usar cartão ou cheque no fim do mês, ou ter dívida e não aguentar um imprevisto, é no vermelho; qualquer dívida, mês no zero ou sem reserva é apertado; o resto, no controle.
-      evidencia: src/dados/regras/checkup.ts#estadoDe
-    - regra: No Grátis a página mostra o que o check-up faria e o convite do Plus; o Seu caminho segue só pelos dados.
-      evidencia: "src/app/(abas)/financas/checkup.tsx#PaginaCheckup"
-    - regra: O quitei abre só para dívidas que a página Dívidas já viu com saldo (money_coach.data.abertas), uma vez; as quitadas de antes não pulam na tela.
-      evidencia: "src/app/(abas)/financas/dividas.tsx#PaginaDividas"
-    regras_estado: lido-no-codigo
-    estado: implementada
+    descricao: 'Saiu no enxugamento (Gus 27/12/2026, DEC-M-249): o Homya ficou só com o essencial da casa. O código saiu; os dados ficam no banco.'
+    regras_estado: nao-verificado
+    estado: removida
   - id: dinheiro.parcelas-cartao
-    mcp: {estado: coberto, blocos: [ver_contas, ver_gastos, anotar_gasto, pagar_conta]}
     nome: Compras parceladas e Parcelas no cartão
     aliases: [parcelado, parcelas, compra em vezes, 10x, cartão parcelado, pix, débito, cartão, já tem dono]
-    descricao: 'Ao anotar um gasto, Como pagou (Pix, Débito ou Cartão); no Cartão, as vezes são livres (− e + ou escrever, até 120) e o valor de cada parcela pode ser escrito para quem paga com juros. Antes de anotar, o efeito: o mês que vem passa a ter quanto de parcelas. A página Parcelas no cartão mostra quanto dos próximos meses já tem dono, as barras mês a mês, o aviso do mês mais pesado e cada compra com quanto falta (tela n1/n2, Gus 12/12/2026 10:15Z, DEC-M-087).'
-    onde: Novo gasto (Finanças, o +); Finanças › Dívidas › Parcelas no cartão (/financas/parcelas)
-    simbolos: ["src/app/(abas)/financas/parcelas.tsx#PaginaParcelas", src/dados/financas.ts#useParcelas, src/dados/regras/parcelas.ts#valoresDasParcelas, src/dados/regras/parcelas.ts#gruposDeParcelas, src/dados/regras/parcelas.ts#parcelasPorMes, src/dados/regras/parcelas.ts#efeitoDaCompra, src/components/ui/PortasSeda.tsx#VezesSeda]
-    regras:
-    - regra: 'A compra em n vezes vira n gastos, um por mês no dia da compra (o último dia no mês mais curto), com expenses.parcela = {g, i, n} (v217) e o nome com "(i/n)"; pago com o cartão, cada parcela entra na fatura do mês dela.'
-      evidencia: src/dados/financas.ts#useParcelas
-    - regra: No cartão, cada parcela pesa no mês da fatura dela (a compra depois do fechamento cai na fatura seguinte), nas barras, no aviso e no efeito antes de anotar.
-      evidencia: src/dados/regras/parcelas.ts#mesDaFatura
-    - regra: Sem valor de parcela escrito, o total é dividido e os centavos que sobram vão na primeira; com valor escrito (juros), todas têm esse valor e a janela mostra o total e quanto passa do à vista.
-      evidencia: src/dados/regras/parcelas.ts#valoresDasParcelas
-    - regra: Tudo pode ser mudado depois (DEC-M-086) - cada parcela abre como qualquer gasto; a compra muda o nome de todas e o valor das que faltam, ou apaga as que faltam, com Desfazer. Compra parcelada não se divide na janela (para dividir, anota à vista).
-      evidencia: "src/app/(abas)/financas/parcelas.tsx#PaginaParcelas"
-    - regra: Pix e Débito gravam igual (na hora); só o Cartão guarda o cartão e as vezes.
-      evidencia: src/components/dinheiro/Janelas.tsx#FormGasto
-    regras_estado: lido-no-codigo
-    estado: implementada
+    descricao: 'Saiu no enxugamento (Gus 27/12/2026, DEC-M-249): o Homya ficou só com o essencial da casa. O código saiu; os dados ficam no banco.'
+    regras_estado: nao-verificado
+    estado: removida
   - id: dinheiro.limites-por-area
     mcp: {estado: fora, motivo: "A divisão da renda (50/30/20) era do dinheiro de cada um e foi para o Nivo (Gus 24/12/2026, DEC-M-231); os limites da casa seguem em dinheiro.plano."}
     nome: Limites do mês por área e Seu plano (saiu)
@@ -484,7 +420,7 @@ funcionalidades:
     aliases: [posso comprar, reserva mínima, entradas futuras, quanto vai sobrar, previsão pessoal, saldo por data, imprevisto, aconteceu um imprevisto, ajustar o mês, calendário do dinheiro, dia que aperta, vencimento, virada do mês, mês fechou, limites sugeridos, pausar o extra]
     descricao: 'O mês flexível (telas c2, c3 e c4, Gus 12/12/2026, DEC-M-089). Imprevisto - o que foi e quanto; de onde tirar na ordem que menos dói (cortar os limites dos desejos, usar a reserva, pausar o extra da dívida só neste mês), cada um com uma chave, e "Ajustar o mês" faz tudo com um Desfazer. Calendário - o saldo do mês dia a dia com as partes da renda e as contas no vencimento, o dia que aperta e a ideia de mudar o vencimento. Virada - do dia 1 ao 3, pelo resumo do mês que fechou, como cada limite fechou e os limites sugeridos para o mês novo, sem mudar o total.'
     onde: Finanças › Quanto vai sobrar?; Finanças › Aconteceu um imprevisto (/financas/imprevisto); Finanças › Calendário do dinheiro (/financas/calendario); Finanças › (mês fechou) › Preparar <mês> (/financas/virada)
-    simbolos: [src/components/dinheiro/PrevisaoPessoal.tsx#JanelaPrevisao, src/dados/regras/previsaoPessoal.ts#preverSaldo, src/dados/regras/previsaoPessoal.ts#testarCompra, src/dados/regras/previsaoPessoal.ts#atualizarPrevisao, src/dados/regras/previsaoPessoal.ts#fontesParaPrevisao, src/dados/regras/previsaoPessoal.ts#movimentosPessoais, "src/app/(abas)/financas/imprevisto.tsx#PaginaImprevisto", "src/app/(abas)/financas/calendario.tsx#PaginaCalendario", "src/app/(abas)/financas/virada.tsx#PaginaVirada", src/dados/financas.ts#useCalendario, src/dados/regras/mesFlexivel.ts#deOndeTirar, src/dados/regras/mesFlexivel.ts#ligadasAteCobrir, src/dados/regras/mesFlexivel.ts#diaQueAperta, src/dados/regras/mesFlexivel.ts#limitesSugeridos]
+    simbolos: [src/components/dinheiro/PrevisaoPessoal.tsx#JanelaPrevisao, src/dados/regras/previsaoPessoal.ts#preverSaldo, src/dados/regras/previsaoPessoal.ts#testarCompra, src/dados/regras/previsaoPessoal.ts#atualizarPrevisao, src/dados/regras/previsaoPessoal.ts#fontesParaPrevisao, src/dados/regras/previsaoPessoal.ts#movimentosPessoais, src/dados/financas.ts#useCalendario, src/dados/regras/mesFlexivel.ts#deOndeTirar, src/dados/regras/mesFlexivel.ts#ligadasAteCobrir, src/dados/regras/mesFlexivel.ts#diaQueAperta, src/dados/regras/mesFlexivel.ts#limitesSugeridos]
     regras:
     - regra: A previsão pessoal de 7, 30, 90 dias ou data em até 365 dias parte do saldo confirmado hoje. Mostra saldo final, menor saldo antes dos recebimentos, resultado e fechamento por mês. Histórico de até 30 registros, reserva mínima, dia do salário sem fonte explícita e entradas avulsas ficam no aparelho por pessoa e casa, apagados ao sair. Não muda o extrato.
       evidencia: src/components/dinheiro/PrevisaoPessoal.tsx#JanelaPrevisao
@@ -494,8 +430,6 @@ funcionalidades:
       evidencia: src/dados/regras/previsaoPessoal.ts#movimentosPessoais
     - regra: 'Imprevisto - cada limite dos desejos pode perder até metade do que ainda sobra nele (de 10 em 10), do maior para o menor; depois a reserva; depois o extra da dívida (o que passa das mínimas). As chaves começam ligadas só até cobrir, e a última usa só o que falta.'
       evidencia: src/dados/regras/mesFlexivel.ts#deOndeTirar
-    - regra: '"Ajustar o mês" anota o gasto (Casa, hoje), baixa os limites ligados, tira da reserva e pausa o extra (money_coach.data.pausa = o mês); um Desfazer volta tudo. Com o extra pausado, a data de ficar livre anda 1 mês e Dívidas mostra "Voltar o extra".'
-      evidencia: "src/app/(abas)/financas/imprevisto.tsx#PaginaImprevisto"
     - regra: Calendário - o saldo começa em zero no dia 1 (o que já tinha na conta não entra); a fonte que cai quando cai fica fora (não tem dia); entra o que falta da sua parte e o que você já pagou (na dividida, as suas partes); a parte dos outros moradores nunca entra. No imprevisto, só a reserva em que a pessoa pode lançar.
       evidencia: src/dados/financas.ts#useCalendario
     - regra: O calendário conta também o mercado que a pessoa comprou, o carro que ela pagou e a manutenção do carro que vence no mês (Gus 13/12/2026).
@@ -507,20 +441,8 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.coach-negociar
-    mcp: {estado: pendente, motivo: "O roteiro para negociar dívida ainda não tem bloco."}
     nome: Sair das dívidas com a Mya e Negociar dívida
     aliases: [coach, mya coach, rota das dívidas, sair das dívidas, negociar, negociar dívida, propostas, rotativo, parcelar a fatura, aceitei a proposta]
-    descricao: 'Lote 4 da Finanças completa (telas m1, m2 e n4, Gus 12/12/2026, DEC-M-110). Sair das dívidas com a Mya (Plus) - conversa de toques que pergunta do rotativo (e mostra quanto custam R$ 100 em 1 ano), se o banco ofereceu parcelar a fatura, quanto dá por mês e se entra dinheiro extra; depois mostra a rota mês a mês com "livres em" e o efeito do extra. Negociar - as 3 perguntas antes de aceitar e até 4 propostas (em vezes ou à vista), com os selos melhor, mais cara e não dá e a frase da diferença.'
-    onde: Finanças › Dívidas › Sair das dívidas com a Mya (/financas/coach); Finanças › Dívidas › (dívida) › Negociar esta dívida (/financas/negociar?id=)
-    simbolos: ["src/app/(abas)/financas/coach.tsx#PaginaCoach", "src/app/(abas)/financas/negociar.tsx#PaginaNegociar", src/dados/regras/coach.ts#rotaDaMya, src/dados/regras/coach.ts#avaliarPropostas, src/dados/regras/coach.ts#custoDoRotativo, src/dados/financas.ts#useDividas]
-    regras:
-    - regra: 'A pergunta do rotativo só aparece se há dívida com juros de 8% ao mês ou mais; com rotativo, a ordem é juros mais altos primeiro e o 1º passo é perguntar o juro de parcelar a fatura e comparar o total. Os valores por mês em um toque partem das mínimas (1,2x, 1,5x, 2x, de 50 em 50) e do valor já salvo.'
-      evidencia: src/dados/regras/coach.ts#rotaDaMya
-    - regra: '"Usar esta rota" grava porMes e ordem no money_coach com Desfazer; "Mudar algo" refaz as perguntas. A Mya só conversa por regra (sem pedido à IA) e nunca indica banco, empréstimo ou investimento. No Grátis, um exemplo da conversa e o convite do Plus.'
-      evidencia: "src/app/(abas)/financas/coach.tsx#PaginaCoach"
-    - regra: 'Proposta em vezes cabe se a parcela for até a parcela de hoje mais a sobra do mês (com sinal: no vermelho, a folga encolhe); à vista cabe se a reserva (em que a pessoa pode lançar) cobre. A melhor é a de menor total entre as que cabem; a mais cara, a de maior total entre as outras que cabem.'
-      evidencia: src/dados/regras/coach.ts#avaliarPropostas
-    - regra: 'As perguntas marcadas e as propostas ficam em goals.cfg.neg da dívida (sem migração). "Aceitei a X" muda a dívida para quanto falta = o total da proposta, parcela = a da proposta (à vista: o valor), sem juros, e limpa as propostas, com Desfazer. Dívida ligada a uma conta (Gus 12/12 14:37Z): a conta muda junto - a antiga encerra (os meses pagos ficam no histórico) e nasce a do acordo no primeiro mês sem pagamento (em vezes ou uma vez); a dívida passa a contar a conta nova, com o alvo = o pago fora da conta + o total; o Desfazer volta as duas. Na Mya, "Outro valor" deixa escrever quanto por mês (a partir da soma das mínimas).'
-      evidencia: "src/app/(abas)/financas/negociar.tsx#PaginaNegociar"
-    regras_estado: lido-no-codigo
-    estado: implementada
+    descricao: 'Saiu no enxugamento (Gus 27/12/2026, DEC-M-249): o Homya ficou só com o essencial da casa. O código saiu; os dados ficam no banco.'
+    regras_estado: nao-verificado
+    estado: removida

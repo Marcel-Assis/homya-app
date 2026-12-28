@@ -112,6 +112,49 @@ function LuzGirando({ w, h, r, cores }: { w: number; h: number; r: number; cores
   );
 }
 
+/* O brilho translúcido que gira em volta do campo da Mya (Gus 28/12/2026, GIF 7-campo-mya-brilho e prévia 4b-hoje-previa): uma
+   borda de 1,5 px nas cores do brilho da Mya (âmbar, rosa e ametista), com uma faixa de luz que dá a volta a cada NEON_VOLTA_MS.
+   Desenhada por dentro da caixa, com o raio de dentro = raio de fora − borda, para não comer os cantos ("cuidado com as bordas
+   sendo comidas", Gus). Com "reduzir movimento", a luz fica parada. Fica atrás do conteúdo (pointerEvents none). */
+export function BordaQueGira({ w, h, raio, parada }: { w: number; h: number; raio: number; parada?: boolean }) {
+  const { cores } = useSeda();
+  const gid = `gira${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const p = useSharedValue(0);
+  useEffect(() => {
+    p.value = 0;
+    if (!parada) p.value = withRepeat(withTiming(1, { duration: NEON_VOLTA_MS, easing: Easing.linear }), -1, false);
+    return () => cancelAnimation(p);
+  }, [p, parada]);
+  const cx = w / 2, cy = h / 2, R = Math.max(w, h) / 2;
+  const props = useAnimatedProps(() => {
+    const a = p.value * 2 * Math.PI;
+    const dx = Math.cos(a) * R, dy = Math.sin(a) * R;
+    return { x1: cx - dx, y1: cy - dy, x2: cx + dx, y2: cy + dy };
+  });
+  const b = 1.5;
+  const r = Math.max(0, Math.min(raio, h / 2) - b / 2);
+  const caixa = { x: b / 2, y: b / 2, width: Math.max(0, w - b), height: Math.max(0, h - b), rx: r, ry: r, fill: 'none', stroke: `url(#${gid})` } as const;
+  if (!w || !h) return null;
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill} {...SEM_LEITOR}>
+      <Svg width={w} height={h}>
+        <Defs>
+          <GradienteAnimado id={gid} gradientUnits="userSpaceOnUse" animatedProps={props}>
+            <Stop offset="0" stopColor={cores['anel-ametista']} stopOpacity={0.15} />
+            <Stop offset="0.45" stopColor={cores['anel-ametista']} stopOpacity={0.15} />
+            <Stop offset="0.7" stopColor={cores['anel-ametista']} stopOpacity={0.85} />
+            <Stop offset="0.85" stopColor={cores['anel-rosa']} stopOpacity={1} />
+            <Stop offset="1" stopColor={cores['anel-ambar']} stopOpacity={1} />
+          </GradienteAnimado>
+        </Defs>
+        {/* a luz que vaza para dentro, larga e bem transparente, e a borda fina por cima */}
+        <Rect {...caixa} strokeWidth={b * 5} strokeOpacity={0.12} />
+        <Rect {...caixa} strokeWidth={b} />
+      </Svg>
+    </View>
+  );
+}
+
 export function ContornoNeon({ children, raio, forte, vivo }: { children: ReactNode; raio: number; forte?: boolean; vivo?: boolean }) {
   const { cores, modo, caderno } = useSeda();
   const menos = useMenosMovimento();
@@ -407,26 +450,23 @@ export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, fe
 
 /* ---------- MenuVidro ---------- */
 /* o ícone do meio (a linha do tempo do Hoje, Gus 04/12/2026) fica parado: a órbita que girava saiu */
-export type AbaDoMenu = { id: string; nome: string; icone: LucideIcon };
+/* cor: a cor da área no menu (Gus 28/12/2026, DEC-M-251, print 9b-menu-selecionado): o ícone fica sempre nela; aberta, a pílula suave atrás do ícone e o nome em negrito na mesma cor */
+export type AbaDoMenu = { id: string; nome: string; icone: LucideIcon; cor?: CorSeda };
 
-/* as abas na ordem do menu; a do meio (o Hoje, ou a de id `destaque`) é o botão redondo. `novas`: as abas com algo que você
+/* as abas na ordem do menu, todas iguais (o botão redondo do meio saiu em 28/12/2026, DEC-M-251). `novas`: as abas com algo que você
    ainda não viu (um ponto no ícone, e "novidade" no leitor de tela) */
 export function MenuVidro({
   abas,
   ativa,
   aoTocar,
-  destaque,
   novas,
 }: {
   abas: AbaDoMenu[];
   ativa: string;
   aoTocar: (id: string) => void;
-  destaque?: string;
   novas?: ReadonlySet<string>;
 }) {
   const { cores, modo, caderno } = useSeda();
-  const k0 = destaque ? abas.findIndex(a => a.id === destaque) : -1;
-  const meio = k0 >= 0 ? k0 : Math.floor(abas.length / 2);
   const ponto = (id: string) => (novas?.has(id) && id !== ativa ? <View style={[s.novidade, { backgroundColor: cores.marca, borderColor: cores.fundo }]} /> : null);
   const rotulo = (a: AbaDoMenu) => (novas?.has(a.id) && a.id !== ativa ? `${a.nome} (novidade)` : a.nome);
   /* no Caderno: o ícone pequeno e a palavra, sem vidro, sem contorno e sem o botão do meio; a aba ativa leva o marca-texto
@@ -458,27 +498,17 @@ export function MenuVidro({
       {TEM_DESFOQUE ? (
         <BlurView intensity={DESFOQUE.menu * 2} tint={modo === 'escuro' ? 'dark' : 'light'} style={[StyleSheet.absoluteFill, { borderRadius: RAIO_SEDA.menu }]} />
       ) : null}
-      {abas.map((a, k) => {
+      {abas.map(a => {
         const on = a.id === ativa;
-        const cor = on ? cores.texto : cores['texto-suave'];
+        const tinta = cores[a.cor ?? 'texto'];
         const I = a.icone;
-        if (k === meio)
-          return (
-            <Pressable key={a.id} onPress={() => aoTocar(a.id)} style={s.aba} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={rotulo(a)}>
-              <View style={[s.hoje, { borderColor: cores.borda, backgroundColor: on ? cores.acao : cores.superficie }]}>
-                <I color={on ? cores['acao-texto'] : cores['texto-suave']} size={tam(22)} strokeWidth={traco(tam(22))} />
-                {ponto(a.id)}
-              </View>
-              <Text style={[s.abaNome, { color: cor }, on && s.abaNomeOn]}>{a.nome}</Text>
-            </Pressable>
-          );
         return (
           <Pressable key={a.id} onPress={() => aoTocar(a.id)} style={s.aba} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={rotulo(a)}>
-            <View>
-              <I color={cor} size={tam(22)} strokeWidth={traco(tam(22))} />
+            <View style={[s.pilulaDaAba, on && { backgroundColor: `${tinta.slice(0, 7)}26` }]}>
+              <I color={a.cor || on ? tinta : cores['texto-suave']} size={tam(22)} strokeWidth={traco(tam(22))} />
               {ponto(a.id)}
             </View>
-            <Text style={[s.abaNome, { color: cor }, on && s.abaNomeOn]}>{a.nome}</Text>
+            <Text style={[s.abaNome, { color: on ? tinta : cores['texto-suave'] }, on && s.abaNomeOn]}>{a.nome}</Text>
           </Pressable>
         );
       })}
@@ -517,7 +547,8 @@ const s = StyleSheet.create({
   pilula: { borderRadius: RAIO_SEDA.pilula, paddingHorizontal: tam(9), paddingVertical: tam(3), alignSelf: 'center' },
   pilulaTexto: { fontSize: tam(12), lineHeight: tam(15), fontFamily: FONTE.semi },
   agenda: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3] },
-  agendaToque: { flex: 1, flexDirection: 'row', alignItems: 'stretch', gap: ESPACO_SEDA[3], paddingVertical: tam(10), minHeight: ESPACO_SEDA.toque },
+  /* Seda mais limpa (Gus 27/12/2026, DEC-M-249): mais espaço entre as linhas e letra maior (título 18, linha de baixo 14) */
+  agendaToque: { flex: 1, flexDirection: 'row', alignItems: 'stretch', gap: ESPACO_SEDA[3], paddingVertical: tam(14), minHeight: ESPACO_SEDA.toque },
   /* cabe "15h30" e "QUA 10" */
   data: { width: 48, alignItems: 'center', justifyContent: 'center' },
   semana: { fontSize: tam(10), letterSpacing: tam(1), fontFamily: FONTE.regular },
@@ -525,10 +556,10 @@ const s = StyleSheet.create({
   dia: { fontSize: tam(18), fontFamily: FONTE.media, fontVariant: ['tabular-nums'] },
   faixa: { width: tam(3), borderRadius: RAIO_SEDA.faixa },
   agendaTexto: { flex: 1, justifyContent: 'center' },
-  nome: { fontSize: tam(16), fontFamily: FONTE.media },
+  nome: { fontSize: tam(18), fontFamily: FONTE.media },
   riscado: { textDecorationLine: 'line-through' },
-  detalheLinha: { flexDirection: 'row', alignItems: 'center', gap: tam(6), marginTop: tam(2) },
-  detalhe: { fontSize: tam(13), fontFamily: FONTE.regular, flexShrink: 1 },
+  detalheLinha: { flexDirection: 'row', alignItems: 'center', gap: tam(6), marginTop: tam(3) },
+  detalhe: { fontSize: tam(14), fontFamily: FONTE.regular, flexShrink: 1 },
   setor: { fontFamily: FONTE.semi },
   morador: { width: tam(16), height: tam(16), borderRadius: tam(8), alignItems: 'center', justifyContent: 'center' },
   moradorTexto: { fontSize: tam(8), fontFamily: FONTE.forte },
@@ -547,17 +578,9 @@ const s = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: ESPACO_SEDA[2],
   },
-  aba: { alignItems: 'center', gap: tam(3), width: 58, minHeight: ESPACO_SEDA.toque, justifyContent: 'center' },
-  hoje: {
-    width: MENU_SEDA.hoje,
-    height: MENU_SEDA.hoje,
-    borderRadius: MENU_SEDA.hoje / 2,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: -MENU_SEDA.subidaDoHoje,
-  },
+  aba: { alignItems: 'center', gap: tam(2), width: 62, minHeight: ESPACO_SEDA.toque, justifyContent: 'center' },
   abaNome: { fontSize: tam(11), fontFamily: FONTE.regular },
   novidade: { position: 'absolute', right: -tam(3), top: -tam(2), width: tam(10), height: tam(10), borderRadius: tam(5), borderWidth: 2 },
-  abaNomeOn: { fontFamily: FONTE.media },
+  abaNomeOn: { fontFamily: FONTE.semi },
+  pilulaDaAba: { width: tam(48), height: tam(30), borderRadius: tam(15), alignItems: 'center', justifyContent: 'center' },
 });

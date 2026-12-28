@@ -9,7 +9,7 @@ import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import { ChevronRight, X } from 'lucide-react-native';
 
-import { BotaoSeda, CartaoVidro, ContornoNeon, FolhaSeda, MarcaIA, Mya, useAviso } from '@/components/ui';
+import { BotaoSeda, CartaoVidro, FolhaSeda, MarcaIA, Mya, useAviso } from '@/components/ui';
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { useTravas } from '@/components/eu/Plus';
 import { useGuardar } from '@/components/dinheiro/Guardar';
@@ -78,14 +78,11 @@ export type MesDoCartao = { renda: number; sobra: number; tipos: Record<string, 
 export function PerguntaDaMya({ texto, aoTocar, aoFechar, rotulo, rotuloFechar = 'Fechar a sugestão da Mya' }: { texto: string; aoTocar: () => void; aoFechar: () => void; rotulo?: string; rotuloFechar?: string }) {
   const { cores } = useSeda();
   return (
-    /* a mesma luz que gira devagar atrás do campo do chat (ContornoNeon vivo, DEC-M-199, Gus 14/12/2026: "aquele brilho sutil no
-       fundo"), nos tons da cor da casa; atrás do vidro ela aparece de leve por dentro da borda. Com menos movimento, a borda parada. */
-    <ContornoNeon raio={RAIO_SEDA.cartao} vivo>
-      <CartaoVidro semRecuo estilo={s.perguntaCartao}>
+    /* Seda mais limpa (Gus 27/12/2026, DEC-M-249): uma linha simples, sem o contorno neon nem a caixa, como a "Desde ontem" do Hoje */
         <View style={s.pergunta}>
           <Pressable accessibilityRole="button" accessibilityLabel={rotulo ?? `Mya: ${texto}`} onPress={aoTocar} style={s.perguntaToque}>
             <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              <Mya tamanho={tam(44)} />
+              <Mya tamanho={tam(32)} />
             </View>
             <Text style={[s.perguntaTexto, { color: cores.texto }]}>{texto}</Text>
             <ChevronRight color={cores['texto-suave']} size={tam(20)} strokeWidth={2} />
@@ -94,8 +91,6 @@ export function PerguntaDaMya({ texto, aoTocar, aoFechar, rotulo, rotuloFechar =
             <X color={cores['texto-suave']} size={tam(18)} strokeWidth={2} />
           </Pressable>
         </View>
-      </CartaoVidro>
-    </ContornoNeon>
   );
 }
 
@@ -261,7 +256,7 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes, bloco, todos }: {
         {/* a Mya (56 px) senta por cima da borda de cima, à esquerda, e o cartão fica inteiro, sem recorte
             (Gus 10/12/2026, print 23b "B nova. Por cima"); a margem de cima abre lugar para a parte dela que sai do cartão */}
         <View style={s.linhaLugar}>
-          <ContornoNeon raio={RAIO_SEDA.cartao}>
+          {/* sem o contorno neon (Seda mais limpa, DEC-M-249) */}
             <CartaoVidro estilo={s.linhaCartao}>
               <View style={s.linha}>
                 {/* o dado e a sugestão (Gus 10/12/2026: só o dado não parecia sugestão); o dado menor, a sugestão em destaque */}
@@ -286,7 +281,6 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes, bloco, todos }: {
                 </Pressable>
               </View>
             </CartaoVidro>
-          </ContornoNeon>
           <View pointerEvents="none" style={s.linhaMya} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
             <Mya tamanho={MYA_NO_CARTAO} />
           </View>
@@ -444,7 +438,6 @@ const s = StyleSheet.create({
     borderRadius: RAIO_SEDA.pilula,
     borderWidth: 1,
   },
-  perguntaCartao: { borderRadius: RAIO_SEDA.cartao, paddingVertical: ESPACO_SEDA[1], paddingLeft: ESPACO_SEDA[3] },
   pergunta: { flexDirection: 'row', alignItems: 'center' },
   perguntaToque: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], minHeight: ESPACO_SEDA.toque },
   perguntaTexto: { flex: 1, fontFamily: FONTE.regular, fontSize: tam(15), lineHeight: tam(20) },

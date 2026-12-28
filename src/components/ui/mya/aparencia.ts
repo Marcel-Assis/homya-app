@@ -2,27 +2,21 @@
    Um guardado só para o app inteiro (useSyncExternalStore): trocar em Sua Mya muda na hora todas as Myas à vista. */
 import { useSyncExternalStore } from 'react';
 
-import { gravar, ler } from '@/lib/guardado';
+import { gravar } from '@/lib/guardado';
 import { aparenciaValida, MYA_PADRAO, type AparenciaMya, type FalarMya } from './partes';
 import type { HumorMya } from './pose';
 
 const CHAVE = 'homya-mya';
 let atual: AparenciaMya = MYA_PADRAO;
-let lido = false;
 const ouvintes = new Set<() => void>();
 
 function avisar() {
   for (const f of ouvintes) f();
 }
+/* a Mya é uma só desde o enxugamento (Gus 27/12/2026, DEC-M-249): a aparência guardada de antes não vale mais, e todos veem a Mya
+   padrão. Nada é apagado do aparelho. */
 function carregar() {
-  if (lido) return;
-  lido = true;
-  ler<unknown>(CHAVE, null).then(v => {
-    if (v) {
-      atual = aparenciaValida(v);
-      avisar();
-    }
-  });
+  /* nada a ler */
 }
 function assinar(f: () => void) {
   carregar();

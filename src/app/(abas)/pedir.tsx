@@ -685,7 +685,7 @@ export default function Pedir() {
     });
 
   /* de=eu: a pessoa abriu pelo Pessoal, e o que a IA propõe criar nasce só dela (Gus, 06/12/2026) */
-  const { pedido, vez, de } = useLocalSearchParams<{ pedido?: string; vez?: string; de?: string }>();
+  const { pedido, vez, de, conversa, nova } = useLocalSearchParams<{ pedido?: string; vez?: string; de?: string; conversa?: string; nova?: string }>();
   /* o botão de parar (Gus 12/12/2026, DEC-M-123): enquanto a Mya responde, o enviar vira o quadrado de parar */
   const pararRef = useRef<AbortController | null>(null);
   const pararResposta = () => pararRef.current?.abort();
@@ -894,6 +894,18 @@ export default function Pedir() {
     setListaAberta(false);
     trocarRodape(false);
   };
+  /* a aba Mya (Gus 28/12/2026, DEC-M-250) abre uma conversa da lista (?conversa=) ou começa uma nova (?nova=), depois que a guardada foi lida */
+  useEffect(() => {
+    if (!lida) return;
+    if (typeof conversa === 'string' && conversa) {
+      router.setParams({ conversa: undefined });
+      void abrirConversa(conversa);
+    } else if (typeof nova === 'string' && nova) {
+      router.setParams({ nova: undefined });
+      novaConversa();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- dispara só quando chega um pedido novo da aba Mya
+  }, [lida, conversa, nova]);
   const apagarConversa = async (id: string) => {
     if (!eu) return;
     setConversas(await apagarConversaLocal(eu, id));

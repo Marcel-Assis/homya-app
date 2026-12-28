@@ -40,13 +40,11 @@ Estado das regras das 3 funcionalidades: 1 nao-verificado, 2 lido-no-codigo (cri
 - user_state.morning e evening: null = ligado (o padrão); quem estava com o resumo desligado sem nunca ter escolhido volta ao padrão (v225, como a v182). As horas ficam em minutos do dia (morning_at 6h a 10h, evening_at 20h a 22h, de meia em meia hora). O resumo e o fechar saem na hora escolhida mesmo dentro do silêncio da pessoa, e contam no limite do dia. (`notificacoes.seudia`; evidência: `supabase/migrations/20261212220000_v225_voltar_todo_dia.sql`)
 - Com "Só o que tem a ver comigo": a conta paga chega a quem vê a conta (billSees); a compra feita, só a quem pôs algum item dela na lista; a tarefa feita, só a quem era a vez ou a quem criou; item novo na lista não avisa. "Nada" não recebe nenhum desses; o que é direto (tarefa para você, horário, mural) segue igual. (`notificacoes.seudia`; evidência: `supabase/functions/push/index.ts`)
 
-## Personalizações (3)
+## Personalizações (1)
 
 | ID | Nome | Padrão | Guardado | Escopo | Entre aparelhos |
 |---|---|---|---|---|---|
 | `P-AVISOS-CATEGORIAS` | O que avisar (Tarefas, Contas, Compras, Lembretes, Resumo da semana, Ideias da Mya) | todas ligadas | banco, função set_push_cat | pessoa | sim |
-| `P-AVISOS-SILENCIO` | Silêncio e limite diário de avisos | 22h–7h | banco, função set_push_prefs (cap, de, até) | pessoa | sim |
-| `P-AVISOS-EXTRAS` | Incentivos, resumo da manhã e aviso do que a casa concluiu | — | banco, funções set_nudges, set_morning, set_notify_done | pessoa | sim |
 
 ## Integrações (1)
 
@@ -54,7 +52,7 @@ Estado das regras das 3 funcionalidades: 1 nao-verificado, 2 lido-no-codigo (cri
 |---|---|---|---|
 | `I30` | notificacoes → transversal | existente | Os avisos saem do banco (crons casa-lembretes-5min, homya-avisos-1min e os resumos) pela função push; o app registra o aparelho (avisosNoAparelho) e as preferências (usePrefsAvisos). |
 
-## Código (12 arquivos, 881 linhas)
+## Código (11 arquivos, 861 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -69,7 +67,6 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/pedirAvisos.ts` | 43 | Avisos depois da 1ª coisa feita (Gus 12/12/2026, P0 da avaliação, print a1; retenção 21/12/2026, print A, DEC… | avisosJaPedidos, marcarAvisosPedidos, depoisDoPagou, depoisDaTarefa, usePedirAvisos |
 | `src/dados/regras/bolinhas.ts` | 32 | A bolinha nas abas do menu (tabHasNew do PWA, js/render.js), sem tela e sem rede (testado em __tests__/bolinh… | ABA_DO_EVENTO, abasComNovidade |
 | `src/dados/regras/myaAvisos.ts` | 22 | As ideias da Mya no celular (Gus 12/12/2026, DEC-M-108; a função push decide quando e o texto, em supabase/fu… | financasParaAviso |
-| `src/app/(abas)/eu/mensagens.tsx` | 20 | Ajustes › Mensagens da equipe: | Pagina |
 | `src/components/SinoCtx.ts` | 13 | O contexto do sino, num arquivo à parte: | CtxDoSino, useSino |
 | `src/app/(abas)/eu/ajustes/avisos.tsx` | 12 | Ajustes › Avisos (Homya Seda, redesenho etapa 2): | Pagina |
 
@@ -83,7 +80,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/acao-do-aviso.test.ts`, `__tests__/avisos.test.ts`, `__tests__/bolinhas.test.ts`, `__tests__/push-mya.test.ts`, `__tests__/pwa.test.ts`, `__tests__/uso.test.ts`, `__tests__/voltar.test.ts`. Rodar: `npx jest __tests__/acao-do-aviso.test.ts __tests__/avisos.test.ts __tests__/bolinhas.test.ts __tests__/push-mya.test.ts __tests__/pwa.test.ts __tests__/uso.test.ts __tests__/voltar.test.ts`.
+`__tests__/acao-do-aviso.test.ts`, `__tests__/avisos.test.ts`, `__tests__/bolinhas.test.ts`, `__tests__/push-mya.test.ts`, `__tests__/pwa.test.ts`, `__tests__/uso.test.ts`. Rodar: `npx jest __tests__/acao-do-aviso.test.ts __tests__/avisos.test.ts __tests__/bolinhas.test.ts __tests__/push-mya.test.ts __tests__/pwa.test.ts __tests__/uso.test.ts`.
 
 ## Oportunidades de evolução (4)
 

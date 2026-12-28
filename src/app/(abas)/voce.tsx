@@ -11,11 +11,11 @@
    Ajustes à mão (Gus 25/12/2026, DEC-M-245): abre pela sua foto no alto de toda aba; a ordem passa a ser Você (aparência e avisos),
    Sua casa, Plano e Mya (duas linhas no lugar dos cartões), Nivo, Ajuda e, no fim, Privacidade e conta. */
 import { useCallback, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import {
-  Bell, Blocks, CircleHelp, Download, EyeOff, FileText, Gift, House, Inbox, KeyRound, LayoutDashboard, ListChecks, LogOut, MessageCircle,
-  Link2, Palette, Pause, Receipt, Send, Shield, Sparkles, Star, Trash2, Unlink, UserPlus, Users,
+  Bell, Blocks, CircleHelp, ExternalLink, Download, FileText, Gift, House, KeyRound, LayoutDashboard, LogOut, MessageCircle,
+  Link2, Palette, Shield, Sparkles, Trash2, UserPlus, Users,
   HeartPulse,
 } from 'lucide-react-native';
 
@@ -24,14 +24,12 @@ import { JanelaSeda } from '@/components/ui/JanelaSeda';
 import { Texto } from '@/components/ui/Texto';
 import { ChaveSeda, DivisorSeda, LinhaSeda, SecaoSeda } from '@/components/ui/SedaLista';
 import { useAviso } from '@/components/ui/Aviso';
-import { abrirAvaliacao } from '@/dados/avaliar';
 import { useAdminDoApp } from '@/dados/adminDoApp';
 import { useHomya2Liberado, useIALiberada } from '@/dados/homya2';
 import { useDados } from '@/dados/dados';
 import { useHojeJunto } from '@/dados/hojeJunto';
+import { abrirNivoEm, enderecoDoNivo, textoDoLevado } from '@/dados/regras/soCasa';
 import { abrirLink } from '@/lib/abrirLink';
-import { OPCOES_ONDE, TEXTO_O_QUE_VAI } from '@/dados/regras/hojeJunto';
-import { PilulasEscolha } from '@/components/ui/PilulasEscolha';
 import { lerConsentimentoIA, retirarConsentimentoIA } from '@/dados/consentimentoIA';
 import { useLiberarTudo } from '@/dados/chavesDoAdmin';
 import { Tela } from '@/components/ui/Tela';
@@ -39,27 +37,18 @@ import { JanelaFale } from '@/components/eu/Ajuda';
 import { JanelaExcluir, JanelaSenha, abrirPainel, abrirPrivacidade, useBaixarDados } from '@/components/eu/Conta';
 import { useAceiteSaude } from '@/dados/aceiteSaude';
 import { Avatar } from '@/components/Avatar';
-import { MarcaIA } from '@/components/ui/MarcaIA';
 import { abrirConvite } from '@/dados/convite';
-import { usePrefsAvisos } from '@/dados/equipe';
 import { versaoComBuild } from '@/dados/atualizar';
-import { nomeDoLimite, quemMora } from '@/dados/regras/perfilSeda';
-import { escolhaDoAnelDe } from '@/dados/regras/perfil';
+import { quemMora } from '@/dados/regras/perfilSeda';
 import { emojiDe, fotoDe } from '@/components/eu/Perfil';
 import { useSino } from '@/components/SinoCtx';
-import { temSenha, useCompartilharPrecos, versaoDoApp } from '@/dados/equipe';
-import { naoVistas } from '@/dados/regras/ajuda';
+import { temSenha, versaoDoApp } from '@/dados/equipe';
 import { usePerfil } from '@/dados/perfil';
-import { bordaDe } from '@/dados/regras/perfil';
-import { nomeDoAnel } from '@/components/bordas/Borda';
-import { pausaDeAgora } from '@/dados/regras/pontos';
 import { useSessao } from '@/dados/sessao';
-import { curto, hojeStr } from '@/lib/datas';
 import { useSeda, useTema } from '@/tema/TemaProvider';
-import { CORES_DA_CASA, ESPACO_SEDA } from '@/tema/seda';
+import { ESPACO_SEDA } from '@/tema/seda';
 import { tam } from '@/tema/escala';
 import { FONTE } from '@/tema/tokens';
-import { useValoresNoWidget } from '@/widgets/preferencia';
 
 const TEMA: Record<string, string> = { auto: 'Automático', claro: 'Claro', escuro: 'Escuro' };
 
@@ -69,7 +58,7 @@ function Cabecalho() {
   const router = useRouter();
   const { casa } = useSessao();
   const { cores } = useSeda();
-  const { ctx, jogo } = usePerfil();
+  const { ctx } = usePerfil();
   if (!casa) return null;
   return (
     <View style={s.cabecalho}>
@@ -77,8 +66,6 @@ function Cabecalho() {
         <Avatar
           nome={casa.display_name}
           tamanho={72}
-          borda={jogo && ctx ? bordaDe(ctx, ctx.eu) : null}
-          escolha={jogo && ctx ? escolhaDoAnelDe(ctx, ctx.eu) : null}
           foto={ctx ? fotoDe(ctx) : null}
           emoji={ctx ? emojiDe(ctx) : null}
         />
@@ -97,7 +84,7 @@ export default function SeuPerfil() {
   const router = useRouter();
   const { casa, casas, sessao, sair } = useSessao();
   const { cores } = useSeda();
-  const { prefModo, corDaCasa } = useTema();
+  const { prefModo } = useTema();
   /* a mesma equipe do sino: abrir as Novidades aqui apaga o ponto do sino também */
   const { equipe } = useSino();
   const baixar = useBaixarDados();
@@ -108,10 +95,7 @@ export default function SeuPerfil() {
   /* a IA do Homya (conector e chat), só para as contas com a flag homya_2 enquanto está em testes */
   const homya2 = useHomya2Liberado();
   const comIA = useIALiberada();
-  const { ctx: ctxP, jogo, pausas, plano, ligados } = usePerfil();
-  const prefs = usePrefsAvisos();
-  const precos = useCompartilharPrecos();
-  const [valores, setValores] = useValoresNoWidget();
+  const { plano, ligados } = usePerfil();
   const { eu, dados } = useDados();
   const [okIA, setOkIA] = useState<boolean | null>(null);
   useFocusEffect(useCallback(() => { if (eu) void lerConsentimentoIA(eu).then(setOkIA); }, [eu]));
@@ -119,9 +103,6 @@ export default function SeuPerfil() {
   const junto = useHojeJunto(); // o Hoje junto com o Nivo (DEC-M-241)
   const saude = useAceiteSaude(); // o aceite de dados de saúde (v220, DEC-M-104)
   if (!casa) return null;
-  const pausa = pausaDeAgora(pausas, hojeStr());
-  const cor = CORES_DA_CASA.find(c => c.id === corDaCasa)?.nome;
-  const mensagens = naoVistas(equipe.respostas).length;
 
   return (
     <Tela titulo="Ajustes" voltar={['Hoje', '/']} cabecalho={<Cabecalho />}>
@@ -129,19 +110,10 @@ export default function SeuPerfil() {
       {/* o que mais se usa primeiro (Gus 25/12/2026, DEC-M-245: os Ajustes estavam longe): aparência e avisos no alto, sem rolar */}
       <SecaoSeda titulo="Você">
         <CartaoVidro>
-        <LinhaSeda icone={Palette} titulo="Aparência" valor={[TEMA[prefModo], cor].filter(Boolean).join(' · ')} aoTocar={() => router.push('/eu/aparencia')} />
+        {/* enxugado (Gus 27/12/2026, DEC-M-249): saíram O que aparece nas telas, Pausar por uns dias e Bordas e títulos */}
+        <LinhaSeda icone={Palette} titulo="Aparência" valor={TEMA[prefModo]} aoTocar={() => router.push('/eu/aparencia')} />
         <DivisorSeda />
-        <LinhaSeda icone={Bell} titulo="Avisos" valor={prefs.p ? nomeDoLimite(prefs.p.cap) : undefined} aoTocar={() => router.push('/eu/ajustes/avisos')} />
-        <DivisorSeda />
-        <LinhaSeda icone={ListChecks} titulo="O que aparece nas telas" aoTocar={() => router.push('/eu/personalizar')} />
-        <DivisorSeda />
-        <LinhaSeda icone={Pause} titulo="Pausar por uns dias" valor={pausa ? `Até ${curto(pausa[1])}` : undefined} aoTocar={() => router.push('/eu/ajustes/pausa')} />
-        {jogo ? (
-          <>
-            <DivisorSeda />
-            <LinhaSeda icone={Shield} titulo="Bordas e títulos" valor={ctxP ? nomeDoAnel(bordaDe(ctxP, ctxP.eu)) : undefined} aoTocar={() => router.push('/eu/perfil/bordas')} />
-          </>
-        ) : null}
+        <LinhaSeda icone={Bell} titulo="Avisos" aoTocar={() => router.push('/eu/ajustes/avisos')} />
         {homya2 ? (
           <>
             <DivisorSeda />
@@ -164,37 +136,32 @@ export default function SeuPerfil() {
 
       {/* o plano e a Mya viraram duas linhas (Gus 25/12/2026, DEC-M-245): os cartões grandes empurravam os ajustes para baixo; as páginas
           do Plus e da Mya mostram o resto (no Grátis, a página do Plus segue com a prévia do que a pessoa está perdendo) */}
-      <SecaoSeda titulo="Plano e Mya">
+      {ligados ? (
+      <SecaoSeda titulo="Plano">
         <CartaoVidro>
         {/* com os planos desligados (a web, o painel) a página do Plus volta para cá: a linha some, como sumiam os cartões */}
-        {ligados ? (
-          <>
-            <LinhaSeda icone={Sparkles} titulo="Seu plano" valor={plano === 'plus' ? 'Plus' : 'Grátis'} aoTocar={() => router.push('/eu/plus')} />
-            <DivisorSeda />
-          </>
-        ) : null}
-        <LinhaSeda marca={<MarcaIA tamanho={tam(20)} />} titulo="Sua Mya" detalhe="como ela está e a aparência" aoTocar={() => router.push('/eu/mya')} />
+        <LinhaSeda icone={Sparkles} titulo="Seu plano" valor={plano === 'plus' ? 'Plus' : 'Grátis'} aoTocar={() => router.push('/eu/plus')} />
         </CartaoVidro>
       </SecaoSeda>
+      ) : null}
 
       {/* o Hoje junto com o Nivo (DEC-M-241, print hoje-junto/1-hoje-do-homya): sem ligar, a linha que começa pelo Nivo (o Entrar com o
           Homya); ligado, a chave, onde ver tudo (uma escolha só para os dois apps), o que vai para o Nivo e desligar */}
       <SecaoSeda titulo="Nivo">
         <CartaoVidro>
+          {/* só abrir o Nivo e a chave do Hoje junto (Gus 27/12/2026, DEC-M-249): "Onde você quer ver tudo?", o que vai e Desligar saíram;
+              desligar a chave pergunta antes e desliga nos dois apps */}
+          <LinhaSeda
+            icone={ExternalLink}
+            titulo="Abrir o Nivo"
+            detalhe="o app para o que é só seu"
+            aoTocar={() => void abrirLink(abrirNivoEm(enderecoDoNivo(dados.perfil.flags), textoDoLevado(sessao?.user.user_metadata)))}
+          />
+          <DivisorSeda />
           {junto.ligacao ? (
-            <>
-              <LinhaSeda icone={Link2} titulo="Juntar o Hoje com o Nivo" detalhe="ligado" fim={<ChaveSeda ligado aoMudar={v => (v ? null : setJanela('nivo'))} rotulo="Juntar o Hoje com o Nivo" />} />
-              <DivisorSeda />
-              <View style={s.pilulas}>
-                <PilulasEscolha rotulo="Onde você quer ver tudo?" opcoes={OPCOES_ONDE} valor={junto.ligacao.onde} aoEscolher={junto.escolher} nota="O outro app mostra só o que é dele e uma linha para abrir este." />
-              </View>
-              <DivisorSeda />
-              <LinhaSeda icone={Send} titulo="O que vai para o Nivo" detalhe={TEXTO_O_QUE_VAI} />
-              <DivisorSeda />
-              <LinhaSeda icone={Unlink} titulo="Desligar" detalhe="desliga nos dois apps" aoTocar={() => setJanela('nivo')} />
-            </>
+            <LinhaSeda icone={Link2} titulo="Juntar o Hoje com o Nivo" detalhe="o Hoje mostra o que é seu no Nivo" fim={<ChaveSeda ligado aoMudar={v => (v ? null : setJanela('nivo'))} rotulo="Juntar o Hoje com o Nivo" />} />
           ) : (
-            <LinhaSeda icone={Link2} titulo="Juntar o Hoje com o Nivo" detalhe="veja no Hoje o que tem para fazer nos dois apps; liga pelo Nivo" aoTocar={() => void abrirLink(junto.enderecoDeLigar)} />
+            <LinhaSeda icone={Link2} titulo="Juntar o Hoje com o Nivo" detalhe="liga pelo Nivo" fim={<ChaveSeda ligado={false} aoMudar={() => void abrirLink(junto.enderecoDeLigar)} rotulo="Juntar o Hoje com o Nivo" />} />
           )}
         </CartaoVidro>
       </SecaoSeda>
@@ -206,23 +173,6 @@ export default function SeuPerfil() {
         <LinhaSeda icone={Gift} titulo="Novidades" valor={equipe.novidade ? '1 nova' : undefined} tomValor="ok" aoTocar={() => router.push('/eu/novidades')} />
         <DivisorSeda />
         <LinhaSeda icone={MessageCircle} titulo="Fale com a gente" detalhe="Uma dúvida, uma ideia ou um problema" aoTocar={() => setJanela('fale')} />
-        {equipe.respostas.length ? (
-          <>
-            <DivisorSeda />
-            <LinhaSeda icone={Inbox} titulo="Mensagens da equipe" valor={mensagens ? String(mensagens) : undefined} aoTocar={() => router.push('/eu/mensagens')} />
-          </>
-        ) : null}
-        {/* Gus 01/11: avaliar o app rápido, na loja (no celular; a janela de estrelas sozinha aparece depois de tarefas feitas, dados/avaliar.ts) */}
-        {Platform.OS !== 'web' ? (
-          <>
-            <DivisorSeda />
-            <LinhaSeda
-              icone={Star}
-              titulo="Avaliar o Homya"
-              aoTocar={() => void abrirAvaliacao().then(ok => (ok ? null : aviso('Avaliar fica disponível quando o Homya estiver na loja.')))}
-            />
-          </>
-        ) : null}
         </CartaoVidro>
       </SecaoSeda>
 
@@ -247,24 +197,6 @@ export default function SeuPerfil() {
               detalhe="Para montar e responder"
               fim={<ChaveSeda ligado={!!okIA} aoMudar={l => (l ? router.push('/pedir') : void retirarConsentimentoIA(eu).then(() => (setOkIA(false), aviso('A Mya vai pedir o seu ok de novo.'))))} rotulo="A Mya pode ler seus dados" />}
             />
-            <DivisorSeda />
-          </>
-        ) : null}
-        {precos.on != null ? (
-          <>
-            <LinhaSeda
-              icone={Receipt}
-              titulo="Compartilhar os preços das notas"
-              detalhe="Sem o seu nome nem o da casa, para comparar preços na cidade"
-              fim={<ChaveSeda ligado={precos.on} aoMudar={precos.mudar} rotulo="Compartilhar os preços das notas" />}
-            />
-            <DivisorSeda />
-          </>
-        ) : null}
-        {/* os widgets da tela inicial (só no app da loja): quem não quer que se veja na tela inicial esconde aqui (Gus 08/12/2026) */}
-        {Platform.OS !== 'web' ? (
-          <>
-            <LinhaSeda icone={EyeOff} titulo="Esconder valores no widget" fim={<ChaveSeda ligado={!valores} aoMudar={v => setValores(!v)} rotulo="Esconder valores no widget" />} />
             <DivisorSeda />
           </>
         ) : null}

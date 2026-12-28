@@ -39,10 +39,10 @@ it('fraseDoAcerto: do seu lado', () => {
   expect(fraseDoAcerto('an', 'ma', 'eu', nome)).toBe('Ana deve a Marcel');
 });
 
-it('sugestoesDoDinheiro: a conta e o acerto entram quando existem', () => {
+it('sugestoesDoDinheiro: o acerto entra quando existe; marcar que pagou não é convite (Gus 28/12/2026)', () => {
   expect(sugestoesDoDinheiro({})).not.toContain('Quem deve quanto na casa?');
   const L = sugestoesDoDinheiro({ conta: 'Internet', acerto: true });
-  expect(L).toContain('Paguei a internet');
+  expect(L).not.toContain('Paguei a internet');
   expect(L).toContain('Quem deve quanto na casa?');
 });
 
@@ -61,6 +61,6 @@ it('quandoFoi: hoje, ontem, o dia da semana e o dia do mês', () => {
 
 it('sugestoesDoDinheiro: com luz anotada e sem renda, as frases mudam (Gus 10/12/2026)', () => {
   const L = sugestoesDoDinheiro({ temLuz: true, temRenda: false });
-  expect(L[0]).toBe('A luz subiu nos últimos meses?');
-  expect(L).toContain('Minha renda é R$ 3.000 por mês');
+  expect(L).toContain('A luz subiu nos últimos meses?');
+  expect(L).toContain('Monta o orçamento da casa para este mês');
 });

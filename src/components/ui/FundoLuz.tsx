@@ -6,7 +6,7 @@
    fracos, o que dá a mesma luz macia em todo aparelho e esconde as imperfeições do traço. As cores vêm de luzDoFundo (src/tema/seda.ts). */
 import { useId, useMemo, useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
-import Svg, { ClipPath, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import Svg, { ClipPath, Defs, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { encaixeDoPapel, papelDoFundo } from '@/tema/papeis';
 import { useTemaOpcional } from '@/tema/TemaProvider';
@@ -28,6 +28,22 @@ export function FundoLuz({ modo, cor, desenho }: { modo: ModoSeda; cor?: CorDaCa
   /* no Caderno o fundo é o papel liso, sem luz nem Vidro (DEC-M-243); a prévia de um desenho (desenho) mostra sempre o desenho */
   if (tema?.estiloVisual === 'caderno' && !desenho)
     return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: coresSeda(modo, COR_DA_CASA_PADRAO, 'caderno').fundo }]} />;
+  /* Seda mais limpa (Gus 27/12/2026, DEC-M-249): sem a curva de luz e sem o papel Vidro, o fundo é liso com um brilho bem leve no
+     canto de baixo. As prévias de um desenho (desenho) ainda mostram o desenho */
+  if (!desenho)
+    return (
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: l.fundo }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Svg width="100%" height="100%" viewBox="0 0 390 844" preserveAspectRatio="xMidYMax slice">
+          <Defs>
+            <RadialGradient id={`${id}canto`} cx="390" cy="844" r="420" gradientUnits="userSpaceOnUse">
+              <Stop offset="0" stopColor={l.viva} stopOpacity={modo === 'escuro' ? 0.16 : 0.1} />
+              <Stop offset="1" stopColor={l.viva} stopOpacity={0} />
+            </RadialGradient>
+          </Defs>
+          <Rect x="0" y="0" width="390" height="844" fill={`url(#${id}canto)`} />
+        </Svg>
+      </View>
+    );
   if (papel)
     return (
       <View

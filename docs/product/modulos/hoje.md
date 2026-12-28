@@ -86,9 +86,6 @@ Estado das regras das 10 funcionalidades: 4 lido-no-codigo, 6 nao-verificado (cr
 - Cada parte da casa tem o seu Compartilhar (o texto da parte, com homya.app); o Pessoal não se compartilha. As setas vão do período que está correndo para trás; a porta abre a página descendo até a parte da aba de onde a pessoa veio. (`hoje.resumodasemana`; evidência: `src/app/(abas)/resumo.tsx#PaginaResumo`)
 - No Grátis, a casa fica na prévia do Plus com os números dela (previaDoGratis); a semana do Pessoal continua livre e o mês do Pessoal é do Plus, como era na Sua semana. (`hoje.resumodasemana`; evidência: `src/app/(abas)/resumo.tsx#PaginaResumo`)
 - A linha mostra o que os outros moradores fizeram depois da última vez vista (guardada no aparelho; a primeira vez, as últimas 24 horas). Com "O que a casa faz" em "Só o que tem a ver comigo" (o padrão): a conta que a pessoa vê (a mesma regra dos avisos), a compra com item que ela pôs na lista e a tarefa dela ou que ela criou; "Tudo" mostra tudo; "Nada" esconde a linha. (`hoje.voltartododia`; evidência: `src/dados/regras/voltar.ts#novidadesDaCasa`)
-- O botão Fechar o dia aparece das 20h ao fim do dia, quando sobrou algo para marcar e o dia ainda não foi fechado. O que sobra: tarefa, tarefa com tarefas dentro, conta, etapa e refeição (compromisso e hábito não). (`hoje.voltartododia`; evidência: `src/dados/regras/voltar.ts#mostrarFechar`)
-- Fechar grava o dia (close_day, v225: feitas e quantas foram para amanhã), passa as tarefas sem marcar para amanhã (a repetição fica) e deixa contas, etapas e refeições como estão. (`hoje.voltartododia`; evidência: `src/components/hoje/VoltarTodoDia.tsx#FolhaFecharODia`)
-- A folha usa a mesma contagem ("3 de 6 feitas"), a mesma barra e o mesmo botão Amanhã do cartão Seu dia. A conta que pede a janela de pagar fecha a folha antes (uma janela de cada vez); o que já foi para amanhã nesse dia continua contado ao voltar à folha. (`hoje.voltartododia`; evidência: `src/components/hoje/VoltarTodoDia.tsx#FolhaFecharODia`)
 
 ## Integrações (3)
 
@@ -98,26 +95,25 @@ Estado das regras das 10 funcionalidades: 4 lido-no-codigo, 6 nao-verificado (cr
 | `I19` | filmes → hoje | existente | A sessão marcada (quando, quem vai) aparece no Hoje (filmesNoHoje). |
 | `I34` | hoje → transversal | existente | montarHoje e linhaDoHoje juntam tarefas, contas, hábitos, refeições, remédios, compromissos, carro, filmes, etapas de projeto e a rotina numa linha do tempo; só o que é seu (forMe). |
 
-## Código (21 arquivos, 3547 linhas)
+## Código (20 arquivos, 3251 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/app/(abas)/index.tsx` | 624 | Hoje, na Homya Seda (Gus, 04/12/2026, DEC-M-020; prints v13 aprovados: | Hoje |
+| `src/app/(abas)/index.tsx` | 543 | Hoje, na Homya Seda (Gus, 04/12/2026, DEC-M-020; prints v13 aprovados: | Hoje |
 | `src/dados/regras/hoje.ts` | 452 | O que entra no Hoje, sem tela e sem rede (testado em __tests__/hoje.test.ts). | ehFreq, venceu, textoVenceu, ehMinha, deixada, MESES_ATRASADA, vencimento, inicioDaConta, contaNoMes, guardarDe, compromissoHoje, maesComDentro, blocosDoHoje, … |
 | `src/dados/regras/resumo.ts` | 309 | O resumo da semana (no domingo e na segunda) e do mês (do dia 1 ao 3), sem IA (P2 da avaliação crítica, 12/12… | resumoDeHoje, periodoDoResumo, rotuloDoPeriodo, chaveDoResumo, periodoAnterior, proximoPeriodo, textoDoMercado, emDiaNoPeriodo, quemFezNoPeriodo, contasNoPerio… |
-| `src/app/(abas)/resumo.tsx` | 218 | Um Resumo só (Gus aprovou os prints em 14/12/2026, DEC-M-190, project-files/campo-e-resumo/3-resumo): | PaginaResumo |
-| `src/components/hoje/VoltarTodoDia.tsx` | 217 | Dar vontade de voltar ao app todo dia, no Hoje (Gus aprovou os prints em 12/12/2026, project-files/voltar-tod… | LinhaDaCasa, FolhaFecharODia |
+| `src/app/(abas)/resumo.tsx` | 211 | Um Resumo só (Gus aprovou os prints em 14/12/2026, DEC-M-190, project-files/campo-e-resumo/3-resumo): | PaginaResumo |
 | `src/components/hoje/LigarAvisos.tsx` | 185 | Ligar as notificações à vista (Gus, 12/11): | usePedidoDeAvisos, AvisoLigarNotificacoes, passosParaLiberar |
-| `src/dados/regras/voltar.ts` | 183 | Dar vontade de voltar ao app todo dia (Gus aprovou os prints em 12/12/2026, project-files/voltar-todo-dia; DE… | juntar, contaDaPessoa, novidadesDaCasa, linhaDasNovidades, sobrouDoDia, diaFechado, HORA_DO_FECHAR, mostrarFechar, rotuloDoFechado, diaPassado, hojeContraSeman… |
-| `src/dados/regras/hojeSeda.ts` | 162 | O Hoje na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): | corDoTipo, colunaDaHora, categoriaDoItem, ordemDaAgenda, segmentos, cartaoSeuDia, resumoDaFrase, sugestoesDoHoje, pedeAtencao, separarDoDia, nomesJuntos, rotul… |
+| `src/dados/regras/voltar.ts` | 171 | Dar vontade de voltar ao app todo dia (Gus aprovou os prints em 12/12/2026, project-files/voltar-todo-dia; DE… | juntar, contaDaPessoa, novidadesDaCasa, linhaDasNovidades, diaPassado, hojeContraSemanaPassada, evolucao |
+| `src/dados/regras/hojeSeda.ts` | 164 | O Hoje na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): | corDoTipo, colunaDaHora, categoriaDoItem, ordemDaAgenda, segmentos, cartaoSeuDia, resumoDaFrase, sugestoesDoHoje, pedeAtencao, separarDoDia, nomesJuntos, rotul… |
 | `src/dados/regras/hoje-mais.ts` | 138 | O que entra no Hoje além das tarefas, contas e compromissos (testado em __tests__/ligacoes.test.tsx): | carroNoHoje, habitosNoHoje, filmesNoHoje, refeicoesNoHoje, refeicoesFeitasHoje, habitosFeitosHoje, contasPagasHoje, linhaDoMercado, etapasNoHoje, etapasFeitasH… |
-| `src/components/hoje/BarraDeDias.tsx` | 135 | A barra de sete dias no alto do Hoje (Gus 21/12/2026, print 1-hoje aprovado). | BarraDeDias |
 | `src/dados/regras/linhaDoTempo.ts` | 127 | A linha do tempo do Hoje (Gus 16/11: | temHora, sefaz, linhaDoHoje, proximaDoDia, quandoFalta, semAHora, feitosDoHoje, progressoPlanoHoje, proximoPlanoHoje, agruparLinhaHoje, filtrarVisaoHoje |
+| `src/components/hoje/VoltarTodoDia.tsx` | 126 | Dar vontade de voltar ao app todo dia, no Hoje (Gus aprovou os prints em 12/12/2026, project-files/voltar-tod… | LinhaDaCasa |
+| `src/components/hoje/BarraDeDias.tsx` | 123 | A barra de sete dias no alto do Hoje (Gus 21/12/2026, print 1-hoje aprovado). | BarraDeDias |
 | `src/components/hoje/Instalar.tsx` | 116 | O aviso de instalar, no alto do Hoje, só na web do celular (as regras em src/dados/regras/instalar.ts): | AvisoInstalar, JanelaInstalar |
 | `src/components/hoje/Resumo.tsx` | 100 | O resumo da semana (domingo e segunda) e do mês (dia 1 ao 3), montado por regra fixa, sem IA (P2 da avaliação… | useResumo, useResumoDo, useLinhaDoResumo, previaDoGratis |
-| `src/components/hoje/Blocos.tsx` | 95 | Os primeiros passos do Hoje (casa nova neste aparelho). | usePrimeirosPassos, PrimeirosPassos |
 | `src/components/hoje/PassosSeda.tsx` | 89 | Os passos da tarefa embaixo dela no Hoje, na Seda (Gus 21/12/2026: | PassosSeda |
 | `src/components/hoje/PedirAvisos.tsx` | 84 | Avisos depois da 1ª coisa feita (Gus 12/12/2026, P0 da avaliação, print a1, na Homya Seda; retenção 21/12, pr… | JanelaPedirAvisos |
 | `src/components/hoje/DoNivo.tsx` | 80 | "Do Nivo" no Hoje (Gus 24/12/2026, print hoje-junto/1-hoje-do-homya aprovado 25/12 01:24Z; DEC-M-241). | DoNivo |
@@ -125,12 +121,6 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/hoje/useHojeDoDia.ts` | 69 | O seu dia, montado uma vez só para o Hoje e para o widget Hoje da tela inicial do celular (os dois mostram o … | minAgora, useDia, useHojeDoDia |
 | `src/dados/regras/barraDeDias.ts` | 64 | A barra de sete dias no alto do Hoje (Gus 21/12/2026, print 1-hoje aprovado; "mostrar o ontem", "mostrar a ba… | SEMANAS_PARA_O_LADO, semanaDaBarra, paginaDoDia, rotuloDaBarra, mesDaBarra, tituloDoDia, feitasNoDia, fraseDoDiaPassado |
 | `src/dados/diaDois.ts` | 21 | O aviso do dia 2 (curadoria 01/11): | marcarAvisoDoDia2 |
-
-## Banco (o que o código deste módulo lê e grava)
-
-Funções do banco: `close_day`.
-
-Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 

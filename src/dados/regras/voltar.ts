@@ -6,7 +6,7 @@
    - evolucao: cada pessoa comparada só com ela mesma (Gus 12/12 19:10Z: sem competição entre moradores). Só entra o que melhorou
      ou ficou igual; o que piorou fica quieto. A dupla de hábitos (thread "Fazer hábitos junto com alguém da casa") reaproveita. */
 import { DIAS_SEMANA, deYmd, somarDias, somarMeses, diaLocal } from '@/lib/datas';
-import type { Conclusao, Conta, ItemHoje, Membro, Pagamento, Tarefa } from './hoje';
+import type { Conclusao, Conta, Membro, Pagamento, Tarefa } from './hoje';
 import { vencimento } from './hoje';
 import type { Compra, ItemCompra } from './compras';
 import type { Entrada, Habito } from './habitos/base';
@@ -78,18 +78,6 @@ export function linhaDasNovidades(ns: Novidade[], desde: string, hoje: string) {
   const quando = d >= hoje ? 'Hoje na casa' : d === somarDias(hoje, -1) ? 'Desde ontem na casa' : 'Desde a última vez na casa';
   return { titulo: dois.join(' e '), detalhe: ns.length > 2 ? `${quando} · e mais ${ns.length - 2}` : quando, rostos: [...new Set(ns.map(n => n.uid))].slice(0, 3) };
 }
-
-/* ---------- Fechar o dia (DEC-M-128) ---------- */
-/* o que sobrou de hoje e se marca: a tarefa (com "Amanhã"), a tarefa com tarefas dentro, a conta, a etapa e a refeição */
-export const sobrouDoDia = (itens: ItemHoje[]) =>
-  itens.filter(i => i.tipo === 'tarefa' || (i.tipo === 'bloco' && i.dentro.length > 0) || i.tipo === 'conta' || i.tipo === 'etapa' || i.tipo === 'refeicao');
-export const diaFechado = (fechados: [string, number, number][] | null | undefined, dia: string) => (fechados ?? []).find(f => f[0] === dia) ?? null;
-/* o botão "Fechar o dia" no cartão: das 20h até o fim do dia, quando sobrou algo e o dia ainda não foi fechado */
-export const HORA_DO_FECHAR = 20;
-export const mostrarFechar = (minutos: number, sobrou: number, fechado: boolean) => !fechado && sobrou > 0 && minutos >= HORA_DO_FECHAR * 60;
-/* o rótulo do cartão fechado: "6 feitas · 1 amanhã" */
-export const rotuloDoFechado = (feitas: number, amanha: number) =>
-  [`${feitas} ${feitas === 1 ? 'feita' : 'feitas'}`, amanha ? `${amanha} amanhã` : null].filter(Boolean).join(' · ');
 
 /* ---------- Sua evolução (DEC-M-126) ---------- */
 export type Evolucao = { id: string; icone: 'receipt' | 'droplet' | 'trend' | 'sparkles' | 'moon'; titulo: string; detalhe: string; frase: string };

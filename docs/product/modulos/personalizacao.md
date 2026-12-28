@@ -16,39 +16,31 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 
 | ID | Nome | Onde | Estado | Plano / plataforma |
 |---|---|---|---|---|
-| `personalizacao` | Personalizar (uma porta só) | — | implementada | todos |
+| `personalizacao` | Personalizar (uma porta só) | — | removida | todos |
 | · `personalizacao.aparencia` | Aparência (tema, cor da casa, ícone do app) | — | implementada | todos |
-| · `personalizacao.atalhos` | Atalhos editáveis das seções | — | implementada | todos |
-| · `personalizacao.blocos` | Blocos de cada tela (Compras) | — | implementada | todos |
+| · `personalizacao.atalhos` | Atalhos editáveis das seções | — | removida | todos |
+| · `personalizacao.blocos` | Blocos de cada tela (Compras) | — | removida | todos |
 | · `personalizacao.ordem` | Ordenar (arrastar) | — | implementada | todos |
 | · `personalizacao.partes` | O que você usa (partes ligadas) e o que o Homya mostra primeiro | — | implementada | todos |
 
 ### O que cada uma faz
 
-- **Personalizar (uma porta só)** (`personalizacao`): A porta é uma só, Ajustes › O que aparece nas telas (DEC-M-120; a linha "Personalizar esta tela" saiu da Rotina, a última que tinha, DEC-M-161); lá ficam Aparência, cada tela e O que você usa.
+- **Personalizar (uma porta só)** (`personalizacao`): Saiu no enxugamento (Gus 27/12/2026, DEC-M-249): o Homya ficou só com o essencial da casa. O código saiu; os dados ficam no banco.
 - **Aparência (tema, cor da casa, ícone do app)** (`personalizacao.aparencia`): Redesenho etapa 2 (Gus, 10/12/2026, print 18): Sua Mya no alto, o tema em pílulas (Automático, Escuro, Claro), a cor da casa em bolinhas, o fundo e o ícone do app. Tudo fica só neste aparelho.
+- **Atalhos editáveis das seções** (`personalizacao.atalhos`): Saiu no enxugamento (Gus 27/12/2026, DEC-M-249): o Homya ficou só com o essencial da casa. O código saiu; os dados ficam no banco.
+- **Blocos de cada tela (Compras)** (`personalizacao.blocos`): Saiu no enxugamento (Gus 27/12/2026, DEC-M-249): o Homya ficou só com o essencial da casa. O código saiu; os dados ficam no banco.
 
 ### Regras
 
-Estado das regras das 6 funcionalidades: 1 nos-filhos, 5 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+Estado das regras das 6 funcionalidades: 6 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
-## Personalizações (13)
+## Personalizações (3)
 
 | ID | Nome | Padrão | Guardado | Escopo | Entre aparelhos |
 |---|---|---|---|---|---|
 | `P-APARENCIA-TEMA` | Tema (Automático, Claro, Escuro) | auto (segue o sistema) | aparelho, chave homya-aparencia | aparelho | não |
-| `P-APARENCIA-COR` | Cor da casa (Homya Seda, no lugar da cor de destaque) | Verde | aparelho, chave homya-aparencia (campo cor; a paleta antiga vira a cor mais perto) | aparelho | não |
-| `P-APARENCIA-MYA` | Sua Mya (a cara da IA) | Seixo, olhos em traço, sem bochechas, sem enfeite, brilho em cima, cor da casa, estouro, calma, direta | aparelho, chave homya-mya | aparelho | não |
-| `P-APARENCIA-FUNDO` | Fundo (Vidro ou Luz; Homya Seda) | Vidro | aparelho, chave homya-aparencia (campo fundo) | aparelho | não |
 | `P-APARENCIA-DALTONISMO` | Cores para daltonismo | off | aparelho, chave homya-aparencia | aparelho | — |
-| `P-APARENCIA-ICONE` | Ícone do app | H preto | sistema do celular (ícone alternativo) | aparelho | não |
-| `P-FOCO-EU` | O Homya mostra primeiro (O que é meu) | desligado | banco, set_tela (tela "hoje", chave foco) | pessoa | sim |
-| `P-COMPRAS-BLOCOS` | O que aparece no Mercado (dia do mercado, verba, previsão, sugestões de repetir) | todos ligados (BLOCOS_COMPRAS) | banco, set_tela (tela "compras") | pessoa | sim |
-| `P-ATALHOS-PESSOAL` | Atalhos do alto do Pessoal | — | banco, set_tela (tela "hoje", com prefixo da seção; set_tela só aceita hoje, casa e compras) | pessoa | sim |
-| `P-ATALHOS-DINHEIRO` | Atalhos do alto do Dinheiro (Análises, Gastos, Plano…) | — | banco, set_tela (tela "hoje", com prefixo) | pessoa | sim |
-| `P-ATALHOS-CASA` | Linhas de Mais da casa | — | banco, set_tela (tela "casa") | pessoa | sim |
 | `P-ORDEM` | Ordem que a pessoa escolhe (arrastar) | — | banco, função set_order (por pessoa) | pessoa | sim |
-| `P-PARTES` | O que você usa (Dinheiro, Hábitos, jogo da casa) | tudo ligado | banco, função set_hide (lida por get_prefs como hide) | pessoa | sim |
 
 ## Integrações (1)
 
@@ -56,28 +48,22 @@ Estado das regras das 6 funcionalidades: 1 nos-filhos, 5 nao-verificado (critér
 |---|---|---|---|
 | `I26` | personalizacao → transversal | existente | Blocos e atalhos ligados por pessoa (set_tela, telaDe, ligadoNa) e as partes desligadas em O que você usa (perfil.ocultos). |
 
-## Código (16 arquivos, 741 linhas)
+## Código (10 arquivos, 439 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/dados/regras/atalhos.ts` | 108 | Atalhos editáveis de uma seção (a fileira de fichas logo abaixo do resumo; Gus 02/11, o padrão da Casa levado… | chaveDoAtalho, nomeDoAtalho, ligadoNaSecao, naOrdemDaSecao, aVistaNaSecao, comOrdemNaSecao, ATALHOS_DO_DINHEIRO, atalhosDoDinheiro, ATALHOS_DO_PESSOAL, atalhos… |
-| `src/components/eu/IconeDoApp.tsx` | 105 | Ajustes › Aparência › Ícone do app: | IconeDoApp |
-| `src/components/comum/AtalhosEditaveis.tsx` | 66 | A fileira de atalhos de uma seção com a ficha "Editar" no fim (o padrão dos atalhos da Casa, Gus 01/11, levad… | AtalhosEditaveis, EscolherAtalhosDaSecao |
 | `src/dados/ordem.ts` | 60 | A ordem do jeito da pessoa (L7 do PWA): | useOrdem |
 | `src/dados/regras/icone.ts` | 55 | Os ícones do app (Ajustes › Aparência › Ícone do app). | ICONES_APP, iconeDaMya, ehIconeDaMya, ICONES_A_ESCOLHER, FRASE_ICONE, iconeDe, podeUsarIcone |
 | `src/components/comum/ErroDaTela.tsx` | 50 | Quando uma tela quebra (o ErrorBoundary das abas, src/app/(abas)/_layout.tsx), no lugar da tela inteira em br… | ErroDaTela |
 | `src/dados/icone.ts` | 43 | Trocar o ícone do app no celular (expo-alternate-app-icons). | iconeDisponivel, iconeNoCelular, trocarIcone |
-| `src/app/(abas)/eu/personalizar/[secao].tsx` | 37 | Personalizar uma seção (projeto de UX, Gus 12/11): |  |
-| `src/components/comum/Personalizar.tsx` | 35 | Uma porta só para personalizar (projeto de UX, Gus 12/11): | SECOES_PERSONALIZAR, ehSecaoPersonalizar, EscolherCompras |
-| `src/components/comum/iconesDosAtalhos.ts` | 33 | os ícones das fichas dos atalhos editáveis (Pessoal e Finanças): | ICONES_DO_PESSOAL, ICONES_DO_DINHEIRO |
+| `src/dados/telas.ts` | 33 | Editar Hoje: | useTela, useFocoEu |
 | `src/dados/regras/ordem.ts` | 32 | A ordem do jeito da pessoa (sortByOrder e saveOrder em js/ui.js do PWA), sem tela e sem rede (testado em __te… | CHAVES_ORDEM, ordenar, ordemNova, mover |
-| `src/dados/telas.ts` | 31 | Editar Hoje: | useTela, useFocoEu |
-| `src/app/(abas)/eu/personalizar/index.tsx` | 30 | Ajustes › O que aparece nas telas (era Ajustes › Personalizar; Homya Seda, lote 2, Gus 04/12/2026): | Pagina |
 | `src/dados/regras/telas.ts` | 29 | Editar Hoje (G23 do PWA: | BLOCOS_COMPRAS, telaDe, ligadoNa, mudarNa |
-| `src/components/comum/ForaDoHomya.tsx` | 15 | Leva para a aba Você quem abre uma página do que era só da pessoa (DEC-M-228, regras/soCasa.ts ehDoNivo) | ForaDoHomya |
-| `src/app/(abas)/eu/aparencia.tsx` | 12 | Ajustes › Aparência (Homya Seda, redesenho etapa 2): | Pagina |
+| `src/components/comum/ForaDoHomya.tsx` | 17 | Leva para a aba Você quem abre uma página do que era só da pessoa (DEC-M-228) e para a aba certa quem abre um… | ForaDoHomya |
+| `src/app/(abas)/eu/aparencia.tsx` | 12 | Ajustes › Aparência: | Pagina |
 
 ## Banco (o que o código deste módulo lê e grava)
 

@@ -122,9 +122,24 @@ export function textoDoLadoPessoal(p: LadoPessoal): string {
 /* as páginas do que era só da pessoa (DEC-M-228): o endereço antigo (um aviso, um favorito, um link) leva para a aba Você, onde
    ficam o "Seu lado pessoal" e o Abrir o Nivo */
 const DO_NIVO = [
-  '/habito', '/rotina', '/carro', '/eu/listas', '/eu/semana', '/casa/filmes', '/casa/filme',
+  '/habito', '/rotina', '/carro', '/eu/listas', '/eu/semana',
   '/financas/bolsos', '/financas/dividas', '/financas/checkup', '/financas/coach', '/financas/negociar', '/financas/quitei',
   '/financas/imprevisto', '/financas/parcelas',
 ];
 export const ehDoNivo = (rota: string | null | undefined): boolean =>
   !!rota && DO_NIVO.some(p => rota === p || rota.startsWith(`${p}/`));
+
+/* as páginas que saíram no enxugamento (Gus 27/12/2026, DEC-M-249): o endereço antigo leva para a aba de onde ela era. O Para
+   assistir voltou (o Gus decidiu que é da casa), então saiu da lista do Nivo acima */
+const SAIRAM: [string, '/casa' | '/compras' | '/financas' | '/voce'][] = [
+  ['/casa/pets', '/casa'], ['/casa/mural', '/casa'],
+  ['/compras/mercado-da-casa', '/compras'], ['/compras/ritmo', '/compras'],
+  ['/financas/calendario', '/financas'], ['/financas/virada', '/financas'], ['/financas/objetivos', '/financas'], ['/financas/objetivo', '/financas'],
+  ['/eu/personalizar', '/voce'], ['/eu/ajustes/pausa', '/voce'], ['/eu/mensagens', '/voce'], ['/eu/mya', '/voce'], ['/eu/perfil/bordas', '/voce'], ['/eu/perfil/titulo', '/voce'],
+];
+/* para onde vai quem abre um endereço que não existe mais: a aba Você (o que foi para o Nivo) ou a aba da página que saiu */
+export function destinoDoQueSaiu(rota: string | null | undefined): '/eu' | '/casa' | '/compras' | '/financas' | '/voce' | null {
+  if (!rota) return null;
+  if (ehDoNivo(rota)) return '/eu';
+  return SAIRAM.find(([p]) => rota === p || rota.startsWith(`${p}/`))?.[1] ?? null;
+}

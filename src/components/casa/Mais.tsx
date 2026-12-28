@@ -9,16 +9,13 @@ import { ChartColumn, Clapperboard, Gift, House, MessageSquare, NotebookPen, Paw
 import { AlvoPasseio, CartaoVidro, DivisorSeda, Grupo, Linha, LinhaChave, LinhaSeda, SecaoSeda } from '@/components/ui';
 import { View } from 'react-native';
 import { useDados } from '@/dados/dados';
-import { useJogo, useMural, usePode } from '@/dados/pontos';
+import { useJogo, usePode } from '@/dados/pontos';
 import { chavesDaCasa, ordemNa, type ChaveDaCasa } from '@/dados/regras/linhasDaCasa';
 import { valorDosFilmes } from '@/dados/regras/filmes';
 import { valorDasNotas } from '@/dados/regras/notas';
-import { valorDosPets } from '@/dados/regras/pets';
-import { hojeStr } from '@/lib/datas';
 import { telaDe } from '@/dados/regras/telas';
 import { useTela } from '@/dados/telas';
 import { JanelaEditarCasa } from './EditarCasa';
-import { valorDoMural } from './Mural';
 import { useValorDosPontos } from './Pontos';
 import { useEmDia } from './QuemFez';
 
@@ -32,6 +29,7 @@ const LINHAS: Record<ChaveDaCasa, { icone: LucideIcon; titulo: string; rota: Hre
   /* a porta da Casa para o Resumo só (DEC-M-190): a semana da casa, com o Quem fez o quê lá dentro */
   analises: { icone: ChartColumn, titulo: 'Resumo da semana', rota: { pathname: '/resumo', params: { parte: 'casa' } } },
 };
+const FORA = new Set<ChaveDaCasa>(['pets', 'mural', 'analises']);
 /* as linhas que existem agora, na ordem da pessoa */
 function linhasDaCasa(telas: Parameters<typeof telaDe>[0], o: { jogo: boolean; mural: boolean; quem: boolean }, valores: Partial<Record<ChaveDaCasa, string>> = {}) {
   return ordemNa(telaDe(telas, 'casa'), chavesDaCasa(o)).map(k => ({ k, ...LINHAS[k], valor: valores[k] }));
@@ -47,7 +45,6 @@ type LinhaExtra = { k: string; icone: LucideIcon; titulo: string; valor?: string
 export function MaisDaCasa({ soEditar, moradores, seda, semMuralENotas, sem = [], extras = [] }: { soEditar?: boolean; moradores?: { valor: string; aoTocar: () => void }; seda?: boolean; semMuralENotas?: boolean; sem?: ChaveDaCasa[]; extras?: LinhaExtra[] } = {}) {
   const { dados, eu } = useDados();
   const { jogo, mural } = useJogo();
-  const M = useMural();
   const { pode } = usePode();
   const pontos = useValorDosPontos();
   const E = useEmDia();
@@ -60,15 +57,14 @@ export function MaisDaCasa({ soEditar, moradores, seda, semMuralENotas, sem = []
     { jogo, mural, quem: dados.conclusoes.length > 0 },
     {
       notas: valorDasNotas(dados.notas) || undefined,
-      pets: valorDosPets(dados.pets, dados.tarefas, hojeStr()) || undefined,
       pontos,
-      mural: valorDoMural(M.novos, M.recados.length),
       filmes: valorDosFilmes(dados.filmes, dados.pessoasFilmes, eu ?? '') || undefined,
       analises: E?.total ? `${E.feitas} de ${E.total} na semana` : undefined,
     },
   );
-  /* Para assistir saiu: é de cada um e vai para o Nivo (Gus 22/12/2026, DEC-M-228) */
-  const linhas = todas.filter(l => l.k !== 'filmes' && tela.ligado(l.k, true) && !(semMuralENotas && (l.k === 'mural' || l.k === 'notas')) && !sem.includes(l.k));
+  /* Pets, Mural e Resumo da semana saíram no enxugamento (Gus 27/12/2026, DEC-M-249). O Para assistir, que tinha saído com a
+     DEC-M-228, VOLTA: o Gus decidiu no enxugamento que ele é da casa e do engajamento */
+  const linhas = todas.filter(l => !FORA.has(l.k) && tela.ligado(l.k, true) && !(semMuralENotas && (l.k === 'mural' || l.k === 'notas')) && !sem.includes(l.k));
   if (seda && !soEditar) {
     const todasAsLinhas = [...linhas.map(l => ({ ...l, aoTocar: () => router.push(l.rota) })), ...extras, ...(moradores ? [{ k: 'moradores', icone: Users, titulo: 'Quem mora', valor: moradores.valor, aoTocar: moradores.aoTocar }] : [])];
     return todasAsLinhas.length ? (

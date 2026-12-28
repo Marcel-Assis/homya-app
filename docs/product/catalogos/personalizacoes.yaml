@@ -21,50 +21,6 @@ personalizacoes:
     entre_aparelhos: não
     funcionalidades: [personalizacao.aparencia]
     simbolos: [src/tema/TemaProvider.tsx#TemaProvider]
-  - id: P-APARENCIA-COR
-    modulo: personalizacao
-    nome: Cor da casa (Homya Seda, no lugar da cor de destaque)
-    onde: Seu perfil › Ajustes › Aparência
-    opcoes: [Verde, Azul, Âmbar, Ametista]
-    padrao: Verde
-    guardado: aparelho, chave homya-aparencia (campo cor; a paleta antiga vira a cor mais perto)
-    escopo: aparelho
-    efeito: 'Pinta a luz do fundo e o ponto do homya. (luzDoFundo, coresSeda); nas telas ainda no Suave, a cor de destaque segue a cor da casa (paletaDaCor). Contraste em __tests__/seda.test.ts e __tests__/tokens.test.ts.'
-    plano: todos
-    voltar: escolher Verde
-    entre_aparelhos: não
-    funcionalidades: [personalizacao.aparencia]
-    simbolos: [src/components/eu/AparenciaSeda.tsx#AparenciaSeda, src/tema/seda.ts#CORES_DA_CASA, src/tema/seda.ts#paletaDaCor, src/tema/tokens.ts#coresDe]
-  - id: P-APARENCIA-MYA
-    modulo: personalizacao
-    nome: Sua Mya (a cara da IA)
-    onde: Seu perfil › Aparência › Sua Mya (e o cartão Sua Mya no alto do Seu perfil)
-    opcoes: ['prontas (Clássica, Soninho, Estudiosa, Festa, Natal, Charmosa)', 'forma (Seixo, Gota, Mochi, Ovo; Plus: Nuvem, Estrela)', 'olhos (Traços, Felizes, Redondos, Com sono, Piscadinha; Plus: Brilhantes, Corações)', 'bochechas (Nenhuma, Rosadas; Plus: Da cor dela)', 'enfeite (Nenhum, Laço, Óculos, Folhinha; Plus: Fone, Coroa, Gorro de Natal, Chapéu de festa)', 'Plus: brilho (Em cima, De lado, Dois, Por dentro, Coração, Lua)', 'Plus: cor do brilho (Da casa, Verde, Azul, Âmbar, Ametista, Aurora, Pôr do sol, Prata, Ouro, Arco-íris)', 'Plus: quando ela termina (Estouro, Confete, Corações, Estrelinhas)', 'Plus: jeito de se mexer (Calma, Animada, Quietinha)', 'Plus: jeito de falar (Direta, Carinhosa, Divertida, Bem curta; muda o tom do chat)']
-    padrao: Seixo, olhos em traço, sem bochechas, sem enfeite, brilho em cima, cor da casa, estouro, calma, direta
-    guardado: aparelho, chave homya-mya
-    escopo: aparelho
-    efeito: 'Muda a Mya em todo lugar onde a IA aparece (campo, cartões, chat, botão de enviar) e, no jeito de falar, o tom das respostas do chat (jeito no pedido, JEITOS_DE_FALAR no servidor). Catálogo em src/components/ui/mya/partes.ts; guia em docs/product/padroes/mya.md.'
-    plano: 'todos; as partes com luz, Nuvem, Estrela, os enfeites Fone, Coroa, Gorro e Chapéu, o jeito de se mexer e o de falar são do Plus (no Grátis aparecem com a estrelinha e acendem a prévia)'
-    plataforma: todas
-    voltar: escolher as partes do padrão e tocar em Usar esta Mya
-    entre_aparelhos: não
-    funcionalidades: [assistente.mya, personalizacao.aparencia]
-    simbolos: [src/components/eu/SuaMya.tsx#SuaMya, src/components/ui/mya/partes.ts#PARTES_MYA, src/components/ui/mya/partes.ts#PRONTAS_MYA, src/components/ui/mya/partes.ts#semPartesDoPlus, src/components/ui/mya/aparencia.ts#trocarAparenciaMya, supabase/functions/homya-mcp/chat.ts#JEITOS_DE_FALAR]
-  - id: P-APARENCIA-FUNDO
-    modulo: personalizacao
-    nome: Fundo (Vidro ou Luz; Homya Seda)
-    onde: Seu perfil › Ajustes › Aparência
-    opcoes: [Vidro, Luz]
-    padrao: Vidro
-    guardado: aparelho, chave homya-aparencia (campo fundo)
-    escopo: aparelho
-    efeito: 'O Vidro (padrão) põe atrás das telas um papel de parede de planos de vidro com luz embaixo, na cor da casa (DEC-M-176); a Luz volta à luz suave de antes. O Vidro tem uma versão escura e uma clara, que seguem o tema (DEC-M-195). Os textos ficam nos mesmos cartões e linhas de sempre.'
-    plano: todos
-    plataforma: todas
-    voltar: escolher Vidro
-    entre_aparelhos: não
-    funcionalidades: [personalizacao.aparencia]
-    simbolos: [src/components/eu/EscolherFundo.tsx#EscolherFundo, src/tema/papeis.ts#papelDoFundo, src/components/ui/FundoLuz.tsx#FundoLuz]
   - id: P-APARENCIA-DALTONISMO
     modulo: personalizacao
     nome: Cores para daltonismo
@@ -75,73 +31,7 @@ personalizacoes:
     efeito: Nenhum hoje; o seletor está desligado no TemaProvider (decisão do Gus, 01/11).
     estado: desligada
     simbolos: [src/tema/TemaProvider.tsx#TemaProvider]
-  - id: P-APARENCIA-ICONE
-    modulo: personalizacao
-    nome: Ícone do app
-    onde: Seu perfil › Ajustes › Aparência
-    opcoes: [H preto, H branco, "homya. ponto verde", "homya. ponto azul, âmbar e ametista (Plus)", "homya. fundo branco", "Sua Mya: o Seixo na cor da Mya da pessoa (verde, azul, âmbar ou ametista; Plus; Gus 10/12/2026)"]
-    padrao: H preto
-    guardado: sistema do celular (ícone alternativo)
-    escopo: aparelho
-    plano: "O H, o ponto verde e o fundo branco no Grátis; o ponto azul, âmbar e ametista e a Mya no Plus (podeUsarIcone)"
-    plataforma: celular (na web não aparece)
-    voltar: escolher Preto
-    entre_aparelhos: não
-    funcionalidades: [personalizacao.aparencia]
-    simbolos: [src/components/eu/IconeDoApp.tsx#IconeDoApp, src/dados/regras/icone.ts#ICONES_APP, src/dados/regras/icone.ts#podeUsarIcone, src/dados/regras/icone.ts#iconeDaMya]
-
   # ---------- Telas (set_tela: por pessoa, na conta; cópia no aparelho) ----------
-  - id: P-FOCO-EU
-    modulo: personalizacao
-    nome: O Homya mostra primeiro (O que é meu)
-    onde: Personalizar › O que você usa
-    padrao: desligado
-    guardado: banco, set_tela (tela "hoje", chave foco)
-    escopo: pessoa
-    depende: só com mais de um morador na casa
-    efeito: Casa e Dinheiro abrem no que é da pessoa.
-    entre_aparelhos: sim
-    funcionalidades: [personalizacao.partes]
-    simbolos: [src/dados/telas.ts#useFocoEu]
-  - id: P-COMPRAS-BLOCOS
-    modulo: compras
-    nome: O que aparece no Mercado (dia do mercado, verba, previsão, sugestões de repetir)
-    onde: Compras › Personalizar esta tela
-    padrao: todos ligados (BLOCOS_COMPRAS)
-    guardado: banco, set_tela (tela "compras")
-    escopo: pessoa
-    entre_aparelhos: sim
-    funcionalidades: [compras.lista, personalizacao.blocos]
-    simbolos: [src/dados/regras/telas.ts#BLOCOS_COMPRAS, src/components/comum/Personalizar.tsx#EscolherCompras]
-  - id: P-ATALHOS-PESSOAL
-    modulo: habitos
-    nome: Atalhos do alto do Pessoal
-    onde: Pessoal › ficha Editar
-    guardado: banco, set_tela (tela "hoje", com prefixo da seção; set_tela só aceita hoje, casa e compras)
-    escopo: pessoa
-    efeito: Quais fichas aparecem e a ordem; até 4 à vista e o resto em Mais.
-    entre_aparelhos: sim
-    funcionalidades: [personalizacao.atalhos, habitos]
-    simbolos: [src/dados/regras/atalhos.ts#ATALHOS_DO_PESSOAL, src/components/comum/AtalhosEditaveis.tsx#EscolherAtalhosDaSecao]
-  - id: P-ATALHOS-DINHEIRO
-    modulo: dinheiro
-    nome: Atalhos do alto do Dinheiro (Análises, Gastos, Plano…)
-    onde: Dinheiro › ficha Editar
-    guardado: banco, set_tela (tela "hoje", com prefixo)
-    escopo: pessoa
-    depende: parte Dinheiro ligada
-    entre_aparelhos: sim
-    funcionalidades: [personalizacao.atalhos, dinheiro]
-    simbolos: [src/dados/regras/atalhos.ts#ATALHOS_DO_DINHEIRO]
-  - id: P-ATALHOS-CASA
-    modulo: casa
-    nome: Linhas de Mais da casa
-    onde: Seu perfil › O que aparece nas telas › Casa
-    guardado: banco, set_tela (tela "casa")
-    escopo: pessoa
-    entre_aparelhos: sim
-    funcionalidades: [personalizacao.atalhos, casa]
-    simbolos: [src/components/casa/Mais.tsx#EscolherCasa, src/dados/regras/linhasDaCasa.ts#CHAVES_DA_CASA]
   - id: P-ORDEM
     modulo: personalizacao
     nome: Ordem que a pessoa escolhe (arrastar)
@@ -154,19 +44,6 @@ personalizacoes:
     simbolos: [src/dados/ordem.ts#useOrdem, src/dados/regras/ordem.ts#CHAVES_ORDEM]
 
   # ---------- O que você usa ----------
-  - id: P-PARTES
-    modulo: personalizacao
-    nome: O que você usa (Dinheiro, Hábitos, jogo da casa)
-    onde: Personalizar › O que você usa
-    opcoes: [bills, goals, game]
-    padrao: tudo ligado
-    guardado: banco, função set_hide (lida por get_prefs como hide)
-    escopo: pessoa
-    efeito: Some a aba e as opções do Criar daquela parte; nada é apagado.
-    entre_aparelhos: sim
-    funcionalidades: [personalizacao.partes]
-    simbolos: [src/dados/perfil.ts#usePerfil.ocultar]
-
   # ---------- Avisos ----------
   - id: P-AVISOS-CATEGORIAS
     modulo: notificacoes
@@ -178,35 +55,6 @@ personalizacoes:
     entre_aparelhos: sim
     funcionalidades: [notificacoes]
     simbolos: [src/dados/equipe.ts#CATEGORIAS_AVISO, src/dados/equipe.ts#usePrefsAvisos]
-  - id: P-AVISOS-SILENCIO
-    modulo: notificacoes
-    nome: Silêncio e limite diário de avisos
-    opcoes: ["22h–7h", "21h–8h", "20h–9h"]
-    padrao: 22h–7h
-    guardado: banco, função set_push_prefs (cap, de, até)
-    escopo: pessoa
-    entre_aparelhos: sim
-    funcionalidades: [notificacoes]
-    simbolos: [src/dados/equipe.ts#SILENCIOS]
-  - id: P-AVISOS-EXTRAS
-    modulo: notificacoes
-    nome: Incentivos, resumo da manhã e aviso do que a casa concluiu
-    guardado: banco, funções set_nudges, set_morning, set_notify_done
-    escopo: pessoa
-    entre_aparelhos: sim
-    funcionalidades: [notificacoes]
-    simbolos: [src/dados/equipe.ts#usePrefsAvisos]
-  - id: P-PAUSA
-    modulo: perfil
-    nome: Pausar por uns dias
-    onde: Seu perfil › Ajustes › Pausar por uns dias
-    guardado: banco, função set_away (até a data)
-    escopo: pessoa
-    efeito: Sai do revezamento e da sequência sem perder; avisos param.
-    entre_aparelhos: sim
-    funcionalidades: [perfil.pausa]
-    simbolos: [src/dados/perfil.ts#usePerfil.pausarDias]
-
   # ---------- Por item ou por módulo ----------
   - id: P-ROTINA
     modulo: rotina
@@ -234,33 +82,6 @@ personalizacoes:
     entre_aparelhos: sim
     funcionalidades: [habitos.criar]
     simbolos: [src/components/eu/FormHabito.tsx#FormHabito]
-  - id: P-WIDGET-VALORES
-    modulo: widgets
-    nome: Esconder valores de dinheiro no widget (DEC-M-057)
-    padrao: valores à vista (ligada, vira R$ •••)
-    guardado: aparelho, chave homya-widget-esconder-valores
-    escopo: aparelho
-    plataforma: celular
-    entre_aparelhos: não
-    funcionalidades: [widgets]
-    simbolos: [src/widgets/preferencia.ts#useValoresNoWidget, src/widgets/fotos.ts#ESCONDIDO]
-  - id: P-COMPARTILHAR-PRECOS
-    modulo: compras
-    nome: Compartilhar preços com outras casas
-    guardado: banco, função set_share_prices
-    escopo: casa
-    entre_aparelhos: sim
-    funcionalidades: [compras.precos.compartilhar]
-    simbolos: [src/dados/equipe.ts#useCompartilharPrecos]
-  - id: P-PERFIL-VISUAL
-    modulo: gamificacao
-    nome: Título e emoji do perfil (o anel de luz segue o nível, não se escolhe)
-    onde: Seu perfil › Perfil › Título
-    guardado: banco, members (título) pela fila
-    escopo: pessoa (na casa)
-    entre_aparelhos: sim
-    funcionalidades: [gamificacao.bordas]
-    simbolos: [src/dados/perfil.ts#usePerfil.salvarTituloBorda]
   - id: P-CASA-VISUAL
     modulo: casa
     nome: Nome, emoji e título da casa (o anel de luz usa a cor da casa)

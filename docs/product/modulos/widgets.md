@@ -50,12 +50,6 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 
 Estado das regras das 1 funcionalidades: 1 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
-## Personalizações (1)
-
-| ID | Nome | Padrão | Guardado | Escopo | Entre aparelhos |
-|---|---|---|---|---|---|
-| `P-WIDGET-VALORES` | Esconder valores de dinheiro no widget (DEC-M-057) | valores à vista (ligada, vira R$ •••) | aparelho, chave homya-widget-esconder-valores | aparelho | não |
-
 ## Integrações (1)
 
 | ID | De → para | Estado | Como |

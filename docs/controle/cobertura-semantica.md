@@ -23,45 +23,45 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | Módulo | Funcionalidades | Com descrição | Com "onde" | Com plano | Com plataforma | `lido-no-codigo` | `parcial` | `nao-verificado` | `nos-filhos` | Regras com evidência | Regras sem evidência |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | **auth** | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 5 | 1 |
-| **compras** | 27 | 27 | 18 | 5 | 2 | 22 | 2 | 2 | 1 | 85 | 2 |
-| **dinheiro** | 32 | 32 | 21 | 4 | 0 | 26 | 5 | 0 | 1 | 104 | 4 |
+| **compras** | 27 | 27 | 16 | 5 | 2 | 18 | 2 | 6 | 1 | 72 | 2 |
+| **dinheiro** | 32 | 32 | 16 | 4 | 0 | 19 | 5 | 7 | 1 | 78 | 4 |
 | **habitos.dieta** | 5 | 1 | 1 | 0 | 0 | 3 | 2 | 0 | 0 | 9 | 2 |
 | **habitos.saude** | 7 | 1 | 0 | 0 | 0 | 7 | 0 | 0 | 0 | 12 | 0 |
 | **plus** | 4 | 4 | 1 | 0 | 3 | 2 | 0 | 2 | 0 | 28 | 0 |
 | **privacidade** | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 4 | 0 |
 | **sync** | 3 | 2 | 0 | 0 | 1 | 3 | 0 | 0 | 0 | 14 | 0 |
 | agenda | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
-| assistente | 7 | 7 | 7 | 0 | 0 | 6 | 0 | 0 | 1 | 86 | 0 |
+| assistente | 7 | 7 | 6 | 0 | 0 | 5 | 0 | 1 | 1 | 81 | 0 |
 | busca | 3 | 2 | 1 | 1 | 1 | 1 | 0 | 1 | 1 | 6 | 0 |
 | carro | 7 | 5 | 2 | 0 | 0 | 0 | 0 | 6 | 1 | 0 | 0 |
-| casa | 16 | 13 | 5 | 2 | 0 | 6 | 0 | 9 | 1 | 23 | 0 |
-| design-system | 3 | 3 | 3 | 3 | 3 | 3 | 0 | 0 | 0 | 39 | 0 |
+| casa | 16 | 13 | 3 | 0 | 0 | 4 | 0 | 11 | 1 | 14 | 0 |
+| design-system | 3 | 3 | 3 | 3 | 3 | 3 | 0 | 0 | 0 | 37 | 0 |
 | filmes | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
-| gamificacao | 5 | 5 | 3 | 1 | 1 | 1 | 0 | 3 | 1 | 3 | 0 |
+| gamificacao | 5 | 5 | 2 | 1 | 1 | 1 | 0 | 3 | 1 | 3 | 0 |
 | habitos | 15 | 9 | 8 | 2 | 0 | 6 | 1 | 7 | 1 | 27 | 0 |
 | habitos.corrida | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | habitos.estudo | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | habitos.leitura | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | habitos.treino | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 |
-| hoje | 10 | 9 | 4 | 0 | 1 | 4 | 0 | 6 | 0 | 17 | 0 |
+| hoje | 10 | 9 | 4 | 0 | 1 | 4 | 0 | 6 | 0 | 14 | 0 |
 | notas | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | notificacoes | 3 | 3 | 2 | 0 | 0 | 2 | 0 | 1 | 0 | 4 | 0 |
 | observabilidade | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
-| onboarding | 7 | 3 | 1 | 0 | 0 | 1 | 0 | 5 | 1 | 7 | 0 |
-| perfil | 10 | 7 | 5 | 0 | 2 | 4 | 1 | 4 | 1 | 27 | 0 |
-| personalizacao | 6 | 2 | 0 | 0 | 0 | 0 | 0 | 5 | 1 | 0 | 0 |
+| onboarding | 7 | 5 | 1 | 0 | 0 | 1 | 0 | 5 | 1 | 6 | 0 |
+| perfil | 10 | 8 | 5 | 0 | 2 | 4 | 1 | 4 | 1 | 26 | 0 |
+| personalizacao | 6 | 4 | 0 | 0 | 0 | 0 | 0 | 6 | 0 | 0 | 0 |
 | projetos | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | remedios | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
 | rotina | 7 | 2 | 1 | 0 | 0 | 0 | 0 | 7 | 0 | 0 | 1 |
 | shell | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | tarefas | 10 | 5 | 2 | 1 | 0 | 1 | 0 | 8 | 1 | 2 | 0 |
 | widgets | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 0 |
-| **Total** | 203 | 152 | 90 | 19 | 15 | 99 | 12 | 80 | 12 | 502 | 12 |
+| **Total** | 203 | 157 | 79 | 17 | 15 | 85 | 12 | 95 | 11 | 442 | 12 |
 
 Plano e plataforma vazios valem "todos" e "todas" (o esquema em docs/product/funcionalidades.md: só se escreve quando não vale em todos); só a exceção se escreve, então contagem baixa nessas colunas não é falta.
 
-Nos módulos priorizados: 66 de 80 funcionalidades com regras lidas no código (ou agrupadoras), 10 parciais e
-4 não verificadas: `compras.mercado.escolher`, `compras.historico`, `plus.anuncios`, `plus.video`.
+Nos módulos priorizados: 55 de 80 funcionalidades com regras lidas no código (ou agrupadoras), 10 parciais e
+15 não verificadas: `compras.ritmo`, `compras.lista.emcasa`, `compras.mercado.escolher`, `compras.codigodebarras`, `compras.historico`, `compras.precos.compartilhar`, `dinheiro.conferir`, `dinheiro.cotacoes`, `dinheiro.dividas-rota`, `dinheiro.caminho`, `dinheiro.checkup`, `dinheiro.parcelas-cartao`, `dinheiro.coach-negociar`, `plus.anuncios`, `plus.video`.
 
 ## Integrações (existentes)
 

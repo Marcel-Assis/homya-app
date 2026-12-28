@@ -22,7 +22,6 @@ import { Widgets } from '@/widgets/Widgets';
 import { ErroDaTela } from '@/components/comum/ErroDaTela';
 import { ForaDoHomya } from '@/components/comum/ForaDoHomya';
 import { BrilhoPeloPlano } from '@/components/eu/Plus';
-import { EnergiaDaMya } from '@/components/eu/EnergiaDaMya';
 import { DestinoDepois } from '@/components/eu/DestinoDepois';
 import { BlocoDoDinheiro, LivreDasDividas } from '@/components/eu/blocoDoDinheiro';
 import { BlocoDoDinheiroNoPlus, useLivreDasDividas } from '@/components/dinheiro/ResumoDoPlus';
@@ -42,7 +41,6 @@ export default function Abas() {
     <DadosProvider>
       <BrilhoPeloPlano />
       <ForaDoHomya />
-      <EnergiaDaMya />
       <DestinoDepois />
       {/* o bloco do dinheiro da página do Plus (DEC-M-117), entregue por contexto para não fechar um ciclo de imports */}
       <BlocoDoDinheiro.Provider value={BlocoDoDinheiroNoPlus}>
@@ -52,6 +50,7 @@ export default function Abas() {
           <Tabs backBehavior="history" tabBar={p => <MenuBrilho {...p} />} screenOptions={{ headerShown: false, tabBarPosition: computador ? 'left' : 'bottom', animation: menos ? 'none' : 'fade', sceneStyle: { backgroundColor: cores.background } }}>
             <Tabs.Screen name="index" options={{ title: 'Hoje' }} />
             <Tabs.Screen name="eu" options={{ title: 'Você' }} />
+            <Tabs.Screen name="mya" options={{ title: 'Mya' }} />
             <Tabs.Screen name="rotina" options={{ title: 'Rotina' }} />
             <Tabs.Screen name="casa" options={{ title: 'Casa' }} />
             <Tabs.Screen name="financas" options={{ title: 'Finanças' }} />
@@ -76,56 +75,33 @@ export default function Abas() {
             <Tabs.Screen name="financas/gastos" options={{ title: 'Gastos' }} />
             <Tabs.Screen name="financas/bolsos" options={{ title: 'Bolsos' }} />
             <Tabs.Screen name="financas/renda" options={{ title: 'Quanto cada um põe' }} />
-            <Tabs.Screen name="financas/dividas" options={{ title: 'Dívidas' }} />
-            <Tabs.Screen name="financas/parcelas" options={{ title: 'Parcelas no cartão' }} />
-            <Tabs.Screen name="financas/checkup" options={{ title: 'Check-up do dinheiro' }} />
-            <Tabs.Screen name="financas/quitei" options={{ title: 'Dívida quitada' }} />
-            <Tabs.Screen name="financas/negociar" options={{ title: 'Negociar dívida' }} />
-            <Tabs.Screen name="financas/coach" options={{ title: 'Sair das dívidas com a Mya' }} />
-            <Tabs.Screen name="financas/imprevisto" options={{ title: 'Aconteceu um imprevisto' }} />
-            <Tabs.Screen name="financas/calendario" options={{ title: 'Calendário do dinheiro' }} />
-            <Tabs.Screen name="financas/virada" options={{ title: 'Virada do mês' }} />
             <Tabs.Screen name="financas/limites" options={{ title: 'Finanças' }} />
-            <Tabs.Screen name="financas/objetivos" options={{ title: 'Objetivos' }} />
             <Tabs.Screen name="financas/categoria/[k]" options={{ title: 'Categoria' }} />
-            <Tabs.Screen name="financas/objetivo/[id]" options={{ title: 'Objetivo' }} />
             <Tabs.Screen name="notas" options={{ title: 'Anotações' }} />
             <Tabs.Screen name="nota/[id]" options={{ title: 'Anotação' }} />
             <Tabs.Screen name="casa/nota/[id]" options={{ title: 'Anotação' }} />
             <Tabs.Screen name="casa/pontos" options={{ title: 'Pontos e prêmios' }} />
             <Tabs.Screen name="casa/liga" options={{ title: 'Liga' }} />
-            <Tabs.Screen name="casa/mural" options={{ title: 'Mural' }} />
-            <Tabs.Screen name="compras/mercado-da-casa" options={{ title: 'Mercado da casa' }} />
             <Tabs.Screen name="casa/moradores" options={{ title: 'Quem mora' }} />
             <Tabs.Screen name="casa/quem-fez" options={{ title: 'Quem fez o quê' }} />
             <Tabs.Screen name="casa/morador/[id]" options={{ title: 'Morador' }} />
             <Tabs.Screen name="casa/filmes" options={{ title: 'Para assistir' }} />
-            <Tabs.Screen name="casa/pets" options={{ title: 'Pets' }} />
             <Tabs.Screen name="casa/filme/[id]" options={{ title: 'Para assistir' }} />
             {/* Seu perfil (a sua foto, no alto) e as páginas dele e do Eu (cada uma precisa estar aqui: sem a linha, o endereço cai no Hoje) */}
             <Tabs.Screen name="voce" options={{ title: 'Ajustes' }} />
             <Tabs.Screen name="eu/perfil/index" options={{ title: 'Perfil' }} />
-            <Tabs.Screen name="eu/perfil/titulo" options={{ title: 'Título' }} />
-            <Tabs.Screen name="eu/perfil/bordas" options={{ title: 'Bordas' }} />
             <Tabs.Screen name="eu/plus" options={{ title: 'Homya Plus' }} />
             <Tabs.Screen name="rotina/[tipo]" options={{ title: 'Tipo de dia' }} />
             <Tabs.Screen name="eu/homya2" options={{ title: 'Conectar a sua IA' }} />
             <Tabs.Screen name="eu/ajustes/index" options={{ title: 'Ajustes' }} />
             <Tabs.Screen name="eu/ajustes/avisos" options={{ title: 'O que avisar' }} />
-            <Tabs.Screen name="eu/ajustes/pausa" options={{ title: 'Pausar por uns dias' }} />
             <Tabs.Screen name="eu/aparencia" options={{ title: 'Aparência' }} />
-            <Tabs.Screen name="eu/mya" options={{ title: 'Sua Mya' }} />
-            <Tabs.Screen name="eu/personalizar/index" options={{ title: 'Personalizar' }} />
-            <Tabs.Screen name="eu/personalizar/[secao]" options={{ title: 'Personalizar' }} />
             <Tabs.Screen name="eu/casas" options={{ title: 'Minhas casas' }} />
             <Tabs.Screen name="eu/ajuda" options={{ title: 'Ajuda' }} />
             <Tabs.Screen name="eu/novidades" options={{ title: 'Novidades' }} />
-            <Tabs.Screen name="eu/mensagens" options={{ title: 'Mensagens da equipe' }} />
             <Tabs.Screen name="compras/lista/[k]" options={{ title: 'Lista' }} />
             <Tabs.Screen name="compras/compra/[id]" options={{ title: 'Compra' }} />
             <Tabs.Screen name="compras/produto/[k]" options={{ title: 'Produto' }} />
-            <Tabs.Screen name="compras/ritmo/index" options={{ title: 'De quanto em quanto tempo' }} />
-            <Tabs.Screen name="compras/ritmo/[k]" options={{ title: 'De quanto em quanto tempo' }} />
             <Tabs.Screen name="compras/cardapio/index" options={{ title: 'Cardápio da semana' }} />
             <Tabs.Screen name="compras/cardapio/[id]" options={{ title: 'Receita' }} />
             <Tabs.Screen name="compras/cardapio/passos/[id]" options={{ title: 'Passo a passo' }} />

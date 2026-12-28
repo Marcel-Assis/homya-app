@@ -406,7 +406,9 @@ export async function lerPerfil(): Promise<Partial<Perfil>> {
   if (fl && !fl.error) o.flags = ((fl.data ?? [])[0]?.value as Record<string, unknown>) ?? {};
   if (pr && !pr.error && pr.data) {
     const p = pr.data as { hide?: string[]; rank_name?: string | null };
-    o.ocultos = Array.isArray(p.hide) ? p.hide : [];
+    /* a página O que você usa saiu (Gus 27/12/2026, DEC-M-249): Finanças (bills) e o resto escondido de antes voltam a aparecer, para
+       ninguém ficar sem a parte do dinheiro e sem ter onde ligar de volta. Só o "Sem pontos" das boas-vindas (game) continua valendo */
+    o.ocultos = Array.isArray(p.hide) ? p.hide.filter(x => x === 'game') : [];
     o.nomeRanking = p.rank_name ?? null;
     o.pausas = Array.isArray((p as { away?: unknown }).away) ? (p as { away: [string, string][] }).away : [];
     const gd = (p as { guide_done?: unknown }).guide_done;

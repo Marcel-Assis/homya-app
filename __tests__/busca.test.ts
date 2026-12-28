@@ -19,13 +19,18 @@ test('não procura no que é para anotar: várias partes, frase longa ou só nú
 });
 
 test('o que a pessoa desligou não aparece', () => {
-  expect(ids('conferir banco', f => f.parte !== 'bills')).toEqual([]);
-  expect(ids('conferir banco')[0]).toBe('banco');
+  expect(ids('gastos', f => f.parte !== 'bills').every(id => id !== 'gastos')).toBe(true);
+});
+
+/* o que saiu no enxugamento (DEC-M-249) não aparece na busca */
+test('o que saiu no enxugamento não aparece', () => {
+  for (const t of ['conferir banco', 'em casa', 'mural', 'pets', 'dólar', 'código de barras']) {
+    for (const id of ids(t)) expect(['banco', 'emcasa', 'mural', 'regras', 'pets', 'cotacoes', 'codigo', 'mercadodacasa']).not.toContain(id);
+  }
 });
 
 test('acha o que veio do protótipo e leva ao lugar certo', () => {
   expect(ids('dividir conta')[0]).toBe('dividir');
-  expect(ids('em casa')[0]).toBe('emcasa');
   expect(ids('nota fiscal')[0]).toBe('nfce');
   expect(ids('faxina')[0]).toBe('faxina');
   expect(ids('whatsapp')).toContain('colar');
@@ -38,8 +43,8 @@ test('o que se compra no mercado não vira função', () => {
 
 /* o que era só da pessoa saiu do Homya (Gus 22/12/2026, DEC-M-228): a busca não leva mais para lá */
 test('o que é só da pessoa não aparece na busca', () => {
-  for (const t of ['carro', 'gasolina', 'remédio', 'respirar', 'hábito', 'lista pessoal', 'bolsos', 'para assistir']) {
-    for (const id of ids(t)) expect(['carro', 'abastecer', 'remedio', 'respirar', 'habito', 'habitos', 'minhaslistas', 'bolsos', 'filmes']).not.toContain(id);
+  for (const t of ['carro', 'gasolina', 'remédio', 'respirar', 'hábito', 'lista pessoal', 'bolsos']) {
+    for (const id of ids(t)) expect(['carro', 'abastecer', 'remedio', 'respirar', 'habito', 'habitos', 'minhaslistas', 'bolsos']).not.toContain(id);
   }
 });
 

@@ -35,7 +35,6 @@ export * from './CampoMya';
 export * from './CartaoDestaque';
 export * from './SedaLista';
 export * from './JanelaSeda';
-export * from './GuiaSeda';
 export * from './Passeio';
 export * from './VazioSeda';
 export * from './PilulasEscolha';

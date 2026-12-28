@@ -4,10 +4,10 @@
 
 | Estado | Quantas |
 |---|---|
-| coberto | 82 |
-| parcial | 36 |
-| pendente | 6 |
-| fora | 64 |
+| coberto | 76 |
+| parcial | 32 |
+| pendente | 4 |
+| fora | 54 |
 | sem o campo | 0 |
 
 ## Pendentes (a fazer)
@@ -17,15 +17,12 @@
 | `carro.gastos` Gastos que se repetem (revisão, IPVA, seguro, troca de óleo) | Os gastos do carro além do combustível ainda não têm bloco. |  |
 | `compras.lista.juntar` Juntar nomes parecidos | Juntar itens repetidos da lista ainda não tem bloco. |  |
 | `compras.mercado.escolher` Escolher o mercado | Escolher o mercado da ida ainda não tem bloco. |  |
-| `dinheiro.checkup` Check-up do dinheiro, trilha e o momento quitei | O check-up do mês ainda não tem bloco (lote 3 seguinte). |  |
-| `dinheiro.coach-negociar` Sair das dívidas com a Mya e Negociar dívida | O roteiro para negociar dívida ainda não tem bloco. |  |
 | `dinheiro.mes-flexivel` Imprevisto, Calendário do dinheiro e Virada do mês | O mês flexível ainda não tem bloco (lote 3 seguinte). |  |
 
 ## Parciais (o que falta)
 
 | Funcionalidade | Motivo | Blocos |
 |---|---|---|
-| `assistente.energia-mya` Energia da Mya (a Mya ganha energia com o que você faz no dia) e a área Sua Mya | A energia sai no perfil; a tela própria não. | ver_perfil |
 | `carro.cadastrar` Cadastrar o carro em etapas | O carro é lido; cadastrar outro não. | ver_carro, abastecer |
 | `carro.etanol` Etanol ou gasolina | A conta etanol ou gasolina não tem bloco próprio. | ver_carro, abastecer |
 | `carro.km` Anotar km | A quilometragem vem dos abastecimentos; a revisão por km não. | ver_carro, abastecer |
@@ -37,12 +34,9 @@
 | `compras.lista.frequentes` Costuma acabar | Repete itens da lista; a lista dos que mais compram não tem bloco próprio. | adicionar_compras, mudar_item_compra, tirar_da_lista |
 | `compras.lista.previsao` Previsão e verba do mercado | A previsão do gasto da lista não tem bloco próprio. | adicionar_compras, mudar_item_compra, tirar_da_lista |
 | `compras.precos.desde-a-ultima` Preços desde a última vez | A comparação com a última compra não tem bloco próprio. | ver_precos |
-| `compras.ritmo` De quanto em quanto tempo | Os preços saem em ver_precos; o ritmo de compra por item ainda não. | ver_precos |
 | `dinheiro.analises` Análises | As análises do mês não têm bloco próprio (ver_periodo e ver_resumo dão os números). | ver_contas, ver_gastos, anotar_gasto, pagar_conta |
 | `dinheiro.assinaturas` Assinaturas nos gastos | Assinaturas são contas; a lista própria não. | ver_contas, ver_gastos, anotar_gasto, pagar_conta |
-| `dinheiro.caminho` Seu caminho e as portas de Finanças | O caminho do dinheiro não tem bloco próprio. | ver_contas, ver_gastos, anotar_gasto, pagar_conta |
 | `dinheiro.contas.cartao` Fatura do cartão | Contas do cartão entram como contas; a fatura por cartão não. | ver_contas, criar_conta, editar_conta, pagar_conta |
-| `dinheiro.guardar` Guardar e quitar (objetivos de dinheiro) | Metas de guardar por criar_meta e registrar_progresso; a conta ligada não. | ver_metas, criar_meta, registrar_progresso |
 | `dinheiro.mercado` Mercado no mês (verba e previsão) | O gasto do mercado sai nos gastos; o cartão do mercado não. | ver_contas, ver_gastos, anotar_gasto, pagar_conta |
 | `dinheiro.mes` O mês numa tela e o mês que fechou | O mês sai em ver_periodo e ver_resumo; a tela do mês não. | ver_contas, ver_gastos, anotar_gasto, pagar_conta |
 | `dinheiro.revisao` Revisão do mês | A revisão das contas não tem bloco próprio. | ver_contas, ver_gastos, anotar_gasto, pagar_conta |
@@ -72,8 +66,6 @@
 - `casa.comodos` Cômodos: ver_moradores, ver_combinados, mudar_comodos
 - `casa.montar` Montar a Casa (folha pulável da 1ª visita): criar_tarefa, editar_tarefa, apagar_tarefa
 - `casa.moradores` Quem mora e acesso do morador: ver_moradores, ver_combinados, mudar_comodos
-- `casa.mural` Mural e regras da casa: ver_mural, escrever_no_mural
-- `casa.pets` Pets: ver_pets, salvar_pet, criar_cuidado_do_pet, comprei_racao
 - `casa.trocar` Minhas casas (trocar, criar, sair): ver_casas
 - `casa.votos` Votação da casa: ver_combinados, mudar_votacao
 - `compras` Compras: adicionar_compras, mudar_item_compra, tirar_da_lista
@@ -83,7 +75,6 @@
 - `compras.cardapio.receita` Receita: ver_receitas, ver_receita, salvar_receita, mudar_receita, por_no_cardapio
 - `compras.lista` Lista do mercado: adicionar_compras, mudar_item_compra, tirar_da_lista
 - `compras.lista.anotar` Anotar item: adicionar_compras, mudar_item_compra, tirar_da_lista
-- `compras.lista.emcasa` Em casa (estoque): ver_em_casa, mudar_em_casa
 - `compras.lista.item` Janela do item: adicionar_compras, mudar_item_compra, tirar_da_lista
 - `compras.lista.repetir` Item que volta sozinho: repetir_na_lista
 - `compras.outras` Outras listas: ver_outras_listas, adicionar_outra_lista, tirar_da_outra_lista
@@ -96,10 +87,8 @@
 - `dinheiro.contas.dividir` Dividir conta ou gasto entre moradores: ver_divisao, acertar
 - `dinheiro.contas.pagar` Pagar conta: ver_contas, criar_conta, editar_conta, pagar_conta
 - `dinheiro.contas.repetir` Repetição da conta: ver_contas, criar_conta, editar_conta, pagar_conta
-- `dinheiro.dividas-rota` Dívidas com juros, ordem e data de ficar livre: ver_dividas, mudar_divida
 - `dinheiro.gastos` Gastos do dia a dia: ver_gastos, anotar_gasto, editar_gasto
 - `dinheiro.montarmes` Montar as Finanças (folha pulável da 1ª visita): criar_conta, editar_conta, apagar_conta
-- `dinheiro.parcelas-cartao` Compras parceladas e Parcelas no cartão: ver_contas, ver_gastos, anotar_gasto, pagar_conta
 - `dinheiro.plano` Orçamento da casa (o início da Finanças): ver_plano, mudar_plano
 - `dinheiro.renda` Renda e entradas extras: ver_renda, mudar_renda, anotar_entrada
 - `dinheiro.renda-fontes` Quanto cada um põe na casa: ver_renda, mudar_quanto_ponho, anotar_entrada
@@ -126,13 +115,12 @@
 - `hoje` Hoje: ver_dia, ver_resumo
 - `hoje.outrodia` Barra de sete dias (ver outro dia): ver_dia
 - `hoje.resumodasemana` Resumo da semana e do mês: ver_dia, ver_resumo
-- `hoje.voltartododia` Desde ontem na casa e Fechar o dia: fechar_o_dia, ver_resumo
+- `hoje.voltartododia` Desde ontem na casa e Fechar o dia: ver_resumo
 - `notas` Anotações: ver_anotacoes, anotar, editar_anotacao
 - `notificacoes.semana` Resumo da semana no domingo: ver_avisos, mudar_avisos
 - `notificacoes.seudia` Resumo da manhã, Fechar o dia e O que a casa faz: ver_avisos, mudar_avisos
 - `onboarding.por-em-dia` Voltar e pôr em dia (Que bom te ver de volta): pagar_conta, apagar_conta, editar_tarefa, adiar_tarefa, apagar_tarefa, tirar_da_lista, criar_conta, criar_tarefa, adicionar_compras
 - `perfil` Seu perfil: ver_perfil
-- `perfil.pausa` Pausar por uns dias (férias): pausar_dias
 - `projetos` Projetos com etapas: ver_projetos, mudar_projeto
 - `rotina` Rotina: ver_rotina, montar_escala, mudar_dia_da_rotina, pausar_dias
 - `rotina.montar` Montar a rotina: ver_rotina, montar_escala, mudar_dia_da_rotina, pausar_dias
@@ -160,33 +148,26 @@
 - `busca.funcoes` Buscar funções (Ajuda): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `casa.convidar` Convidar para a casa: Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202).
 - `casa.editar` Editar casa (nome, emoji, título, moldura): Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202).
-- `casa.pets.plus` Carteirinha por foto e custo do pet no ano: Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202).
 - `casa.seda` Casa na Homya Seda (a semana da casa): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
-- `compras.codigodebarras` Código de barras: Usa a câmera ou a leitura do próprio aparelho.
 - `compras.finalizar` Finalizar compra: Fechar a compra do carrinho é uso na mão; registrar_compra cobre o registro.
 - `compras.mercado` No mercado (carrinho): O carrinho no mercado é uso na mão, na hora da compra; registrar_compra cobre o fim.
 - `compras.mercado.preco` Preço no carrinho: O preço no carrinho é uso na mão; registrar_compra anota os preços.
 - `compras.notafiscal` Nota fiscal (NFC-e): Usa a câmera ou a leitura do próprio aparelho.
-- `compras.precos.compartilhar` Compartilhar preços com outras casas: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `compras.seda` Compras na Homya Seda (Mercado): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `design-system.caderno` Estilo Caderno (o padrão minimalista do Nivo, à escolha): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-243).
 - `design-system.computador` O Homya no computador (menu na lateral, coluna no meio): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `design-system.seda` Identidade Homya Seda (cores, luz do fundo e peças): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
-- `dinheiro.conferir` Conferir com o banco: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
-- `dinheiro.cotacoes` Dólar e euro: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
+- `dinheiro.guardar` Guardar e quitar (objetivos de dinheiro): Os objetivos saíram no enxugamento (DEC-M-249): o conector e a Mya recusam criar_meta e ver_metas (SAIU_DO_HOMYA).
 - `dinheiro.planilha` Levar para a planilha e colar o extrato: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `dinheiro.plus` Finanças básica no Grátis (o resto no Plus): Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202).
 - `dinheiro.seda` Dinheiro na Homya Seda (cartão do mês e acerto): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
-- `gamificacao.bordas` Anel de luz (borda do perfil e da casa) e títulos: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `gamificacao.liga` Liga da casa: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `habitos` Hábitos (aba Pessoal; fora de vista desde a DEC-M-228): Os hábitos saíram do Homya, que agora é só da casa (Gus 22/12/2026, DEC-M-228): vão para o Nivo, o app pessoal. O conector e a Mya recusam os blocos (FORA_DO_HOMYA).
 - `habitos.seda` Seu espaço (Pessoal na Homya Seda): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `hoje.instalar` Instalar o app e ligar avisos: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
-- `hoje.primeirospassos` Primeiros passos e Próximo passo: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `observabilidade` Erros (Sentry) e medição de uso: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `onboarding` Boas-vindas e nova casa: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `onboarding.dicas` Dicas de uma vez: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
-- `onboarding.guias-seda` Passeio de cada aba (o ponto de verdade aceso, uma vez) e a novidade para quem já usava: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `onboarding.previas` Como funciona (prévia de cada seção): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `perfil.admin` Só para o admin (chaves de teste e painel): Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202).
 - `perfil.ajuda` Ajuda, Novidades, Fale com a gente e Relatar um problema: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
@@ -197,10 +178,7 @@
 - `perfil.voce` Aba Você e o Homya só da casa: É a tela da aba Você (perfil, a sua parte na casa e a porta para o Nivo): não há o que pedir por conversa; a parte na casa a Mya já lê por ver_tarefas e ver_gastos (DEC-M-202).
 - `perfil.voce.hoje-junto-nivo` Hoje junto com o Nivo (o Hoje de um app mostra o que é do outro): É a ligação do app Nivo (OAuth), não um pedido por conversa: o que é do Nivo é só da pessoa e a Mya e o conector não leem (DEC-M-241); as portas /nivo/* só abrem para o token do Nivo.
 - `perfil.voce.levar-nivo` Entrar com o Homya (levar o lado pessoal para o Nivo): É a porta do app Nivo (OAuth), não um pedido por conversa: o token do Nivo só abre POST /nivo/levar e não chega ao conector nem ao chat (DEC-M-232).
-- `personalizacao` Personalizar (uma porta só): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `personalizacao.aparencia` Aparência (tema, cor da casa, ícone do app): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
-- `personalizacao.atalhos` Atalhos editáveis das seções: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
-- `personalizacao.blocos` Blocos de cada tela (Compras): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `personalizacao.ordem` Ordenar (arrastar): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `personalizacao.partes` O que você usa (partes ligadas) e o que o Homya mostra primeiro: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `plus` Homya Plus (assinatura): Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202).

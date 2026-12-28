@@ -1,31 +1,8 @@
 /* Peças iguais no app todo (Gus 14/12/2026, DEC-M-186 a DEC-M-188): o próximo passo da Finanças, a linha do acerto e a linha do
    cartão dos hábitos. Só regras, sem tela. */
-import { proximoPasso } from '../src/dados/regras/caminho';
 import { linhaDoAcerto } from '../src/dados/regras/dinheiroSeda';
 import { fraseDosHabitos } from '../src/dados/regras/pessoalSeda';
 
-const base = { contasDoMes: 2000, temPlano: false, temRenda: true, temLimites: false, fezCheckup: false };
-const divida = { nome: 'Cartão Nubank', parcela: 750, dia: 15, livre: 'mai/27' };
-
-describe('Seu próximo passo (DEC-M-188)', () => {
-  it('a parcela da dívida vem primeiro, com Feito', () => {
-    const p = proximoPasso({ ...base, divida });
-    expect(p).toMatchObject({ etapa: 1, acao: 'divida', botao: 'Feito' });
-    expect(p.titulo).toBe('Pagar R$ 750,00 em Cartão Nubank até dia 15');
-    expect(p.detalhe).toBe('Sair do vermelho · livres em mai/27');
-  });
-  it('a parcela já paga no mês passa a vez aos limites', () => {
-    expect(proximoPasso({ ...base, divida, parcelaPaga: true })).toMatchObject({ etapa: 1, acao: 'limites', botao: 'Montar' });
-  });
-  it('sem dívida: os limites (com renda), depois o check-up, depois o caminho', () => {
-    expect(proximoPasso(base).acao).toBe('limites');
-    expect(proximoPasso({ ...base, temRenda: false }).acao).toBe('checkup');
-    expect(proximoPasso({ ...base, temLimites: true }).acao).toBe('checkup');
-    const c = proximoPasso({ ...base, temLimites: true, fezCheckup: true });
-    expect(c).toMatchObject({ acao: 'caminho', etapa: 2, botao: 'Guardar' });
-    expect(c.titulo.startsWith('Criar a reserva')).toBe(true);
-  });
-});
 
 describe('linhaDoAcerto (DEC-M-187)', () => {
   const nome = (u: string) => (u === 'ma' ? 'Marcel' : 'Ana');

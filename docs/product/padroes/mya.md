@@ -1,5 +1,8 @@
 # Mya: a cara da IA do Homya
 
+> **Desde 28/12/2026 (DEC-M-249, DEC-M-250):** a Mya é uma só (sem escolher aparência, sem energia nem prêmios) e virou a 5ª aba do menu de baixo, com as estrelinhas
+> do Lucide só no menu. No alto das abas fica a foto (abre Você). Onde este guia fala em Sua Mya em Pessoal › Aparência, vale a aba Mya.
+
 > Aprovada pelo Gus em 10/12/2026 (DEC-M-069): o Seixo com brilho às 03:44Z e "ok pode aplicar tudo" às 03:58Z.
 > Pedido dele às 03:59Z: "guarda bem os arquivos e documentação da Mya pra podermos mexer nela posteriormente, como customização e alterações".
 > Este é o guia para mexer nela. Os protótipos e os prints aprovados estão em [docs/design/mya/](../../design/mya/README.md).
@@ -13,7 +16,7 @@
 | O catálogo das partes trocáveis | `src/components/ui/mya/partes.ts` (`PARTES_MYA`, `MYA_PADRAO`, `aparenciaValida`) |
 | A escolha da pessoa (guardada no aparelho) | `src/components/ui/mya/aparencia.ts` (`useAparenciaMya`, `trocarAparenciaMya`, chave `homya-mya`) |
 | As cores | `src/tema/seda.ts`: tokens `mya-1`, `mya-2`, `mya-3` e a constante `MYA` |
-| A tela Sua Mya | `src/components/eu/SuaMya.tsx`, rota `/eu/mya` (Pessoal › Mais do Pessoal › Sua Mya) |
+| A aba Mya | `src/app/(abas)/mya.tsx`, rota `/mya` (5ª aba do menu de baixo: Sua Mya com o uso em %, o campo, as conversas e Mais da Mya; DEC-M-250) |
 | A fala transcrita | `src/dados/fala.ts` (`useFala`) e `src/dados/regras/fala.ts` |
 | O uso em % | `src/dados/regras/usoIA.ts` (`usoEmPorcento`, `contadorDoCampo`) |
 | Os testes | `__tests__/mya.test.ts`, `__tests__/uso-ia-campo.test.ts`, `__tests__/seda.test.ts` (contraste das cores) |
@@ -144,6 +147,9 @@ O catálogo (`PARTES_MYA`) tem cada parte com `id`, `nome`, `liberada` e `plus`.
 "Nome" foi mostrado como ideia, mas não entrou: a Mya é a marca da IA.
 
 ## A energia da Mya e a cara do dia (Gus 13/12/2026, DEC-M-172 a 174)
+
+> **Saiu no enxugamento (Gus 27/12/2026, DEC-M-249)**: a energia, os prêmios e a aparência escolhida da Mya saíram; todos veem a Mya padrão
+> (a aparência guardada no aparelho não vale mais). No menu de baixo, e só ali, o ícone dela são as estrelinhas do Lucide (DEC-M-250). O texto abaixo fica como histórico.
 
 - O que a pessoa faz no dia dá energia à Mya **dela** (regras em `src/dados/regras/energiaMya.ts`). A meta é o que está marcado para hoje, de 1 a 5.
 - A cara do dia (`HumorMya`: sonolenta, acordou, animada, radiante, dormindo) é um ajuste da pose (`comHumor` em `pose.ts`) que vale só no momento

@@ -1,6 +1,5 @@
 /* O caminho para sair das dívidas e o "Seu caminho" (Finanças completa, lote 1, Gus 12/12/2026). Tudo por conta, sem a Mya. */
-import { cfgDaDivida, faixaDoDeslizar, ganhoSobreAMinima, mesLivreCurto, minimaDe, porMesDaRota, nomeDoMesLivre, nuncaAcaba, ordenar, simular, somaDasMinimas, type Divida } from '../src/dados/regras/dividas';
-import { caminho } from '../src/dados/regras/caminho';
+import { cfgDaDivida, faixaDoDeslizar, ganhoSobreAMinima, mesLivreCurto, minimaDe, nomeDoMesLivre, nuncaAcaba, ordenar, simular, somaDasMinimas, type Divida } from '../src/dados/regras/dividas';
 
 const cartao: Divida = { id: 'c', nome: 'Cartão', saldo: 4000, juros: 12, minimo: 480 };
 const emprestimo: Divida = { id: 'e', nome: 'Empréstimo', saldo: 2000, juros: 3, minimo: 150 };
@@ -57,25 +56,3 @@ describe('a rota das dívidas', () => {
   });
 });
 
-describe('Seu caminho', () => {
-  it('com dívida: sair do vermelho, com a parcela e o dia', () => {
-    expect(caminho({ divida: { nome: 'Cartão', parcela: 430, dia: 15, livre: 'out/27' }, contasDoMes: 2000, temPlano: false })).toEqual({
-      etapa: 1, titulo: 'Sair do vermelho', detalhe: 'livres em out/27', passo: 'Próximo passo: pagar R$ 430,00 em Cartão até dia 15',
-    });
-  });
-  it('sem dívida: a reserva de 3 meses, depois o plano, depois um objetivo', () => {
-    expect(caminho({ reserva: { tem: 840 }, contasDoMes: 2000, temPlano: false }).etapa).toBe(2);
-    expect(caminho({ reserva: { tem: 840 }, contasDoMes: 2000, temPlano: false }).detalhe).toBe('14% de 3 meses');
-    expect(caminho({ reserva: { tem: 6000 }, contasDoMes: 2000, temPlano: false }).etapa).toBe(3);
-    expect(caminho({ reserva: { tem: 6000 }, contasDoMes: 2000, temPlano: true, objetivo: { nome: 'Viagem', falta: 900 } }).passo).toBe('Próximo passo: guardar para Viagem. Faltam R$ 900,00');
-  });
-});
-
-test('quanto vai por mês é o mesmo em toda tela: o escolhido ou, antes de escolher, o sugerido da página Dívidas (pente fino, 13/12/2026)', () => {
-  const nubank: Divida = { id: 'n', nome: 'Nubank', saldo: 2000, juros: 0, minimo: 0 }; // mínima de costume: 3% = R$ 60
-  const f = faixaDoDeslizar([nubank]);
-  expect(porMesDaRota([nubank], undefined)).toBe(Math.ceil((f.min * 1.3) / f.passo) * f.passo); // R$ 80, o que a página mostra
-  expect(porMesDaRota([nubank], 150)).toBe(150);
-  expect(porMesDaRota([nubank], 10)).toBe(f.min); // nunca abaixo das mínimas
-  expect(porMesDaRota([nubank], 5000)).toBe(5000); // o escolhido acima do teto do deslizar fica (Codex no #485)
-});

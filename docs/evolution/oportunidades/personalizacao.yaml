@@ -21,7 +21,6 @@ oportunidades:
   origem: ChatGPT (auditoria independente)
   estado: em análise
   arquivos:
-  - src/components/comum/Personalizar.tsx
   - src/dados/regras/telas.ts
   - src/dados/telas.ts
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
@@ -170,7 +169,6 @@ oportunidades:
   frente: T11
   estado: em análise
   arquivos:
-  - src/app/(abas)/eu/personalizar/[secao].tsx
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
   - beneficio
