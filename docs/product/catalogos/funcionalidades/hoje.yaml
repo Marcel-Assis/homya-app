@@ -23,7 +23,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: hoje.voltartododia
-    mcp: {estado: coberto, blocos: [fechar_o_dia, ver_resumo]}
+    mcp: {estado: coberto, blocos: [ver_resumo]}
     nome: Desde ontem na casa e Fechar o dia
     aliases: [a casa se mexendo, fechar o dia, novidades da casa, dia fechado, voltar todo dia]
     descricao: 'Dar vontade de voltar ao app todo dia (Gus aprovou os prints em 12/12/2026, project-files/voltar-todo-dia; DEC-M-127 e DEC-M-128). Abaixo do cartão Seu dia, uma linha só com o que a casa fez desde a última vez que a pessoa viu ("Ana pagou Luz e Léo comprou leite"); o toque abre a lista e, ao fechar, a linha some até ter novidade. Depois das 20h, quando sobrou algo, o cartão ganha o botão Fechar o dia: a folha mostra o que sobrou com o check e "Amanhã"; fechar passa as tarefas que ficaram para amanhã e o cartão vira "Dia fechado" com as barras completas e a frase da evolução. O que é de amanhã não se marca no Hoje (Gus, 12/12/2026), só abre.'

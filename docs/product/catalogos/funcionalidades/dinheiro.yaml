@@ -236,7 +236,7 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.guardar
-    mcp: {estado: parcial, blocos: [ver_metas, criar_meta, registrar_progresso], motivo: "Metas de guardar por criar_meta e registrar_progresso; a conta ligada não."}
+    mcp: {estado: fora, motivo: "Os objetivos saíram no enxugamento (DEC-M-249): o conector e a Mya recusam criar_meta e ver_metas (SAIU_DO_HOMYA)."}
     nome: Guardar e quitar (objetivos de dinheiro)
     aliases: [caixinha, juntar dinheiro, quitar dívida, objetivo]
     descricao: Objetivo de juntar ou quitar, com lançamentos, ritmo e prazo; contas ligadas contam no progresso. A dívida ativa aparece também no cartão do topo de Finanças.
