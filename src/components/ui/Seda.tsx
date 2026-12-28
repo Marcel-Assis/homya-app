@@ -547,7 +547,8 @@ const s = StyleSheet.create({
   pilula: { borderRadius: RAIO_SEDA.pilula, paddingHorizontal: tam(9), paddingVertical: tam(3), alignSelf: 'center' },
   pilulaTexto: { fontSize: tam(12), lineHeight: tam(15), fontFamily: FONTE.semi },
   agenda: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3] },
-  agendaToque: { flex: 1, flexDirection: 'row', alignItems: 'stretch', gap: ESPACO_SEDA[3], paddingVertical: tam(10), minHeight: ESPACO_SEDA.toque },
+  /* Seda mais limpa (Gus 27/12/2026, DEC-M-249): mais espaço entre as linhas e letra maior (título 18, linha de baixo 14) */
+  agendaToque: { flex: 1, flexDirection: 'row', alignItems: 'stretch', gap: ESPACO_SEDA[3], paddingVertical: tam(14), minHeight: ESPACO_SEDA.toque },
   /* cabe "15h30" e "QUA 10" */
   data: { width: 48, alignItems: 'center', justifyContent: 'center' },
   semana: { fontSize: tam(10), letterSpacing: tam(1), fontFamily: FONTE.regular },
@@ -555,10 +556,10 @@ const s = StyleSheet.create({
   dia: { fontSize: tam(18), fontFamily: FONTE.media, fontVariant: ['tabular-nums'] },
   faixa: { width: tam(3), borderRadius: RAIO_SEDA.faixa },
   agendaTexto: { flex: 1, justifyContent: 'center' },
-  nome: { fontSize: tam(16), fontFamily: FONTE.media },
+  nome: { fontSize: tam(18), fontFamily: FONTE.media },
   riscado: { textDecorationLine: 'line-through' },
-  detalheLinha: { flexDirection: 'row', alignItems: 'center', gap: tam(6), marginTop: tam(2) },
-  detalhe: { fontSize: tam(13), fontFamily: FONTE.regular, flexShrink: 1 },
+  detalheLinha: { flexDirection: 'row', alignItems: 'center', gap: tam(6), marginTop: tam(3) },
+  detalhe: { fontSize: tam(14), fontFamily: FONTE.regular, flexShrink: 1 },
   setor: { fontFamily: FONTE.semi },
   morador: { width: tam(16), height: tam(16), borderRadius: tam(8), alignItems: 'center', justifyContent: 'center' },
   moradorTexto: { fontSize: tam(8), fontFamily: FONTE.forte },
