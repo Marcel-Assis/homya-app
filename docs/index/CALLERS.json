@@ -324,6 +324,7 @@
   "src/dados/regras/hoje.ts#ehMinha": ["src/app/(abas)/eu.tsx#Voce","src/components/eu/CartaoTarefas.tsx#CartaoTarefas","src/components/hoje/useHojeDoDia.ts#useHojeDoDia","src/components/rotina/JanelaMudarDia.tsx#JanelaMudarDia","src/dados/regras/amanha.ts#montarAmanha","src/dados/regras/tarefas.ts#filtrar"],
   "src/dados/regras/hoje.ts#tarefasDeHoje": ["src/app/(abas)/eu.tsx#Voce","src/components/eu/CartaoTarefas.tsx#CartaoTarefas"],
   "src/dados/regras/resultadoPlus.ts#quemPagouNoMes": ["src/app/(abas)/eu.tsx#Voce"],
+  "src/dados/regras/soCasa.ts#abrirNivoEm": ["src/app/(abas)/eu.tsx#Voce"],
   "src/dados/regras/soCasa.ts#enderecoDoNivo": ["src/app/(abas)/eu.tsx#Voce","src/dados/hojeJunto.ts#useHojeJunto"],
   "src/dados/regras/soCasa.ts#ladoPessoal": ["src/app/(abas)/eu.tsx#Voce"],
   "src/dados/regras/soCasa.ts#textoDoLadoPessoal": ["src/app/(abas)/eu.tsx#Voce"],

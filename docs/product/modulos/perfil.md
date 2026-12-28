@@ -71,6 +71,7 @@ Estado das regras das 10 funcionalidades: 1 nos-filhos, 1 parcial, 4 nao-verific
 - Um filtro só, no DadosProvider, tira o que é privado ou só da pessoa de todas as telas (dados); o lado pessoal inteiro fica em dadosInteiros, para o Seu lado pessoal e o Baixar meus dados. (`perfil.voce`; evidência: `src/dados/regras/soCasa.ts#soDaCasa`)
 - Tudo nasce da casa: a chave Quem vê e a escolha do bolso não aparecem, e o anotar grava sempre private=false. (`perfil.voce`; evidência: `src/dados/regras/soCasa.ts#soDaCasa`)
 - O endereço do Nivo é o provisório do Gus (https://nivo.marcel-hrzn.workers.dev); app_config.flags.nivo_url troca sem build novo. Abre por cima do Homya, sem moldura (o Safari não guarda o login dentro de uma). (`perfil.voce`; evidência: `src/dados/regras/soCasa.ts#enderecoDoNivo`)
+- Marcel, 27/12/2026 ("achei que enviava os dados"): no Seu lado pessoal, quem ainda não levou abre /homya/trazer do Nivo, que pede a conta do Nivo e já abre o Entrar com o Homya; quem já levou abre o Nivo no começo. (`perfil.voce`; evidência: `src/dados/regras/soCasa.ts#abrirNivoEm`)
 - Os projetos (Tarefas › Projetos) moram na mesma tabela dos hábitos (goals, kind steps), mas são da casa: o filtro guarda os projetos que não são Só eu e as etapas marcadas deles. Até 24/12/2026 sumiam de Tarefas junto com os hábitos. (`perfil.voce`; evidência: `src/dados/regras/soCasa.ts#soDaCasa`)
 - O remédio (tarefa com opts.rem) é da saúde de uma pessoa: sai do Hoje e de Tarefas mesmo quando estava como da casa, e conta no Seu lado pessoal (um por remédio, com todos os horários juntos). Os avisos (lembrete da hora, resumo da manhã, fechar o dia, atrasadas) não falam de tarefa Só eu, de remédio nem de conta Só eu, que o app já não mostra (24/12/2026). (`perfil.voce`; evidência: `src/dados/regras/soCasa.ts#ladoPessoal`)
 - Saíram também o widget Hábitos, a Rotina em O que aparece nas telas, o primeiro passo "Criar um hábito para você", o "Comi isto" do cardápio e as perguntas e guias de hábitos, dieta, treino, remédio, carro e rotina na Ajuda (24/12/2026). (`perfil.voce`; evidência: `src/components/comum/Personalizar.tsx#SECOES_PERSONALIZAR`)
@@ -96,7 +97,7 @@ Estado das regras das 10 funcionalidades: 1 nos-filhos, 1 parcial, 4 nao-verific
 | `I31` | perfil → transversal | existente | Baixar meus dados (meusDados) no Seu perfil; a importação do PWA foi pela função importar-pwa. |
 | `I43` | tarefas → perfil | existente | tarefaFeita conta as conclusões e, pelas regras de avaliar.ts, pede a janela de estrelas do sistema. |
 
-## Código (50 arquivos, 4946 linhas)
+## Código (50 arquivos, 4950 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -114,7 +115,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/perfil.ts` | 149 | O perfil e o plano, com as gravações (saveProfile, saveBorder, open_gift, set_hide do PWA). | useNivelDe, useEscolhaDoAnel, useFinancas, usePerfil |
 | `src/components/eu/Conta.tsx` | 137 | Ajustes › Sua conta: | abrirPainel, abrirPrivacidade, useBaixarDados, abrirTermos, JanelaExcluir, JanelaSenha |
 | `src/components/eu/DetalheDaEnergia.tsx` | 135 | O estado da Mya explicado, em Sua Mya (Gus 21/12/2026: | DetalheDaEnergia |
-| `src/dados/regras/soCasa.ts` | 127 | O Homya é só da casa (Gus, 22/12/2026, DEC-M-228): | soDaCasa, ladoPessoal, NIVO_URL, enderecoDoNivo, clienteDoNivo, O_QUE_VAI_PARA_O_NIVO, textoDoLevado, textoDoLadoPessoal, ehDoNivo |
+| `src/dados/regras/soCasa.ts` | 131 | O Homya é só da casa (Gus, 22/12/2026, DEC-M-228): | soDaCasa, ladoPessoal, NIVO_URL, enderecoDoNivo, CAMINHO_DE_TRAZER, abrirNivoEm, clienteDoNivo, O_QUE_VAI_PARA_O_NIVO, textoDoLevado, textoDoLadoPessoal, ehDoN… |
 | `src/components/eu/AnaliseHabito.tsx` | 123 | A análise da página do hábito (Gus, 10/12/2026, DEC-M-063; prints em project-files/metricas-paginas/v1): | useSugestaoDaIA, AnaliseHabito, LinhaDescoberta |
 | `src/components/eu/MarcosParar.tsx` | 119 | Os marcos do "Parar de" (Gus 21/12/2026, print 5-parar-de aprovado, DEC-M-212): | MarcosParar, CartaoDoMarco |
 | `src/components/eu/SemanaComIA.tsx` | 118 | A semana com a IA (Gus 06/12/2026, DEC-M-054; prints 6 e 7 do plano do Plus, ok 21:35Z): | SemanaComIA |
