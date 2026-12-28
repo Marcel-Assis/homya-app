@@ -534,7 +534,6 @@ const s = StyleSheet.create({
   linkTexto: { fontSize: tam(15), fontFamily: FONTE.regular },
   atencao: {},
   lista: {},
-  lista: { marginTop: ESPACO_SEDA[3] },
   rotuloPe: { ...ROTULO_DO_CARTAO, marginTop: ESPACO_SEDA[3], marginBottom: ESPACO_SEDA[1] },
   vazio: { fontSize: tam(15), fontFamily: FONTE.regular, paddingVertical: ESPACO_SEDA[3] },
   frase: { fontSize: tam(15), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[3] },
