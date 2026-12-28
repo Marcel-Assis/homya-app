@@ -1,5 +1,4 @@
-import { contaDaPessoa, diaPassado, evolucao, hojeContraSemanaPassada, linhaDasNovidades, mostrarFechar, novidadesDaCasa, rotuloDoFechado, sobrouDoDia } from '../src/dados/regras/voltar';
-import { destinoDoAviso } from '../src/dados/regras/avisos';
+import { contaDaPessoa, diaPassado, evolucao, hojeContraSemanaPassada, linhaDasNovidades, novidadesDaCasa } from '../src/dados/regras/voltar';
 
 const membros = [
   { user_id: 'eu', display_name: 'Gus Silva', avatar: null },
@@ -45,24 +44,6 @@ describe('a casa se mexendo (DEC-M-127)', () => {
     expect(contaDaPessoa({ private: false, created_by: 'ana', assigned_to: 'leo', remind_also: ['eu'] }, 'eu', membros)).toBe(true);
     expect(contaDaPessoa({ private: false, created_by: 'ana', assigned_to: 'leo', remind_also: null }, 'eu', membros)).toBe(false);
     expect(contaDaPessoa({ private: false, created_by: 'ana', assigned_to: 'saiu', remind_also: null }, 'eu', membros)).toBe(true);
-  });
-});
-
-describe('fechar o dia (DEC-M-128)', () => {
-  it('o botão só depois das 20h, com algo sobrando e sem fechar', () => {
-    expect(mostrarFechar(19 * 60 + 59, 2, false)).toBe(false);
-    expect(mostrarFechar(20 * 60, 2, false)).toBe(true);
-    expect(mostrarFechar(21 * 60, 0, false)).toBe(false);
-    expect(mostrarFechar(21 * 60, 2, true)).toBe(false);
-  });
-  it('o que sobra: o que se marca (o compromisso e o hábito não entram)', () => {
-    const it = (tipo: string, x = {}) => ({ tipo, id: tipo, titulo: tipo, detalhe: [], estado: 'normal', hora: null, ...x }) as never;
-    expect(sobrouDoDia([it('tarefa'), it('compromisso'), it('habito'), it('conta'), it('bloco', { dentro: [] })]).map((i: { tipo: string }) => i.tipo)).toEqual(['tarefa', 'conta']);
-    expect(rotuloDoFechado(6, 1)).toBe('6 feitas · 1 amanhã');
-    expect(rotuloDoFechado(1, 0)).toBe('1 feita');
-  });
-  it('o aviso da noite abre a folha no Hoje', () => {
-    expect(destinoDoAviso('./?aba=hoje&fechar=1', '7').rota).toBe('/?fechar=7');
   });
 });
 

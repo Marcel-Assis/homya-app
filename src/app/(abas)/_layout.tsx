@@ -75,31 +75,17 @@ export default function Abas() {
             <Tabs.Screen name="financas/gastos" options={{ title: 'Gastos' }} />
             <Tabs.Screen name="financas/bolsos" options={{ title: 'Bolsos' }} />
             <Tabs.Screen name="financas/renda" options={{ title: 'Quanto cada um põe' }} />
-            <Tabs.Screen name="financas/dividas" options={{ title: 'Dívidas' }} />
-            <Tabs.Screen name="financas/parcelas" options={{ title: 'Parcelas no cartão' }} />
-            <Tabs.Screen name="financas/checkup" options={{ title: 'Check-up do dinheiro' }} />
-            <Tabs.Screen name="financas/quitei" options={{ title: 'Dívida quitada' }} />
-            <Tabs.Screen name="financas/negociar" options={{ title: 'Negociar dívida' }} />
-            <Tabs.Screen name="financas/coach" options={{ title: 'Sair das dívidas com a Mya' }} />
-            <Tabs.Screen name="financas/imprevisto" options={{ title: 'Aconteceu um imprevisto' }} />
-            <Tabs.Screen name="financas/calendario" options={{ title: 'Calendário do dinheiro' }} />
-            <Tabs.Screen name="financas/virada" options={{ title: 'Virada do mês' }} />
             <Tabs.Screen name="financas/limites" options={{ title: 'Finanças' }} />
-            <Tabs.Screen name="financas/objetivos" options={{ title: 'Objetivos' }} />
             <Tabs.Screen name="financas/categoria/[k]" options={{ title: 'Categoria' }} />
-            <Tabs.Screen name="financas/objetivo/[id]" options={{ title: 'Objetivo' }} />
             <Tabs.Screen name="notas" options={{ title: 'Anotações' }} />
             <Tabs.Screen name="nota/[id]" options={{ title: 'Anotação' }} />
             <Tabs.Screen name="casa/nota/[id]" options={{ title: 'Anotação' }} />
             <Tabs.Screen name="casa/pontos" options={{ title: 'Pontos e prêmios' }} />
             <Tabs.Screen name="casa/liga" options={{ title: 'Liga' }} />
-            <Tabs.Screen name="casa/mural" options={{ title: 'Mural' }} />
-            <Tabs.Screen name="compras/mercado-da-casa" options={{ title: 'Mercado da casa' }} />
             <Tabs.Screen name="casa/moradores" options={{ title: 'Quem mora' }} />
             <Tabs.Screen name="casa/quem-fez" options={{ title: 'Quem fez o quê' }} />
             <Tabs.Screen name="casa/morador/[id]" options={{ title: 'Morador' }} />
             <Tabs.Screen name="casa/filmes" options={{ title: 'Para assistir' }} />
-            <Tabs.Screen name="casa/pets" options={{ title: 'Pets' }} />
             <Tabs.Screen name="casa/filme/[id]" options={{ title: 'Para assistir' }} />
             {/* Seu perfil (a sua foto, no alto) e as páginas dele e do Eu (cada uma precisa estar aqui: sem a linha, o endereço cai no Hoje) */}
             <Tabs.Screen name="voce" options={{ title: 'Ajustes' }} />
@@ -116,8 +102,6 @@ export default function Abas() {
             <Tabs.Screen name="compras/lista/[k]" options={{ title: 'Lista' }} />
             <Tabs.Screen name="compras/compra/[id]" options={{ title: 'Compra' }} />
             <Tabs.Screen name="compras/produto/[k]" options={{ title: 'Produto' }} />
-            <Tabs.Screen name="compras/ritmo/index" options={{ title: 'De quanto em quanto tempo' }} />
-            <Tabs.Screen name="compras/ritmo/[k]" options={{ title: 'De quanto em quanto tempo' }} />
             <Tabs.Screen name="compras/cardapio/index" options={{ title: 'Cardápio da semana' }} />
             <Tabs.Screen name="compras/cardapio/[id]" options={{ title: 'Receita' }} />
             <Tabs.Screen name="compras/cardapio/passos/[id]" options={{ title: 'Passo a passo' }} />

@@ -91,7 +91,6 @@ const SEM_MAIS = new Set([
   'compras/lista/[k]',
   'casa/filmes',
   /* os pets (v229): o que se cria ali (pet, cuidado, ração) tem botão na própria página */
-  'casa/pets',
   /* varredura (Gus, 04/12): nada a criar na Conectar a sua IA; Anotações e Minhas listas já têm a linha de criar */
   'eu/homya2',
   'notas',
@@ -113,11 +112,7 @@ const SEM_MAIS = new Set([
   'rotina/[tipo]',
   'casa/liga',
   'casa/quem-fez',
-  'casa/mural',
   'casa/moradores',
-  'compras/mercado-da-casa',
-  'compras/ritmo/index',
-  'compras/ritmo/[k]',
   /* o produto e uma compra (pente fino de Compras, 13/12/2026): o + cobria o preço à direita das linhas */
   'compras/produto/[k]',
   'compras/compra/[id]',
@@ -132,12 +127,6 @@ const SEM_MAIS = new Set([
   'eu/semana',
   'resumo',
   /* páginas de Finanças que só mostram ou fazem uma conta (pente fino de UX, Gus 13/12/2026): o + fica só onde algo se cria */
-  'financas/quitei',
-  'financas/negociar',
-  'financas/imprevisto',
-  'financas/checkup',
-  'financas/virada',
-  'financas/coach',
 ]);
 
 /* o + flutuante (Gus, 30/10): o mesmo círculo no degradê da marca, com o brilho embaixo, à direita e 16 px acima do menu.

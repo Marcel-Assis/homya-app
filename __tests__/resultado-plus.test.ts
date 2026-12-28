@@ -111,19 +111,6 @@ describe('Levar para a planilha', () => {
   });
 });
 
-describe('Colar o extrato do banco', () => {
-  const { lerExtrato } = require('@/dados/regras/extrato');
-  it('acha data, descrição, valor, entrada e o tipo', () => {
-    const r = lerExtrato('05/12 PIX ENVIADO Fulano -150,00\n06/12/2026 Supermercado Dia R$ 1.234,56 D\nSaldo do dia 900,00\nUber 18,90\n03/12 Salário 6.500,00 C\nlinha sem valor', '2026-12-06');
-    expect(r).toEqual([
-      { dia: '2026-12-05', titulo: 'PIX ENVIADO Fulano', valor: 150, entrada: false, tipo: 'Outros' },
-      { dia: '2026-12-06', titulo: 'Supermercado Dia', valor: 1234.56, entrada: false, tipo: 'Mercado' },
-      { dia: '2026-12-06', titulo: 'Uber', valor: 18.9, entrada: false, tipo: 'Transporte' },
-      { dia: '2026-12-03', titulo: 'Salário', valor: 6500, entrada: true, tipo: 'Entrada' },
-    ]);
-  });
-});
-
 describe('Dividir pela renda', () => {
   const { pctPelaRenda } = require('@/dados/regras/dividirGasto');
   it('a parte de cada um na soma das rendas, fechando 100', () => {

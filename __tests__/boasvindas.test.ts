@@ -151,17 +151,14 @@ test('editar a tarefa e escolher outro "Quem faz" tira o revezamento com quem en
 });
 
 describe('O dinheiro do mês nas boas-vindas (vender o Plus com a Finanças, Gus 12/12/2026)', () => {
-  const { FOCOS, checkupComObjetivo } = jest.requireActual('@/dados/regras/boasvindas');
-  const { PERGUNTAS } = jest.requireActual('@/dados/regras/checkup');
-  it('a 2ª opção é o dinheiro e o objetivo vem da 1ª pergunta do check-up', () => {
+  const { FOCOS } = jest.requireActual('@/dados/regras/boasvindas');
+  it('a 2ª opção é o dinheiro', () => {
     expect(FOCOS.map(([v]: [string]) => v)).toEqual(['contas', 'dinheiro', 'tarefas', 'compras']);
-    expect(PERGUNTAS[0].id).toBe('objetivo');
-    expect(checkupComObjetivo('dividas')).toBe('/financas/checkup?objetivo=dividas');
   });
   it('o destino depois das boas-vindas vale uma vez só', () => {
     const { guardarDestino, tomarDestino } = jest.requireActual('@/dados/destinoDepois');
-    guardarDestino('/financas/checkup?objetivo=mes');
-    expect(tomarDestino()).toBe('/financas/checkup?objetivo=mes');
+    guardarDestino('/financas/limites');
+    expect(tomarDestino()).toBe('/financas/limites');
     expect(tomarDestino()).toBeNull();
   });
 });

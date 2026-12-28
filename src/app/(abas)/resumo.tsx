@@ -10,7 +10,7 @@ import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-nati
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ChevronLeft, ChevronRight, Share2 } from 'lucide-react-native';
 
-import { AbasSeda, BarraSeda, BotaoSeda, CartaoVidro, LinhaSeda } from '@/components/ui';
+import { AbasSeda, BarraSeda, CartaoVidro, LinhaSeda } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { Mya } from '@/components/ui/mya';
 import { PreviaPlus, useTravas } from '@/components/eu/Plus';
@@ -18,7 +18,7 @@ import { previaDoGratis, useResumoDo } from '@/components/hoje/Resumo';
 import { useHabitos } from '@/dados/habitos';
 import { useSemanaParaMarcar } from '@/dados/pedidos';
 import { periodoAnterior, periodoDoResumo, proximoPeriodo, textoDoMercado, textoParaCompartilhar, type Periodo, type TipoResumo } from '@/dados/regras/resumo';
-import { brl, hojeStr, mesChave, nomeMes } from '@/lib/datas';
+import { brl, hojeStr } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
@@ -90,7 +90,6 @@ export default function PaginaResumo() {
     setEscolhido(null);
     router.setParams({ tipo: v, de: undefined });
   };
-  const ehMesQueFechou = p.tipo === 'mes' && p.de === mesChave(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1));
 
   const rotuloDaParte = (titulo: string, texto?: string) => (
     <View style={s.rotulo}>
@@ -147,12 +146,6 @@ export default function PaginaResumo() {
           ) : (
             <LinhaSeda titulo="Nenhuma conta da casa no período" />
           )}
-          {/* a virada do mês (Finanças completa, lote 3): no mês que fechou, os limites para o mês novo */}
-          {ehMesQueFechou ? (
-            <View style={{ marginTop: ESPACO_SEDA[3] }}>
-              <BotaoSeda titulo={`Preparar ${nomeMes(mesChave())}`} contorno onPress={() => router.push('/financas/virada')} />
-            </View>
-          ) : null}
         </CartaoVidro>
       </View>
       {r.resumo.ideia ? (

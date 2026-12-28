@@ -4,15 +4,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Landmark, Plus, Receipt } from 'lucide-react-native';
+import { Plus, Receipt } from 'lucide-react-native';
 
-import { AbasSeda, Botao, Grupo, Linha, LinhaItem, Troca, Vazio } from '@/components/ui';
+import { AbasSeda, Botao, Grupo, LinhaItem, Troca, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { CampoBusca, CapaNumero, EvolucaoDosGastos, MesDaPagina, useDesdeDosGastos } from '@/components/dinheiro/Paginas';
 import { Extrato, JanelaEntrada, JanelaGasto, JanelaGastos, type VistaExtrato } from '@/components/dinheiro/Janelas';
 import { iconeDaLinha } from '@/components/dinheiro/iconesDosTipos';
-import { JanelaBanco } from '@/components/dinheiro/Banco';
-import { useJanelaPlanos, useTravas } from '@/components/eu/Plus';
 import { useDadosDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { mesDinheiro, totalDoMes, type Extra, type Gasto, type Vista } from '@/dados/regras/dinheiro';
@@ -32,9 +30,6 @@ export default function PaginaGastos() {
   const hoje = hojeStr(),
     euU = eu ?? '';
   const desde = useDesdeDosGastos();
-  /* conferir com o banco é do Plus, nesta porta também (DEC-M-216) */
-  const { gratis } = useTravas();
-  const planos = useJanelaPlanos();
   const [k0, setK] = useState(mesChave());
   useEffect(() => {
     if (q.mes && /^\d{4}-\d{2}-01$/.test(q.mes)) setK(q.mes);
@@ -47,7 +42,6 @@ export default function PaginaGastos() {
   const [aberto, setAberto] = useState<Gasto | null>(null);
   const [novo, setNovo] = useState(false);
   const [entrada, setEntrada] = useState<{ x: Extra | null } | null>(null);
-  const [banco, setBanco] = useState(false);
 
   const M = useMemo(() => mesDinheiro(d, k, euU, hoje, false, vista), [d, k, euU, hoje, vista]);
   const S = useMemo(() => saiuDoMes(d, k, euU, hoje, vista), [d, k, euU, hoje, vista]);
@@ -88,17 +82,6 @@ export default function PaginaGastos() {
       </View>
       <MesDaPagina k={k} aoMudar={setK} desde={desde} />
       <CapaNumero {...capa} />
-      {/* conferir com o banco (Gus 10/11): só no mês atual, logo abaixo da capa, onde a pessoa compara o que sobrou */}
-      {k === mesChave() ? (
-        <Grupo>
-          <Linha
-            titulo="Conferir com o banco"
-            icone={Landmark}
-            detalhe={`o Homya conta ${brl(centavos(S.E.totalEntrou - S.E.totalSaiu))} hoje`}
-            aoTocar={() => (gratis ? planos.abrir('Conferir com o banco fica no Homya Plus.') : setBanco(true))}
-          />
-        </Grupo>
-      ) : null}
       <Troca chave={sec}>
         {sec === 'lista' ? (
           <>
@@ -148,7 +131,6 @@ export default function PaginaGastos() {
       <JanelaGasto g={aberto} aoFechar={() => setAberto(null)} />
       <JanelaGastos aberta={novo} mes={k} novo aoFechar={() => setNovo(false)} />
       <JanelaEntrada alvo={entrada} mes={k} vista={vista} aoFechar={() => setEntrada(null)} />
-      <JanelaBanco aberta={banco} mes={k} vista={vista} aoFechar={() => setBanco(false)} />
     </Tela>
   );
 }

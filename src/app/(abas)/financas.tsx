@@ -18,7 +18,6 @@ import * as Clipboard from 'expo-clipboard';
 import { ChevronLeft, ChevronRight, FileSpreadsheet, Plus as Mais, ReceiptText, Repeat, ShoppingCart, Users, Wallet, X } from 'lucide-react-native';
 
 import { useAbrirCriar } from '@/components/CriarJanela';
-import { JanelaObjetivo } from '@/components/dinheiro/Guardar';
 import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
 import { AbasSeda, AlvoPasseio, Realce, LinhaRecolhida, BarraSeda, BotaoPilula, BotaoSeda, ChaveSeda, CartaoVidro, DivisorSeda, FichasSeda, LinhaAgenda, LinhaPorta, LinhaSeda, ListaOrdenar, Pilula, SecaoSeda, Troca, useAviso } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
@@ -111,7 +110,6 @@ export default function Financas() {
   const [verTodosAcertos, setVerTodosAcertos] = useState(false);
   const [pix, setPix] = useState(false);
   const [carroItem, setCarroItem] = useState<ItemCarro | null>(null);
-  const [objetivo, setObjetivo] = useState<{ id: string } | { novo: true } | null>(null);
   const [acerto, setAcerto] = useState<{ id: string; copiou: boolean } | null>(null);
   const [entrada, setEntrada] = useState<{ x: Extra | null } | null>(null);
   const [ordenando, setOrdenando] = useState(false);
@@ -799,7 +797,6 @@ export default function Financas() {
       <JanelaEntrada alvo={entrada} mes={k} vista={vista} bolso={bolso} aoFechar={() => setEntrada(null)} />
       <JanelaPix aberta={pix} aoFechar={() => setPix(false)} />
       <JanelaCarroFeito item={carroItem} aoFechar={() => setCarroItem(null)} />
-      <JanelaObjetivo alvo={objetivo} vista={vista} aoFechar={() => setObjetivo(null)} />
     </TelaSeda>
   );
 }
