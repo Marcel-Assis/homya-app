@@ -19,7 +19,7 @@ funcionalidades:
     descricao: 'Gus, 22/12/2026 (DEC-M-228: "no Homya tudo será compartilhado; no Nivo tudo será individual"; print 1-menu-voce): a aba Pessoal virou Você, com o seu perfil, Sua parte na casa (as suas tarefas de hoje e quanto você pagou de contas e gastos da casa no mês), Seu lado pessoal só para quem já tinha coisas só suas (o que é, quantos, e Baixar o que é meu) e Mais (Abrir o Nivo, Sua Mya e Ajuda; a linha Ajustes saiu porque a foto do alto já leva, e Relatar um problema virou o Fale com a gente dos Ajustes, DEC-M-245). O que era só da pessoa (hábitos, rotina, dupla, remédios, carro, Para assistir, Minhas listas, anotações e tarefas Só eu, bolsos, dívidas, check-up, imprevisto) saiu da vista, da busca, do + e do Resumo; nada foi apagado no banco.'
     onde: aba Você (/eu)
     arquivos: ["src/app/(abas)/eu.tsx", src/dados/regras/soCasa.ts, src/components/comum/ForaDoHomya.tsx]
-    simbolos: ["src/app/(abas)/eu.tsx#Voce", src/dados/regras/soCasa.ts#soDaCasa, src/dados/regras/soCasa.ts#ladoPessoal, src/dados/regras/soCasa.ts#textoDoLadoPessoal, src/dados/regras/soCasa.ts#enderecoDoNivo, src/dados/regras/soCasa.ts#ehDoNivo, src/components/comum/ForaDoHomya.tsx#ForaDoHomya, src/dados/regras/busca.ts#daCasa]
+    simbolos: ["src/app/(abas)/eu.tsx#Voce", src/dados/regras/soCasa.ts#soDaCasa, src/dados/regras/soCasa.ts#ladoPessoal, src/dados/regras/soCasa.ts#textoDoLadoPessoal, src/dados/regras/soCasa.ts#enderecoDoNivo, src/dados/regras/soCasa.ts#abrirNivoEm, src/dados/regras/soCasa.ts#ehDoNivo, src/components/comum/ForaDoHomya.tsx#ForaDoHomya, src/dados/regras/busca.ts#daCasa]
     regras:
     - regra: 'Um filtro só, no DadosProvider, tira o que é privado ou só da pessoa de todas as telas (dados); o lado pessoal inteiro fica em dadosInteiros, para o Seu lado pessoal e o Baixar meus dados.'
       evidencia: src/dados/regras/soCasa.ts#soDaCasa
@@ -27,6 +27,8 @@ funcionalidades:
       evidencia: src/dados/regras/soCasa.ts#soDaCasa
     - regra: 'O endereço do Nivo é o provisório do Gus (https://nivo.marcel-hrzn.workers.dev); app_config.flags.nivo_url troca sem build novo. Abre por cima do Homya, sem moldura (o Safari não guarda o login dentro de uma).'
       evidencia: src/dados/regras/soCasa.ts#enderecoDoNivo
+    - regra: 'Marcel, 27/12/2026 ("achei que enviava os dados"): no Seu lado pessoal, quem ainda não levou abre /homya/trazer do Nivo, que pede a conta do Nivo e já abre o Entrar com o Homya; quem já levou abre o Nivo no começo.'
+      evidencia: src/dados/regras/soCasa.ts#abrirNivoEm
     - regra: 'Os projetos (Tarefas › Projetos) moram na mesma tabela dos hábitos (goals, kind steps), mas são da casa: o filtro guarda os projetos que não são Só eu e as etapas marcadas deles. Até 24/12/2026 sumiam de Tarefas junto com os hábitos.'
       evidencia: src/dados/regras/soCasa.ts#soDaCasa
     - regra: 'O remédio (tarefa com opts.rem) é da saúde de uma pessoa: sai do Hoje e de Tarefas mesmo quando estava como da casa, e conta no Seu lado pessoal (um por remédio, com todos os horários juntos). Os avisos (lembrete da hora, resumo da manhã, fechar o dia, atrasadas) não falam de tarefa Só eu, de remédio nem de conta Só eu, que o app já não mostra (24/12/2026).'
