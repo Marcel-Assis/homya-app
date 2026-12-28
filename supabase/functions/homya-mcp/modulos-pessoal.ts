@@ -30,7 +30,7 @@ const LEITURA = { readOnlyHint: true, destructiveHint: false, openWorldHint: fal
    ====================================================================================================================== */
 export const TIPOS_DE_HABITO = ["habito", "contar", "peso", "agua", "leitura", "sono", "estudo", "respirar", "parar", "jejum", "ciclo"] as const; // o humor saiu do app (DEC-M-200)
 const ACOES_DO_PLANO = ["marcar", "desmarcar", "registrar", "apagar_registro", "pular", "desfazer_pular"] as const;
-const CATEGORIAS = ["tarefas", "compras", "contas", "metas", "mya", "lembretes"] as const;
+const CATEGORIAS = ["tarefas", "compras", "contas", "metas", "mya", "lembretes", "semana"] as const;
 
 export const FERRAMENTAS_PESSOAL: Ferramenta[] = [
   {
@@ -715,6 +715,7 @@ async function mudarPlano(c: Ctx, a: Json) {
 /* CATEGORIAS_AVISO de src/dados/equipe.ts ("lembretes" é a chave nudges) */
 export const CATEGORIAS_AVISO: [string, string][] = [
   ["tarefas", "Tarefas"], ["compras", "Compras"], ["contas", "Contas"], ["metas", "Desafio da semana"], ["lembretes", "Lembretes"], ["mya", "Ideias da Mya"],
+  ["semana", "Resumo da semana"], // domingo 19h (DEC-M-247, v243)
 ];
 export const SILENCIOS: [number, number][] = [[22, 7], [21, 8], [20, 9]];
 export type CasaFaz = "meu" | "tudo" | "nada";

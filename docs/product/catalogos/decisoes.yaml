@@ -3013,3 +3013,13 @@ decisoes:
   - shell
   estado: aprovada pelo proprietário
   revisar_quando: Se o + cheio competir com outra ação principal da aba.
+- id: DEC-M-247
+  quem: Gus
+  datas:
+  - 27/12/2026
+  fonte: 'thread "Avisar o resumo da semana aos domingos" (projeto Homya): "ainda nao temos o recap da semana sendo acessado pelas notificacoes e por um botao?" (23:42Z) e "Sim, aos domingos" (23:43Z)'
+  texto: 'O resumo da semana vira aviso no domingo às 19h (hora da casa), para todos da casa, com o essencial da página Resumo: em conversa com quem lê ("Vocês fizeram 12 tarefas, pagaram 3 contas e foram 2 vezes ao mercado. Tudo bem dividido."; Gus: "notificações mais amigáveis, somente com o que é importante, conversando com o usuário em vez de termos técnicos", 23:52Z): tarefas, contas pagas, idas ao mercado, quem puxou a fila ou "Tudo bem dividido", e "Nada ficou para trás." quando nada atrasou. O toque abre o Resumo na parte da casa, na semana do aviso (no Grátis, a prévia do Plus com os números da casa). Semana vazia não avisa. Chave própria "Resumo da semana" em Avisos (push_off semana, v243). Sai o resumo de pontos da segunda 8h (já não saía desde o placar fora de vista, DEC-M-034) e a ideia "Sua semana com a Mya" do Plus no domingo 19h; no Grátis, a ideia da Mya do domingo só vai quando o resumo não saiu.'
+  modulos:
+  - notificacoes
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas desligarem o resumo da semana, se o domingo 19h não for a melhor hora, ou se o resumo de pontos da Liga voltar a fazer falta.

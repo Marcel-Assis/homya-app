@@ -123,7 +123,7 @@ async function sendHouse(userIds: string[], house: { name: string; id?: string }
 
 // ---------- quem pode receber o quê ----------
 // tipos que a pessoa escolhe em Ajustes: tarefas, compras, contas, metas (push_off) e lembretes (nudges)
-type Cat = "tarefas" | "compras" | "contas" | "metas" | "lembretes" | "resumo" | "mya"; // "resumo": o resumo da manhã, que a pessoa liga (v141)
+type Cat = "tarefas" | "compras" | "contas" | "metas" | "lembretes" | "resumo" | "mya" | "semana"; // "resumo": o resumo da manhã, que a pessoa liga (v141)
 const CAP_DAY = 4; // avisos por pessoa por dia, sem contar os diretos (tarefa para você, horário marcado, mural)
 const NUDGE_MAX = 3; // lembretes (os de "lembretes") por dia, nunca o mesmo duas vezes
 const NUDGE = new Set(["nudge", "deadline", "streak", "goalclose", "rank", "plan", "first"]);
@@ -260,9 +260,10 @@ async function completionsBetween(hid: string, from: string, to: string) {
 }
 const pointsBetween = async (hid: string, from: string, to: string) => validRows(await completionsBetween(hid, from, to));
 
-// 8h: tarefas do dia (ou um lembrete, nunca os dois), dia do mercado sem horário e (segunda) resumo da semana com o ranking
+// 8h: tarefas do dia (ou um lembrete, nunca os dois) e dia do mercado sem horário. O resumo da semana saiu da segunda: agora é
+// domingo 19h e abre o Resumo (resumoDaSemana, DEC-M-247); o de pontos da segunda já não saía desde o placar fora de vista (DEC-M-034).
 async function daily() {
-  const today = dayIn(), monday = new Date(today + "T12:00:00Z").getUTCDay() === 1;
+  const today = dayIn();
   const { data: houses } = await sb.from("households").select("*");
   let sent = 0; const done = new Set<string>();
   for (const h of houses ?? []) {
@@ -308,20 +309,6 @@ async function daily() {
       const { count } = await sb.from("shopping_items").select("id", { count: "exact", head: true }).eq("household_id", h.id).eq("checked", false);
       sent += await sendGated(ids, h, { ...X.diaDeMercado(count ?? 0), tag: `market-${h.id}`, url: "./?aba=compras" }, "compras", "market");
     }
-    if (monday) {
-      const ws = weekStart(today), list = await pointsBetween(h.id, addDays(ws, -7), ws);
-      const { data: tr } = await sb.from("house_trophies").select("*").eq("ws", addDays(ws, -7)).eq("household_id", h.id).maybeSingle();
-      const rank = tr ? " " + rankTxt(tr) : "";
-      if (list.length) {
-        const total = list.reduce((s, c) => s + c.points, 0), goal = await goalFor(h, addDays(ws, -7)), hit = total >= goal;
-        const per = mem.map((m) => ({ n: m.display_name, p: list.filter((c) => c.user_id === m.user_id).reduce((s, c) => s + c.points, 0) })).sort((a, b) => b.p - a.p);
-        let prize = "";
-        if (h.week_prize && (h.prize_mode ?? "goal") === "goal" && hit) prize = ` Prêmio liberado: ${h.week_prize}!`;
-        if (h.week_prize && h.prize_mode === "winner" && per.length > 1) prize = per[0].p > per[1].p ? ` ${nameOf(per[0].n)} levou o prêmio: ${h.week_prize}!` : " Empate no prêmio!";
-        sent += await sendGated(ids, h, { ...((x) => ({ ...x, body: x.body + prize + rank }))(X.semanaDaCasa(total, goal, per.map((r) => ({ nome: nameOf(r.n), pts: r.p })))), tag: `week-${h.id}`, url: "./?aba=placar", renotify: true }, "metas", "week");
-      } else if (tr) sent += await sendGated(ids, h, { title: "Ranking da semana", body: rankTxt(tr), tag: `week-${h.id}`, url: "./?aba=placar", renotify: true }, "metas", "week");
-    }
-  }
   return { sent };
 }
 
@@ -507,6 +494,55 @@ async function personalPlanRemind() {
     return sent;
   }catch{console.error("falha nos lembretes de planos");return 0;}
 }
+// ---------- o resumo da semana da casa, domingo 19h pela hora da casa (Gus 27/12/2026, DEC-M-247) ----------
+// O essencial da página Resumo (tarefas da casa feitas e quem fez, contas pagas, idas ao mercado, de segunda a hoje); o toque abre o
+// Resumo na parte da casa (aba=resumo, destinoDoAviso). Semana vazia não avisa. Chave própria: "Resumo da semana" (push_off "semana",
+// v243). Vai a todos da casa: no Grátis o Resumo abre na prévia do Plus com os números da casa.
+// a meia-noite de um dia no fuso da casa, em UTC (utcStartOf fixa a de São Paulo; Codex #545)
+const utcStartTz = (day: string, tz?: string | null) => {
+  try {
+    const meio = new Date(day + "T12:00:00Z"), z = tz || TZ;
+    const off = Date.parse(meio.toLocaleString("en-US", { timeZone: z })) - Date.parse(meio.toLocaleString("en-US", { timeZone: "UTC" }));
+    return new Date(Date.parse(day + "T00:00:00Z") - off).toISOString();
+  } catch { return utcStartOf(day); }
+};
+const domingo19 = (hm: string, dow: number) => dow === 0 && hm >= "19:00" && hm < "19:15"; // a janela de 15 min do agendamento de 5 em 5
+async function resumoSemanal() {
+  const { data: houses } = await sb.from("households").select("*");
+  let sent = 0;
+  for (const h of houses ?? []) {
+    const hoje = dayTz(h.tz), dow = new Date(hoje + "T12:00:00Z").getUTCDay();
+    if (!domingo19(hmIn(new Date(), h.tz), dow)) continue;
+    const mem = await membersOf(h.id); if (!mem.length) continue;
+    const ids = mem.map((m) => m.user_id);
+    const { count: nSubs } = await sb.from("push_subscriptions").select("endpoint", { count: "exact", head: true }).in("user_id", ids);
+    if (!nSubs) continue;
+    const de = addDays(hoje, -6);
+    const [{ data: feitas }, { data: abertas }, { data: pagas }, { count: idas }] = await Promise.all([
+      sb.from("completions").select("user_id").eq("household_id", h.id).eq("private", false).gte("completed_at", utcStartTz(de, h.tz)).lt("completed_at", utcStartTz(addDays(hoje, 1), h.tz)),
+      sb.from("tasks").select("title, opts").eq("household_id", h.id).eq("status", "open").eq("private", false).gte("due_date", de).lt("due_date", hoje),
+      sb.from("bill_payments").select("bill_id, bills!inner(private)").eq("household_id", h.id).eq("paid", true).gte("paid_on", de).lte("paid_on", hoje).eq("bills.private", false),
+      sb.from("purchases").select("id", { count: "exact", head: true }).eq("household_id", h.id).eq("private", false).gte("purchased_on", de).lte("purchased_on", hoje),
+    ]);
+    const daCasa = (feitas ?? []).filter((c: any) => ids.includes(c.user_id));
+    const t = X.resumoDaSemana({
+      tarefas: daCasa.length,
+      por: mem.map((m) => ({ nome: nameOf(m.display_name), n: daCasa.filter((c: any) => c.user_id === m.user_id).length })),
+      atrasadas: (abertas ?? []).filter((x: any) => !x.opts?.b && !foraDoHomya(x)).length,
+      contas: (pagas ?? []).length,
+      idas: idas ?? 0,
+      sozinho: !!h.lives_alone || mem.length < 2,
+    });
+    if (!t) continue;
+    sent += await sendGated(ids, h, { ...t, tag: `semana-${h.id}`, url: `./?aba=resumo&de=${de}`, renotify: true }, "semana", "semana");
+  }
+  return sent;
+}
+// o resumo da semana saiu para esta pessoa hoje (no Grátis, a ideia da Mya do domingo 19h não vai junto)
+async function resumoSaiu(uid: string) {
+  const { data } = await sb.from("push_log").select("kind").eq("user_id", uid).eq("day", dayIn()).like("kind", "semana%").limit(1);
+  return !!data?.length;
+}
 // ---------- as ideias da Mya no celular (Gus 12/12/2026, DEC-M-108; as regras e os textos em mya.ts) ----------
 // Plus: a ideia do horário (9h, sábado 10h, 18h, domingo 18h, 19h, domingo 19h), no máximo 1 por dia (o tipo "mya" no limite do dia)
 // e a mesma ideia não volta por 7 dias (as do mês, no mês: o tipo "w:mya-<chave>", que não conta no limite).
@@ -571,18 +607,11 @@ async function myaIdeias() {
       }
       if (!plus.has(u)) {
         const t = Mya.avisoDoGratis(d);
-        if (t && !(await jaSaiu(u, `gratis-${hoje}`, addDays(hoje, -6)))) {
+        if (t && !(await jaSaiu(u, `gratis-${hoje}`, addDays(hoje, -6))) && !(await resumoSaiu(u))) {
           const n = await sendGated([u], h, { ...t, tag: `mya-${h.id}`, url: "./?aba=plus" }, "mya", "mya");
           if (n) { await logKind(u, `w:mya-gratis-${hoje}`, dayIn()); sent += n; }
         }
         continue;
-      }
-      if (horario === "19-dom") {
-        const [{ count: nt }, { count: nc }] = await Promise.all([
-          sb.from("completions").select("id", { count: "exact", head: true }).eq("household_id", h.id).eq("user_id", u).gte("completed_at", utcStartOf(addDays(hoje, -6))),
-          sb.from("bill_payments").select("id", { count: "exact", head: true }).eq("household_id", h.id).eq("paid_by", u).eq("paid", true).gte("paid_on", addDays(hoje, -6)),
-        ]);
-        d.semana = { tarefas: nt ?? 0, contas: nc ?? 0 };
       }
       for (const i of Mya.ideiasDoHorario(horario, d)) {
         if (await jaSaiu(u, i.chave, addDays(hoje, i.mensal ? -40 : -7))) continue;
@@ -657,6 +686,7 @@ async function remind() {
   sent += await morningDigest();
   sent += await eveningClose();
   // água, dieta, ciclo e planos pessoais saíram: o Homya é só da casa (Gus, 22/12/2026, DEC-M-228); as funções ficam para o Nivo
+  sent += await resumoSemanal(); // antes das ideias da Mya: no Grátis, a do domingo 19h só vai sem o resumo
   sent += await myaIdeias();
   sent += await myaPrecos();
   sent += await flushQueue();
@@ -763,7 +793,7 @@ async function noteRemind() {
     const house = await houseOf(n.household_id); if (!house) continue;
     const mem = await membersOf(n.household_id); if (!mem.some((x) => x.user_id === n.created_by)) continue;
     const title = (String(n.body).split("\n").find((l) => l.trim()) || "Anotação").trim().slice(0, 80);
-    sent += await sendHouse([n.created_by], house, { title: "Lembrete", body: title, tag: `note-${n.id}`, url: "./?aba=anotacoes" });
+    sent += await sendHouse([n.created_by], house, { title: "Você pediu para lembrar", body: title, tag: `note-${n.id}`, url: "./?aba=anotacoes" });
   }
   return sent;
 }
@@ -1041,14 +1071,6 @@ async function evening(slot: string) {
   return { sent };
 }
 
-// resultado do ranking de casas da semana que fechou (vai no resumo de segunda às 8h)
-const LG = ["Bronze", "Prata", "Ouro", "Esmeralda", "Safira", "Rubi", "Ametista", "Diamante", "Obsidiana", "Lenda"];
-function rankTxt(t: any) {
-  if (t.pos <= 3 && t.houses >= 3) return `${["🥇", "🥈", "🥉"][t.pos - 1]} ${t.pos}º lugar na Liga ${LG[t.league]}! Abra o app para ver o prêmio.`;
-  if (t.moved > 0) return `${t.pos}º lugar: a casa subiu para a Liga ${LG[Math.min(9, t.league + 1)]}! ⬆️`;
-  if (t.moved < 0) return `${t.pos}º lugar: a casa voltou para a Liga ${LG[Math.max(0, t.league - 1)]}. Nova semana, nova chance!`;
-  return `${t.pos}º lugar na Liga ${LG[t.league]}.`;
-}
 // domingo: casa perto do pódio ou da zona de subida
 async function rankNudge(h: any, mem: any[], today: string) {
   if (h.rank_public === false) return 0;

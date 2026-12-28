@@ -6159,6 +6159,7 @@
     "casa.trocar",
     "compras.precos.compartilhar",
     "notificacoes",
+    "notificacoes.semana",
     "notificacoes.seudia"
    ]
   },
@@ -6464,7 +6465,8 @@
   "src/dados/regras/avisos.ts": {
    "modulo": "notificacoes",
    "funcionalidades": [
-    "notificacoes"
+    "notificacoes",
+    "notificacoes.semana"
    ]
   },
   "src/dados/regras/bannerDaMya.ts": {

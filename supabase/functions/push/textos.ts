@@ -142,10 +142,29 @@ export function sumiu(dias: number, tarefas: number): Texto {
   return { title, body: tarefas ? `Tem ${vezes(tarefas, "tarefa esperando", "tarefas esperando")}. Uma rapidinha já ajuda.` : "Que tal planejar a semana? Leva um minuto." };
 }
 
-/** a semana da casa que fechou (os pontos de cada um, do maior para o menor) */
-export function semanaDaCasa(total: number, meta: number, por: { nome: string; pts: number }[]): Texto {
-  const quem = lista(por.map((p, i) => (i === 0 ? `${p.nome} fez ${p.pts}` : `${p.nome} ${p.pts}`)), 9);
-  return { title: total >= meta ? "A casa bateu a meta!" : "A semana fechou", body: `${total} de ${meta} pontos.${quem ? ` ${quem}.` : ""}` };
+/** o resumo da semana da casa, domingo 19h (Gus 27/12/2026, DEC-M-247): o essencial que a página Resumo mostra (tarefas, contas pagas,
+    idas ao mercado), em conversa com quem lê ("Vocês fizeram…", Gus: "conversando com o usuário em vez de termos técnicos"); o toque
+    abre o Resumo. Semana vazia = sem aviso (null). Quem fez segue a regra do Resumo (quemFezNoPeriodo em src/dados/regras/resumo.ts):
+    bem dividido ou quem puxou a fila. */
+export type SemanaDaCasa = { tarefas: number; por: { nome: string; n: number }[]; atrasadas: number; contas: number; idas: number; sozinho: boolean };
+export function resumoDaSemana(s: SemanaDaCasa): Texto | null {
+  if (!s.tarefas && !s.contas && !s.idas) return null;
+  const mercado = (n: number) => (n === 1 ? "1 vez" : `${n} vezes`);
+  const extra: string[] = [];
+  if (s.sozinho) {
+    const feito = [s.tarefas ? `fez ${vezes(s.tarefas, "tarefa", "tarefas")}` : "", s.contas ? `pagou ${vezes(s.contas, "conta", "contas")}` : "", s.idas ? `foi ${mercado(s.idas)} ao mercado` : ""].filter(Boolean);
+    if (s.tarefas && !s.atrasadas) extra.push("Nada ficou para trás.");
+    return { title: "Como foi a sua semana", body: `Você ${lista(feito)}. ${extra.join(" ") || "Quer ver como foi?"}` };
+  }
+  const feito = [s.tarefas ? `fizeram ${vezes(s.tarefas, "tarefa", "tarefas")}` : "", s.contas ? `pagaram ${vezes(s.contas, "conta", "contas")}` : "", s.idas ? `foram ${mercado(s.idas)} ao mercado` : ""].filter(Boolean);
+  if (s.tarefas) {
+    const por = [...s.por].sort((a, b) => b.n - a.n), ativos = por.filter((p) => p.n > 0);
+    const dif = por.length ? por[0].n - por[por.length - 1].n : 0;
+    if (ativos.length >= 2 && dif <= Math.max(1, Math.round(s.tarefas * 0.2))) extra.push("Tudo bem dividido.");
+    else if (ativos[0] && por.length >= 2) extra.push(`${ativos[0].nome} puxou a fila.`);
+    if (!s.atrasadas) extra.push("Nada ficou para trás.");
+  }
+  return { title: "Como foi a semana de vocês", body: `Vocês ${lista(feito)}. ${extra.join(" ") || "Quer ver como foi?"}` };
 }
 
 /** votação: tirar uma tarefa ou mudar a meta (o que muda, já em palavras) */

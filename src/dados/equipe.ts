@@ -158,6 +158,8 @@ export const CATEGORIAS_AVISO: [string, string, string][] = [
   ['lembretes', 'Lembretes', 'prazo acabando e documento vencendo'],
   /* as ideias da Mya do dia no celular (Gus 12/12/2026, DEC-M-108): no máximo 1 por dia; no Grátis, 1 por semana com o que se perde */
   ['mya', 'Ideias da Mya', 'no máximo 1 por dia, quando a Mya vê algo que dá para resolver'],
+  /* o resumo da semana da casa (Gus 27/12/2026, DEC-M-247; push_off "semana", v243): domingo 19h, abre o Resumo */
+  ['semana', 'Resumo da semana', 'domingo às 19h, como foi a semana da casa'],
 ];
 export const SILENCIOS: [number, number][] = [
   [22, 7],
