@@ -2,7 +2,7 @@
    pelo nome, aviso de duplicado, páginas e filtros, fazer_varios com a prévia em massa, trocar_lista e ver_registro. O executor roda com
    um Supabase falso que filtra de verdade (inclusive a casa e a dona), para provar o isolamento. Entra por require: o nucleo importa o
    executar.ts (que o tsc do app não lê, só o Deno). */
-import { FERRAMENTAS, FORA_DO_HOMYA } from '../supabase/functions/homya-mcp/blocos';
+import { FERRAMENTAS, FORA_DO_HOMYA, SAIU, SAIU_DO_HOMYA } from '../supabase/functions/homya-mcp/blocos';
 
 const N = require('../supabase/functions/homya-mcp/nucleo');
 type Ferr = { name: string; title: string; description: string; inputSchema: Record<string, any>; outputSchema?: Record<string, unknown>; annotations: Record<string, unknown> };
@@ -29,8 +29,13 @@ describe('catálogo do conector', () => {
     /* o que era só da pessoa saiu do conector (DEC-M-228: no Homya tudo é da casa); o resto continua */
     for (const f of FERRAMENTAS) expect(N.NOMES_MCP.has(f.name)).toBe(!FORA_DO_HOMYA.has(f.name));
     for (const n of ['fazer_varios', 'trocar_lista', 'ver_registro', 'marcar_passo', 'ver_avisos',
-      'mudar_avisos', 'ver_em_casa', 'mudar_em_casa', 'ver_combinados', 'mudar_votacao', 'mudar_comodos', 'ver_resumo']) {
+      'mudar_avisos', 'ver_combinados', 'mudar_votacao', 'mudar_comodos', 'ver_resumo']) {
       expect(N.NOMES_MCP.has(n)).toBe(true);
+    }
+    /* o que saiu no enxugamento (DEC-M-249) não aparece no conector nem na Mya */
+    for (const n of SAIU_DO_HOMYA) {
+      expect(N.NOMES_MCP.has(n)).toBe(false);
+      expect(N.BLOCOS_DO_CONECTOR_NA_MYA.some((f: { name: string }) => f.name === n)).toBe(false);
     }
   });
   test('o catálogo da Mya (FERRAMENTAS) segue igual: sem páginas, repetir nem blocos do conector', () => {
@@ -488,45 +493,13 @@ describe('executar: ver_registro e segurança', () => {
 });
 
 /* ---------------- os pets da casa (v229, DEC-M-138) ---------------- */
-describe('executar: pets', () => {
-  const P1 = 'cccccccc-0000-4000-8000-000000000001';
-  const mel = (mais: Linha = {}) => ({ id: P1, household_id: CASA, name: 'Mel', kind: 'cao', private: false, food_days: 30, food_since: '2026-12-01', created_by: EU, ...mais });
-  test('pet novo já vem com os lembretes de sempre, ligados a ele', async () => {
-    const b = bancoFalso(base({ pets: [], tasks: [] }));
-    const r = await N.executar(ctx(b), 'salvar_pet', { nome: 'Mel', tipo: 'cao' });
-    expect(r.isError).toBe(false);
-    expect(b.tabelas.pets).toHaveLength(1);
-    const id = b.tabelas.pets[0].id;
-    expect(b.tabelas.tasks.length).toBeGreaterThanOrEqual(4);
-    expect(b.tabelas.tasks.every(t => (t.opts as any).pet.p === id && String(t.title).endsWith(' · Mel'))).toBe(true);
-    expect(b.tabelas.tasks.some(t => t.recurrence_days === 365)).toBe(true);
-  });
-  test('peixe não ganha lembrete; sem nome é recusado', async () => {
-    const b = bancoFalso(base({ pets: [], tasks: [] }));
-    await N.executar(ctx(b), 'salvar_pet', { nome: 'Nemo', tipo: 'peixe' });
-    expect(b.tabelas.tasks).toHaveLength(0);
-    expect((await N.executar(ctx(b), 'salvar_pet', { tipo: 'gato' })).isError).toBe(true);
-  });
-  test('"dei banho na Mel, 60 reais": marca o banho e anota o gasto em Pet, ligado ao pet', async () => {
-    const b = bancoFalso(base({ pets: [mel()], tasks: [tarefa(T1, 'Banho · Mel', { opts: { pet: { p: P1, k: 'banho' } }, recurrence_days: 15 })], expenses: [] }), { complete_task: () => ({ data: null, error: null }) });
-    const r = await N.executar(ctx(b), 'cuidado_do_pet_feito', { pet_id: 'mel', tipo: 'banho', valor: 60 });
-    expect(r.isError).toBe(false);
-    expect(textoDe(r)).toContain('Banho · Mel');
-    expect(b.tabelas.expenses).toEqual([expect.objectContaining({ pet_id: P1, amount: 60, category: '🐶 Pet', user_id: EU, day: HOJE })]);
-  });
-  test('ver_pets mostra o cuidado, a ração e o gasto do mês', async () => {
-    const b = bancoFalso(base({ pets: [mel()], tasks: [tarefa(T1, 'Vacina V10 · Mel', { opts: { pet: { p: P1, k: 'vacina' } }, due_date: '2026-12-10', recurrence_days: 365 })], expenses: [{ id: T2, household_id: CASA, pet_id: P1, amount: 60, day: HOJE }] }));
-    const r = await N.executar(ctx(b), 'ver_pets', {});
-    const [p] = r.structuredContent.pets;
-    expect(p.cuidados[0]).toEqual(expect.objectContaining({ tarefa_id: T1, cuidado: 'Vacina V10', atrasado: true }));
-    expect(p.racao_acaba_em_dias).toBe(19);
-    expect(p.gasto_no_mes).toBe(60);
-  });
-  test('comprei ração: conta de hoje e o pet de outra casa não aparece', async () => {
-    const b = bancoFalso(base({ pets: [mel(), mel({ id: T9, household_id: OUTRA })], expenses: [] }));
-    await N.executar(ctx(b), 'comprei_racao', { pet_id: P1, valor: 189.9, dias: 40 });
-    expect(b.tabelas.pets[0]).toEqual(expect.objectContaining({ food_since: HOJE, food_days: 40, food_price: 189.9 }));
-    expect(b.tabelas.expenses).toHaveLength(1);
-    expect((await N.executar(ctx(b), 'comprei_racao', { pet_id: T9 })).isError).toBe(true);
+describe('executar: o que saiu no enxugamento (DEC-M-249)', () => {
+  test('os pets, o mural e o fechar o dia respondem que saíram, sem mexer no banco', async () => {
+    const b = bancoFalso(base({}));
+    for (const n of ['salvar_pet', 'ver_pets', 'escrever_no_mural', 'fechar_o_dia']) {
+      const r = await N.executar(ctx(b), n, { nome: 'Mel', texto: 'oi', confirmado: true });
+      expect(r.isError).toBe(true);
+      expect(JSON.stringify(r)).toContain(SAIU.slice(0, 30));
+    }
   });
 });

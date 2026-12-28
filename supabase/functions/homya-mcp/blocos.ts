@@ -385,6 +385,15 @@ FERRAMENTAS.unshift({
   annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
 });
 
+/* o enxugamento (Gus 27/12/2026, DEC-M-249): o mural, os pets, o Em casa do Mercado da casa, os objetivos, o pausar e o fechar o dia
+   saíram do app, então saem da Mya e do conector; os dados ficam no banco. O Para assistir VOLTA (o Gus decidiu que é da casa) */
+export const SAIU_DO_HOMYA = new Set([
+  'ver_mural', 'escrever_no_mural', 'apagar_do_mural',
+  'ver_pets', 'salvar_pet', 'criar_cuidado_do_pet', 'cuidado_do_pet_feito', 'comprei_racao', 'apagar_pet',
+  'ver_em_casa', 'mudar_em_casa', 'criar_meta', 'ver_metas', 'pausar_dias', 'fechar_o_dia',
+]);
+export const SAIU = 'Isso saiu do Homya, que ficou só com o essencial da casa: contas e gastos, tarefas, compras e quem mora. Os dados antigos continuam guardados.';
+
 /* O Homya é só da casa (Gus, 22/12/2026, DEC-M-228): hábitos, treino, dieta, remédios, rotina pessoal e escala, carro e planos pessoais
    vão para o app pessoal (Nivo). Os blocos deles saem do conector e da Mya; os dados ficam no banco. */
 export const FORA_DO_HOMYA = new Set([
@@ -393,10 +402,11 @@ export const FORA_DO_HOMYA = new Set([
   'ver_remedios', 'criar_remedio', 'parar_remedio', 'retomar_remedio', 'apagar_remedio',
   'ver_carro', 'abastecer', 'apagar_abastecimento', 'ver_rotina', 'montar_escala', 'mudar_dia_da_rotina',
   'ver_planos_pessoais', 'mudar_plano_pessoal',
-  // o dinheiro só da pessoa (bolsos e dívidas) e o Para assistir também saem (Gus, 22/12: "no Homya tudo será compartilhado")
+  // o dinheiro só da pessoa (bolsos e dívidas) também sai (Gus, 22/12: "no Homya tudo será compartilhado")
   'ver_bolsos', 'mudar_bolso', 'ver_dividas', 'mudar_divida',
   // o salário é de cada um e foi para o Nivo; na casa conta quanto cada um põe (mudar_quanto_ponho, Gus 24/12/2026, DEC-M-231)
-  'mudar_renda', 'ver_filmes', 'adicionar_filme', 'apagar_filme', 'marcar_filme_visto',
+  'mudar_renda',
+  ...SAIU_DO_HOMYA,
 ]);
 export const NO_NIVO = 'Isso não fica mais no Homya, que agora é só da casa e tudo nele é compartilhado: o que é só da pessoa (hábitos, saúde, rotina, carro, dinheiro pessoal) vai para o Nivo, o app pessoal.';
 /* No Homya tudo é compartilhado (Gus, 22/12/2026, DEC-M-228): nada nasce "só meu". O que cria nasce da casa (so_minha=false,

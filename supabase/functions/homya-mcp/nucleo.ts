@@ -13,7 +13,7 @@
 //   de volta montado antes de mudar, o mesmo do Desfazer do chat) e trocar_lista numa transação só. Antes da v223 entrar no banco,
 //   tudo segue funcionando sem essas três (o conector confere e cai no jeito antigo).
 // Tudo com o cliente da PESSOA (RLS de sempre); nada aqui usa service_role.
-import { FERRAMENTAS, FORA_DO_HOMYA, NO_NIVO, NOMES, semCamposDeQuemVe, soDaCasa, lerId, linhaCompra, linhaOutro, normalizar, type Ferramenta, type Json } from "./blocos.ts";
+import { FERRAMENTAS, FORA_DO_HOMYA, NO_NIVO, SAIU, SAIU_DO_HOMYA, NOMES, semCamposDeQuemVe, soDaCasa, lerId, linhaCompra, linhaOutro, normalizar, type Ferramenta, type Json } from "./blocos.ts";
 import { chamar, dados, registrar, texto, type Ctx } from "./executar.ts";
 import { FERRAMENTAS_PESSOAL, chamarPessoal } from "./modulos-pessoal.ts";
 import { FERRAMENTAS_CASA, chamarCasa } from "./modulos-casa.ts";
@@ -460,7 +460,7 @@ async function executarSemChave(c: Ctx, nome: string, args: Json, topo: boolean)
   if (nome === "ver_registro") return paginar(await verRegistro(c, a), pagina, por_pagina, "registro");
   if (nome === "desfazer") return await desfazer(c, a);
   if (nome === "ver_capacidades") return verCapacidades(a);
-  if (FORA_DO_HOMYA.has(nome)) return texto(NO_NIVO, true) as Resultado;
+  if (FORA_DO_HOMYA.has(nome)) return texto(SAIU_DO_HOMYA.has(nome) ? SAIU : NO_NIVO, true) as Resultado;
   a = soDaCasa(nome, a);
   if (!NOMES_MCP.has(nome)) return texto("Bloco desconhecido.", true) as Resultado;
   const achado = await resolverNomes(c, nome, a);
@@ -726,7 +726,7 @@ export const BLOCOS_DO_CONECTOR_NA_MYA: Ferramenta[] = [...FERRAMENTAS_PESSOAL, 
 /** Lê ou aplica um bloco no chat da Mya: o dos módulos, trocar_lista, ver_registro ou o de blocos.ts (sem a camada do conector). */
 export async function chamarNaMya(c: Ctx, nome: string, a: Json): Promise<Resultado> {
   if (FORA_DA_MYA.has(nome)) return texto("Bloco desconhecido.", true) as Resultado;
-  if (FORA_DO_HOMYA.has(nome)) return texto(NO_NIVO, true) as Resultado;
+  if (FORA_DO_HOMYA.has(nome)) return texto(SAIU_DO_HOMYA.has(nome) ? SAIU : NO_NIVO, true) as Resultado;
   a = soDaCasa(nome, a);
   // só o cartão aprovado chega aqui com confirmado (a IA do chat só propõe o que muda): ele vale como o sim da prévia em massa
   if (nome === "trocar_lista") return await trocarLista(c, a, a.confirmado === true);
