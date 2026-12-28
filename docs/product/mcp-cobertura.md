@@ -5,9 +5,9 @@
 | Estado | Quantas |
 |---|---|
 | coberto | 76 |
-| parcial | 33 |
+| parcial | 32 |
 | pendente | 4 |
-| fora | 53 |
+| fora | 54 |
 | sem o campo | 0 |
 
 ## Pendentes (a fazer)
@@ -37,7 +37,6 @@
 | `dinheiro.analises` Análises | As análises do mês não têm bloco próprio (ver_periodo e ver_resumo dão os números). | ver_contas, ver_gastos, anotar_gasto, pagar_conta |
 | `dinheiro.assinaturas` Assinaturas nos gastos | Assinaturas são contas; a lista própria não. | ver_contas, ver_gastos, anotar_gasto, pagar_conta |
 | `dinheiro.contas.cartao` Fatura do cartão | Contas do cartão entram como contas; a fatura por cartão não. | ver_contas, criar_conta, editar_conta, pagar_conta |
-| `dinheiro.guardar` Guardar e quitar (objetivos de dinheiro) | Metas de guardar por criar_meta e registrar_progresso; a conta ligada não. | ver_metas, criar_meta, registrar_progresso |
 | `dinheiro.mercado` Mercado no mês (verba e previsão) | O gasto do mercado sai nos gastos; o cartão do mercado não. | ver_contas, ver_gastos, anotar_gasto, pagar_conta |
 | `dinheiro.mes` O mês numa tela e o mês que fechou | O mês sai em ver_periodo e ver_resumo; a tela do mês não. | ver_contas, ver_gastos, anotar_gasto, pagar_conta |
 | `dinheiro.revisao` Revisão do mês | A revisão das contas não tem bloco próprio. | ver_contas, ver_gastos, anotar_gasto, pagar_conta |
@@ -116,7 +115,7 @@
 - `hoje` Hoje: ver_dia, ver_resumo
 - `hoje.outrodia` Barra de sete dias (ver outro dia): ver_dia
 - `hoje.resumodasemana` Resumo da semana e do mês: ver_dia, ver_resumo
-- `hoje.voltartododia` Desde ontem na casa e Fechar o dia: fechar_o_dia, ver_resumo
+- `hoje.voltartododia` Desde ontem na casa e Fechar o dia: ver_resumo
 - `notas` Anotações: ver_anotacoes, anotar, editar_anotacao
 - `notificacoes.semana` Resumo da semana no domingo: ver_avisos, mudar_avisos
 - `notificacoes.seudia` Resumo da manhã, Fechar o dia e O que a casa faz: ver_avisos, mudar_avisos
@@ -158,6 +157,7 @@
 - `design-system.caderno` Estilo Caderno (o padrão minimalista do Nivo, à escolha): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-243).
 - `design-system.computador` O Homya no computador (menu na lateral, coluna no meio): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `design-system.seda` Identidade Homya Seda (cores, luz do fundo e peças): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
+- `dinheiro.guardar` Guardar e quitar (objetivos de dinheiro): Os objetivos saíram no enxugamento (DEC-M-249): o conector e a Mya recusam criar_meta e ver_metas (SAIU_DO_HOMYA).
 - `dinheiro.planilha` Levar para a planilha e colar o extrato: É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).
 - `dinheiro.plus` Finanças básica no Grátis (o resto no Plus): Conta, convite, cobrança, Plus e admin ficam fora do conector por segurança (DEC-M-202).
 - `dinheiro.seda` Dinheiro na Homya Seda (cartão do mês e acerto): É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202).

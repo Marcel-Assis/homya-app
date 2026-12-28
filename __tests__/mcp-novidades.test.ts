@@ -247,7 +247,7 @@ describe('Finanças: o mesmo sentido do app', () => {
 describe('a Mya com os blocos do conector', () => {
   test('ganha os dos módulos, trocar_lista e ver_registro; fazer_varios, desfazer e o criar_habito do conector ficam fora', () => {
     const nomes = N.BLOCOS_DO_CONECTOR_NA_MYA.map((f: { name: string }) => f.name);
-    expect(nomes).toEqual(expect.arrayContaining(['mudar_avisos', 'ver_avisos', 'ver_em_casa', 'mudar_votacao', 'mudar_comodos', 'ver_resumo', 'marcar_passo', 'trocar_lista', 'ver_registro']));
+    expect(nomes).toEqual(expect.arrayContaining(['mudar_avisos', 'ver_avisos', 'mudar_votacao', 'mudar_comodos', 'ver_resumo', 'marcar_passo', 'trocar_lista', 'ver_registro']));
     expect(nomes).not.toContain('fazer_varios');
     expect(nomes).not.toContain('desfazer');
     expect(nomes).not.toContain('criar_habito');
