@@ -151,8 +151,8 @@ const CHOSEN = new Set(["morning", "evening"]);
 const GAME_KINDS = new Set(["week", "goal", "goalclose", "rank", "streak"]);
 // placar fora de vista (DEC-M-034) e os restos dele saem (Gus 13/12/2026, pente fino de consistência, escolha B): desafio, meta, ranking e
 // sequência não saem para ninguém, porque o app não mostra mais nada disso
-const hidOff = (p: { hide: string[] }, cat: Cat, kind: string) =>
-  GAME_KINDS.has(kind.replace(/[@#].*$/, "")) || (p.hide.includes("bills") && cat === "contas");
+// o "O que você usa" saiu no enxugamento (DEC-M-249): um "bills" antigo guardado não cala mais os avisos de contas, igual ao app (partes.ts)
+const hidOff = (_p: { hide: string[] }, _cat: Cat, kind: string) => GAME_KINDS.has(kind.replace(/[@#].*$/, ""));
 const gameOff = async (uid: string) => (await prefOf(uid)).hide.includes("game");
 const goalsOff = async (uid: string) => (await prefOf(uid)).hide.includes("goals");
 // silêncio próprio (v62): só aumenta o da casa (22h às 7h)

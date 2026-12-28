@@ -549,12 +549,12 @@ export default function Financas() {
                   <BotaoSeda titulo={comecar ? 'Montar o mês da casa' : passou ? `Quanto entrou em ${mes}` : 'Dizer quanto eu ponho'} onPress={() => (comecar ? comeco.montar.abrir() : abrirRenda())} />
                 </View>
                 </AlvoPasseio>
-          {/* o campo da Mya logo abaixo do cartão principal (Gus 28/12/2026, print 4d-campo-ordem) */}
-          <CampoDaTela />
               </View>
             ) : null}
           </CartaoVidro>
           </AlvoPasseio>
+          {/* o campo da Mya logo abaixo do cartão principal (Gus 28/12/2026, print 4d-campo-ordem) */}
+          <CampoDaTela />
 
           {/* 1a. Quanto dá em cada gasto (os limites por tipo da casa, do Plus; DEC-M-231): o que já foi, a barra e quanto sobra; tocar muda
               o limite, e "Pôr limite em outro gasto" cria outro. No Grátis, uma linha com o selo abre o Plus */}
