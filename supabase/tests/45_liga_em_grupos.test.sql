@@ -34,25 +34,26 @@ end $$;
 insert into members (household_id, user_id, display_name, role) select id, (select u from casas where n = 7), 'P7', 'admin' from casas where n = 6;
 update households set rank_public = true, league = 3 where id in (select id from casas);
 
--- pontos da semana: a casa 1 pagou uma conta e registrou um hábito; a casa 2 só registrou um hábito
+-- pontos da semana: a casa 1 pagou duas contas, a casa 2 uma; as duas registraram um hábito, que desde 28/12/2026 não dá ponto (v240, DEC-M-228)
 insert into bills (household_id, title, amount, due_day, recurring, active, private, variable, created_by)
-select id, 'Luz', 100, 10, true, true, false, false, u from casas where n = 1;
+select c.id, t, 100, 10, true, true, false, false, c.u from casas c cross join unnest(array['Luz', 'Água']) t where c.n = 1
+union all select id, 'Luz', 100, 10, true, true, false, false, u from casas where n = 2;
 insert into bill_payments (household_id, bill_id, month, amount, paid, paid_by, paid_on)
-select c.id, b.id, date_trunc('month', current_date)::date, 100, true, c.u, season_start_sp() from casas c join bills b on b.household_id = c.id where c.n = 1;
+select c.id, b.id, date_trunc('month', current_date)::date, 100, true, c.u, season_start_sp() from casas c join bills b on b.household_id = c.id where c.n in (1, 2);
 insert into goals (household_id, created_by, title, kind, private) select id, u, 'Água', 'habit', true from casas where n in (1, 2);
 insert into goal_entries (goal_id, household_id, user_id, amount, on_day)
 select g.id, g.household_id, g.created_by, 1, season_start_sp() from goals g where g.household_id in (select id from casas where n in (1, 2));
 
-select is((select pts from private.liga_placar(season_start_sp(), season_start_sp() + 7) where household_id = (select id from casas where n = 1)), 15,
-          'conta paga (10) e hábito registrado (5) dão pontos na Liga');
-select is((select pts from private.liga_placar(season_start_sp(), season_start_sp() + 7) where household_id = (select id from casas where n = 2)), 5,
-          'o hábito "só eu" também conta (só o fato de ter feito)');
--- dinheiro guardado num objetivo não é hábito (v237)
+select is((select pts from private.liga_placar(season_start_sp(), season_start_sp() + 7) where household_id = (select id from casas where n = 1)), 20,
+          'cada conta paga dá 10 pontos na Liga; o hábito não dá mais (v240)');
+select is((select pts from private.liga_placar(season_start_sp(), season_start_sp() + 7) where household_id = (select id from casas where n = 2)), 10,
+          'o hábito "só eu" não soma (o Homya é só da casa)');
+-- dinheiro guardado num objetivo também não dá ponto (v237)
 insert into goals (household_id, created_by, title, kind, private) select id, u, 'Viagem', 'save', false from casas where n = 2;
 insert into goal_entries (goal_id, household_id, user_id, amount, on_day)
 select g.id, g.household_id, g.created_by, 50, season_start_sp() from goals g where g.kind = 'save' and g.household_id = (select id from casas where n = 2);
-select is((select pts from private.liga_placar(season_start_sp(), season_start_sp() + 7) where household_id = (select id from casas where n = 2)), 5,
-          'guardar dinheiro num objetivo não dá ponto de hábito');
+select is((select pts from private.liga_placar(season_start_sp(), season_start_sp() + 7) where household_id = (select id from casas where n = 2)), 10,
+          'guardar dinheiro num objetivo não dá ponto');
 
 -- só a casa 3 abre a Liga: as casas que pontuaram (1 e 2) entram sozinhas no grupo da semana
 do $$ begin perform pg_temp.entrar((select u from casas where n = 3)); insert into rk values (3, public.house_ranking()); reset role; end $$;
