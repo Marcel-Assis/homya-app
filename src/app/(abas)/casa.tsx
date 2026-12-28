@@ -4,11 +4,10 @@
    (Faxina no título); a votação que espera o seu voto; e Mais da casa. Sem fileira de atalhos: cada página abre pelo bloco dela.
    As regras puras moram em regras/casaSeda.ts. */
 import { ComecarDaArea, useComecarDaArea } from '@/components/comecar/Comecar';
-import { GuiaDaAba, useGuiaDaAba } from '@/components/previas/GuiasSeda';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ListChecks, MessageSquare, NotebookPen, PawPrint, Sofa, Wallet } from 'lucide-react-native';
+import { ListChecks, NotebookPen, Sofa, Wallet } from 'lucide-react-native';
 
 import { useAbrirCriar, useCriarDireto } from '@/components/CriarJanela';
 import { JanelaComodo, JanelaFaxina } from '@/components/casa/Janelas';
@@ -16,25 +15,19 @@ import { pedirFalaNoChat, pedirFocoNoChat } from '@/dados/focoDoChat';
 import { CartaoDoResultado, CORES_DA_PREVIA, PreviaDivisao, PreviaNumero } from '@/components/eu/CartaoDoResultado';
 import { semanaDaCasa } from '@/dados/regras/resultadoPlus';
 import { MaisDaCasa } from '@/components/casa/Mais';
-import type { ChaveDaCasa } from '@/dados/regras/linhasDaCasa';
 import { useCustoDaCasa } from '@/components/casa/CustosDaCasa';
 import { LinhaPedido } from '@/components/casa/Pedido';
 import { useSino } from '@/components/Sino';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
-import { AlvoPasseio, BlocoResumo, BotaoCriarOutra, CartaoVidro, DivisorSeda, SecaoSeda, useAviso } from '@/components/ui';
+import { AlvoPasseio, BlocoResumo, BotaoCriarOutra, CartaoVidro, DivisorSeda, SecaoSeda } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
-import { TelaSeda } from '@/components/ui/TelaSeda';
+import { CampoDaTela, TelaSeda } from '@/components/ui/TelaSeda';
 import { useCasa } from '@/dados/casa';
 import { abrirConvite } from '@/dados/convite';
 import { useDados } from '@/dados/dados';
 import { useIALiberada } from '@/dados/homya2';
 import { comodosDe, ehDependente, metaParaGuardar, tarefasDoComodo } from '@/dados/regras/casa';
-import { resumoDasNotas, resumoDasTarefas, resumoDoMural, resumoDosComodos } from '@/dados/regras/resumos';
-import { itemDaRacao, racoesAcabando, textoDaRacao, valorDosPets } from '@/dados/regras/pets';
-import { jaNaLista } from '@/dados/regras/compras';
-import { usePets } from '@/dados/pets';
-import { useJogo } from '@/dados/pontos';
-import { useTela } from '@/dados/telas';
+import { resumoDasNotas, resumoDasTarefas, resumoDosComodos } from '@/dados/regras/resumos';
 import { cartaoDaSemana, iniciais, linhaDoComodo, sugestoesDaCasa, tarefasDaSemana } from '@/dados/regras/casaSeda';
 import { secaoDaAba } from '@/dados/regras/busca';
 import { useSessao } from '@/dados/sessao';
@@ -52,12 +45,8 @@ export default function Casa() {
   const { ctx, podeCasa, guardarMetaDaSemana } = useCasa();
   const { cores } = useSeda();
   const router = useRouter();
-  const aviso = useAviso();
   const abrirCriar = useAbrirCriar();
   const criarDireto = useCriarDireto();
-  const { racaoNaLista } = usePets();
-  const { mural } = useJogo();
-  const tela = useTela('casa');
   const comIA = useIALiberada();
   const sino = useSino();
   const custo = useCustoDaCasa(eu ?? '', dados.membros.length > 1);
@@ -82,8 +71,6 @@ export default function Casa() {
     if (guardar) guardarMetaDaSemana(guardar.goal);
   }, [guardar?.ws, guardar?.goal]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const guia = useGuiaDaAba('casa'); // o ? do alto abre o guia da aba de novo
-
   /* as Próximas são da casa toda: o filtro de pessoa saiu (DEC-M-120), o nome de quem faz está em cada linha e em "Ver todas" */
   const semana = useMemo(() => (ctx ? tarefasDaSemana(ctx, 'todos') : []), [ctx]);
   /* o cartão do alto é sempre da casa toda */
@@ -92,8 +79,6 @@ export default function Casa() {
 
   const nome = dados.casa.nome || casa.name;
   const varias = dados.membros.length > 1;
-  const nomeDe = (u: string) => (u === eu ? 'Você' : (dados.membros.find(m => m.user_id === u)?.display_name ?? 'Alguém'));
-  const primeiro = (u: string) => (u === eu ? 'Você' : nomeDe(u).split(/\s+/)[0]!);
 
   /* a votação que espera o seu voto vem com a resposta na linha (o mesmo pedido do sino) */
   const pedidosDeVoto = sino.pedidos.filter(p => p.k === 'voto' && p.v);
@@ -126,18 +111,12 @@ export default function Casa() {
   const primeiraAtrasada = semana.find(t => t.due_date < ctx.hoje)?.title ?? null;
   const resumoT = resumoDasTarefas(cartao, primeiraAtrasada);
   const resumoC = resumoDosComodos(pedem.map(x => ({ nome: x.r.n, texto: x.l.texto })), emDia, semNada.length);
-  const racao = racoesAcabando(dados.pets, ctx.hoje).filter(x => !jaNaLista(itemDaRacao(x.p), dados.compras))[0] ?? null;
-  const resumoM = resumoDoMural(dados.recados, u => primeiro(u), new Date());
   const resumoN = resumoDasNotas(dados.notas);
-  const muralLigado = mural && tela.ligado('mural', true);
-  const notasLigado = tela.ligado('notas', true);
-  const petsLigado = tela.ligado('pets', true);
-  /* o Mais da Casa só deixa de mostrar a parte que ganhou bloco acima: sem pet ou sem recado, a linha fica (cadastrar o primeiro) */
-  const semNoMais: ChaveDaCasa[] = [...(notasLigado ? ['notas' as const] : []), ...(petsLigado && dados.pets.length ? ['pets' as const] : []), ...(muralLigado && resumoM ? ['mural' as const] : [])];
   return (
     <TelaSeda
       contexto={nome}
       titulo="Casa"
+      semTitulo
       ia={{ sugestoes, aba: 'casa', dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push('/pedir')) : abrirCriar(secaoDaAba('casa'))), aoFalar: comIA ? () => (pedirFalaNoChat(), router.push('/pedir')) : undefined }}
       aoLadoDoTitulo={
         varias ? (
@@ -152,7 +131,6 @@ export default function Casa() {
           </AlvoPasseio>
         ) : undefined
       }>
-      <GuiaDaAba aba="casa" controle={{ ...guia, aberta: guia.aberta && !comeco.ocupada }} />
       <ComecarDaArea controle={comeco} linha={false} />
 
       <View style={s.blocos}>
@@ -173,11 +151,13 @@ export default function Casa() {
               barra={resumoT.parte != null ? { parte: resumoT.parte, tom: cartao.atrasadas ? 'alerta' : 'ok', rotulo: `Tarefas da semana: ${cartao.feitas} de ${cartao.total} feitas` } : null}
               acoes={[
                 { titulo: '+ Tarefa', principal: true, rotulo: 'Nova tarefa da casa', aoTocar: () => criarDireto('tarefa') },
-                ...(varias && ctx.conclusoes.length ? [{ titulo: 'Quem fez o quê', aoTocar: () => router.push('/casa/quem-fez') }] : []),
               ]}
             />
           )}
         </AlvoPasseio>
+
+        {/* o campo da Mya logo abaixo do cartão principal (Gus 28/12/2026, print 4d-campo-ordem) */}
+        <CampoDaTela />
 
         {/* a ideia da Mya numa linha, logo abaixo do primeiro bloco (DEC-M-140; uma só por aba, DEC-M-222) */}
         {comIA ? <CartaoSugestaoIA tela="casa" jeito="pergunta" todos /> : null}
@@ -201,26 +181,6 @@ export default function Casa() {
           />
         ) : null}
 
-        {/* Pets: a ração acabando primeiro, com o Pôr na lista (organizar a compra); sem pressa, os nomes e os cuidados da semana */}
-        {petsLigado && dados.pets.length ? (
-          <BlocoResumo
-            icone={PawPrint}
-            titulo="Pets"
-            aoAbrir={() => router.push('/casa/pets')}
-            frase={racao ? `A ração ${racao.p.kind === 'gato' ? 'do' : 'da'} ${racao.p.name} ${textoDaRacao(racao.r)}` : valorDosPets(dados.pets, dados.tarefas, ctx.hoje)}
-            detalhe={racao ? (racao.p.food_name ?? null) : null}
-            acoes={racao ? [{ titulo: 'Pôr ração na lista', principal: true, rotulo: `Pôr ${itemDaRacao(racao.p)} na lista`, aoTocar: () => {
-              const x = racaoNaLista(racao.p);
-              aviso(x.ja ? 'A ração já está na lista' : `Na lista: ${x.titulo ?? itemDaRacao(racao.p)}`, x.desfazer ? { desfazer: x.desfazer } : undefined);
-            } }] : []}
-          />
-        ) : null}
-
-        {/* Mural: o último recado e o Escrever (só com o mural ligado) */}
-        {muralLigado && resumoM ? (
-          <BlocoResumo icone={MessageSquare} titulo="Mural" aoAbrir={() => router.push('/casa/mural')} frase={resumoM.frase} detalhe={resumoM.detalhe} acoes={[{ titulo: 'Escrever no mural', aoTocar: () => router.push('/casa/mural') }]} />
-        ) : null}
-
         {/* Custo da casa: o mesmo número de Finanças, que abre lá (a Casa não é central de contas, DEC-M-099) */}
         {custo ? (
           <AlvoPasseio nome="casa.custos">
@@ -229,8 +189,8 @@ export default function Casa() {
         ) : null}
 
         {/* Anotações: ficam sempre (sem nenhuma, o bloco ensina para que servem) */}
-        {notasLigado ? (
-          <BlocoResumo
+        {/* Anotações: ficam sempre (o Personalizar saiu no enxugamento, DEC-M-249) */}
+        <BlocoResumo
             icone={NotebookPen}
             titulo="Anotações"
             aoAbrir={() => router.push('/notas')}
@@ -238,7 +198,6 @@ export default function Casa() {
             detalhe={resumoN ? resumoN.detalhe : 'senha do wi-fi, contatos, combinados da casa'}
             acoes={resumoN ? [] : [{ titulo: '+ Anotação', aoTocar: () => router.push('/notas') }]}
           />
-        ) : null}
 
         {/* A votação que espera a sua resposta; o que os outros fizeram mora no sino */}
         {pedidosDeVoto.length ? (
@@ -266,7 +225,7 @@ export default function Casa() {
         ) : null}
 
         {/* As outras páginas da Casa (Pontos, Resumo da semana, Quem mora, Editar casa), sem as que já têm bloco acima */}
-        <MaisDaCasa seda sem={semNoMais} moradores={varias ? undefined : { valor: 'Chamar alguém', aoTocar: () => router.push('/casa/moradores') }} />
+        <MaisDaCasa seda sem={['notas']} moradores={varias ? undefined : { valor: 'Chamar alguém', aoTocar: () => router.push('/casa/moradores') }} />
       </View>
 
       <JanelaFaxina aberta={faxina} aoFechar={() => setFaxina(false)} />

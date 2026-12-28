@@ -32,6 +32,7 @@ const LINHAS: Record<ChaveDaCasa, { icone: LucideIcon; titulo: string; rota: Hre
   /* a porta da Casa para o Resumo só (DEC-M-190): a semana da casa, com o Quem fez o quê lá dentro */
   analises: { icone: ChartColumn, titulo: 'Resumo da semana', rota: { pathname: '/resumo', params: { parte: 'casa' } } },
 };
+const FORA = new Set<ChaveDaCasa>(['filmes', 'pets', 'mural', 'analises']);
 /* as linhas que existem agora, na ordem da pessoa */
 function linhasDaCasa(telas: Parameters<typeof telaDe>[0], o: { jogo: boolean; mural: boolean; quem: boolean }, valores: Partial<Record<ChaveDaCasa, string>> = {}) {
   return ordemNa(telaDe(telas, 'casa'), chavesDaCasa(o)).map(k => ({ k, ...LINHAS[k], valor: valores[k] }));
@@ -67,8 +68,9 @@ export function MaisDaCasa({ soEditar, moradores, seda, semMuralENotas, sem = []
       analises: E?.total ? `${E.feitas} de ${E.total} na semana` : undefined,
     },
   );
-  /* Para assistir saiu: é de cada um e vai para o Nivo (Gus 22/12/2026, DEC-M-228) */
-  const linhas = todas.filter(l => l.k !== 'filmes' && tela.ligado(l.k, true) && !(semMuralENotas && (l.k === 'mural' || l.k === 'notas')) && !sem.includes(l.k));
+  /* Para assistir saiu: é de cada um e vai para o Nivo (Gus 22/12/2026, DEC-M-228). Pets, Mural e Resumo da semana saíram no
+     enxugamento (Gus 27/12/2026, DEC-M-249) */
+  const linhas = todas.filter(l => !FORA.has(l.k) && tela.ligado(l.k, true) && !(semMuralENotas && (l.k === 'mural' || l.k === 'notas')) && !sem.includes(l.k));
   if (seda && !soEditar) {
     const todasAsLinhas = [...linhas.map(l => ({ ...l, aoTocar: () => router.push(l.rota) })), ...extras, ...(moradores ? [{ k: 'moradores', icone: Users, titulo: 'Quem mora', valor: moradores.valor, aoTocar: moradores.aoTocar }] : [])];
     return todasAsLinhas.length ? (

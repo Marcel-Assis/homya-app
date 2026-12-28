@@ -93,13 +93,13 @@ describe('a linha do cômodo', () => {
 test('iniciais e sugestões', () => {
   expect(iniciais('Ana Paula Souza')).toBe('AP');
   expect(iniciais('  ')).toBe('?');
-  expect(sugestoesDaCasa({ outro: 'Ana' })[0]).toBe('Ana lava a louça às terças');
+  expect(sugestoesDaCasa({ outro: 'Ana' })[0]).toBe('Reveza a louça da semana entre mim e Ana');
   expect(sugestoesDaCasa({}).length).toBeGreaterThanOrEqual(3);
 });
 
 test('as frases do campo seguem o que a casa já tem (Gus 10/12/2026)', () => {
   const L = sugestoesDaCasa({ outro: 'Ana', louca: true, lixoReveza: true });
-  expect(L).not.toContain('Revezar o lixo entre todos');
-  expect(L).toContain('De quem é o lixo esta semana?');
+  expect(L).not.toContain('Monta o rodízio do lixo entre todos');
+  expect(L).toContain('O rodízio do lixo está justo?');
   expect(L[0]).toBe('Quem lavou mais a louça este mês?');
 });

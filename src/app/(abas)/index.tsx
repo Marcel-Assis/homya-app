@@ -11,8 +11,8 @@
    no campo da IA; o ? e o calendário saíram do alto (a agenda abre pelo "Agenda" da lista); Amanhã numa linha que abre. */
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ChevronRight, Sun } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
+import { Sun } from 'lucide-react-native';
 
 import { useAbrirCriar, useCriarDireto } from '@/components/CriarJanela';
 import { LinhaPedido } from '@/components/casa/Pedido';
@@ -20,20 +20,16 @@ import { JanelaCarroFeito, JanelaPagar } from '@/components/dinheiro/Janelas';
 import { ResultadoDaLiga } from '@/components/casa/ResultadoDaLiga';
 import { FimDoPresente } from '@/components/eu/FimDoPresente';
 import { AvisoDoPresente } from '@/components/eu/AvisoDoPresente';
-import { useLinhaDoResumo } from '@/components/hoje/Resumo';
 import { useCardapioDeHoje } from '@/components/compras/Cardapio';
 import { HORA_DA_REFEICAO, juntarComADieta, lugarNaLista, type Prato } from '@/dados/regras/cardapio';
-import { FolhaFecharODia, LinhaDaCasa } from '@/components/hoje/VoltarTodoDia';
-import { LinhaOntemDaMya } from '@/components/eu/EnergiaDaMya';
+import { LinhaDaCasa } from '@/components/hoje/VoltarTodoDia';
 import { PassosSeda } from '@/components/hoje/PassosSeda';
 import { BarraDeDias } from '@/components/hoje/BarraDeDias';
 import { DiaEscolhido } from '@/components/hoje/DiaEscolhido';
 import { DoNivo } from '@/components/hoje/DoNivo';
 import { agendaDoDia } from '@/dados/regras/tarefas';
-import { diaFechado, evolucao, hojeContraSemanaPassada, mostrarFechar, rotuloDoFechado, sobrouDoDia } from '@/dados/regras/voltar';
 import { pedirFalaNoChat, pedirFocoNoChat } from '@/dados/focoDoChat';
 import { useResultadoDaLiga } from '@/dados/liga';
-import { PrimeirosPassos, usePrimeirosPassos } from '@/components/hoje/Blocos';
 import { useHojeDoDia } from '@/components/hoje/useHojeDoDia';
 import { useAgora } from '@/components/rotina/NoHoje';
 import { detalheDoRemedio, ehRemedio } from '@/dados/regras/remedios';
@@ -41,21 +37,17 @@ import { useSino } from '@/components/Sino';
 import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
 import { concluirBloco } from '@/components/tarefas/LinhaBloco';
-import { AlvoPasseio, BotaoPilula, CarregandoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaRecolhida, NumeroDoCartao, VazioSeda, useAviso, useComemorar } from '@/components/ui';
+import { AlvoPasseio, CarregandoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaRecolhida, NumeroDoCartao, SecaoSeda, VazioSeda, useAviso, useComemorar } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
-import { TelaSeda } from '@/components/ui/TelaSeda';
+import { CampoDaTela, TelaSeda } from '@/components/ui/TelaSeda';
 import { AvisoInstalar } from '@/components/hoje/Instalar';
-import { GuiaDaAba, OQueMudou, useGuiaDaAba } from '@/components/previas/GuiasSeda';
-import { PecaAoHomya } from '@/components/entrada/PecaAoHomya';
 import { DeVolta, useDeVolta } from '@/components/comecar/DeVolta';
 import { semVelhas } from '@/dados/regras/comecar';
 import { pedidosDoHoje } from '@/dados/regras/pedidos';
 import { MOEDAS } from '@/dados/regras/dinheiro';
 import { secaoDaAba } from '@/dados/regras/busca';
 import { useDados } from '@/dados/dados';
-import { abrirConvite } from '@/dados/convite';
 import { useMeioAMeioPendente } from '@/dados/meioAMeio';
-import { comArtigo } from '@/dados/regras/boasvindas';
 import { useIALiberada } from '@/dados/homya2';
 import { useHabitos } from '@/dados/habitos';
 import { useFinancas } from '@/dados/perfil';
@@ -68,13 +60,12 @@ import { montarAmanha } from '@/dados/regras/amanha';
 import type { ItemCarro } from '@/dados/regras/carro';
 import { feitosDoHoje } from '@/dados/regras/linhaDoTempo';
 import { cartaoSeuDia, categoriaDoItem, colunaDaHora, corDoTipo, nomesJuntos, ordemDaAgenda, rotuloDasFeitas, segmentos, separarDoDia, sugestoesDoHoje } from '@/dados/regras/hojeSeda';
-import { useTarefas } from '@/dados/tarefas';
 import { useSessao } from '@/dados/sessao';
 import { useTela } from '@/dados/telas';
 import { previsao, sobraDaVerba, totalCarrinho, ultimosPrecos } from '@/dados/regras/compras';
 import { petDaTarefa } from '@/dados/regras/pets';
 import { numeroDoSeuDia, SETORES, setorDoItem } from '@/dados/regras/resumos';
-import { brl, diaLocal, diaPorExtenso, hojeStr, hora, saudacao } from '@/lib/datas';
+import { brl, diaLocal, diaPorExtenso, hojeStr, hora } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
 import { FONTE, ROTULO_DO_CARTAO } from '@/tema/tokens';
@@ -97,7 +88,6 @@ export default function Hoje() {
   const { dados, eu, carregando, concluir, desconcluir, pagar, feita } = useDados();
   const { cores } = useSeda();
   const aviso = useAviso();
-  const guia = useGuiaDaAba('hoje'); // abre sozinho na primeira vez
   const comemorar = useComemorar();
   const abrirCriar = useAbrirCriar();
   const criarDireto = useCriarDireto();
@@ -106,7 +96,6 @@ export default function Hoje() {
   const comIA = useIALiberada();
   const sino = useSino();
   const P = pedidosDoHoje(sino.pedidos);
-  const passos = usePrimeirosPassos();
   const [resultado, fecharResultado] = useResultadoDaLiga();
   const rolagem = useRef<ComponentRef<typeof ScrollView>>(null);
   const [pagarConta, setPagarConta] = useState<{ c: Conta; k: string } | null>(null);
@@ -121,15 +110,6 @@ export default function Hoje() {
   /* o pé do cartão Seu dia: as feitas e o amanhã, recolhidos numa linha só */
   const [verPe, setVerPe] = useState(false);
   const cardapio = useCardapioDeHoje();
-  /* fechar o dia (DEC-M-128): a folha abre pelo botão do cartão (depois das 20h) ou pelo aviso da noite (?fechar=1) */
-  const params = useLocalSearchParams<{ fechar?: string }>();
-  const [fecharAberta, setFecharAberta] = useState(false);
-  const [fecharVisto, setFecharVisto] = useState<string | null>(null);
-  if (params.fechar && params.fechar !== fecharVisto) {
-    setFecharVisto(params.fechar);
-    setFecharAberta(true);
-  }
-  const { adiar } = useTarefas();
   const { definirDia, registrar } = useHabitos();
   const { h, R, ctxH, habitosFeitos } = useHojeDoDia();
   const nome = casa?.display_name ?? 'você';
@@ -232,8 +212,8 @@ export default function Hoje() {
       },
     });
   };
-  /* casa nova, sem nada criado: a agenda vira o primeiro passo (com os Primeiros passos à vista, eles já dão o rumo e não há dois botões) */
-  const casaNova = !carregando && !passos && !dados.tarefas.length && !dados.conclusoes.length && !dados.contas.length && !dados.compromissos.length && !dia_.feitos.length && !dia_.atencao.length;
+  /* casa nova, sem nada criado: a agenda vira o primeiro passo */
+  const casaNova = !carregando && !dados.tarefas.length && !dados.conclusoes.length && !dados.contas.length && !dados.compromissos.length && !dia_.feitos.length && !dia_.atencao.length;
   /* amanhã segue o Hoje: sem Finanças liberada (Grátis), as contas ficam de fora, como no dia de hoje (pente fino, 13/12/2026) */
   const comContas = useFinancas();
   const amanha = useMemo(() => (eu ? montarAmanha(comContas ? dados : { ...dados, contas: [] }, eu, hojeStr()) : null), [dados, eu, comContas]);
@@ -241,15 +221,7 @@ export default function Hoje() {
   const pe =
     [dia_.feitos.length ? rotuloDasFeitas(dia_.feitos.length) : null, amanha?.itens.length ? `Amanhã: ${nomesJuntos(amanha.itens.map(a => a.titulo))}` : null].filter(Boolean).join(' · ') ||
     'A semana e o mês';
-  const resumo = useLinhaDoResumo();
   const cartao = cartaoSeuDia(itens, R?.feitas ?? 0, R?.total ?? 0);
-  const sobrou = sobrouDoDia(itens);
-  const fechado = diaFechado(dados.perfil.fechados, hojeStr());
-  /* a frase do dia fechado: você contra você mesmo (DEC-M-126); só o que melhorou ou ficou igual */
-  const fraseDoFechado = fechado
-    ? (eu && (hojeContraSemanaPassada(dados.conclusoes, eu, hojeStr()) ??
-        evolucao({ eu, hoje: hojeStr(), conclusoes: dados.conclusoes, habitos: dados.habitos, entradas: dados.entradas, contas: dados.contas, pagamentos: dados.pagamentosHarmonia, fechados: dados.perfil.fechados })[0]?.frase)) || null
-    : null;
   /* as frases do campo da IA seguem o que já existe: o lixo já anotado vira "de quem é", a faxina só quando ela é hoje */
   const semAcento = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const lixo = dados.tarefas.some(t => t.status === 'open' && /lixo/.test(semAcento(t.title)));
@@ -272,9 +244,8 @@ export default function Hoje() {
         detalhe={noCarrinho ? `${noCarrinho} no carrinho` : [`${naLista} ${naLista === 1 ? 'item' : 'itens'}`, prevMercado.conhecidos && prevMercado.total ? `uns ${brl(Math.round(prevMercado.total)).replace(/,00$/, '')}` : null].filter(Boolean).join(' · ')}
         setor={SETORES.Compras}
         feito={false}
-        acao={{ titulo: noCarrinho ? 'Voltar' : 'Começar', rotulo: noCarrinho ? 'Voltar à compra' : 'Começar compra: abre a lista para usar no mercado', aoTocar: () => router.navigate('/mercado') }}
-        aoTocar={() => router.navigate('/compras')}
-        rotuloTocar="Abrir Compras"
+        aoTocar={() => router.navigate('/mercado')}
+        rotuloTocar={noCarrinho ? 'Voltar à compra' : 'Começar a compra: abre a lista para usar no mercado'}
       />
     ) : null;
   /* a tarefa em foco (a primeira da agenda com passos por fazer) já abre com os passos; as outras abrem no contador (PassosSeda) */
@@ -304,8 +275,6 @@ export default function Hoje() {
         morador={comCasa && (i.tipo === 'feito' || minha) ? eu1 : undefined}
         feito={i.tipo === 'feito'}
         setor={setorDe(i) ?? undefined}
-        /* a conta se paga com "Paguei" escrito, como em Finanças (o Hoje executa, DEC-M-240) */
-        acao={i.tipo === 'conta' ? { titulo: 'Paguei', rotulo: `Paguei: ${i.titulo}`, aoTocar: () => resolver(i) } : undefined}
         aoMarcar={temCheck(i) ? () => resolver(i) : undefined}
         aoTocar={abrir(i)}
         rotuloTocar={i.tipo === 'conta' ? `Abrir ${i.titulo}` : undefined}
@@ -336,13 +305,6 @@ export default function Hoje() {
       .slice(0, 3)
       .join(' · ');
     const nome = i.tipo === 'conta' && i.valor != null ? `${i.titulo} · ${valorDaConta(i)}` : i.titulo;
-    const pilula =
-      i.tipo === 'tarefa'
-        ? { titulo: 'Amanhã', aoTocar: () => aviso(`${i.titulo}: fica para amanhã`, { desfazer: adiar(i.t) }), rotulo: `Passar ${i.titulo} para amanhã` }
-        : /* a conta sem dono numa casa que ainda só tem você: chamar quem mora junto, com o motivo (Gus 12/12/2026, print c1) */
-          i.tipo === 'conta' && comCasa && dados.membros.length < 2 && !i.c.assigned_to && !i.c.split
-          ? { titulo: 'Chamar alguém', aoTocar: () => abrirConvite(comArtigo(i.titulo)), rotulo: `Chamar quem mora com você para dividir ${i.titulo}` }
-          : undefined;
     return (
       <LinhaAgenda
         key={i.id}
@@ -354,7 +316,6 @@ export default function Hoje() {
         morador={minha && comCasa ? eu1 : undefined}
         feito={false}
         atrasado={i.estado === 'atrasado' || i.tipo === 'atrasadas'}
-        pilula={pilula}
         setor={setorDe(i) ?? undefined}
         aoMarcar={temCheck(i) ? () => resolver(i) : undefined}
         aoTocar={abrir(i)}
@@ -381,59 +342,48 @@ export default function Hoje() {
           dia={diaEscolhido}
           aoEscolher={d => setEscolhido(d === hojeStr() ? null : d)}
           temAlgo={temAlgo}
-          aoAbrirCalendario={() => router.navigate({ pathname: '/tarefas', params: { como: 'mes', t: String(Date.now()) } })}
         />
       }
-      titulo={`${saudacao()}, ${nome}.`}
+      titulo="Hoje"
+      semTitulo
       alvoDaMya="hoje.mya"
       ia={{ sugestoes, aba: 'hoje', dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push('/pedir')) : abrirCriar(secaoDaAba('index'))), aoFalar: comIA ? () => (pedirFalaNoChat(), router.push('/pedir')) : undefined }}>
       {/* abrindo pela primeira vez, sem nada guardado no aparelho: blocos com a forma da tela (print 21), não um cartão vazio */}
       {abrindo ? <CarregandoSeda frase="Abrindo o seu dia…" /> : (
       <>
-      <GuiaDaAba aba="hoje" controle={guia} />
-      <OQueMudou />
-      {guia.aberta ? null : <DeVolta controle={deVolta} />}
-      {/* a janela da IA espera o guia fechar, para não abrir uma por cima da outra */}
-      {guia.aberta ? null : <PecaAoHomya comIA={comIA} />}
+      <DeVolta controle={deVolta} />
 
       {/* Seu dia (Gus 04/12): o progresso em barras alternadas e, dentro do cartão, o dia inteiro (Gus 14/12/2026, print 2 da coerência,
           "tarefas agrupadas"): o que venceu primeiro, com o check e o "Amanhã" na linha, depois as coisas de hoje na ordem do relógio e,
           no pé, uma linha só com as feitas e o amanhã, que abre. Saiu a seção "Hoje" logo abaixo, que repetia o mesmo dia */}
       <AlvoPasseio nome="hoje.lista">
       {diaEscolhido !== hojeStr() ? (
+<>
         <DiaEscolhido dia={diaEscolhido} hoje={hojeStr()} aoAbrirTarefa={t => setAlvo({ t })} aoAbrirCompromisso={e => setComp({ e })} />
+        <CampoDaTela />
+        </>
       ) : (
+      <>
+      {/* o cartão Seu dia (prévia 4c-hoje-sem-titulo, Gus 28/12/2026): o número em palavras, a frase e a barra; a data saiu (a barra de
+          dias já marca hoje), e o Fechar o dia saiu no enxugamento (DEC-M-249) */}
       <CartaoVidro>
-        <View style={s.linhaTopo}>
-          <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>{fechado ? 'Dia fechado' : 'Seu dia'}</Text>
-        </View>
-        {/* o número grande, no molde dos cartões das 5 abas (DEC-M-186): "3 de 6 feitas"; sem nada no dia, a frase no lugar */}
-        {fechado ? (
-          <NumeroDoCartao valor={String(fechado[1])} unidade={rotuloDoFechado(fechado[1], fechado[2]).replace(/^\d+ /, '')} />
-        ) : (
-          /* em palavras, quanto falta (DEC-M-240, print 2-telas): "5 coisas" e "ainda faltam hoje na casa · 4 já feitas" */
-          <>
-            <NumeroDoCartao valor={carregando && !cartao.total ? null : numeroDoSeuDia(cartao.feitas, cartao.total).valor} frase={carregando ? 'Abrindo…' : numeroDoSeuDia(cartao.feitas, cartao.total).frase} />
-            {cartao.total ? <Text style={[s.fraseDoDia, { color: cores['texto-suave'] }]}>{numeroDoSeuDia(cartao.feitas, cartao.total).frase}</Text> : null}
-          </>
-        )}
-        {fechado ? (
-          /* o dia fechado: as barras completas (o que foi para amanhã sai das de hoje) e a frase da evolução */
-          <>
-            <View style={s.barra} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 1, now: 1 }}>
-              {segmentos(Math.max(1, Math.min(fechado[1], 12)), Math.max(1, Math.min(fechado[1], 12))).map((_, k) => (
-                <View key={k} style={[s.segmento, { backgroundColor: cores.ok }]} />
-              ))}
-            </View>
-            {fraseDoFechado ? <Text style={[s.frase, { color: cores.texto }]}>{`↑ ${fraseDoFechado}`}</Text> : null}
-          </>
-        ) : cartao.total ? (
+        {/* em palavras, quanto falta (DEC-M-240, print 2-telas): "5 coisas" e "ainda faltam hoje na casa · 4 já feitas" */}
+        <NumeroDoCartao valor={carregando && !cartao.total ? null : numeroDoSeuDia(cartao.feitas, cartao.total).valor} frase={carregando ? 'Abrindo…' : numeroDoSeuDia(cartao.feitas, cartao.total).frase} />
+        {cartao.total ? <Text style={[s.fraseDoDia, { color: cores['texto-suave'] }]}>{numeroDoSeuDia(cartao.feitas, cartao.total).frase}</Text> : null}
+        {cartao.total ? (
           <View style={s.barra} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: cartao.total, now: cartao.feitas }}>
             {segmentos(cartao.feitas, cartao.total).map((cheio, k) => (
               <View key={k} style={[s.segmento, { backgroundColor: cheio ? cores.ok : cores.barra }]} />
             ))}
           </View>
         ) : null}
+      </CartaoVidro>
+      {/* o campo da Mya logo abaixo do cartão (Gus 28/12/2026, print 4d-campo-ordem) */}
+      <CampoDaTela />
+      {/* Para hoje: a lista num cartão só, com a hora ou o dia à esquerda e só a bolinha à direita (Gus 28/12/2026: os botões na linha
+          "quebram o padrão"); tocar no resto da linha abre o que ela tem */}
+      <SecaoSeda titulo="Para hoje" acao={{ titulo: 'Agenda', rotulo: 'Abrir a agenda: a semana e o mês', aoTocar: () => router.navigate({ pathname: '/tarefas', params: { como: 'mes', t: String(Date.now()) } }) }}>
+      <CartaoVidro>
         {dia_.atencao.length ? (
           <View style={s.atencao} accessibilityLabel={`Precisa da sua atenção: ${dia_.atencao.length}`}>
             {dia_.atencao.map(i => (
@@ -517,22 +467,11 @@ export default function Hoje() {
             );
             })
           : null}
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Abrir a agenda: a semana e o mês"
-              onPress={() => router.navigate({ pathname: '/tarefas', params: { como: 'mes', t: String(Date.now()) } })}
-              style={s.agendaLink}>
-              <Text style={[s.linkTexto, { color: cores.texto }]}>Abrir a agenda</Text>
-              <ChevronRight color={cores.texto} size={tam(18)} strokeWidth={2} />
-            </Pressable>
           </>
         ) : null}
-        {mostrarFechar(agora, sobrou.length, !!fechado) ? (
-          <View style={s.fechar}>
-            <BotaoPilula titulo="Fechar o dia" principal aoTocar={() => setFecharAberta(true)} rotulo={`Fechar o dia: faltam ${sobrou.length}`} />
-          </View>
-        ) : null}
       </CartaoVidro>
+      </SecaoSeda>
+      </>
       )}
       </AlvoPasseio>
       {/* o Hoje junto com o Nivo (DEC-M-241, print hoje-junto/1-hoje-do-homya): depois das coisas da casa, o que é do Nivo hoje (só você
@@ -550,15 +489,10 @@ export default function Hoje() {
       {/* a Mya logo abaixo do cartão, uma linha por vez (Gus 14/12/2026, print 2 da coerência): o resumo pronto da semana ou do mês
           quando é dia dele (a mesma peça das outras sugestões, no lugar do cartão grande com botão preto) e, fora isso, a ideia da Mya
           sobre o dia (DEC-M-140) */}
-      {resumo.linha ?? (comIA ? <CartaoSugestaoIA tela="hoje" jeito="pergunta" todos /> : null)}
-
-      {/* os primeiros passos vêm depois do cartão principal, como em toda aba (ordem da DEC-M-066; pente fino de UX, Gus 13/12/2026) */}
-      {passos ? <PrimeirosPassos p={passos} /> : null}
+      {comIA ? <CartaoSugestaoIA tela="hoje" jeito="pergunta" todos /> : null}
 
       {/* o que a casa fez desde a última vez que você viu, numa linha só (DEC-M-127) */}
       {comCasa ? <LinhaDaCasa /> : null}
-      {/* de manhã, como a Mya foi dormir ontem (a energia da Mya, DEC-M-172); some ao tocar ou ao meio-dia */}
-      <LinhaOntemDaMya />
 
       {/* depois do Seu dia (Gus 05/12/2026: nada antes do cartão principal), na web do celular, instalar */}
       <AvisoInstalar />
@@ -579,23 +513,6 @@ export default function Hoje() {
       <JanelaCarroFeito item={carroItem} aoFechar={() => setCarroItem(null)} />
       <JanelaTarefa alvo={alvo} aoFechar={() => setAlvo(null)} />
       <JanelaCompromisso alvo={comp} aoFechar={() => setComp(null)} />
-      <FolhaFecharODia
-        aberta={fecharAberta}
-        itens={sobrou}
-        feitas={R?.feitas ?? 0}
-        aoFechar={() => {
-          setFecharAberta(false);
-          if (params.fechar) router.setParams({ fechar: undefined });
-        }}
-        /* a conta que abre a janela de pagar: a folha fecha antes (uma janela de cada vez; no iPhone a segunda não abria por cima) */
-        aoMarcar={i => {
-          if (i.tipo === 'conta' && (!i.simples || i.valor == null)) {
-            setFecharAberta(false);
-            setTimeout(() => setPagarConta({ c: i.c, k: i.mes }), 350);
-          } else resolver(i);
-        }}
-        aoAdiar={adiar}
-      />
       <ResultadoDaLiga r={resultado} aoFechar={fecharResultado} />
       {/* o fim do presente de 14 dias, uma vez (DEC-M-052) */}
       <FimDoPresente />

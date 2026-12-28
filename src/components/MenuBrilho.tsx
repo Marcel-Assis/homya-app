@@ -16,14 +16,14 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 
-import { Armchair, ChartNoAxesGantt, Plus, ShoppingBasket, UserRound, WalletMinimal, type LucideIcon } from 'lucide-react-native';
+import { Armchair, ChartNoAxesGantt, Plus, ShoppingBasket, Sparkles, WalletMinimal, type LucideIcon } from 'lucide-react-native';
 import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 import { Icone } from '@/components/ui/Icone';
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { secaoDaAba } from '@/dados/regras/busca';
 import { AlvoPasseio, Apertavel, FundoBrilho, MenuVidro, MOV, useBrilho, useMenosMovimento } from '@/components/ui';
-import { ALTURA_DO_MENU_COM_FOLGA, MENU_SEDA, TAMANHO_DO_MAIS } from '@/tema/seda';
+import { ALTURA_DO_MENU_COM_FOLGA, MENU_SEDA, TAMANHO_DO_MAIS, type CorSeda } from '@/tema/seda';
 import { useBolinhas } from '@/dados/bolinhas';
 import { useDados } from '@/dados/dados';
 import { useSeda, useTema } from '@/tema/TemaProvider';
@@ -43,7 +43,8 @@ export const ALTURA_MENU = MENU_SEDA.altura + 8;
 /* Homya Seda (Gus, 04/12): Pessoal · Casa · Hoje · Compras · Finanças, com o Hoje no meio.
    Desde 14/12/2026 (Gus, DEC-M-179): Casa · Compras · Hoje · Finanças · Pessoal. A casa, que é o foco do produto, abre o menu, e o que é
    seu fica todo à direita, embaixo da sua foto do alto */
-const ORDEM = ['casa', 'compras', 'index', 'financas', 'eu'];
+/* Desde 28/12/2026 (Gus, DEC-M-250): Casa · Compras · Hoje · Finanças · Mya. A Mya entra no lugar da Você, que abre pela sua foto no alto */
+const ORDEM = ['casa', 'compras', 'index', 'financas', 'mya'];
 /* ícones de traço do Lucide, escolhidos pelo Gus em 04/12/2026 (Homya Seda, prints v17): a pessoa, a poltrona, a órbita do Hoje
    (que gira devagar, ver MenuVidro), a cesta e, desde 06/12/2026 (Gus, com o nome Finanças), as barras subindo */
 /* os ícones que o Gus escolheu (não trocar sem o ok dele): a linha do tempo no Hoje, parada (04/12/2026, "H15"), e as barras
@@ -52,13 +53,17 @@ const ORDEM = ['casa', 'compras', 'index', 'financas', 'eu'];
    trocou as barras pela carteira (as barras liam como gráficos, não como dinheiro). Em 21/12/2026 (Gus, print 2-perfil aprovado) o
    Pessoal virou "você no círculo" (CircleUser): a foto saiu do alto e o seu perfil passou a morar no Pessoal. No mesmo dia (Marcel, DEC-M-221)
    o círculo saiu (UserRound): os outros quatro são objetos soltos, sem moldura, e só o do Pessoal destoava. */
+/* Em 28/12/2026 (Gus, DEC-M-250) a Mya entrou no menu com as estrelinhas (Sparkles): a peça Mya inteira não cabe num ícone de traço
+   (exceção à DEC-M-069, só aqui). E cada ícone ganhou a cor da área (DEC-M-251): Casa verde, Compras azul, Finanças âmbar, Hoje na cor do
+   texto (junta tudo) e a Mya em rosa */
 const ICONE: Record<string, LucideIcon> = {
   index: ChartNoAxesGantt,
-  eu: UserRound,
+  mya: Sparkles,
   compras: ShoppingBasket,
   casa: Armchair,
   financas: WalletMinimal,
 };
+const COR: Record<string, CorSeda> = { casa: 'cat-casa', compras: 'cat-compras', financas: 'alerta', mya: 'anel-rosa' };
 /* telas que moram dentro de uma seção do menu */
 const DENTRO: Record<string, string> = {
   rotina: 'index',
@@ -81,6 +86,7 @@ const SEM_MAIS = new Set([
      não tinha como criar à mão, porque o campo do alto vai à IA */
   'pedir',
   'voce',
+  'mya',
   'financas/bolsos',
   'compras/lista/[k]',
   'casa/filmes',
@@ -243,7 +249,7 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
     if (nomeRota === 'financas' && semDinheiro) return [];
     const rota = state.routes.find(r => r.name === nomeRota);
     if (!rota) return [];
-    return [{ id: nomeRota, nome: String(descriptors[rota.key].options.title ?? rota.name), icone: ICONE[nomeRota] }];
+    return [{ id: nomeRota, nome: String(descriptors[rota.key].options.title ?? rota.name), icone: ICONE[nomeRota], cor: COR[nomeRota] }];
   });
   /* a aba acesa: a aberta, ou a dona da página dedicada */
   const ativa = ORDEM.includes(atual) ? atual : (dona ?? atual);
@@ -281,7 +287,6 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
         <MenuVidro
           abas={abas}
           ativa={ativa}
-          destaque="index"
           novas={novas as ReadonlySet<string>}
           aoTocar={tocarAba}
         />

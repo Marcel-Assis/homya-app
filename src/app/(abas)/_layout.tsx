@@ -52,6 +52,7 @@ export default function Abas() {
           <Tabs backBehavior="history" tabBar={p => <MenuBrilho {...p} />} screenOptions={{ headerShown: false, tabBarPosition: computador ? 'left' : 'bottom', animation: menos ? 'none' : 'fade', sceneStyle: { backgroundColor: cores.background } }}>
             <Tabs.Screen name="index" options={{ title: 'Hoje' }} />
             <Tabs.Screen name="eu" options={{ title: 'Você' }} />
+            <Tabs.Screen name="mya" options={{ title: 'Mya' }} />
             <Tabs.Screen name="rotina" options={{ title: 'Rotina' }} />
             <Tabs.Screen name="casa" options={{ title: 'Casa' }} />
             <Tabs.Screen name="financas" options={{ title: 'Finanças' }} />

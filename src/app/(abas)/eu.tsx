@@ -1,22 +1,18 @@
 /* Você (Gus, 22/12/2026, DEC-M-228: "no Homya tudo será compartilhado; no Nivo tudo será individual"; print 1-menu-voce). A aba
    Pessoal virou Você: o seu perfil, a sua parte na casa (as suas tarefas de hoje e quanto você pagou no mês), o "Seu lado pessoal"
    só para quem já tinha coisas só suas (hábitos, tarefas e anotações "Só eu", contas pessoais…: ficam guardadas, dá para baixar e
-   vão para o Nivo), a linha que abre o Nivo e, embaixo, Sua Mya e Ajuda. Os Ajustes abrem pela sua foto no alto de toda aba e
+   vão para o Nivo), a linha que abre o Nivo e, embaixo, os Ajustes e a Ajuda. A Você abre pela sua foto no alto de toda aba (DEC-M-250) e
    "Relatar um problema" virou o "Fale com a gente" de lá (Gus 25/12/2026, DEC-M-245). Hábitos, rotina, dupla, evolução e o
    resto do que era só da pessoa saíram da vista; nada foi apagado no banco. A versão antiga (Pessoal com hábitos) está no histórico do git. */
 import { StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { CircleHelp, Download, ExternalLink, ListChecks, Wallet, type LucideIcon } from 'lucide-react-native';
+import { CircleHelp, Download, ExternalLink, ListChecks, Settings, Wallet, type LucideIcon } from 'lucide-react-native';
 
 import { CartaoVoce } from '@/components/eu/CartaoVoce';
 import { useBaixarDados } from '@/components/eu/Conta';
-import { useAbrirCriar } from '@/components/CriarJanela';
-import { CartaoVidro, DivisorSeda, LinhaSeda, MarcaIA, SecaoSeda } from '@/components/ui';
+import { CartaoVidro, DivisorSeda, LinhaSeda, SecaoSeda } from '@/components/ui';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { useDados } from '@/dados/dados';
-import { pedirFalaNoChat, pedirFocoNoChat } from '@/dados/focoDoChat';
-import { useIALiberada } from '@/dados/homya2';
-import { secaoDaAba } from '@/dados/regras/busca';
 import { ehMinha, tarefasDeHoje } from '@/dados/regras/hoje';
 import { quemPagouNoMes } from '@/dados/regras/resultadoPlus';
 import { enderecoDoNivo, ladoPessoal, textoDoLadoPessoal, textoDoLevado } from '@/dados/regras/soCasa';
@@ -35,8 +31,6 @@ export default function Voce() {
   const { casa, sessao } = useSessao();
   const { dados, dadosInteiros, eu } = useDados();
   const { cores } = useSeda();
-  const abrirCriar = useAbrirCriar();
-  const comIA = useIALiberada();
   const baixar = useBaixarDados();
   if (!casa) return null;
 
@@ -62,8 +56,7 @@ export default function Voce() {
   return (
     <TelaSeda
       contexto={casa.name}
-      titulo="Você"
-      ia={{ sugestoes: ['O que é meu para fazer hoje?', 'Quanto eu já paguei este mês?'], aba: 'pessoal', dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push({ pathname: '/pedir', params: { de: 'eu' } })) : abrirCriar(secaoDaAba('eu'))), aoFalar: comIA ? () => (pedirFalaNoChat(), router.push({ pathname: '/pedir', params: { de: 'eu' } })) : undefined }}>
+      titulo="Você">
       <View style={s.blocos}>
         <CartaoVoce />
 
@@ -96,7 +89,7 @@ export default function Voce() {
         <SecaoSeda titulo="Mais">
           {linhas([
             { k: 'nivo', icone: ExternalLink, titulo: 'Abrir o Nivo', detalhe: 'o app para o que é só seu', aoTocar: () => void abrirLink(nivo) },
-            ...(comIA ? [{ k: 'mya', marca: <MarcaIA tamanho={tam(20)} />, titulo: 'Sua Mya', detalhe: 'como ela está e a aparência', aoTocar: () => router.push('/eu/mya') }] : []),
+            { k: 'ajustes', icone: Settings, titulo: 'Ajustes', detalhe: 'avisos, tema, casa e conta', aoTocar: () => router.push('/voce') },
             { k: 'ajuda', icone: CircleHelp, titulo: 'Ajuda', aoTocar: () => router.push('/eu/ajuda') },
           ])}
         </SecaoSeda>

@@ -25,11 +25,9 @@ import { CampoMya } from './CampoMya';
 import { BannerDaMya } from './BannerDaMya';
 import { usePerfil } from '@/dados/perfil';
 import { useSessao } from '@/dados/sessao';
-import { bordaDe, escolhaDoAnelDe } from '@/dados/regras/perfil';
 import { Avatar } from '@/components/Avatar';
 import { emojiDe, fotoDe } from '@/components/eu/Perfil';
 import type { AbaDoBanner } from '@/dados/regras/bannerDaMya';
-import { MarcaIA } from './MarcaIA';
 import { AlvoPasseio } from './Passeio';
 import { SobeComTeclado } from './Teclado';
 import { aoPedirTopo, aoRolar, mostrarMais, useMaisEscondido } from './rolagem';
@@ -63,6 +61,9 @@ type Props = {
   fixo?: ReactNode;
   /* a cada passo da rolagem (para a tela saber o que está à vista) */
   aoRolarTela?: () => void;
+  /* as 5 abas do menu ficam sem o título (Gus 28/12/2026, DEC-M-252: "já mostra no menu inferior a seção que está selecionada"); com
+     aoLadoDoTitulo (Finanças), o contexto (o mês) fica no lugar do título, com as setas ao lado */
+  semTitulo?: boolean;
   /* no lugar da linha pequena de cima, logo abaixo do título: a barra de sete dias do Hoje (Gus 21/12/2026, print 1-hoje; abaixo do título, Marcel 21/12/2026) */
   faixa?: ReactNode;
 };
@@ -70,6 +71,19 @@ type Props = {
 /* O balão da Mya (o jeito "balao" do CartaoSugestaoIA): saiu das abas com a linha da Mya (DEC-M-140) e com a Mya flutuante
    (DEC-M-171); fica só o valor de fora, fechado, para quem ainda lê o contexto */
 type BalaoDaMya = { aberto: boolean; fechar: () => void; avisar: (tem: boolean) => void; lado: 'dir' | 'esq'; alinha: 'cima' | 'baixo' };
+/* o campo da Mya mora logo abaixo do cartão principal de cada aba (Gus 28/12/2026, print 4d-campo-ordem, opção C): a aba põe
+   <CampoDaTela /> onde ele fica, e a TelaSeda passa as sugestões e os toques por aqui */
+type IaDaTela = { sugestoes: string[]; aoTocar: () => void; aoFalar?: () => void; aba?: AbaDoBanner; semCampo?: boolean; gratis: boolean; alvo?: string };
+const ContextoDoCampo = createContext<IaDaTela | null>(null);
+export function CampoDaTela() {
+  const ia = useContext(ContextoDoCampo);
+  if (!ia || ia.semCampo) return null;
+  return (
+    <AlvoPasseio nome={ia.alvo}>
+      {ia.gratis && ia.aba ? <BannerDaMya aba={ia.aba} /> : <CampoMya sugestoes={ia.sugestoes} aoTocar={ia.aoTocar} aoFalar={ia.aoFalar} />}
+    </AlvoPasseio>
+  );
+}
 const ContextoDoBalao = createContext<BalaoDaMya>({ aberto: false, fechar: () => {}, avisar: () => {}, lado: 'dir', alinha: 'baixo' });
 export const useBalaoDaMya = () => useContext(ContextoDoBalao);
 
@@ -77,7 +91,7 @@ export const useBalaoDaMya = () => useContext(ContextoDoBalao);
 /* o desfoque do vidro (o Android não desfoca bem: fica só a cor translúcida), como no MenuVidro */
 const TEM_DESFOQUE = Platform.OS !== 'android';
 
-export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, aoTocarTitulo, ia, abas, fixo, aoRolarTela, alvoDaMya, faixa }: Props) {
+export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, aoTocarTitulo, ia, abas, fixo, aoRolarTela, alvoDaMya, faixa, semTitulo }: Props) {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const { cores, modo, cor, caderno } = useSeda();
@@ -135,6 +149,13 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
         <View style={s.lugarDoTopo} />
         {/* com a faixa (a barra de dias do Hoje), o título vem logo abaixo do alto e a faixa embaixo dele (Marcel 21/12/2026: a saudação
             colada na barra e longe do "homya."); sem ela, a linha pequena fica ao lado do título, em cinza, numa fileira só (Marcel 21/12/2026, DEC-M-221) */}
+        {semTitulo && !aoLadoDoTitulo ? (
+          <View style={s.semTitulo}>
+            <Text accessibilityRole="header" style={s.escondido}>
+              {titulo}
+            </Text>
+          </View>
+        ) : (
         <View style={[s.tituloLinha, faixa ? s.tituloComFaixa : null]}>
           <Pressable
             disabled={!aoTocarTitulo}
@@ -144,9 +165,9 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
             style={s.tituloToque}>
             <View style={s.tituloEContexto}>
               <Text style={[s.titulo, caderno && s.tituloCaderno, { color: cores.texto }]} accessibilityRole="header" numberOfLines={1}>
-                {titulo}
+                {semTitulo ? contexto : titulo}
               </Text>
-              {faixa || !contexto ? null : (
+              {semTitulo || faixa || !contexto ? null : (
                 <Text style={[s.contexto, { color: cores['texto-suave'] }]} numberOfLines={1}>
                   {contexto}
                 </Text>
@@ -155,17 +176,13 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
           </Pressable>
           {aoLadoDoTitulo}
         </View>
-        {faixa}
+        )}
+        {faixa ? <View style={s.faixa}>{faixa}</View> : null}
         <SeloRede noAlto />
-        {ia && !ia.semCampo ? (
-          <View style={s.campoMya}>
-            <AlvoPasseio nome={alvoDaMya}>
-              {gratis && ia.aba ? <BannerDaMya aba={ia.aba} /> : <CampoMya sugestoes={ia.sugestoes} aoTocar={ia.aoTocar} aoFalar={ia.aoFalar} />}
-            </AlvoPasseio>
-          </View>
-        ) : null}
         {abas ? <View style={s.abas}>{abas}</View> : null}
-        <View style={s.conteudo}>{children}</View>
+        <ContextoDoCampo.Provider value={ia ? { ...ia, gratis, alvo: alvoDaMya } : null}>
+          <View style={s.conteudo}>{children}</View>
+        </ContextoDoCampo.Provider>
         </View>
       </Animated.ScrollView>
       </SobeComTeclado>
@@ -181,12 +198,13 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
             {/* a sua foto à esquerda, no lugar do "homya." (Gus 25/12/2026, DEC-M-245, print ajustes-a-mao/2-recomendado): os Ajustes a um
                 toque de qualquer aba, onde a pessoa já procura a conta (Nubank, X, Spotify, Gmail); o nome já está no ícone do app.
                 No computador também, no alto da coluna, igual (o "homya." segue no menu da lateral) */}
-            <FotoDoAlto />
+            {/* desde 28/12/2026 (Gus, DEC-M-250, prévia 4b-hoje-previa): o "homya." à esquerda e, à direita, o troféu, o sino e a sua foto,
+                que abre a Você; a Mya foi para o menu de baixo. No computador o "homya." já está no menu da lateral */}
+            {computador ? <View /> : <NomeDoAlto />}
             <View style={s.botoes}>
-              {/* a Mya maior no canto (Gus 21/12/2026, print 2-perfil aprovado) */}
               <TrofeuDaLiga />
               <SinoSeda />
-              {ia ? <MyaDoAlto aoConversar={gratis ? undefined : ia.aoTocar} /> : null}
+              <FotoDoAlto />
             </View>
           </View>
         </View>
@@ -216,40 +234,27 @@ function Embaixo({ baixo, children }: { baixo: number; children: ReactNode }) {
   );
 }
 
-/* A Mya no alto das 5 abas (Gus 13/12/2026, DEC-M-171: "gostei da ideia dela aparecer no alto, mas em vez de abrir o campo abriria o
-   lugar onde se verifica o estado dela e personaliza"): um botão redondo como o troféu e o sino, com a Mya pequena dentro. Ela mostra o
-   humor do momento sozinha (a peça Mya lê o estado; no Grátis fica apagada).
-   Desde 21/12/2026 (Marcel, DEC-M-222: a mesma cara levava a dois lugares) ela abre a conversa, como o campo; Sua Mya (o estado e a
-   aparência) mora no Pessoal, em "Mais do Pessoal". No Grátis, sem conversa, continua abrindo Sua Mya. */
-function MyaDoAlto({ aoConversar }: { aoConversar?: () => void }) {
-  const router = useRouter();
+/* o "homya." no canto esquerdo do alto, com o ponto na cor da casa (como no menu da lateral do computador) */
+function NomeDoAlto() {
+  const { cores } = useSeda();
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={aoConversar ? 'Conversar com a Mya' : 'Sua Mya: como ela está e a aparência dela'}
-      onPress={aoConversar ?? (() => router.push('/eu/mya'))}
-      style={s.mya}>
-      <View pointerEvents="none">
-        <MarcaIA tamanho={40} />
-      </View>
-    </Pressable>
+    <Text accessibilityRole="header" accessibilityLabel="Homya" style={[s.nome, { color: cores.texto }]}>
+      homya<Text style={{ color: cores.marca }}>.</Text>
+    </Text>
   );
 }
-
-/* a sua foto no canto esquerdo do alto abre os Ajustes (DEC-M-245); com o anel da borda quando o jogo está ligado, como no perfil */
+/* a sua foto no canto direito do alto abre a Você (DEC-M-250; antes abria os Ajustes, DEC-M-245, que agora moram dentro da Você) */
 function FotoDoAlto() {
   const router = useRouter();
   const { casa } = useSessao();
-  const { ctx, jogo } = usePerfil();
+  const { ctx } = usePerfil();
   if (!casa) return <View style={s.foto} />;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${casa.display_name}. Abrir os Ajustes`} onPress={() => router.push('/voce')} style={s.foto} hitSlop={4}>
+    <Pressable accessibilityRole="button" accessibilityLabel={`${casa.display_name}. Abrir a Você`} onPress={() => router.navigate('/eu')} style={s.foto} hitSlop={4}>
       <View pointerEvents="none">
         <Avatar
           nome={casa.display_name}
           tamanho={36}
-          borda={jogo && ctx ? bordaDe(ctx, ctx.eu) : null}
-          escolha={jogo && ctx ? escolhaDoAnelDe(ctx, ctx.eu) : null}
           foto={ctx ? fotoDe(ctx) : null}
           emoji={ctx ? emojiDe(ctx) : null}
         />
@@ -308,7 +313,7 @@ const s = StyleSheet.create({
   campoMya: { marginTop: ESPACO_SEDA[4] },
   foto: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   botoes: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3] },
-  mya: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  nome: { fontSize: tam(22), fontFamily: FONTE.media, letterSpacing: -tam(0.5) },
   redondo: { width: 44, height: 44, borderRadius: tam(22), borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   numero: { position: 'absolute', right: -tam(2), top: -tam(2), minWidth: tam(18), height: tam(18), borderRadius: tam(9), borderWidth: 2, paddingHorizontal: tam(3), alignItems: 'center', justifyContent: 'center' },
   numeroTexto: { fontSize: tam(10), fontFamily: FONTE.semi },
@@ -321,5 +326,9 @@ const s = StyleSheet.create({
   /* o título do Caderno na Bricolage Grotesque, firme e apertado (fonte/min.css do Nivo, DEC-M-243) */
   tituloCaderno: { fontFamily: CADERNO.fonteTitulo, letterSpacing: -tam(1.3) },
   titulo: { flexShrink: 0, fontSize: tam(34), lineHeight: tam(40), letterSpacing: -tam(1), fontFamily: FONTE.regular },
+  /* o título só para o leitor de tela (fora da vista) */
+  semTitulo: { height: ESPACO_SEDA[2] },
+  faixa: { marginTop: ESPACO_SEDA[3] },
+  escondido: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0 },
   conteudo: { marginTop: ESPACO_SEDA[4], gap: ESPACO_SEDA[4] },
 });

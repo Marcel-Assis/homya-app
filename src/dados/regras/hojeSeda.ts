@@ -127,12 +127,14 @@ export function resumoDaFrase(o: {
 
 /* as sugestões do campo da IA no Hoje: o que dá para pedir sobre o dia */
 /* as frases seguem o que a casa já tem (Gus 10/12/2026: "mesmo que eu já tenha feito algo ela continua aparecendo?"): o que já existe sai e vira uma pergunta sobre ele */
+/* as frases do campo da Mya são convites (Gus 28/12/2026): o que levaria vários passos à mão ou uma conclusão tirada dos dados;
+   nunca o que a tela já mostra ("O que falta hoje?") nem o que se faz num toque (atribuir uma tarefa, marcar que pagou) */
 export function sugestoesDoHoje(o: { conta?: string | null; mercado?: boolean; lixo?: boolean; faxinaHoje?: boolean }): string[] {
-  const L = ['O que falta hoje?'];
-  if (o.conta) L.push(`Como está a conta de ${o.conta.toLowerCase()}?`);
-  L.push(o.lixo ? 'De quem é o lixo hoje?' : 'Lembrar de tirar o lixo às 20h');
-  if (o.mercado) L.push('O que falta no mercado?');
-  L.push(o.faxinaHoje ? 'Passar a faxina para amanhã' : 'O que dá para adiantar hoje?');
+  const L = [o.faxinaHoje ? 'Divide a faxina de hoje entre a casa' : 'Reveza a louça da semana entre nós'];
+  L.push(o.lixo ? 'Monta o rodízio do lixo da semana' : 'Divide as tarefas de hoje entre a casa');
+  if (o.mercado) L.push('O que dá para jantar com o que tem em casa?');
+  if (o.conta) L.push(`A ${o.conta.toLowerCase()} subiu nos últimos meses?`);
+  L.push('Organiza a semana da casa para mim');
   return L;
 }
 
