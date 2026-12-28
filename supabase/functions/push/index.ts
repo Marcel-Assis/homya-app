@@ -309,6 +309,7 @@ async function daily() {
       const { count } = await sb.from("shopping_items").select("id", { count: "exact", head: true }).eq("household_id", h.id).eq("checked", false);
       sent += await sendGated(ids, h, { ...X.diaDeMercado(count ?? 0), tag: `market-${h.id}`, url: "./?aba=compras" }, "compras", "market");
     }
+  }
   return { sent };
 }
 

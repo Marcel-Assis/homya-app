@@ -2953,6 +2953,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/funcoes-sintaxe.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/gasto-repetido.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -6848,9 +6852,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 763,
+   "total": 764,
    "ligados": 472,
-   "justificados": 221,
+   "justificados": 222,
    "soPeloModulo": 70,
    "semClassificacao": 0
   }
