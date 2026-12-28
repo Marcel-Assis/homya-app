@@ -42,7 +42,6 @@ export const FUNCOES: Funcao[] = [
   /* o resto do BUSCA_FN do PWA, agora que o app novo já tem (Gus, 26/10) */
   { id: 'colar', titulo: 'Colar uma lista do WhatsApp', onde: 'Compras › Anotar item', palavras: 'colar lista whatsapp receber mandaram compartilhar receita', ir: { rota: '/compras' } },
   { id: 'enviar', titulo: 'Enviar a lista', onde: 'Compras', palavras: 'enviar mandar compartilhar lista whatsapp mercado', ir: { rota: '/compras' } },
-  { id: 'emcasa', titulo: 'Em casa', onde: 'Compras › Mercado da casa', palavras: 'em casa estoque despensa acabando acabou tem falta repor', ir: { rota: '/compras?abrir=emcasa' } },
   { id: 'verba', titulo: 'Limite do mercado', onde: 'Compras › Mercado da casa', palavras: 'verba limite orcamento teto quanto gastar mercado ida', ir: { rota: '/compras?abrir=verba' } },
   { id: 'diamercado', titulo: 'Dia do mercado', onde: 'Compras › Mercado da casa', palavras: 'dia do mercado quando vou feira semanal quinzenal lembrete', ir: { rota: '/compras?abrir=dia' } },
   { id: 'ordem', titulo: 'Ordem das seções do mercado', onde: 'Compras › Mercado da casa', palavras: 'ordem secoes corredor meu mercado organizar', ir: { rota: '/compras?abrir=ordem' } },

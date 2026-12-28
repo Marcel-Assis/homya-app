@@ -9,16 +9,13 @@ import { ChartColumn, Clapperboard, Gift, House, MessageSquare, NotebookPen, Paw
 import { AlvoPasseio, CartaoVidro, DivisorSeda, Grupo, Linha, LinhaChave, LinhaSeda, SecaoSeda } from '@/components/ui';
 import { View } from 'react-native';
 import { useDados } from '@/dados/dados';
-import { useJogo, useMural, usePode } from '@/dados/pontos';
+import { useJogo, usePode } from '@/dados/pontos';
 import { chavesDaCasa, ordemNa, type ChaveDaCasa } from '@/dados/regras/linhasDaCasa';
 import { valorDosFilmes } from '@/dados/regras/filmes';
 import { valorDasNotas } from '@/dados/regras/notas';
-import { valorDosPets } from '@/dados/regras/pets';
-import { hojeStr } from '@/lib/datas';
 import { telaDe } from '@/dados/regras/telas';
 import { useTela } from '@/dados/telas';
 import { JanelaEditarCasa } from './EditarCasa';
-import { valorDoMural } from './Mural';
 import { useValorDosPontos } from './Pontos';
 import { useEmDia } from './QuemFez';
 
@@ -48,7 +45,6 @@ type LinhaExtra = { k: string; icone: LucideIcon; titulo: string; valor?: string
 export function MaisDaCasa({ soEditar, moradores, seda, semMuralENotas, sem = [], extras = [] }: { soEditar?: boolean; moradores?: { valor: string; aoTocar: () => void }; seda?: boolean; semMuralENotas?: boolean; sem?: ChaveDaCasa[]; extras?: LinhaExtra[] } = {}) {
   const { dados, eu } = useDados();
   const { jogo, mural } = useJogo();
-  const M = useMural();
   const { pode } = usePode();
   const pontos = useValorDosPontos();
   const E = useEmDia();
@@ -61,9 +57,7 @@ export function MaisDaCasa({ soEditar, moradores, seda, semMuralENotas, sem = []
     { jogo, mural, quem: dados.conclusoes.length > 0 },
     {
       notas: valorDasNotas(dados.notas) || undefined,
-      pets: valorDosPets(dados.pets, dados.tarefas, hojeStr()) || undefined,
       pontos,
-      mural: valorDoMural(M.novos, M.recados.length),
       filmes: valorDosFilmes(dados.filmes, dados.pessoasFilmes, eu ?? '') || undefined,
       analises: E?.total ? `${E.feitas} de ${E.total} na semana` : undefined,
     },

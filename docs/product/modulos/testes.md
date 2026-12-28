@@ -14,15 +14,15 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (206 arquivos, 20392 linhas)
+## Código (200 arquivos, 19958 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `__tests__/homya2-blocos.test.ts` | 1091 | Homya 2 — os blocos do conector MCP (supabase/functions/homya-mcp/blocos.ts): |  |
-| `__tests__/mcp-nucleo.test.ts` | 533 | Homya — a camada comum do conector (supabase/functions/homya-mcp/nucleo.ts, lote 1 do MCP ampliado): |  |
 | `__tests__/mcp-casa.test.ts` | 508 | Homya 2 — os blocos da Casa do conector (supabase/functions/homya-mcp/modulos-casa.ts, lote 2B): |  |
+| `__tests__/mcp-nucleo.test.ts` | 506 | Homya — a camada comum do conector (supabase/functions/homya-mcp/nucleo.ts, lote 1 do MCP ampliado): |  |
 | `__tests__/mcp-pessoal.test.ts` | 501 | Homya 2 — os blocos do lado pessoal do conector (supabase/functions/homya-mcp/modulos-pessoal.ts): |  |
 | `__tests__/compras.test.ts` | 477 | Compras: |  |
 | `__tests__/planos-pessoais.test.ts` | 469 |  |  |
@@ -42,15 +42,14 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/cartao-da-ia.test.ts` | 198 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (EST-31, Gus 10/12/2026): |  |
 | `__tests__/mcp-receitas.test.ts` | 196 | Receitas completas no conector e na Mya (DEC-M-170, 13/12/2026): |  |
 | `__tests__/cardapio.test.ts` | 195 | O cardápio da semana (v228, Gus 13/12/2026): |  |
-| `__tests__/resultado-plus.test.ts` | 186 | a prévia do Plus em cada aba (estratégia do Plus, Gus 05/12/2026): |  |
 | `__tests__/p1-somas.test.ts` | 185 | P1 da avaliação (Gus 12/12/2026): |  |
 | `__tests__/pets.test.ts` | 185 | Os pets da casa (v229): |  |
 | `__tests__/rotina.test.ts` | 185 | Rotina (Gus, 12/11): |  |
 | `__tests__/pedidos.test.ts` | 177 | Para você responder: |  |
-| `__tests__/boasvindas.test.ts` | 168 | Boas-vindas: |  |
+| `__tests__/resultado-plus.test.ts` | 173 | a prévia do Plus em cada aba (estratégia do Plus, Gus 05/12/2026): |  |
 | `testes-web/dados.js` | 167 | Os dados de exemplo das telas (os mesmos dos prints das propostas): |  |
+| `__tests__/boasvindas.test.ts` | 165 | Boas-vindas: |  |
 | `__tests__/casa.test.ts` | 162 | A Casa no app novo: |  |
-| `__tests__/energiaMya.test.ts` | 161 | A energia da Mya (Gus 13/12/2026, DEC-M-172 a 174): |  |
 | `__tests__/notas.test.ts` | 153 | As Anotações da Casa: |  |
 | `__tests__/hoje-junto.test.ts` | 149 | Hoje junto com o Nivo (DEC-M-241, src/dados/regras/hojeJunto.ts e supabase/functions/homya-mcp/nivo-hoje.ts): |  |
 | `__tests__/resumo.test.ts` | 146 | O resumo da semana e do mês por regra fixa (P2 da avaliação crítica, 12/12/2026; desenho C-06): |  |
@@ -60,7 +59,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/seda.test.ts` | 137 | Homya Seda (DEC-M-020): |  |
 | `__tests__/plus-dois-planos.test.ts` | 136 | Os dois planos do Plus (Casa e Só Eu), o cartão "Seu plano" e o que fica guardado no Grátis (Gus, 06/12/2026,… |  |
 | `__tests__/pontos-pwa.test.ts` | 136 | Pontos e prêmios e Quem fez o quê fecham igual nos dois apps. |  |
-| … | | +166 arquivos | |
+| `__tests__/remedios.test.ts` | 129 | Remédio com horário e prazo: |  |
+| … | | +160 arquivos | |
 
 ## Testes
 

@@ -88,11 +88,10 @@ Estado das regras das 15 funcionalidades: 1 nos-filhos, 7 nao-verificado, 6 lido
 - Só no Plus (Gus 07/12/2026), com teto de US$ 1 por mês: cada área com a sugestão. No Grátis, o cartão mostra o que fica sem a leitura e leva ao Plus. (`habitos.semana`; evidência: `supabase/functions/semana-ia/regras.ts#paraOPlano`)
 - Só vai para a IA quem toca em "Receber a semana", que diz o que vai (regra 5.1.2 da Apple). O pedido "Como foi sua semana?" e a nota Produtiva/Mais ou menos/Procrastinei saíram. (`habitos.semana`; evidência: `src/components/eu/SemanaComIA.tsx#SemanaComIA`)
 
-## Personalizações (2)
+## Personalizações (1)
 
 | ID | Nome | Padrão | Guardado | Escopo | Entre aparelhos |
 |---|---|---|---|---|---|
-| `P-ATALHOS-PESSOAL` | Atalhos do alto do Pessoal | — | banco, set_tela (tela "hoje", com prefixo da seção; set_tela só aceita hoje, casa e compras) | pessoa | sim |
 | `P-HABITO-COR` | Cor do cartão do hábito | — | banco, goals.cfg.cor | pessoa (o hábito) | sim |
 
 ## Integrações (3)
@@ -103,7 +102,7 @@ Estado das regras das 15 funcionalidades: 1 nos-filhos, 7 nao-verificado, 6 lido
 | `I16` | plataforma → habitos | proposta | autorização por tipo, origem, sem duplicar, revogável |
 | `I24` | habitos → transversal | proposta | métricas separadas, sem porcentagem arbitrária |
 
-## Código (41 arquivos, 8464 linhas)
+## Código (41 arquivos, 8457 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -129,7 +128,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/habitos/produtividade.ts` | 143 | A produtividade da semana (Gus, 10/12/2026, DEC-M-063): | habitoNaSemana, semanaEmDia, semanasEmDia, seuRitmo, ligacoesDaSemana, semanaAtual |
 | `src/components/eu/Constancia.tsx` | 126 | A Constância do Pessoal (Gus 02/11), numa linha dentro da capa dos anéis: | ConstanciaNaCapa |
 | `src/components/eu/PaginaOutros.tsx` | 116 | As seções próprias dos outros prontos na página do hábito: | EvolucaoAgua, EvolucaoParar, Ciclos, EvolucaoCiclo |
-| `src/app/(abas)/eu.tsx` | 113 | Você (Gus, 22/12/2026, DEC-M-228: | Voce |
+| `src/app/(abas)/eu.tsx` | 106 | Você (Gus, 22/12/2026, DEC-M-228: | Voce |
 | `src/dados/regras/pessoalSeda.ts` | 96 | Pessoal na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022): | horas, voceHoje, fraseDosHabitos, sugestoesDoPessoal, toqueDoEspaco, detalheDoSono, detalheDaComida, paginasDaFolha, paginaDepois |
 | `src/dados/duplas.ts` | 94 | Fazer um hábito junto (v224, DEC-M-121): | useDuplas, useResumosDaDupla |
 | `src/components/eu/LinhaHabito.tsx` | 88 | A linha de um hábito (goalRow do PWA): | LinhaHabito |

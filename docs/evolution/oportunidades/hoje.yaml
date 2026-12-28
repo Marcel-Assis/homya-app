@@ -256,7 +256,6 @@ oportunidades:
   frente: T13
   estado: em análise
   arquivos:
-  - src/components/hoje/Blocos.tsx
   - src/dados/regras/boasvindas.ts
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:

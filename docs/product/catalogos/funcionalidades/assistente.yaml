@@ -85,8 +85,8 @@ funcionalidades:
     nome: Mya, a cara da IA (peça, momentos, partes trocáveis, fala e uso em %)
     aliases: [mya, mascote, seixo, brilho, sua mya, personalizar a mya, falar com a ia, microfone, ditado, fala transcrita, uso em porcentagem]
     descricao: 'A Mya é a cara da IA do Homya (Gus, 10/12/2026, DEC-M-069): o Seixo de vidro com o brilho de 4 pontas, em três tons da cor da casa, em todo lugar onde a IA aparece. Uma peça só, com 5 momentos animados e partes trocáveis que a pessoa escolhe em Sua Mya; o microfone transforma a fala em texto no próprio aparelho; o uso da IA aparece em % do mês.'
-    onde: 'Campo da IA das abas, cartões de sugestão, chat (/pedir), Pessoal › Aparência › Sua Mya (/eu/mya). Guia: docs/product/padroes/mya.md'
-    arquivos: ["src/app/(abas)/eu/mya.tsx", src/components/ui/mya/index.ts, src/components/ui/mya/Mya.tsx, src/components/ui/mya/pose.ts, src/components/ui/mya/partes.ts, src/components/ui/mya/aparencia.ts, src/components/ui/mya/olhar.ts, src/components/eu/SuaMya.tsx, src/dados/fala.ts, src/dados/regras/fala.ts, src/dados/regras/escritaDaMya.ts]
+    onde: 'Campo da IA das abas, cartões de sugestão, chat (/pedir), a aba Mya do menu (/mya, com o uso em % e as conversas). Guia: docs/product/padroes/mya.md'
+    arquivos: [src/components/ui/mya/index.ts, src/components/ui/mya/Mya.tsx, src/components/ui/mya/pose.ts, src/components/ui/mya/partes.ts, src/components/ui/mya/aparencia.ts, src/components/ui/mya/olhar.ts, src/dados/fala.ts, src/dados/regras/fala.ts, src/dados/regras/escritaDaMya.ts, "src/app/(abas)/mya.tsx", src/dados/regras/partes.ts, src/components/eu/CartaoSuaMya.tsx]
     simbolos: [src/components/ui/mya/pose.ts#pose, src/components/ui/mya/partes.ts#aparenciaValida, src/components/ui/mya/Mya.tsx#coresDoBrilho, src/components/ui/mya/olhar.ts#olharDaRolagem, src/dados/regras/usoIA.ts#usoEmPorcento, src/dados/regras/fala.ts#juntarFala, src/dados/regras/fala.ts#mensagemDoErroDaFala]
     regras:
       - regra: 'Momentos: Esperando (respira e pisca), Ouvindo (inclina, ondas de voz), Pensando (o brilho orbita por trás e pela frente), Respondendo (pula no ritmo) e Pronto (pulinho, olhos ^ ^, o brilho estoura; volta sozinha a Esperando em 2,4 s). A troca desliza da pose anterior em 0,55 s; com "reduzir movimento", parada.'
@@ -104,26 +104,11 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: assistente.energia-mya
-    mcp: {estado: parcial, blocos: [ver_perfil], motivo: "A energia sai no perfil; a tela própria não."}
     nome: Energia da Mya (a Mya ganha energia com o que você faz no dia) e a área Sua Mya
     aliases: [energia da mya, fome da mya, bichinho virtual, cuidar da mya, humor da mya, mya sonolenta, mya radiante, dias cheios, prêmios da mya, sua mya, área da mya]
-    descricao: 'O que a pessoa faz no dia dá energia à sua Mya (DEC-M-172 a 174): a meta é o que está marcado para hoje (1 a 5), a cara dela muda (Sonolenta, Acordou, Animada, Radiante; dorme à noite), de manhã o Hoje mostra como ela terminou ontem e, a cada 5 dias cheios, ela ganha uma parte nova. Sua Mya é a área para ver como ela está e personalizar, com as partes recolhidas.'
-    onde: 'Sua Mya (/eu/mya, pelo cartão Sua Mya dos Ajustes), a linha da manhã no Hoje (abaixo do Seu dia), o Fechar o dia e toda Mya que se mexe (a cara do dia)'
-    arquivos: [src/dados/regras/energiaMya.ts, src/dados/energiaMya.ts, src/components/eu/EnergiaDaMya.tsx, src/components/eu/DetalheDaEnergia.tsx, src/components/eu/SuaMya.tsx, src/components/eu/CartaoSuaMya.tsx, src/components/ui/mya/pose.ts, src/components/ui/mya/aparencia.ts, src/components/hoje/VoltarTodoDia.tsx, supabase/migrations/20261213050000_v232_energia_da_mya.sql]
-    simbolos: [src/dados/regras/energiaMya.ts#energiaDeHoje, src/dados/regras/energiaMya.ts#humorDoDia, src/dados/regras/energiaMya.ts#feitasForaDoDia, src/dados/regras/energiaMya.ts#premioTrancado, src/components/ui/mya/pose.ts#comHumor, src/components/eu/EnergiaDaMya.tsx#EnergiaDaMya, src/components/eu/EnergiaDaMya.tsx#LinhaOntemDaMya]
-    regras:
-      - regra: 'A meta do dia é o que está marcado para hoje no Seu dia, de 1 a 5. Conta o que a pessoa marcou do Seu dia e o que fez fora dele: um por hábito anotado (a dieta e os projetos já contam pelas refeições e etapas), compra registrada e conta paga antes de vencer. O que outra pessoa da casa fez não conta para a sua Mya.'
-        evidencia: src/dados/regras/energiaMya.ts#feitasForaDoDia
-      - regra: 'Sua Mya explica o estado (Gus 21/12/2026, print 3 aprovado, DEC-M-213): o que deu energia hoje, o que falta para ficar Radiante (com o check ali mesmo) e a régua das quatro caras.'
-        evidencia: src/components/eu/DetalheDaEnergia.tsx#DetalheDaEnergia
-      - regra: 'A cara: nada feito = Sonolenta; até a metade da meta = Acordou; mais da metade = Animada; meta feita = Radiante; das 23h às 5h, Dormindo. Só muda a cara enquanto ela espera (falando, ela fala como sempre); nunca triste.'
-        evidencia: src/components/ui/mya/pose.ts#comHumor
-      - regra: 'Sem sequência: a cada 5 dias cheios (seguidos ou não), uma parte nova (PREMIOS_MYA). A parte de prêmio não ganha fica trancada com os dias que faltam; a que a pessoa já usava continua dela. No Grátis, a parte do Plus fica guardada com a prévia.'
-        evidencia: src/dados/regras/energiaMya.ts#premioTrancado
-      - regra: 'O dia vai ao banco pela fila (set_mya_day, 4 s depois da última mudança) e get_mya_days devolve os últimos 14 dias e o total de dias cheios. Antes da v232, a leitura falha calada e só o dia de hoje aparece.'
-        evidencia: src/dados/energiaMya.ts#definirEnergiaDeHoje
-    regras_estado: lido-no-codigo
-    estado: implementada
+    descricao: 'Saiu no enxugamento (Gus 27/12/2026, DEC-M-249): o Homya ficou só com o essencial da casa. O código saiu; os dados ficam no banco.'
+    regras_estado: nao-verificado
+    estado: removida
   - id: assistente.area-h2
     mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     nome: Área do Homya 2 e permissão da IA

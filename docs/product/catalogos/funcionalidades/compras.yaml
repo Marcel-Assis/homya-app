@@ -125,26 +125,11 @@ funcionalidades:
     regras_estado: parcial
     estado: implementada
   - id: compras.ritmo
-    mcp: {estado: parcial, blocos: [ver_precos], motivo: "Os preços saem em ver_precos; o ritmo de compra por item ainda não."}
     nome: De quanto em quanto tempo
     aliases: [frequência de compra, ritmo de compra, quanto dura cada coisa]
-    descricao: Página com o intervalo médio entre as compras de cada produto, o que deve acabar esta semana e a página do produto com as datas das compras.
-    onde: Compras › Mais do mercado › De quanto em quanto tempo (/compras/ritmo; /compras/ritmo/[k])
-    arquivos: ["src/app/(abas)/compras/ritmo/index.tsx", "src/app/(abas)/compras/ritmo/[k].tsx"]
-    simbolos: [src/dados/regras/ritmo.ts#ritmoDeCompra, src/dados/regras/ritmo.ts#fraseDoRitmo, src/components/compras/Ritmo.tsx#PaginaRitmo, src/components/compras/Ritmo.tsx#PaginaRitmoItem, src/components/compras/Ritmo.tsx#LinhaRitmo]
-    regras:
-    - regra: O ritmo é a média dos intervalos entre os dias diferentes em que o produto foi comprado (pelo nome normalizado); precisa de 2 dias de compra, e com 1 o produto fica em "Ainda aprendendo". A linha "Total da compra" fica fora.
-      evidencia: src/dados/regras/ritmo.ts#ritmoDeCompra
-    - regra: Deve acabar logo quando já passou 85% do intervalo médio (o mesmo corte do "Pode estar acabando"); esses vêm primeiro, o mais atrasado no alto, e o cartão do alto põe na lista os que não estão nela nem voltam sozinhos.
-      evidencia: src/dados/regras/ritmo.ts#ritmoDeCompra
-    - regra: '"Bem certinho" quando há 2 intervalos ou mais e eles variam até 25% da média.'
-      evidencia: src/dados/regras/ritmo.ts#ritmoDeCompra
-    - regra: A página do produto mostra as últimas 5 compras numa linha, a próxima prevista, a última compra, quem mais compra e oferece o Repetir na lista no prazo do ritmo.
-      evidencia: src/components/compras/Ritmo.tsx#PaginaRitmoItem
-    - regra: É do Plus (DEC-M-083); no Grátis, o primeiro produto aparece de verdade e o resto fica borrado com a prévia do Plus. Na web tudo fica liberado, como o resto do Plus.
-      evidencia: src/components/compras/Ritmo.tsx#PaginaRitmo
-    regras_estado: lido-no-codigo
-    estado: implementada
+    descricao: 'Saiu no enxugamento (Gus 27/12/2026, DEC-M-249): o Homya ficou só com o essencial da casa. O código saiu; os dados ficam no banco.'
+    regras_estado: nao-verificado
+    estado: removida
   - id: compras.lista.previsao
     mcp: {estado: parcial, blocos: [adicionar_compras, mudar_item_compra, tirar_da_lista], motivo: "A previsão do gasto da lista não tem bloco próprio."}
     nome: Previsão e verba do mercado
@@ -169,18 +154,10 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: compras.lista.emcasa
-    mcp: {estado: coberto, blocos: [ver_em_casa, mudar_em_casa]}
     nome: Em casa (estoque)
-    descricao: Marca o que ainda tem em casa e tira do estoque ao acabar.
-    onde: Compras › Em casa
-    simbolos: [src/components/compras/EmCasa.tsx#JanelaEmCasa, src/dados/compras.ts#useCompras.marcarEstoque, src/dados/compras.ts#useCompras.tirarDeEmCasa]
-    regras:
-    - regra: 'Em casa tem três níveis: tem, acabando e acabou; marcar "Acabou" já põe o produto na lista (se não está), e o Desfazer tira os dois.'
-      evidencia: src/dados/compras.ts#useCompras.marcarEstoque
-    - regra: Tirar de Em casa apaga o frequente; o Histórico continua.
-      evidencia: src/dados/compras.ts#useCompras.tirarDeEmCasa
-    regras_estado: lido-no-codigo
-    estado: implementada
+    descricao: 'Saiu no enxugamento (Gus 27/12/2026, DEC-M-249): o Homya ficou só com o essencial da casa. O código saiu; os dados ficam no banco.'
+    regras_estado: nao-verificado
+    estado: removida
   - id: compras.lista.juntar
     mcp: {estado: pendente, motivo: "Juntar itens repetidos da lista ainda não tem bloco."}
     nome: Juntar nomes parecidos
@@ -288,6 +265,7 @@ funcionalidades:
     nome: Nota fiscal (NFC-e)
     aliases: [qr code da nota, sefaz, cupom fiscal]
     descricao: Lê o QR da nota; no celular busca os itens direto da Sefaz (função nfce no banco como apoio); na web registra só o total.
+    arquivos: [src/components/compras/CameraLeitora.tsx, src/lib/leitorDeCodigos.ts]
     simbolos: [src/components/compras/NotaFiscal.tsx#JanelaNota, src/components/compras/NotaNaPagina.tsx#NotaNaPagina, src/dados/regras/paginaDaNota.ts#lerPaginaDaNota, src/dados/regras/paginaDaNota.ts#notaPeloCelular]
     plataforma: "celular: itens; web: só o total (Sefaz RJ e SP bloqueiam servidores desde ~30/10)"
     regras:
@@ -298,20 +276,10 @@ funcionalidades:
     estado: parcial
     validacao: Busca pelo celular (RJ em http) ainda sem teste num build novo do TestFlight (memória do projeto).
   - id: compras.codigodebarras
-    mcp: {estado: fora, motivo: "Usa a câmera ou a leitura do próprio aparelho."}
     nome: Código de barras
-    descricao: Lê o EAN pela câmera e põe o produto com o nome que a casa já usou (shop_eans).
-    simbolos: [src/components/compras/CodigoDeBarras.tsx#JanelaCodigo, src/components/compras/CameraLeitora.tsx#CameraLeitora, src/dados/compras.ts#useCompras.buscarEan, src/dados/compras.ts#useCompras.lembrarEan, src/lib/leitorDeCodigos.ts#prepararLeitorDeCodigos]
-    regras:
-    - regra: O nome que a casa deu a um código vale para todos da casa (shop_eans, por casa e código).
-      evidencia: src/dados/compras.ts#useCompras.lembrarEan
-    - regra: Sem nome na casa, busca o nome que saiu nas notas de outras casas (função ean_nome, só com internet) e guarda na casa.
-      evidencia: src/dados/compras.ts#useCompras.buscarEan
-    - regra: Só vale código com o dígito verificador certo; o UPC de 12 números vira EAN de 13.
-      evidencia: src/dados/regras/compras.ts#eanNorm
-    regras_estado: lido-no-codigo
-    estado: implementada
-
+    descricao: 'Saiu no enxugamento (Gus 27/12/2026, DEC-M-249): o Homya ficou só com o essencial da casa. O código saiu; os dados ficam no banco.'
+    regras_estado: nao-verificado
+    estado: removida
   - id: compras.historico
     mcp: {estado: parcial, blocos: [ver_precos, registrar_compra], motivo: "Registra e lê preços; a lista das idas ao mercado ainda não."}
     nome: Histórico de compras
@@ -327,9 +295,9 @@ funcionalidades:
     nome: Preços por produto e por mercado
     aliases: [comparar preços, store_prices]
     descricao: Página do produto com os preços por mercado e a evolução; Mercado da casa compara os mercados.
-    onde: /compras/produto/[k]; /compras/mercado-da-casa
-    arquivos: ["src/app/(abas)/compras/produto/[k].tsx", "src/app/(abas)/compras/mercado-da-casa.tsx"]
-    simbolos: [src/components/compras/Produto.tsx#PaginaProduto, src/components/compras/MercadoDaCasa.tsx#PaginaMercadoDaCasa, src/dados/compras.ts#useCompras.anotarPreco, src/dados/regras/compras.ts#produtos]
+    onde: /compras/produto/[k]; Compras › Preços e histórico
+    arquivos: ["src/app/(abas)/compras/produto/[k].tsx"]
+    simbolos: [src/components/compras/Produto.tsx#PaginaProduto, src/dados/compras.ts#useCompras.anotarPreco, src/dados/regras/compras.ts#produtos]
     regras:
     - regra: A busca de produtos acha pelo começo de qualquer palavra, sem acento; cada produto mostra o menor preço e a média das vezes.
       evidencia: src/dados/regras/compras.ts#produtos
@@ -351,20 +319,10 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
   - id: compras.precos.compartilhar
-    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     nome: Compartilhar preços com outras casas
-    descricao: A pessoa escolhe se manda os preços das notas (anônimos) para a comparação entre casas. Vem como pergunta na confirmação da primeira nota (v182, DEC-M-002) e muda em Ajustes.
-    simbolos: [src/dados/equipe.ts#useCompartilharPrecos, src/dados/regras/compras.ts#estadoDosPrecos, src/components/compras/NotaFiscal.tsx#JanelaNota]
-    problemas: [F-022]
-    regras:
-    - regra: Sem resposta (share_prices nulo), nada é compartilhado e a confirmação da próxima nota pergunta, com "Compartilhar e registrar" e "Registrar sem compartilhar"; a resposta grava pela fila (set_share_prices).
-      evidencia: src/dados/equipe.ts#useCompartilharPrecos
-    - regra: O "sim" também compartilha os preços da nota da pergunta (a função nfce de novo, com compartilhar = true, que só lê a preferência; vale com o sim ou enquanto ele não chegou pela fila, e um não gravado depois ganha).
-      evidencia: src/components/compras/NotaFiscal.tsx#JanelaNota
-    - regra: O que get_prefs devolve vira sim, não ou ainda sem resposta.
-      evidencia: src/dados/regras/compras.ts#estadoDosPrecos
-    regras_estado: lido-no-codigo
-    estado: implementada
+    descricao: 'Saiu no enxugamento (Gus 27/12/2026, DEC-M-249): o Homya ficou só com o essencial da casa. O código saiu; os dados ficam no banco.'
+    regras_estado: nao-verificado
+    estado: removida
   - id: compras.cardapio
     mcp: {estado: coberto, blocos: [ver_receitas, ver_receita, salvar_receita, mudar_receita, por_no_cardapio]}
     nome: Cardápio da semana

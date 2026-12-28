@@ -8,6 +8,16 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
 
 ## Homya Seda: a identidade nova (Gus, 04/12/2026, DEC-M-020)
 
+> **Seda mais limpa e enxuta (Gus, 27 e 28/12/2026, DEC-M-249 a DEC-M-252).**
+> - As 5 abas não têm título: o menu de baixo diz onde a pessoa está (Finanças fica só com o mês e as setas). Páginas de dentro mantêm o título.
+> - No alto: "homya." à esquerda; o troféu, o sino e a foto (abre Você) à direita. A Mya é a 5ª aba do menu de baixo.
+> - Menu de baixo: Casa · Compras · Hoje · Finanças · Mya, todos iguais; cada ícone sempre na cor da área (Casa `cat-casa`, Compras `cat-compras`,
+>   Finanças `alerta`, Hoje `texto`, Mya `anel-rosa`); a aba aberta tem uma pílula suave da cor atrás do ícone e o nome em negrito na cor.
+> - O campo da Mya fica logo abaixo do cartão principal, com a borda translúcida que gira (`BordaQueGira`, sem comer os cantos: raio interno = externo − borda).
+> - Listas: só a bolinha de marcar em cada linha (a conta marcada é o Paguei, com Desfazer); tocar na linha abre o resto. Título 18, linha de baixo 14, mais espaço.
+> - A ideia da Mya é uma linha simples, sem neon nem caixa. O fundo é liso, com um brilho leve no canto de baixo.
+> - A sugestão do campo convida para o que levaria vários passos à mão ou para uma conclusão tirada dos dados; nunca o que a tela já mostra nem um toque só.
+
 > **Vale para toda tela nova ou redesenhada.** O guia completo, com as prévias de cada peça, é o design system
 > [Homya Seda](https://claude.ai/artifact/5KguJ1Af3G3fhkGKGbCmTd). As telas passam do Suave (abaixo) para a Seda **uma a uma, com prints e o ok
 > do Gus ou do Marcel**; até lá, o que está abaixo segue valendo nas telas que ainda não mudaram.
@@ -97,6 +107,9 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
   O app instalado e a web estreita não mudam. Texto que diz onde algo fica ("no canto de baixo") muda no computador ("no menu da esquerda").
 
 ## Estilo Caderno: o padrão do Nivo, à escolha (Gus, 25/12/2026, DEC-M-243)
+> **Saiu no enxugamento (Gus, 27/12/2026, DEC-M-249).** O Homya fica só na Seda; a Aparência tem só o Tema. Os ramos `caderno` das
+> peças ainda estão no código até serem limpos; peça nova não precisa dizer o que vira no Caderno. O texto abaixo fica como histórico.
+
 O segundo estilo de tela, escolhido em Você › Aparência › Estilo (Caderno ou Seda; o Seda segue o padrão). Prints aprovados em
 project-files/tema-caderno. Toda tela feita com as peças da Seda já funciona no Caderno: as peças leem `caderno` de `useSeda()`.
 - Quase só texto: sem cartão, contorno nem sombra (CartaoVidro vira só o espaço). A hierarquia vem do tamanho, do peso e do espaço.

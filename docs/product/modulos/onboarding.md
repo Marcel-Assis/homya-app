@@ -23,24 +23,25 @@ Catálogo: [hoje.yaml](../catalogos/funcionalidades/hoje.yaml), [perfil.yaml](..
 | ID | Nome | Onde | Estado | Plano / plataforma |
 |---|---|---|---|---|
 | · `hoje.oquemudou` | O que mudou de lugar | — | removida | todos |
-| · `hoje.primeirospassos` | Primeiros passos e Próximo passo | — | implementada | todos |
+| · `hoje.primeirospassos` | Primeiros passos e Próximo passo | — | removida | todos |
 | `onboarding` | Boas-vindas e nova casa | — | implementada | todos |
 | · `onboarding.dicas` | Dicas de uma vez | — | implementada | todos |
-| · `onboarding.guias-seda` | Passeio de cada aba (o ponto de verdade aceso, uma vez) e a novidade para quem já usava | — | implementada | todos |
+| · `onboarding.guias-seda` | Passeio de cada aba (o ponto de verdade aceso, uma vez) e a novidade para quem já usava | — | removida | todos |
 | · `onboarding.por-em-dia` | Voltar e pôr em dia (Que bom te ver de volta) | Hoje (o cartão) e o alto de Casa, Compras e Finanças (a linha Pôr em dia ou Montar) | implementada (__tests__/comecar.test.ts) | todos |
 | · `onboarding.previas` | Como funciona (prévia de cada seção) | — | implementada | todos |
 
 ### O que cada uma faz
 
 - **O que mudou de lugar** (`hoje.oquemudou`): Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza).
+- **Primeiros passos e Próximo passo** (`hoje.primeirospassos`): Saiu no enxugamento (Gus 27/12/2026, DEC-M-249): o Homya ficou só com o essencial da casa. O código saiu; os dados ficam no banco.
 - **Boas-vindas e nova casa** (`onboarding`): Sem preguiça de cadastrar (Gus 25/12/2026, DEC-M-246): a 2ª tela pede só o nome e com quem mora; quem mora sozinho vai direto ao Hoje e quem mora junto vê só "Chamar quem mora comigo". Cada área se monta na 1ª visita (casa.montar, dinheiro.montarmes, compras: itens de costume e o limite do mercado), e quem volta depois de um tempo põe em dia (onboarding.por-em-dia). O texto a seguir é o desenho anterior. Vender o Homya pelo que se conecta (Gus 13/12/2026, DEC-M-142): a 1ª tela tem no alto quatro perguntas do dia a dia com a resposta (Alguém pagou a luz? De quem é a vez da louça? Quanto sobra no mês? O que tem pro jantar?), o título "A casa em ordem. A cabeça mais leve." e a frase do que o app faz para quem nunca o viu; os prints das lojas seguem a mesma ideia. Antes, Vender o Plus com a Finanças (Gus 12/12/2026, DEC-M-117): na 1ª tela, dois cartões de exemplo no alto (a luz paga e o Seu plano com o mês livre das dívidas, marcado Plus); na 2ª, a opção "O dinheiro do mês" com "O que você mais quer agora?" (a 1ª pergunta do check-up, em pílulas); na 3ª, o presente com a data e "Fazer o check-up", que abre o check-up já na 2ª pergunta (o destino passa pelas abas em memória, destinoDepois). Entrada em 3 telas (Gus 12/12/2026, P0 da avaliação, prints e1-e3, DEC-M-104): (1) entrar, com "Adeus cobrança no grupo da casa" e "Entrar com o código" (o código fica guardado para as boas-vindas); a Abertura de cinco cartões saiu; (2) o que resolver primeiro (contas, tarefas ou compras), o que a casa já tem (escrito pela leitura do Anotar ou tocado nas fichas) e Moro sozinho(a) · Moro com alguém; "Montar a casa" cria a casa com nome pronto, as contas sem dono, as tarefas ou os itens; (3) "A casa está pronta": quem paga cada conta (Eu pago; Meio a meio fica guardado no aparelho e vira divisão igual quando alguém entra, porque o banco pede 2 partes) e "Chamar quem mora comigo". Cor, avisos, presente e "Como conheceu" não estão mais nas boas-vindas. Antes (histórico): Abertura v2 antes de entrar (Gus, 10/12/2026, print 16-abertura-v2): uma história em 5 telas com a mesma casa de exemplo, a dor do grupo da casa, contas, tarefas, a Mya (com Quero testar e o presente de 14 dias) e o fechamento com a marca e os botões de entrar (a 5ª é a primeira tela do Entrar); depois de dar nome à casa, o passo "Deixe com a cara da casa" (print 22, DEC-M-068) sugere a cor da casa e o tema (Escuro, Claro, Igual ao celular) com a prévia da Mya na cor; cartões sólidos, sem o acerto nem os 7 dias grátis; "Prazer, nome!", as perguntas (com quem mora, nome da casa, as tarefas da casa com dias, horário e revezamento, o que resolver primeiro), "Montando a casa", avisos explicados antes do pedido do celular, convite, "Como conheceu" (opcional) e "Tudo pronto" (DEC-M-037). _Também: abertura, bevel, prazer, como conheceu, revezamento ao entrar, entrada em 3 telas, montar a casa, meio a meio._
+- **Passeio de cada aba (o ponto de verdade aceso, uma vez) e a novidade para quem já usava** (`onboarding.guias-seda`): Saiu no enxugamento (Gus 27/12/2026, DEC-M-249): o Homya ficou só com o essencial da casa. O código saiu; os dados ficam no banco.
 - **Voltar e pôr em dia (Que bom te ver de volta)** (`onboarding.por-em-dia`): Gus 25/12/2026 (DEC-M-246, prints 5-voltar-por-area e 6-mya-reformula): quem volta encontra no alto do Hoje o cartão "Que bom te ver de volta!" (14 dias ou mais sem abrir neste aparelho) ou "Tem coisa velha aqui", com uma linha por área: contas que passaram, tarefas paradas (7 dias ou mais) e a lista com item de 30 dias ou mais. O toque leva à área, onde abre a folha "Pôr em dia": Finanças (Paguei todas; Paguei, Não paguei ou Cancelei em cada conta), Casa (Recomeçar todas de hoje; Recomeçar, Para hoje, Já fiz ou Tirar) e Compras (tocar no que ainda falta e tirar o resto). No Plus, o campo "Conte para a Mya o que mudou" manda o pedido ao chat, que responde com o cartão em pacote (Aplicar e Desfazer); no Grátis, a prévia do Plus com os números reais. "Agora não" esconde até amanhã. Enquanto o cartão está à vista, o que ficou velho sai da lista do Hoje. _Também: voltar, parei de usar, atualizar o app, coisa velha, pôr em dia, montar as compras._
 
 ### Regras
 
 Estado das regras das 7 funcionalidades: 5 nao-verificado, 1 nos-filhos, 1 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
-- Quem escolhe "O dinheiro do mês" responde o objetivo nas boas-vindas porque o presente de 14 dias abre no "Montar a casa" (o check-up é só do Plus); "Fazer o check-up" abre /financas/checkup?objetivo=… e o check-up começa na 2ª pergunta. Sem o presente (no site), o check-up mostra a prévia do Grátis. (`onboarding`; evidência: `src/dados/regras/boasvindas.ts#checkupComObjetivo`)
 - As contas escritas na 2ª tela passam pela mesma leitura do Anotar (lerConta); as fichas que não estão no texto entram com dia 10 e sem valor. (`onboarding`; evidência: `src/dados/regras/boasvindas.ts#contasDaEntrada`)
 - Meio a meio com uma pessoa só na casa fica guardado no aparelho; quando a casa passa a ter 2 pessoas, a conta ganha a divisão igual (2 a 6 partes, como pede bills_split_check). (`onboarding`; evidência: `src/dados/regras/boasvindas.ts#divisaoIgual`)
 - Os dias fora contam por aparelho (AsyncStorage), porque o last_seen do banco é regravado ao abrir; sem registro, só aparece o "Tem coisa velha aqui". (`onboarding.por-em-dia`; evidência: `src/dados/voltou.ts#useVoltou`)
@@ -48,7 +49,7 @@ Estado das regras das 7 funcionalidades: 5 nao-verificado, 1 nos-filhos, 1 lido-
 - Recomeçar leva a tarefa que repete para a próxima vez a partir de hoje, sem contar atraso; a de uma vez vem para hoje. (`onboarding.por-em-dia`; evidência: `src/dados/regras/comecar.ts#dataAoRecomecar`)
 - O pedido à Mya tem no máximo 1.900 letras e leva o que o Homya achou de velho. (`onboarding.por-em-dia`; evidência: `src/dados/regras/comecar.ts#pedidoDeVolta`)
 
-## Código (25 arquivos, 3277 linhas)
+## Código (21 arquivos, 3050 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -56,7 +57,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 |---|---|---|---|
 | `src/components/comecar/MontarArea.tsx` | 349 | "Montar" cada área na primeira vez (Gus 25/12/2026: | useMontarArea, MontarArea |
 | `src/components/entrada/Abertura.tsx` | 317 | A abertura antes de entrar, v2 (Gus, 10/12/2026, redesenho etapa 2, print 16-abertura-v2: | ABERTURA_VISTA, TELAS_DA_ABERTURA, MarcaHomya, PontosDaAbertura, Abertura |
-| `src/dados/regras/boasvindas.ts` | 312 | Boas-vindas de quem ainda não tem casa (renderOnboarding, ONB_* e doOnboard em js/auth.js do PWA): | COM_QUEM, METAS, metasDe, metasNaPergunta, metasLigadas, PRIMEIRO_PASSO, ONDE_FICA, ondeFica, RESUMO, NOTA_PONTOS, resumoDe, ligadoNoResumo, FOCOS, passosDe, m… |
+| `src/dados/regras/boasvindas.ts` | 310 | Boas-vindas de quem ainda não tem casa (renderOnboarding, ONB_* e doOnboard em js/auth.js do PWA): | COM_QUEM, METAS, metasDe, metasNaPergunta, metasLigadas, PRIMEIRO_PASSO, ONDE_FICA, ondeFica, RESUMO, NOTA_PONTOS, resumoDe, ligadoNoResumo, FOCOS, passosDe, m… |
 | `src/components/previas/Previas.tsx` | 274 | As prévias de cada seção (a peça Previa, em components/ui): | PREVIAS, useComoFunciona, PreviaDaSecao |
 | `src/components/eu/BoasVindas.tsx` | 263 | Boas-vindas de quem ainda não tem casa. | BoasVindas |
 | `src/dados/regras/comecar.ts` | 239 | Começar sem preguiça (Gus 25/12/2026, prints em project-files/comecar-sem-preguica, aprovados 04:48Z): | CHAVE_MONTAR, NOME_DA_AREA, CONTAS_DO_PACOTE, MAIS_CONTAS, contaEscrita, comConta, comContaColada, totalDasContas, erroDaContaPronta, BICHOS, tarefasDoPacote, … |
@@ -65,12 +66,9 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/comecar/Pecas.tsx` | 174 | As peças das folhas de começar (Montar e Pôr em dia, Gus 25/12/2026): | Caixinha, LinhaMarcar, Pilulas, Acoes, Grupo, Nota, Caixa, Link |
 | `src/components/eu/NovaCasa.tsx` | 131 | Criar casa ou entrar com o código de convite (create_household e join_household, as mesmas funções do banco q… | NovaCasa |
 | `src/components/comecar/DeVolta.tsx` | 121 | "Que bom te ver de volta!" no alto do Hoje (Gus 25/12/2026, prints 5-voltar-por-area e 6-mya-reformula, aprov… | useDeVolta, DeVolta |
-| `src/dados/regras/passeios.ts` | 83 | Os textos e os pontos do passeio de cada aba, sem tela (a peça é ui/Passeio.tsx, a ligação com as abas é comp… | PASSEIOS |
-| `src/components/previas/GuiasSeda.tsx` | 70 | O guia de uso de cada aba da Homya Seda (Gus 06/12/2026: | useGuiaDaAba, GuiaDaAba, OQueMudou |
 | `src/dados/regras/passo.ts` | 70 | O Próximo passo (G16 do PWA: | STEP_BORDER, TRILHA_FEITA, trilha, ROTA_DO_PASSO, PP_FECHADO, PP_FIM, progressoDaTrilha, paraMarcar, novaEtapa |
 | `src/components/comecar/Comecar.tsx` | 68 | O começo de cada área num lugar só (Gus 25/12/2026, prints 4-por-area-v2 e 5-voltar-por-area, aprovados 04:48… | useComecarDaArea, ComecarDaArea |
 | `src/components/entrada/BotaoGoogleWeb.tsx` | 64 | O botão do Google no site (homya.app): | BotaoGoogleWeb |
-| `src/components/entrada/PecaAoHomya.tsx` | 63 | A primeira vez no Hoje com a IA liberada (lote 8, Gus 04/12/2026, prints v38-entrada): | PECA_VISTO, EXEMPLOS_DA_IA, PecaAoHomya |
 | `src/dados/dicas.ts` | 58 | As dicas de uma vez e as prévias "Como funciona": | useDicas |
 | `src/dados/voltou.ts` | 57 | Quem volta depois de um tempo (Gus 25/12/2026, "parei de usar por um tempo, agora preciso atualizar o app com… | useVoltou |
 | `src/components/entrada/CartoesDaEntrada.tsx` | 50 | O alto da 1ª tela da entrada: | PERGUNTAS_DA_ENTRADA, CartoesDaEntrada |
@@ -78,7 +76,6 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/dicas.ts` | 33 | As dicas de uma vez (DicaUmaVez) e o "O que mudou" de quem vem do site (homya.app), sem tela e sem rede (test… | NOVATO, O_QUE_MUDOU, CHAVE_DICA, ehVeterano, mostraDica, juntarVistas, MUDOU_DE_LUGAR |
 | `src/components/eu/DestinoDepois.tsx` | 18 | Abre, uma vez, o destino que as boas-vindas deixaram (src/dados/destinoDepois.ts): | DestinoDepois |
 | `src/dados/destinoDepois.ts` | 15 | Para onde ir quando as abas abrirem (Gus 12/12/2026, "O dinheiro do mês" nas boas-vindas): | guardarDestino, tomarDestino |
-| `src/dados/regras/guias.ts` | 9 | As regras do guia de uso das abas da Seda (components/previas/GuiasSeda.tsx), sem tela: | INICIO_DA_SEDA, jaUsava, CHAVES_DOS_GUIAS |
 
 ## Banco (o que o código deste módulo lê e grava)
 
@@ -90,7 +87,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/boasvindas.test.ts`, `__tests__/comecar.test.ts`, `__tests__/curadoria-hoje.test.ts`, `__tests__/dicas.test.ts`, `__tests__/guias-seda.test.ts`, `__tests__/passeio.test.ts`, `__tests__/passo.test.ts`, `__tests__/previas.test.tsx`, `__tests__/uso.test.ts`. Rodar: `npx jest __tests__/boasvindas.test.ts __tests__/comecar.test.ts __tests__/curadoria-hoje.test.ts __tests__/dicas.test.ts __tests__/guias-seda.test.ts __tests__/passeio.test.ts __tests__/passo.test.ts __tests__/previas.test.tsx __tests__/uso.test.ts`.
+`__tests__/boasvindas.test.ts`, `__tests__/comecar.test.ts`, `__tests__/curadoria-hoje.test.ts`, `__tests__/dicas.test.ts`, `__tests__/passo.test.ts`, `__tests__/previas.test.tsx`, `__tests__/uso.test.ts`. Rodar: `npx jest __tests__/boasvindas.test.ts __tests__/comecar.test.ts __tests__/curadoria-hoje.test.ts __tests__/dicas.test.ts __tests__/passo.test.ts __tests__/previas.test.tsx __tests__/uso.test.ts`.
 
 ## Problemas conhecidos (1, das auditorias de 24/11)
 

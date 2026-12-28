@@ -16,7 +16,6 @@ import { CalendarDays, ChartLine, Check, ChefHat, ClipboardCheck, Clock, House, 
 
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
-import { JanelaEmCasa } from '@/components/compras/EmCasa';
 import { JanelaItem } from '@/components/compras/Item';
 import { JanelaMercado, type PagMercado } from '@/components/compras/Mercado';
 import { JanelaNota } from '@/components/compras/NotaFiscal';
@@ -131,14 +130,12 @@ function ListaMercado({ comIA, aoNovaLista }: { comIA: boolean; aoNovaLista?: ()
   /* o check do item já pergunta o preço, a quantidade e a marca, para ele ir ao carrinho preenchido; "Pular" põe como está */
   const [pondo, setPondo] = useState<ItemLista | null>(null);
   const [mercado, setMercado] = useState<PagMercado | null>(null);
-  const [estoque, setEstoque] = useState(false);
   const [nota, setNota] = useState(false);
   const [registrando, setRegistrando] = useState(false);
   /* da busca do Anotar: abre a página do mercado da casa que a pessoa procurou */
   const { abrir } = useLocalSearchParams<{ abrir?: string }>();
   useEffect(() => {
-    if (abrir === 'emcasa') setEstoque(true);
-    else if (abrir === 'nota') setNota(true);
+    if (abrir === 'nota') setNota(true);
     else if (abrir === 'registrar') setRegistrando(true);
     else if (abrir === 'verba' || abrir === 'dia' || abrir === 'ordem') setMercado(abrir);
   }, [abrir]);
@@ -499,7 +496,6 @@ function ListaMercado({ comIA, aoNovaLista }: { comIA: boolean; aoNovaLista?: ()
       <JanelaItem item={aberto} aoFechar={() => setAberto(null)} />
       <JanelaPreco rapido item={pondo} aoFechar={() => setPondo(null)} />
       <JanelaMercado inicio={mercado} aoFechar={() => setMercado(null)} />
-      <JanelaEmCasa aberta={estoque} aoFechar={() => setEstoque(false)} aoNota={() => (setEstoque(false), setNota(true))} />
       <JanelaNota aberta={nota} aoFechar={() => setNota(false)} />
       <JanelaRegistrar aberta={registrando} aoFechar={() => setRegistrando(false)} aoNota={() => setNota(true)} />
       <JanelaSeda aberta={envio} titulo="Enviar a lista" aoFechar={() => setEnvio(false)}>

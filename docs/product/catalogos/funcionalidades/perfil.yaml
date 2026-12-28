@@ -18,7 +18,7 @@ funcionalidades:
     aliases: [você, aba você, homya só da casa, tudo compartilhado, seu lado pessoal, abrir o nivo, nivo, sua parte na casa]
     descricao: 'Gus, 22/12/2026 (DEC-M-228: "no Homya tudo será compartilhado; no Nivo tudo será individual"; print 1-menu-voce): a aba Pessoal virou Você, com o seu perfil, Sua parte na casa (as suas tarefas de hoje e quanto você pagou de contas e gastos da casa no mês), Seu lado pessoal só para quem já tinha coisas só suas (o que é, quantos, e Baixar o que é meu) e Mais (Abrir o Nivo, Sua Mya e Ajuda; a linha Ajustes saiu porque a foto do alto já leva, e Relatar um problema virou o Fale com a gente dos Ajustes, DEC-M-245). O que era só da pessoa (hábitos, rotina, dupla, remédios, carro, Para assistir, Minhas listas, anotações e tarefas Só eu, bolsos, dívidas, check-up, imprevisto) saiu da vista, da busca, do + e do Resumo; nada foi apagado no banco.'
     onde: aba Você (/eu)
-    arquivos: ["src/app/(abas)/eu.tsx", src/dados/regras/soCasa.ts, src/components/comum/ForaDoHomya.tsx]
+    arquivos: ["src/app/(abas)/eu.tsx", src/dados/regras/soCasa.ts, src/components/comum/ForaDoHomya.tsx, src/dados/regras/perfil.ts]
     simbolos: ["src/app/(abas)/eu.tsx#Voce", src/dados/regras/soCasa.ts#soDaCasa, src/dados/regras/soCasa.ts#ladoPessoal, src/dados/regras/soCasa.ts#textoDoLadoPessoal, src/dados/regras/soCasa.ts#enderecoDoNivo, src/dados/regras/soCasa.ts#abrirNivoEm, src/dados/regras/soCasa.ts#ehDoNivo, src/components/comum/ForaDoHomya.tsx#ForaDoHomya, src/dados/regras/busca.ts#daCasa]
     regras:
     - regra: 'Um filtro só, no DadosProvider, tira o que é privado ou só da pessoa de todas as telas (dados); o lado pessoal inteiro fica em dadosInteiros, para o Seu lado pessoal e o Baixar meus dados.'
@@ -33,8 +33,6 @@ funcionalidades:
       evidencia: src/dados/regras/soCasa.ts#soDaCasa
     - regra: 'O remédio (tarefa com opts.rem) é da saúde de uma pessoa: sai do Hoje e de Tarefas mesmo quando estava como da casa, e conta no Seu lado pessoal (um por remédio, com todos os horários juntos). Os avisos (lembrete da hora, resumo da manhã, fechar o dia, atrasadas) não falam de tarefa Só eu, de remédio nem de conta Só eu, que o app já não mostra (24/12/2026).'
       evidencia: src/dados/regras/soCasa.ts#ladoPessoal
-    - regra: 'Saíram também o widget Hábitos, a Rotina em O que aparece nas telas, o primeiro passo "Criar um hábito para você", o "Comi isto" do cardápio e as perguntas e guias de hábitos, dieta, treino, remédio, carro e rotina na Ajuda (24/12/2026).'
-      evidencia: src/components/comum/Personalizar.tsx#SECOES_PERSONALIZAR
     - regra: 'Quem abre uma página antiga do lado pessoal (aviso, favorito, link) cai na aba Você.'
       evidencia: src/dados/regras/soCasa.ts#ehDoNivo
     regras_estado: lido-no-codigo
@@ -80,21 +78,19 @@ funcionalidades:
     nome: Seu perfil numa página só (o que era Ajustes)
     descricao: 'Homya Seda, lote 2 (Gus aprovou em 04/12/2026 às 18:48Z): a página Ajustes saiu e o endereço antigo leva a Seu perfil, com os blocos Você, Ajuda e contato, Privacidade e dados (preços das notas, valores no widget) e Conta (sair e excluir cadastro no fim). Avisos junta a chave do aparelho e O que avisar; Personalizar virou O que aparece nas telas. A chave de toda lista é a ChaveSeda. Redesenho etapa 2 (Gus, 10/12/2026, print 17-perfil): no alto a foto, o nome e a casa (o selo do plano saiu no perfil compacto, DEC-M-178: o cartão do plano logo abaixo diz o plano); o cartão do Plus numa linha e o Sua Mya (Plus) ou Seu plano (Grátis); quatro grupos: Sua casa (Minhas casas, Quem mora aqui, Chamar alguém para a casa), Você, Ajuda e Privacidade e conta. O nível e os pontos ficam na página do seu perfil (tocar na foto; saíram da Liga em 21/12/2026, DEC-M-208); o aviso de notificações bloqueadas saiu (é o ponto no sino); a chave IA do Homya virou A Mya pode ler seus dados; Privacidade e Termos viraram uma linha (a página da privacidade leva aos termos). Nenhuma função saiu. Ajustes à mão (Gus, 25/12/2026, DEC-M-245): abrem pela foto no alto de toda aba e a ordem passa a ser Você (Aparência, Avisos, O que aparece nas telas, Pausar, Bordas), Sua casa, Plano e Mya (duas linhas, Seu plano e Sua Mya, no lugar dos cartões grandes), Nivo, Ajuda (Fale com a gente: dúvida, ideia ou problema) e Privacidade e conta.'
     arquivos: ["src/app/(abas)/eu/ajustes/index.tsx", "src/app/(abas)/voce.tsx", "src/app/(abas)/eu/ajustes/avisos.tsx"]
-    simbolos: ["src/app/(abas)/voce.tsx#SeuPerfil", src/components/eu/CartaoSuaMya.tsx#CartaoSuaMya, src/dados/regras/perfilSeda.ts#quemMora, src/components/ui/SedaLista.tsx#ChaveSeda]
+    simbolos: ["src/app/(abas)/voce.tsx#SeuPerfil", src/dados/regras/perfilSeda.ts#quemMora, src/components/ui/SedaLista.tsx#ChaveSeda]
     regras_estado: nao-verificado
     estado: implementada
   - id: perfil.pausa
-    mcp: {estado: coberto, blocos: [pausar_dias]}
     nome: Pausar por uns dias (férias)
-    arquivos: ["src/app/(abas)/eu/ajustes/pausa.tsx"]
-    simbolos: [src/components/eu/Ajustes.tsx#PausarDias, src/dados/perfil.ts#usePerfil.pausarDias, src/dados/regras/pontos.ts#novaPausa]
+    descricao: 'Saiu no enxugamento (Gus 27/12/2026, DEC-M-249): o Homya ficou só com o essencial da casa. O código saiu; os dados ficam no banco.'
     regras_estado: nao-verificado
-    estado: implementada
+    estado: removida
   - id: perfil.ajuda
     mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     nome: Ajuda, Novidades, Fale com a gente e Relatar um problema
     descricao: 'Relatar um problema (Gus 21/12/2026, print 4 aprovado, DEC-M-213): no fim do Pessoal e no alto da conversa com a Mya, a mesma janela do Fale com a gente já no assunto problema, com "O que aconteceu?" e o lugar de onde foi aberta; a tela, a versão e o aparelho vão junto.'
-    arquivos: ["src/app/(abas)/eu/ajuda.tsx", "src/app/(abas)/eu/novidades.tsx", "src/app/(abas)/eu/mensagens.tsx"]
+    arquivos: ["src/app/(abas)/eu/ajuda.tsx", "src/app/(abas)/eu/novidades.tsx"]
     simbolos: [src/components/eu/Ajuda.tsx#Ajuda, src/components/eu/Ajuda.tsx#Novidades, src/components/eu/Ajuda.tsx#Mensagens, src/components/eu/Ajuda.tsx#JanelaFale, src/components/eu/Suporte.tsx#JanelaSuporte, src/dados/regras/ajuda.ts#FAQ, src/dados/regras/ajuda.ts#NOVIDADES]
     regras_estado: nao-verificado
     estado: implementada
@@ -268,37 +264,32 @@ funcionalidades:
     estado: removida
 
   - id: personalizacao
-    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     modulo: personalizacao
     nome: Personalizar (uma porta só)
-    descricao: A porta é uma só, Ajustes › O que aparece nas telas (DEC-M-120; a linha "Personalizar esta tela" saiu da Rotina, a última que tinha, DEC-M-161); lá ficam Aparência, cada tela e O que você usa.
-    arquivos: ["src/app/(abas)/eu/personalizar/index.tsx", "src/app/(abas)/eu/personalizar/[secao].tsx"]
-    simbolos: [src/components/comum/Personalizar.tsx#SECOES_PERSONALIZAR, "src/app/(abas)/eu/personalizar/[secao].tsx#Conteudo"]
-    regras_estado: nos-filhos
-    estado: implementada
+    descricao: 'Saiu no enxugamento (Gus 27/12/2026, DEC-M-249): o Homya ficou só com o essencial da casa. O código saiu; os dados ficam no banco.'
+    regras_estado: nao-verificado
+    estado: removida
   - id: personalizacao.aparencia
     mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     modulo: personalizacao
     nome: Aparência (tema, cor da casa, ícone do app)
     descricao: 'Redesenho etapa 2 (Gus, 10/12/2026, print 18): Sua Mya no alto, o tema em pílulas (Automático, Escuro, Claro), a cor da casa em bolinhas, o fundo e o ícone do app. Tudo fica só neste aparelho.'
     arquivos: ["src/app/(abas)/eu/aparencia.tsx", src/components/eu/AparenciaSeda.tsx]
-    simbolos: [src/components/eu/AparenciaSeda.tsx#AparenciaSeda, src/components/eu/IconeDoApp.tsx#IconeDoApp, src/dados/icone.ts#trocarIcone, src/dados/regras/icone.ts#ICONES_A_ESCOLHER]
+    simbolos: [src/components/eu/AparenciaSeda.tsx#AparenciaSeda, src/dados/icone.ts#trocarIcone, src/dados/regras/icone.ts#ICONES_A_ESCOLHER]
     regras_estado: nao-verificado
     estado: implementada
   - id: personalizacao.atalhos
-    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     modulo: personalizacao
     nome: Atalhos editáveis das seções
-    simbolos: [src/components/comum/AtalhosEditaveis.tsx#AtalhosEditaveis, src/components/comum/AtalhosEditaveis.tsx#EscolherAtalhosDaSecao, src/dados/regras/atalhos.ts#ATALHOS_DO_PESSOAL, src/dados/regras/atalhos.ts#ATALHOS_DO_DINHEIRO, src/dados/regras/atalhosDaCasa.ts#ATALHOS_DA_CASA]
+    descricao: 'Saiu no enxugamento (Gus 27/12/2026, DEC-M-249): o Homya ficou só com o essencial da casa. O código saiu; os dados ficam no banco.'
     regras_estado: nao-verificado
-    estado: implementada
+    estado: removida
   - id: personalizacao.blocos
-    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     modulo: personalizacao
     nome: Blocos de cada tela (Compras)
-    simbolos: [src/dados/regras/telas.ts#BLOCOS_COMPRAS, src/dados/telas.ts#useTela, src/components/comum/Personalizar.tsx#EscolherCompras]
+    descricao: 'Saiu no enxugamento (Gus 27/12/2026, DEC-M-249): o Homya ficou só com o essencial da casa. O código saiu; os dados ficam no banco.'
     regras_estado: nao-verificado
-    estado: implementada
+    estado: removida
   - id: personalizacao.partes
     mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     modulo: personalizacao
@@ -321,10 +312,8 @@ funcionalidades:
     nome: Boas-vindas e nova casa
     aliases: [abertura, bevel, prazer, como conheceu, revezamento ao entrar, entrada em 3 telas, montar a casa, meio a meio]
     descricao: 'Sem preguiça de cadastrar (Gus 25/12/2026, DEC-M-246): a 2ª tela pede só o nome e com quem mora; quem mora sozinho vai direto ao Hoje e quem mora junto vê só "Chamar quem mora comigo". Cada área se monta na 1ª visita (casa.montar, dinheiro.montarmes, compras: itens de costume e o limite do mercado), e quem volta depois de um tempo põe em dia (onboarding.por-em-dia). O texto a seguir é o desenho anterior. Vender o Homya pelo que se conecta (Gus 13/12/2026, DEC-M-142): a 1ª tela tem no alto quatro perguntas do dia a dia com a resposta (Alguém pagou a luz? De quem é a vez da louça? Quanto sobra no mês? O que tem pro jantar?), o título "A casa em ordem. A cabeça mais leve." e a frase do que o app faz para quem nunca o viu; os prints das lojas seguem a mesma ideia. Antes, Vender o Plus com a Finanças (Gus 12/12/2026, DEC-M-117): na 1ª tela, dois cartões de exemplo no alto (a luz paga e o Seu plano com o mês livre das dívidas, marcado Plus); na 2ª, a opção "O dinheiro do mês" com "O que você mais quer agora?" (a 1ª pergunta do check-up, em pílulas); na 3ª, o presente com a data e "Fazer o check-up", que abre o check-up já na 2ª pergunta (o destino passa pelas abas em memória, destinoDepois). Entrada em 3 telas (Gus 12/12/2026, P0 da avaliação, prints e1-e3, DEC-M-104): (1) entrar, com "Adeus cobrança no grupo da casa" e "Entrar com o código" (o código fica guardado para as boas-vindas); a Abertura de cinco cartões saiu; (2) o que resolver primeiro (contas, tarefas ou compras), o que a casa já tem (escrito pela leitura do Anotar ou tocado nas fichas) e Moro sozinho(a) · Moro com alguém; "Montar a casa" cria a casa com nome pronto, as contas sem dono, as tarefas ou os itens; (3) "A casa está pronta": quem paga cada conta (Eu pago; Meio a meio fica guardado no aparelho e vira divisão igual quando alguém entra, porque o banco pede 2 partes) e "Chamar quem mora comigo". Cor, avisos, presente e "Como conheceu" não estão mais nas boas-vindas. Antes (histórico): Abertura v2 antes de entrar (Gus, 10/12/2026, print 16-abertura-v2): uma história em 5 telas com a mesma casa de exemplo, a dor do grupo da casa, contas, tarefas, a Mya (com Quero testar e o presente de 14 dias) e o fechamento com a marca e os botões de entrar (a 5ª é a primeira tela do Entrar); depois de dar nome à casa, o passo "Deixe com a cara da casa" (print 22, DEC-M-068) sugere a cor da casa e o tema (Escuro, Claro, Igual ao celular) com a prévia da Mya na cor; cartões sólidos, sem o acerto nem os 7 dias grátis; "Prazer, nome!", as perguntas (com quem mora, nome da casa, as tarefas da casa com dias, horário e revezamento, o que resolver primeiro), "Montando a casa", avisos explicados antes do pedido do celular, convite, "Como conheceu" (opcional) e "Tudo pronto" (DEC-M-037).'
-    simbolos: [src/components/eu/BoasVindas.tsx#BoasVindas, src/dados/regras/boasvindas.ts#contasDaEntrada, src/dados/regras/boasvindas.ts#comprasDaEntrada, src/dados/regras/boasvindas.ts#metasDoFoco, src/dados/regras/boasvindas.ts#divisaoIgual, src/dados/meioAMeio.ts#useMeioAMeioPendente, src/dados/boasvindas.ts#ficarComAConta, src/dados/conviteLink.ts#guardarConvite, src/components/eu/CaraDaCasa.tsx#CaraDaCasa, src/dados/regras/boasvindas.ts#passosDe, src/components/entrada/PecaAoHomya.tsx#PecaAoHomya, src/components/eu/NovaCasa.tsx#NovaCasa, src/dados/regras/boasvindas.ts#METAS, src/dados/regras/boasvindas.ts#TAREFAS_PRONTAS, src/dados/regras/boasvindas.ts#colunasDaTarefaPronta, src/dados/boasvindas.ts#comecarCasa, src/dados/boasvindas.ts#gravarComoConheceu, src/dados/regras/boasvindas.ts#checkupComObjetivo, src/dados/destinoDepois.ts#tomarDestino, src/components/eu/DestinoDepois.tsx#DestinoDepois]
+    simbolos: [src/components/eu/BoasVindas.tsx#BoasVindas, src/dados/regras/boasvindas.ts#contasDaEntrada, src/dados/regras/boasvindas.ts#comprasDaEntrada, src/dados/regras/boasvindas.ts#metasDoFoco, src/dados/regras/boasvindas.ts#divisaoIgual, src/dados/meioAMeio.ts#useMeioAMeioPendente, src/dados/boasvindas.ts#ficarComAConta, src/dados/conviteLink.ts#guardarConvite, src/dados/regras/boasvindas.ts#passosDe, src/components/eu/NovaCasa.tsx#NovaCasa, src/dados/regras/boasvindas.ts#METAS, src/dados/regras/boasvindas.ts#TAREFAS_PRONTAS, src/dados/regras/boasvindas.ts#colunasDaTarefaPronta, src/dados/boasvindas.ts#comecarCasa, src/dados/boasvindas.ts#gravarComoConheceu, src/dados/destinoDepois.ts#tomarDestino, src/components/eu/DestinoDepois.tsx#DestinoDepois]
     regras:
-    - regra: 'Quem escolhe "O dinheiro do mês" responde o objetivo nas boas-vindas porque o presente de 14 dias abre no "Montar a casa" (o check-up é só do Plus); "Fazer o check-up" abre /financas/checkup?objetivo=… e o check-up começa na 2ª pergunta. Sem o presente (no site), o check-up mostra a prévia do Grátis.'
-      evidencia: src/dados/regras/boasvindas.ts#checkupComObjetivo
     - regra: 'As contas escritas na 2ª tela passam pela mesma leitura do Anotar (lerConta); as fichas que não estão no texto entram com dia 10 e sem valor.'
       evidencia: src/dados/regras/boasvindas.ts#contasDaEntrada
     - regra: 'Meio a meio com uma pessoa só na casa fica guardado no aparelho; quando a casa passa a ter 2 pessoas, a conta ganha a divisão igual (2 a 6 partes, como pede bills_split_check).'
@@ -359,16 +348,16 @@ funcionalidades:
     regras_estado: nao-verificado
     estado: implementada
   - id: onboarding.guias-seda
-    mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     modulo: onboarding
     nome: Passeio de cada aba (o ponto de verdade aceso, uma vez) e a novidade para quem já usava
-    simbolos: [src/dados/regras/passeios.ts#PASSEIOS, src/components/ui/Passeio.tsx#Passeio, src/components/ui/Passeio.tsx#AlvoPasseio, src/components/ui/Passeio.tsx#ondeEsta, src/components/ui/VazioSeda.tsx#VazioSeda, src/components/previas/GuiasSeda.tsx#useGuiaDaAba, src/components/previas/GuiasSeda.tsx#GuiaDaAba, src/components/previas/GuiasSeda.tsx#OQueMudou, src/components/ui/GuiaSeda.tsx#GuiaSeda, src/components/ui/GuiaSeda.tsx#BotaoGuia, src/dados/regras/guias.ts#jaUsava, src/dados/regras/guias.ts#CHAVES_DOS_GUIAS]
+    descricao: 'Saiu no enxugamento (Gus 27/12/2026, DEC-M-249): o Homya ficou só com o essencial da casa. O código saiu; os dados ficam no banco.'
     regras_estado: nao-verificado
-    estado: implementada
+    estado: removida
   - id: onboarding.dicas
     mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     modulo: onboarding
     nome: Dicas de uma vez
+    arquivos: [src/dados/regras/passo.ts]
     simbolos: [src/dados/dicas.ts#useDicas, src/dados/regras/dicas.ts#mostraDica]
     regras_estado: nao-verificado
     estado: implementada
@@ -566,7 +555,7 @@ funcionalidades:
     nome: Widgets da tela inicial
     descricao: 'Na Homya Seda (DEC-M-032): Hoje (Seu dia e a agenda; o médio com o + de nova tarefa, o grande com o Amanhã e os botões Tarefa, Gasto e Compra), Contas da casa (falta pagar, quem paga, quem pagou na semana e o acerto, valores à vista, com Esconder valores no widget em Seu perfil, DEC-M-057), Mercado (itens e quanto deve dar) e Adicionar (só os três botões; o widget Hábitos saiu com o Homya só da casa, DEC-M-228, 24/12/2026), no iPhone (tela inicial e bloqueada) e no Android (fundo com a luz da Seda numa imagem pronta e prévia no seletor de widgets). O toque abre o app no lugar; os botões de adicionar abrem a janela Adicionar no tipo (homya:///adicionar). As tarefas do Hoje têm o círculo de marcar (DEC-M-214): risca na hora no widget, sem abrir o app, e o app grava pela fila quando abrir; a tarefa que outra pessoa da casa já fez não é marcada de novo (só avisa), e o toque de mais de 7 dias abre a tarefa.'
     simbolos: [src/widgets/Widgets.tsx#Widgets, src/widgets/ios.tsx#Hoje, src/widgets/android.tsx#Hoje, src/widgets/ios.tsx#Adicionar, src/widgets/fotos.ts#fotoHoje, src/widgets/fotos.ts#fotoDinheiro, src/widgets/fotos.ts#coresDoWidget, src/widgets/marcadas.ts#planoDasMarcas]
-    arquivos: ["src/app/(abas)/adicionar.tsx"]
+    arquivos: ["src/app/(abas)/adicionar.tsx", src/widgets/preferencia.ts]
     plataforma: celular (build novo das lojas)
     integracoes: [I38]
     regras_estado: nao-verificado

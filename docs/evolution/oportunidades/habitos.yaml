@@ -822,7 +822,6 @@ oportunidades:
   estado: rejeitada
   motivo_estado: IA-065 refutado pela validação do Codex; manter só como alerta para mudança futura de ctxDe.
   arquivos:
-  - src/components/eu/Ajustes.tsx
   - src/dados/regras/habitos/base.ts
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:

@@ -123,7 +123,6 @@ oportunidades:
   estado: em análise
   arquivos:
   - lojas/ficha.md
-  - src/components/eu/Ajustes.tsx
   - src/dados/loja.ts
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
@@ -194,7 +193,6 @@ oportunidades:
   frente: T02
   estado: em análise
   arquivos:
-  - src/components/eu/Ajustes.tsx
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
   - beneficio

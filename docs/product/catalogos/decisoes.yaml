@@ -3023,3 +3023,56 @@ decisoes:
   - notificacoes
   estado: aprovada pelo proprietário
   revisar_quando: Se as pessoas desligarem o resumo da semana, se o domingo 19h não for a melhor hora, ou se o resumo de pontos da Liga voltar a fazer falta.
+- id: DEC-M-249
+  quem: Gus
+  datas:
+  - 27/12/2026
+  - 28/12/2026
+  fonte: 'thread "Enxugar o Homya para o essencial da casa" (projeto Homya): "podemos enxugar o Homya ... deixar o mais centrado as funçoes para qual ele está sendo criado" (23:41Z), "até mesmo configuraçoes e preferencias" (23:42Z); "Liga, pontos da liga, louros, comodos, votacao, para assistir, cardapio da semana ficam ... de resto ok" (23:51Z); prévia do Hoje "OK PERFEITO" (00:08Z); proposta em https://claude.ai/artifact/JiRsKwufwtQxw1f2X3BHhT e prints em project-files/homya-enxuto'
+  texto: 'O Homya fica só com o essencial da casa: quanto a casa gasta e quem paga, o que fazer e quem faz, o que falta comprar e quem mora. Saem das telas, da Mya e do conector (o código sai; os dados ficam no banco): na Casa, os Pets, o Mural e o Resumo da semana em Mais da casa, e Pet e Recado no +; em Compras, o Mercado da casa (Em casa, Limite, Ordem das seções), o ritmo de compra, o código de barras e Compartilhar os preços (Mais de Compras = Registrar compra, Preços e histórico, Dia do mercado); em Finanças, o próximo passo, Objetivos, Calendário, Preparar o mês, Conferir com o banco, Colar o extrato, Ordem das contas, dívidas, check-up, coach, negociar, parcelas, imprevisto e o dólar e o euro (Mais de Finanças = Gastos, Quanto cada um põe, Acerto da casa, Levar para a planilha; Análises abre por "Para onde foi"); no Hoje, Fechar o dia, Primeiros passos, O que mudou, o passeio da aba, as dicas, a linha de ontem da Mya, o resumo da manhã e o aviso de fechar o dia, e cada linha fica só com a bolinha (a da conta é o Paguei, com Desfazer; tocar na linha abre o resto); os 7 dias ficam, discretos. Nos Ajustes saem Personalizar e O que aparece nas telas, Pausar por uns dias, bordas e títulos, Mensagens da equipe, Avaliar, Compartilhar preços, Esconder valores no widget, a aparência da Mya, a energia e os prêmios dela; Aparência fica só com o Tema (o app fica no Seda verde, com o fundo e o ícone de sempre, e o estilo Caderno sai: revê a DEC-M-243); Avisos ficam com Avisos neste aparelho e as chaves de Contas, Tarefas, Compras e Resumo da semana (DEC-M-247); Seu perfil fica com a foto, o apelido e as tarefas feitas. Ficam a Liga, os pontos, os louros, os cômodos com a faxina, a votação, o Para assistir (volta à Casa: revê essa parte da DEC-M-228), o cardápio da semana e a nota fiscal. O código do lado pessoal fica até as pessoas levarem os dados para o Nivo. Seda mais limpa: mais espaço e letra maior nas linhas (título 18, linha de baixo 14), a ideia da Mya numa linha simples, sem o neon, e o fundo liso com um brilho leve no canto, sem a curva de luz. As sugestões do campo da Mya convidam para o que levaria vários passos à mão ou para uma conclusão tirada dos dados, nunca o que a tela já mostra nem um toque só. Endereço antigo de página que saiu leva para a aba dela.'
+  modulos:
+  - casa
+  - compras
+  - dinheiro
+  - hoje
+  - perfil
+  - personalizacao
+  - assistente
+  - design-system
+  - notificacoes
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas sentirem falta de algo que saiu (o banco ainda tem os dados), ou quando o lado pessoal terminar de ir para o Nivo.
+- id: DEC-M-250
+  quem: Gus
+  datas:
+  - 28/12/2026
+  fonte: 'thread "Enxugar o Homya para o essencial da casa" (projeto Homya): "PODEMOS COLOCAR O VOCE (DO MENU INFERIOR) NO LUGAR DA MIA (NO MENU SUPERIOR) E TROCAR DE LUGAR OS DOIS?" (00:02Z), "O BOTAO DO MENU INFERIOR DA MYA PODE SER UM ICONE COERENTE" e escolheu no cartão "B: estrelinhas" (00:07Z)'
+  texto: 'O menu de baixo fica Casa · Compras · Hoje · Finanças · Mya. A aba Mya mostra Sua Mya (o uso em %), o campo para conversar, as conversas e Mais da Mya (Conhecer a Mya do Plus, Conectar a sua IA). No alto de toda aba, o "homya." à esquerda e, à direita, o troféu, o sino e a sua foto, que abre Você (no lugar da Mya do alto; revê a DEC-M-171 e a DEC-M-245). No menu de baixo, e só nele, o ícone da Mya são as estrelinhas do Lucide (Sparkles), uma exceção à DEC-M-069; no resto do app a Mya continua sendo a peça Mya.'
+  modulos:
+  - shell
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas não acharem os Ajustes ou Você pela foto, ou se as estrelinhas não forem reconhecidas como a Mya.
+- id: DEC-M-251
+  quem: Gus
+  datas:
+  - 28/12/2026
+  fonte: 'thread "Enxugar o Homya para o essencial da casa" (projeto Homya): "JA QUE CADA AREA TEM SUA COR, NO MENU INFERIOR SERIA INTERESSANTE TERMOS ESSAS CORES PRA DIFERENCIAR?" (00:12Z), escolheu "B: cada ícone na cor dele" no cartão e deu "OK" ao print 9b-menu-selecionado (aba aberta)'
+  texto: 'Cada ícone do menu de baixo fica sempre na cor da sua área: Casa verde, Compras azul, Finanças âmbar, Hoje na cor do texto e Mya rosa (tokens cat-casa, cat-compras, alerta, texto e anel-rosa). A aba aberta ganha uma pílula suave da mesma cor atrás do ícone e o nome em negrito nessa cor. Todos os botões do menu ficam iguais (o Hoje deixa de ser o botão redondo do meio).'
+  modulos:
+  - shell
+  - design-system
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o menu ficar colorido demais ou alguma cor perder contraste num tema.
+- id: DEC-M-252
+  quem: Gus
+  datas:
+  - 28/12/2026
+  fonte: 'thread "Enxugar o Homya para o essencial da casa" (projeto Homya): "PARA GANHARMOS ESPAÇO NA TELA PODEMOS TIRAR ESSE HOJE ESCRITO ... SE QUISER SUGERIR MAIS COISA PRA FICAR MAIS ENXUTA" (00:15Z) e "OK" ao print 4c-hoje-sem-titulo com as 3 sugestões (00:17Z); escolheu no cartão "C: campo abaixo do cartão" (00:22Z)'
+  texto: 'As 5 abas ficam sem o título escrito (o menu de baixo já diz onde a pessoa está): Finanças fica só com o mês e as setas, e a Casa mostra o nome da casa ao lado dos rostos; as páginas de dentro mantêm o título. O cartão Seu dia do Hoje fica sem a data, e a linha "Desde ontem" fica sem caixa. O campo da Mya sai do alto e fica logo abaixo do cartão principal de cada aba (revê a posição da DEC-M-171 e a ordem da DEC-M-066).'
+  modulos:
+  - shell
+  - hoje
+  - design-system
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas se perderem entre as abas sem o título, ou se o campo da Mya for menos usado abaixo do cartão.

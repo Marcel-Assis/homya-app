@@ -29,7 +29,7 @@ Catálogo: [casa.yaml](../catalogos/funcionalidades/casa.yaml). Estado = o que e
 |---|---|---|---|---|
 | `gamificacao` | Jogo da casa (pontos, meta e prêmio da semana) | Casa › Pontos e prêmios (/casa/pontos) | implementada | todos |
 | · `gamificacao.beneficios` | Benefícios (catálogo das moedas, só admin) | — | removida | todos |
-| · `gamificacao.bordas` | Anel de luz (borda do perfil e da casa) e títulos | Seu perfil › Perfil › Bordas; avatar da casa | implementada | todos |
+| · `gamificacao.bordas` | Anel de luz (borda do perfil e da casa) e títulos | — | removida | todos |
 | · `gamificacao.liga` | Liga da casa | — | implementada | todos |
 | · `gamificacao.moedas` | Moedas e recompensas do Plus | Seu perfil › Recompensas (/eu/recompensas, /eu/moedas) | removida | Plus · celular (escondido na web) |
 
@@ -37,7 +37,7 @@ Catálogo: [casa.yaml](../catalogos/funcionalidades/casa.yaml). Estado = o que e
 
 - **Jogo da casa (pontos, meta e prêmio da semana)** (`gamificacao`): Pontos por tarefa, meta e prêmio da semana, sequência, missão em dupla e loja; só com o jogo ligado. Fora de vista desde a DEC-M-035 (PLACAR_NA_TELA = false em regras/pontos.ts) e a Harmonia desde a DEC-M-034; ficam a Liga, as bordas, os títulos e o nível. O banco segue somando os pontos. _Também: pontos, ranking, meta da casa, prêmio._
 - **Benefícios (catálogo das moedas, só admin)** (`gamificacao.beneficios`): Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza). O banco fica como está até o ok do Gus ou do Marcel.
-- **Anel de luz (borda do perfil e da casa) e títulos** (`gamificacao.bordas`): Homya Seda (Gus, 04/12/2026, escolheu "A. Anel de luz"): perfis e casas ganham um anel fino com luz difusa; o tom segue o nível (cobre 1 a 3, prata 4 a 6, ouro 7 a 9, a cor da casa do 10). Não se escolhe borda; as 73 bordas antigas e a surpresa do dia com vídeo saíram (o banco das bordas e de gift_state fica como está).
+- **Anel de luz (borda do perfil e da casa) e títulos** (`gamificacao.bordas`): Saiu no enxugamento (Gus 27/12/2026, DEC-M-249): o Homya ficou só com o essencial da casa. O código saiu; os dados ficam no banco.
 - **Liga da casa** (`gamificacao.liga`): Liga da semana (Gus 21/12/2026, retenção, print C, DEC-M-207, v236): a temporada é a semana (segunda a domingo, fecha na segunda às 0h); desde 25/12/2026 (Gus, DEC-M-244, v242) todas as casas públicas disputam num ranking só, de todas as ligas e de todos os tamanhos, pela média por morador que pontuou; o quarto de cima sobe e o quarto de baixo desce (pelo menos uma; quem está no Bronze fica), e com menos de 3 casas sobe pela marca da semana (10 a 250 pts). Antes, grupos de até 5 casas (DEC-M-223, v238), que com poucas casas deixavam alguém quase sozinho. Tarefa, conta paga (10 pts, até 3 por dia), compra (Ida ao mercado) e hábito registrado (5 pts por hábito, até 4 por dia) dão pontos, só na Liga (private.liga_pontos); a tarefa "Só eu" segue sem ponto, menos na casa de uma pessoa (v238). A casa que pontua, ou que usou o app nos últimos 14 dias (v238), entra sozinha no ranking. Antes era o mês com grupos de 20 (DEC-M-084, v212). A página da Liga (aberta pelo troféu ao lado do sino, DEC-M-099) mostra o ranking sempre que há outra casa e alguém pontuou no mês, mesmo com a sua casa em 0 pts (Gus, 08/12/2026, PR #410).
 - **Moedas e recompensas do Plus** (`gamificacao.moedas`): Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza). O banco (coin_award, coin_redeem) fica como está até o ok do Gus ou do Marcel.
 
@@ -49,11 +49,10 @@ Estado das regras das 5 funcionalidades: 1 nos-filhos, 3 nao-verificado, 1 lido-
 - O elo de cada liga é o cristal de vidro da Seda (opção B, Gus 11/12/2026): o mesmo cristal alto, mais facetas a cada 2 ligas, a cor e o brilho dizem o nível. (`gamificacao.liga`; evidência: `src/components/casa/Escudo.tsx#Escudo`)
 - A página da Liga é só da casa (Gus 21/12/2026, DEC-M-208): o seu nível e a barra de pontos saíram dela e ficam na página do seu perfil. Só a tarefa da casa conta pontos (a "Só eu" não conta), também para quem mora sozinho(a): a tarefa com cômodo que a Mya cria nasce da casa. (`gamificacao.liga`; evidência: `src/components/casa/Liga.tsx#PaginaDaLiga`)
 
-## Personalizações (2)
+## Personalizações (1)
 
 | ID | Nome | Padrão | Guardado | Escopo | Entre aparelhos |
 |---|---|---|---|---|---|
-| `P-PERFIL-VISUAL` | Título e emoji do perfil (o anel de luz segue o nível, não se escolhe) | — | banco, members (título) pela fila | pessoa (na casa) | sim |
 | `P-CASA-META` | Meta e prêmio da semana (automática ou escolhida, com votação) | — | banco, households.info pela função da meta | casa | sim |
 
 ## Integrações (2)
@@ -63,7 +62,7 @@ Estado das regras das 5 funcionalidades: 1 nos-filhos, 3 nao-verificado, 1 lido-
 | `I11` | tarefas → gamificacao | existente | complete_task (banco) grava a conclusão e os pontos; a meta da semana, o ranking e a liga somam no banco (league_of_pts, close_house_month). |
 | `I32` | gamificacao → plus | removida | As moedas são contadas de madrugada no banco (coin_award, cron homya-moedas) e trocadas por coin_redeem; a tela e o código do app saíram na limpeza de 04/12/2026 (Gus); o banco fica até o ok do Gus o… |
 
-## Código (18 arquivos, 2579 linhas)
+## Código (16 arquivos, 2555 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -83,8 +82,6 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/premios.ts` | 52 | O vídeo premiado (Gus, 01/11: | VIDEOS_DA_CASA, VIDEOS_DA_SURPRESA, fraseDaSurpresaDoVideo, MOLDURAS_DO_VIDEO, modoDoPremio, fraseDaSurpresaDaCasa |
 | `src/dados/ligaCasa.ts` | 38 | A liga vista de fora, como o PWA (js/ranking.js): | useCasaDaLiga |
 | `src/components/casa/ResultadoDaLiga.tsx` | 31 | O fechamento da semana da liga (v236; antes o mês, Gus 01/11), uma vez, na primeira abertura de segunda a qua… | ResultadoDaLiga |
-| `src/app/(abas)/eu/perfil/bordas.tsx` | 12 | Ajustes › Perfil › Bordas: | Pagina |
-| `src/app/(abas)/eu/perfil/titulo.tsx` | 12 | Ajustes › Perfil › Título: | Pagina |
 | `src/app/(abas)/casa/liga.tsx` | 5 | Casa › Liga (a página está em src/components/casa/Liga.tsx) |  |
 | `src/app/(abas)/casa/pontos.tsx` | 5 | Casa › Pontos e prêmios (a página está em src/components/casa/Pontos.tsx) |  |
 
