@@ -498,6 +498,14 @@ async function personalPlanRemind() {
 // O essencial da página Resumo (tarefas da casa feitas e quem fez, contas pagas, idas ao mercado, de segunda a hoje); o toque abre o
 // Resumo na parte da casa (aba=resumo, destinoDoAviso). Semana vazia não avisa. Chave própria: "Resumo da semana" (push_off "semana",
 // v243). Vai a todos da casa: no Grátis o Resumo abre na prévia do Plus com os números da casa.
+// a meia-noite de um dia no fuso da casa, em UTC (utcStartOf fixa a de São Paulo; Codex #545)
+const utcStartTz = (day: string, tz?: string | null) => {
+  try {
+    const meio = new Date(day + "T12:00:00Z"), z = tz || TZ;
+    const off = Date.parse(meio.toLocaleString("en-US", { timeZone: z })) - Date.parse(meio.toLocaleString("en-US", { timeZone: "UTC" }));
+    return new Date(Date.parse(day + "T00:00:00Z") - off).toISOString();
+  } catch { return utcStartOf(day); }
+};
 const domingo19 = (hm: string, dow: number) => dow === 0 && hm >= "19:00" && hm < "19:15"; // a janela de 15 min do agendamento de 5 em 5
 async function resumoSemanal() {
   const { data: houses } = await sb.from("households").select("*");
@@ -511,7 +519,7 @@ async function resumoSemanal() {
     if (!nSubs) continue;
     const de = addDays(hoje, -6);
     const [{ data: feitas }, { data: abertas }, { data: pagas }, { count: idas }] = await Promise.all([
-      sb.from("completions").select("user_id").eq("household_id", h.id).eq("private", false).gte("completed_at", utcStartOf(de)).lt("completed_at", utcStartOf(addDays(hoje, 1))),
+      sb.from("completions").select("user_id").eq("household_id", h.id).eq("private", false).gte("completed_at", utcStartTz(de, h.tz)).lt("completed_at", utcStartTz(addDays(hoje, 1), h.tz)),
       sb.from("tasks").select("title, opts").eq("household_id", h.id).eq("status", "open").eq("private", false).gte("due_date", de).lt("due_date", hoje),
       sb.from("bill_payments").select("bill_id, bills!inner(private)").eq("household_id", h.id).eq("paid", true).gte("paid_on", de).lte("paid_on", hoje).eq("bills.private", false),
       sb.from("purchases").select("id", { count: "exact", head: true }).eq("household_id", h.id).eq("private", false).gte("purchased_on", de).lte("purchased_on", hoje),
