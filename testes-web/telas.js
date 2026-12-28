@@ -23,12 +23,9 @@ const EXEMPLOS = {
   '/compras/compra/[id]': '/compras/compra/p1',
   '/compras/lista/[k]': '/compras/lista/Farmácia',
   '/compras/produto/[k]': '/compras/produto/leite',
-  '/compras/ritmo/[k]': '/compras/ritmo/leite',
   '/conta/[id]': '/conta/bi',
   '/dinheiro/[...resto]': '/dinheiro/gastos', // o endereço antigo leva para /financas/gastos
   '/financas/categoria/[k]': '/financas/categoria/Transporte',
-  '/financas/objetivo/[id]': '/financas/objetivo/o1',
-  '/eu/personalizar/[secao]': ['/eu/personalizar/hoje', '/eu/personalizar/casa', '/eu/personalizar/compras'],
   '/habito/[id]': ['/habito/hw', '/habito/hr', '/habito/hc', '/habito/hg', '/habito/hs', '/habito/hm', '/habito/hh', '/habito/hk', '/habito/hd', '/habito/hl'],
   '/habito/[id]/[ex]': '/habito/hg/e1',
   '/habito/[id]/corrida/[dia]': null,

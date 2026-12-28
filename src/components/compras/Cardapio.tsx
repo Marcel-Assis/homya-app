@@ -830,7 +830,7 @@ export function useCardapioDeHoje() {
   const { dados, eu } = useDados();
   const casa = useSabeDaCasa();
   const { nome, n12 } = useMoradores();
-  const { mudarPrato, porNaLista } = useCardapio();
+  const { mudarPrato } = useCardapio();
   const aviso = useAviso();
   const router = useRouter();
   const hoje = hojeStr();
@@ -851,11 +851,7 @@ export function useCardapioDeHoje() {
         detalhe={[p.title, falta ? `faltam ${n(falta, 'item', 'itens')}` : ''].filter(Boolean).join(' · ')}
         detalheCurto
         setor={SETORES.Compras}
-        /* o Hoje executa (DEC-M-240): o que falta da receita vai para a lista com um toque */
-        pilula={falta ? { titulo: 'Pôr na lista', rotulo: `Pôr na lista o que falta para ${p.title}`, aoTocar: () => {
-          const x = porNaLista(faltam);
-          aviso(x.n ? (x.n === 1 ? `Na lista: ${faltam[0]!.titulo}` : `${x.n} itens na lista`) : 'Já estão na lista', x.n ? { desfazer: x.desfazer } : undefined);
-        } } : undefined}
+        /* só a bolinha na linha (DEC-M-249): o que falta vai para a lista na página da receita, que o toque abre */
         morador={p.cook ? { iniciais: iniciais(quem === 'Você' ? (dados.membros.find(m => m.user_id === eu)?.display_name ?? 'Você') : quem), n: n12(p.cook) } : undefined}
         feito={p.eaten}
         aoMarcar={
