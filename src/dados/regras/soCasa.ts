@@ -73,6 +73,10 @@ export function ladoPessoal(d: TudoDaCasa, eu: string | null): LadoPessoal {
 export const NIVO_URL = 'https://nivo.marcel-hrzn.workers.dev';
 export const enderecoDoNivo = (flags: Record<string, unknown> | null | undefined) =>
   typeof flags?.nivo_url === 'string' && /^https:\/\//.test(flags.nivo_url) ? flags.nivo_url : NIVO_URL;
+/* "Abrir o Nivo" leva tudo num toque (Marcel, 27/12/2026: "achei que enviava os dados"): quem ainda não levou abre /homya/trazer do Nivo,
+   que pede a conta do Nivo (entrar ou criar) e já abre o Entrar com o Homya; quem já levou abre o Nivo no começo */
+export const CAMINHO_DE_TRAZER = '/homya/trazer';
+export const abrirNivoEm = (nivo: string, levado: string | null | undefined) => (levado ? nivo : nivo.replace(/\/$/, '') + CAMINHO_DE_TRAZER);
 
 /* Entrar com o Homya (combinado integracao-homya v4): o app Nivo é reconhecido pelo client_id do OAuth gravado no banco
    (app_config.flags.nivo_client_id). A mesma regra está em supabase/functions/homya-mcp/nivo.ts (o teste confere as duas). */
