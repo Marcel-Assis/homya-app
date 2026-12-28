@@ -7,7 +7,9 @@ import { ligadoNa, mudarNa, telaDe, type Tela } from './regras/telas';
 
 export function useTela(t: 'hoje' | 'casa' | 'compras') {
   const { dados, casaId, mudar } = useDados();
-  const c = telaDe(dados.perfil.telas, t);
+  /* a página O que aparece nas telas saiu (Gus 27/12/2026, DEC-M-249): Casa e Compras mostram sempre o padrão, para ninguém ficar
+     com algo escondido sem ter onde ligar de volta. O Hoje continua guardando o que é estado (focovisto) */
+  const c = telaDe(t === 'hoje' ? dados.perfil.telas : null, t);
   const ligado = useCallback((k: string, padrao: boolean) => ligadoNa(c, k, padrao), [c]);
   /* grava a tela inteira já mudada (a ordem dos atalhos da Casa, comOrdemDosAtalhos) */
   const gravar = useCallback(

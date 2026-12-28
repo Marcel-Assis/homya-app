@@ -1,4 +1,4 @@
-/* Ajustes › Aparência (Homya Seda, redesenho etapa 2): Sua Mya, o tema, a cor da casa, o fundo e o ícone do app */
+/* Ajustes › Aparência: só o tema (DEC-M-249) */
 import { AparenciaSeda } from '@/components/eu/AparenciaSeda';
 import { Tela } from '@/components/ui/Tela';
 

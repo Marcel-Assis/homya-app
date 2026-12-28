@@ -22,7 +22,6 @@ import { Widgets } from '@/widgets/Widgets';
 import { ErroDaTela } from '@/components/comum/ErroDaTela';
 import { ForaDoHomya } from '@/components/comum/ForaDoHomya';
 import { BrilhoPeloPlano } from '@/components/eu/Plus';
-import { EnergiaDaMya } from '@/components/eu/EnergiaDaMya';
 import { DestinoDepois } from '@/components/eu/DestinoDepois';
 import { BlocoDoDinheiro, LivreDasDividas } from '@/components/eu/blocoDoDinheiro';
 import { BlocoDoDinheiroNoPlus, useLivreDasDividas } from '@/components/dinheiro/ResumoDoPlus';
@@ -42,7 +41,6 @@ export default function Abas() {
     <DadosProvider>
       <BrilhoPeloPlano />
       <ForaDoHomya />
-      <EnergiaDaMya />
       <DestinoDepois />
       {/* o bloco do dinheiro da página do Plus (DEC-M-117), entregue por contexto para não fechar um ciclo de imports */}
       <BlocoDoDinheiro.Provider value={BlocoDoDinheiroNoPlus}>
@@ -106,22 +104,15 @@ export default function Abas() {
             {/* Seu perfil (a sua foto, no alto) e as páginas dele e do Eu (cada uma precisa estar aqui: sem a linha, o endereço cai no Hoje) */}
             <Tabs.Screen name="voce" options={{ title: 'Ajustes' }} />
             <Tabs.Screen name="eu/perfil/index" options={{ title: 'Perfil' }} />
-            <Tabs.Screen name="eu/perfil/titulo" options={{ title: 'Título' }} />
-            <Tabs.Screen name="eu/perfil/bordas" options={{ title: 'Bordas' }} />
             <Tabs.Screen name="eu/plus" options={{ title: 'Homya Plus' }} />
             <Tabs.Screen name="rotina/[tipo]" options={{ title: 'Tipo de dia' }} />
             <Tabs.Screen name="eu/homya2" options={{ title: 'Conectar a sua IA' }} />
             <Tabs.Screen name="eu/ajustes/index" options={{ title: 'Ajustes' }} />
             <Tabs.Screen name="eu/ajustes/avisos" options={{ title: 'O que avisar' }} />
-            <Tabs.Screen name="eu/ajustes/pausa" options={{ title: 'Pausar por uns dias' }} />
             <Tabs.Screen name="eu/aparencia" options={{ title: 'Aparência' }} />
-            <Tabs.Screen name="eu/mya" options={{ title: 'Sua Mya' }} />
-            <Tabs.Screen name="eu/personalizar/index" options={{ title: 'Personalizar' }} />
-            <Tabs.Screen name="eu/personalizar/[secao]" options={{ title: 'Personalizar' }} />
             <Tabs.Screen name="eu/casas" options={{ title: 'Minhas casas' }} />
             <Tabs.Screen name="eu/ajuda" options={{ title: 'Ajuda' }} />
             <Tabs.Screen name="eu/novidades" options={{ title: 'Novidades' }} />
-            <Tabs.Screen name="eu/mensagens" options={{ title: 'Mensagens da equipe' }} />
             <Tabs.Screen name="compras/lista/[k]" options={{ title: 'Lista' }} />
             <Tabs.Screen name="compras/compra/[id]" options={{ title: 'Compra' }} />
             <Tabs.Screen name="compras/produto/[k]" options={{ title: 'Produto' }} />

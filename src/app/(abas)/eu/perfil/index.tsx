@@ -1,4 +1,4 @@
-/* Ajustes › Perfil: você, o que já fez na casa, o Título e as Bordas; Editar (foto e apelido) no alto, numa janela */
+/* Ajustes › Perfil: a foto, o apelido e as tarefas feitas (DEC-M-249) */
 import { useState } from 'react';
 import { Pressable } from 'react-native';
 
