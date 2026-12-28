@@ -179,7 +179,7 @@
   "src/components/eu/CartaoDoResultado.tsx#PreviaNumero": ["src/app/(abas)/casa.tsx#Casa","src/app/(abas)/compras.tsx#ListaMercado"],
   "src/components/seda/CartaoSugestaoIA.tsx#CartaoSugestaoIA": ["src/app/(abas)/casa.tsx#Casa","src/app/(abas)/compras.tsx#ListaMercado","src/app/(abas)/financas.tsx#Financas","src/app/(abas)/index.tsx#Hoje"],
   "src/components/tarefas/JanelaTarefa.tsx#JanelaTarefa": ["src/app/(abas)/casa.tsx#Casa","src/app/(abas)/comodo/[id].tsx#PaginaComodo","src/app/(abas)/index.tsx#Hoje","src/app/(abas)/tarefas.tsx#Tarefas","src/components/Criar.tsx#JanelasDoCriar"],
-  "src/components/ui/TelaSeda.tsx#CampoDaTela": ["src/app/(abas)/casa.tsx#Casa","src/app/(abas)/financas.tsx#Financas","src/app/(abas)/index.tsx#Hoje","src/app/(abas)/mya.tsx#AbaMya"],
+  "src/components/ui/TelaSeda.tsx#CampoDaTela": ["src/app/(abas)/casa.tsx#Casa","src/app/(abas)/compras.tsx#ListaMercado","src/app/(abas)/financas.tsx#Financas","src/app/(abas)/index.tsx#Hoje","src/app/(abas)/mya.tsx#AbaMya"],
   "src/components/ui/TelaSeda.tsx#TelaSeda": ["src/app/(abas)/casa.tsx#Casa","src/app/(abas)/compras.tsx#Compras","src/app/(abas)/eu.tsx#Voce","src/app/(abas)/financas.tsx#Financas","src/app/(abas)/index.tsx#Hoje","src/app/(abas)/mya.tsx#AbaMya"],
   "src/components/ui/index.ts#AlvoPasseio": ["src/app/(abas)/casa.tsx#Casa","src/app/(abas)/compras.tsx#Compras","src/app/(abas)/compras.tsx#ListaMercado","src/app/(abas)/financas.tsx#Financas","src/app/(abas)/index.tsx#Hoje","src/components/MenuBrilho.tsx#BotaoMais","src/components/casa/Mais.tsx#MaisDaCasa"],
   "src/components/ui/index.ts#BlocoResumo": ["src/app/(abas)/casa.tsx#Casa","src/app/(abas)/compras.tsx#ListaMercado"],
