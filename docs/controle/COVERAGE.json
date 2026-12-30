@@ -2949,6 +2949,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/financas-so-da-casa.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/foco-do-chat.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -6852,9 +6856,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 764,
+   "total": 765,
    "ligados": 472,
-   "justificados": 222,
+   "justificados": 223,
    "soPeloModulo": 70,
    "semClassificacao": 0
   }

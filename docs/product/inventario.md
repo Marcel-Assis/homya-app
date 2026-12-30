@@ -119,7 +119,7 @@
 | `JanelaNoMeio` | `src/components/ui/NoMeio.tsx:11` | `design-system.computador` |
 | `JanelaNota` | `src/components/compras/NotaFiscal.tsx:27` | `compras.notafiscal` |
 | `JanelaNovaLista` | `src/components/compras/Outras.tsx:275` | `compras.outras` |
-| `JanelaNovoBolso` | `src/components/dinheiro/Bolso.tsx:191` | `dinheiro.bolsos` |
+| `JanelaNovoBolso` | `src/components/dinheiro/Bolso.tsx:169` | `dinheiro.bolsos` |
 | `JanelaObjetivo` | `src/components/dinheiro/Guardar.tsx:72` | `dinheiro.guardar` |
 | `JanelaPagar` | `src/components/dinheiro/Janelas.tsx:665` | `dinheiro.contas.pagar` |
 | `JanelaParte` | `src/components/dinheiro/Plano.tsx:167` | sem uso (possível código morto) |
@@ -133,7 +133,7 @@
 | `JanelaRegistrar` | `src/components/compras/Registrar.tsx:28` | `compras.registrar` |
 | `JanelaRemedio` | `src/components/tarefas/JanelaRemedio.tsx:42` | `remedios` |
 | `JanelaRenda` | `src/components/dinheiro/Janelas.tsx:1437` | `dinheiro.renda` |
-| `JanelaRendaDoBolso` | `src/components/dinheiro/Bolso.tsx:228` | `dinheiro.bolsos` |
+| `JanelaRendaDoBolso` | `src/components/dinheiro/Bolso.tsx:206` | `dinheiro.bolsos` |
 | `JanelasDoCriar` | `src/components/Criar.tsx:69` | `busca`, `busca.adicionar` |
 | `JanelaSeda` | `src/components/ui/JanelaSeda.tsx:19` | `design-system.seda` |
 | `JanelaSenha` | `src/components/eu/Conta.tsx:98` | `perfil.conta` |

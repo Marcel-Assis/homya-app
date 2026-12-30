@@ -3088,3 +3088,13 @@ decisoes:
   - plataforma
   estado: aprovada pelo proprietário
   revisar_quando: Se muita gente que mora sozinha pedir um plano mais barato.
+- id: DEC-M-254
+  quem: Marcel
+  datas:
+  - 30/12/2026
+  fonte: 'thread "Publicar o Homya nas lojas" (projeto Homya), 23:09Z: escolheu "Tirar antes do build" no cartão "Tirar Pessoal e Tudo de Finanças antes do build novo?"'
+  texto: 'Finanças e Análises mostram só a casa: saem as abas Casa, Pessoal e Tudo (e os bolsos criados com o + ao lado) e o bloco Por bolso das Análises. Na página da conta, a linha Quem vê vira Quem paga. Nenhum dado é apagado: o que é pessoal continua guardado e em Seu lado pessoal, na Você. Completa a DEC-M-228.'
+  modulos:
+  - dinheiro
+  estado: aprovada pelo proprietário
+  revisar_quando: Se quem mora junto pedir para ver só a sua parte dentro de Finanças.

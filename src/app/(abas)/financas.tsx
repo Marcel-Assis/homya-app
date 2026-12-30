@@ -1,6 +1,6 @@
 /* Finanças, na Homya Seda (Gus, 04/12/2026, DEC-M-020: "o mês e o acerto ficam em Finanças"). De cima para baixo:
    - o mês no título (as setas ao lado; o toque no nome volta ao mês de hoje) e o campo da IA com as sugestões do dinheiro;
-   - os bolsos (Pessoal · Casa · os que a pessoa cria · Tudo) numa linha só, que rola para o lado;
+   - só a casa: as abas Casa, Pessoal e Tudo saíram (Marcel 30/12/2026, DEC-M-254);
    - o cartão do mês: quanto falta pagar, a pílula (em dia, atrasadas, tudo pago), quantas contas já foram pagas e, embaixo,
      o que saiu até hoje e a sobra prevista (sem renda, as contas do mês e o botão de informar a renda ou montar o mês);
    - morando junto, o acerto do mês: quem deve a quem, com Acertar (copia o Pix) ou Recebi, o mercado no acerto e a sua chave Pix;
@@ -19,13 +19,13 @@ import { ChevronLeft, ChevronRight, FileSpreadsheet, Plus as Mais, ReceiptText, 
 
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
-import { AbasSeda, AlvoPasseio, Realce, LinhaRecolhida, BarraSeda, BotaoPilula, BotaoSeda, ChaveSeda, CartaoVidro, DivisorSeda, FichasSeda, LinhaAgenda, LinhaPorta, LinhaSeda, ListaOrdenar, Pilula, SecaoSeda, Troca, useAviso } from '@/components/ui';
+import { AlvoPasseio, Realce, LinhaRecolhida, BarraSeda, BotaoPilula, BotaoSeda, ChaveSeda, CartaoVidro, DivisorSeda, FichasSeda, LinhaAgenda, LinhaPorta, LinhaSeda, ListaOrdenar, Pilula, SecaoSeda, Troca, useAviso } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
 import { CampoDaTela, TelaSeda } from '@/components/ui/TelaSeda';
 import { useLevarParaPlanilha } from '@/components/dinheiro/Planilha';
 import { JanelaPrevisao } from '@/components/dinheiro/PrevisaoPessoal';
 import { JanelaSobra } from '@/components/dinheiro/Sobra';
-import { JanelaNovoBolso, JanelaRendaDoBolso, useFiltroDeBolso } from '@/components/dinheiro/Bolso';
+import { JanelaRendaDoBolso, recorteDaCasa } from '@/components/dinheiro/Bolso';
 import { pedirFalaNoChat, pedirFocoNoChat } from '@/dados/focoDoChat';
 import { assinaturasNosGastos } from '@/dados/regras/assinaturas';
 import { gastosRepetidos, quandoFoiACompra } from '@/dados/regras/gastoRepetido';
@@ -33,9 +33,7 @@ import { JanelaLimite, nomeNoPlano } from '@/components/dinheiro/Plano';
 import { iconeDoTipo } from '@/components/dinheiro/tipos';
 import { gravar, ler } from '@/lib/guardado';
 import { useJanelaPlanos, useTravas } from '@/components/eu/Plus';
-import { usePerfil } from '@/dados/perfil';
 import { useBolsos } from '@/dados/bolsos';
-import { fraseDoLimite } from '@/dados/regras/planos';
 import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { useIALiberada } from '@/dados/homya2';
@@ -98,8 +96,6 @@ export default function Financas() {
   }, [chaveOutra]);
   const [pagar, setPagar] = useState<{ c: Conta; k: string } | null>(null);
   const [novoGasto, setNovoGasto] = useState(false);
-  // o + das fichas dos bolsos: cria um bolso (só o nome), que abre na hora
-  const [novoBolso, setNovoBolso] = useState(false);
   /* os gastos do mês (e o extrato) são uma página: abre no mês e na visão de agora */
   const abrirGastos = (v?: 'entrou') => router.push({ pathname: '/financas/gastos', params: { mes: k, vista, ...(v ? { v } : {}) } });
   const [renda, setRenda] = useState(false);
@@ -116,17 +112,15 @@ export default function Financas() {
   const ordem = useOrdem('bills');
   const varios = dados.membros.length > 1;
   const euU = eu ?? '';
-  // o filtro dos bolsos (Pessoal · Casa · os criados · Tudo), o mesmo das Análises
-  const { d, vista, bolso, bolsos, filtros, filtro, mudar: mudarBolsoAberto } = useFiltroDeBolso(d0, euU, varios, k, hoje, varios ? 'casa' : 'eu'); // morando junto, a Casa abre primeiro (10/12/2026)
-  const mudarFiltro = (v: string) => (mudarBolsoAberto(v), setAcerto(null));
+  // só a casa: as abas Casa, Pessoal e Tudo saíram (DEC-M-254)
+  const d = d0;
+  const { vista, bolso } = recorteDaCasa(varios);
   // num bolso criado (Empresa…), a renda é a do bolso (pockets.income, v174), não a sua
   const doBolso = bolso != null && bolso !== BOLSO_PESSOAL;
   const [rendaBolso, setRendaBolso] = useState(false);
   /* a sua renda: a página Sua renda, com as fontes e as partes (Finanças completa, 12/12/2026); a do bolso criado, a janela dele */
   /* desde a DEC-M-231 a página é Quanto cada um põe (o dependente também vê quanto cada um põe) */
   const abrirRenda = () => (doBolso ? setRendaBolso(true) : router.push('/financas/renda'));
-  // no Grátis, só Pessoal e Casa: o + abre o Plus (Gus 02/11)
-  const { cheio } = usePerfil();
   const planos = useJanelaPlanos();
   /* no Grátis, o que é do Plus abre a janela do Plus com o motivo (a perda à vista); no Plus, faz */
   const noPlus = (motivo: string, f: () => void) => () => (gratis ? planos.abrir(motivo) : f());
@@ -441,21 +435,6 @@ export default function Financas() {
       semTitulo
       aoTocarTitulo={k === agora ? undefined : { rotulo: 'Voltar ao mês de hoje', aoTocar: () => setK(agora) }}
       ia={{ sugestoes, aba: 'financas', dica: 'Peça ou anote um gasto…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push('/pedir')) : abrirCriar(secaoDaAba('dinheiro'))), aoFalar: comIA ? () => (pedirFalaNoChat(), router.push('/pedir')) : undefined }}
-      /* Pessoal · Casa · os bolsos criados (Empresa…) · Tudo, em abas sublinhadas (o padrão de filtro da Seda, Gus 04/12/2026) */
-      abas={
-        filtros.length > 2 ? (
-          <AlvoPasseio nome="financas.abas">
-          <AbasSeda
-            rotulo="O que mostrar"
-            opcoes={filtros}
-            valor={filtro}
-            aoMudar={mudarFiltro}
-            mais={dep ? undefined : { rotulo: 'Novo bolso', aoTocar: () => (cheio('bolsos') ? planos.abrir(fraseDoLimite('bolsos')) : setNovoBolso(true)) }}
-            acao={bolsos.length ? { titulo: 'Bolsos', aoTocar: () => router.navigate('/financas/bolsos'), rotulo: 'Cuidar dos bolsos' } : undefined}
-          />
-          </AlvoPasseio>
-        ) : undefined
-      }
       aoLadoDoTitulo={
         <AlvoPasseio nome="financas.setas">
         <View style={s.setas}>
@@ -481,7 +460,7 @@ export default function Financas() {
       <ComecarDaArea controle={comeco} linha={false} />
 
       {/* trocar a vista ou o mês: o que vem abaixo entra num fade curto */}
-      <Troca chave={`${k}-${filtro}`}>
+      <Troca chave={k}>
         <View style={s.blocos}>
           {/* 1. O orçamento da casa é o cartão principal (Gus 24/12/2026, DEC-M-231, print 4-financas-inicio): o número grande responde
               "quanto a casa ainda pode gastar este mês", em texto simples; embaixo, o que já gastamos, o que ainda vamos pagar, o que
@@ -787,7 +766,6 @@ export default function Financas() {
       />
       <JanelaPagar alvo={pagar} aoFechar={() => setPagar(null)} aoAbrirConta={c => router.push({ pathname: '/conta/[id]', params: { id: c.id } })} />
       <JanelaGastos aberta={novoGasto} mes={k} novo bolso={bolso} aoFechar={() => setNovoGasto(false)} />
-      <JanelaNovoBolso aberta={novoBolso} bolsos={bolsos} aoFechar={() => setNovoBolso(false)} aoCriar={b => (setNovoBolso(false), mudarFiltro(`b:${b}`), aviso(`Bolso ${b} criado`))} />
       <JanelaRenda aberta={renda} mes={k} aoFechar={() => setRenda(false)} />
       <JanelaLimite alvo={limite} k={k} vista="casa" aoFechar={() => setLimite(null)} />
       <JanelaRendaDoBolso bolso={doBolso ? bolso : null} aberta={rendaBolso} aoFechar={() => setRendaBolso(false)} />

@@ -5,7 +5,7 @@ import { BotaoLevarParaCasa } from '@/components/casa/LevarParaCasa';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { CalendarDays, Check, Circle, CircleCheck, Eye, FileText, Repeat, Tag, Trash2, User } from 'lucide-react-native';
+import { CalendarDays, Check, Circle, CircleCheck, UserRound, FileText, Repeat, Tag, Trash2, User } from 'lucide-react-native';
 
 import { AbasSeda, Barras, Bloco, Blocos, Botao, Grupo, Linha, LinhaItem, Texto, Troca, useAviso, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
@@ -159,9 +159,9 @@ function PaginaConta() {
               <Linha titulo="Repete" icone={Repeat} valor={REPETE(c)} aoTocar={dep ? undefined : () => setEditar(true)} />
               {varios ? (
                 <Linha
-                  titulo="Quem vê"
-                  icone={Eye}
-                  valor={c.private ? 'Só eu' : ehDividida(c) ? 'A casa · dividida' : c.assigned_to ? `A casa · ${nome(c.assigned_to)} paga` : 'A casa'}
+                  titulo="Quem paga"
+                  icone={UserRound}
+                  valor={ehDividida(c) ? 'Dividida' : c.assigned_to ? nome(c.assigned_to) : 'Qualquer um'}
                   aoTocar={dep ? undefined : () => setEditar(true)}
                 />
               ) : null}

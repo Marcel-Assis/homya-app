@@ -354,9 +354,9 @@ integracoes:
     origem: dinheiro
     destino: compras
     estado: existente
-    como: Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo.
+    como: Gasto, conta, entrada e compra levam private e pocket; recorteDaCasa fixa Finanças e Análises na casa (DEC-M-254); a soma dos bolsos dá o Tudo.
     verificacao: {como: lido, gatilho: nao-verificado, falha: nao-verificado, offline: nao-verificado, desfazer: nao-verificado}
-    simbolos: [src/dados/regras/dinheiro.ts#bolsoDe, src/dados/regras/dinheiro.ts#dadosDoBolso, src/components/dinheiro/Bolso.tsx#useFiltroDeBolso, src/dados/bolsos.ts#useBolsos]
+    simbolos: [src/dados/regras/dinheiro.ts#bolsoDe, src/dados/regras/dinheiro.ts#dadosDoBolso, src/components/dinheiro/Bolso.tsx#recorteDaCasa, src/dados/bolsos.ts#useBolsos]
   - id: I36
     nome: Cômodos da casa ligam tarefas e faxina
     origem: casa

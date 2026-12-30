@@ -125,12 +125,12 @@ O que o Homya guarda está em https://homya.app/privacidade (`public/privacidade
 ## Imagens
 
 - **Ícone**: 1024 × 1024 sem transparência (`assets/images/icon.png`); Google: 512 × 512 e a arte de destaque 1024 × 500.
-- **Prints** (Gus 25/12/2026, v4, substitui a v3 de 13/12): iPhone 6,9" (1320 × 2868) e Android (1080 × 1920), os 8 em
-  `project-files/homya-lojas-ideia` (pastas `iphone` e `android`; fonte HTML em `fonte/`, `python3 -I gerar.py` e `node foto.js`).
-  Vendem uma ideia só, escolhida pelo Gus: **"A casa combinada, sem ninguém precisar cobrar."** Fundos fortes alternados (verde, claro e escuro), pouca tela e muita promessa,
-  com antes e depois (o grupo da casa × o Homya). A Mya é a segunda ideia (Gus 25/12). Na ordem, com o título de cada um:
-  1. "A casa combinada, sem ninguém precisar cobrar." (aviso "Ana pagou a luz") 2. "Peça numa frase. A Mya organiza o resto." (selo Plus)
-  3. "Chega de cobrar no grupo." (grupo da casa × Homya) 4. "Pagou? A casa fica sabendo." 5. "Combinem uma vez. O app reveza."
-  6. "Quanto ainda dá para gastar? Sem planilha." 7. "Acabou? Já está na lista de todos." 8. "Chame quem mora com você. Pronto."
-  As telas dentro dos prints são desenhos na Seda com uma casa de exemplo (Ana, Bia, Rafa e o Thor); mudou uma tela de um jeito que o print mente, refaça o print.
+- **Prints** (Marcel 30/12/2026: "elas precisam vender"; substituem a v4 de 25/12): iPhone 6,9" (1320 × 2868) e Android (1080 × 1920), os 8 em
+  `project-files/homya-lojas/prints-v3` (pastas `iphone` e `android`; fonte em `fonte/`: `cap5.js` tira as telas, `v3.js` monta).
+  Título grande, cor forte e um pedaço da tela real do app ampliado. A ideia segue a do Gus (25/12): a casa combinada, sem ninguém precisar cobrar. Na ordem:
+  1. "A casa combinada. Sem ninguém precisar cobrar." 2. "É só pedir. A Mya organiza a casa." (selo Plus) 3. "Chega de cobrar no grupo da casa." (antes × com o Homya)
+  4. "Pagou? A casa fica sabendo." 5. "Combinem uma vez. O app reveza." 6. "Quanto ainda dá para gastar? Sem planilha."
+  7. "Acabou o café? Já está na lista de todos." 8. "Chame quem mora com você. Pronto."
+  **Telas reais, sempre**: a Apple (2.3.3) pede o app em uso em mais da metade dos prints, e o Google pede a experiência real, sem "grátis" nem preço no print.
+  A casa de exemplo é Bia, Rafa e Ana. Mudou uma tela que aparece num print, refaça o print.
 - **Roteiro do envio**: [docs/product/lancamento-lojas.md](../docs/product/lancamento-lojas.md).

@@ -12,7 +12,7 @@ import { usePerfil } from '@/dados/perfil';
 import { fraseDoLimite } from '@/dados/regras/planos';
 import { lerValor } from '@/dados/regras/compras';
 import { useJanelaPlanos } from '@/components/eu/Plus';
-import { BOLSO_CASA, BOLSO_PESSOAL, bolsosDe, nomeDoBolsoNovo, dadosDoBolso, nomeDoBolso, semBolsosCriados, totalDoMes, type DadosDinheiro, type Vista } from '@/dados/regras/dinheiro';
+import { BOLSO_CASA, bolsosDe, nomeDoBolsoNovo, nomeDoBolso, type Vista } from '@/dados/regras/dinheiro';
 
 const NOVO = '+novo';
 
@@ -139,32 +139,10 @@ export function notaDoBolso(b: string, sozinho: boolean, o: 'gasto' | 'conta' | 
   return `${o === 'entrada' ? `Soma no bolso ${n}` : `Fica no bolso ${n}`}, fora das contas da casa. Só você vê.`;
 }
 
-/* o filtro dos bolsos em Finanças e nas Análises: Pessoal · Casa · os criados (Empresa…) · Tudo. Devolve os dados já recortados
-   e a vista para as contas de sempre. Morando junto, Pessoal é a vista "eu" (o seu e a sua parte da casa) sem os bolsos criados;
-   sozinho(a), é só o pessoal, com a renda que sobra depois da Casa (k: o mês dessa conta; sem ele, sem renda). */
-export function useFiltroDeBolso(d0: DadosDinheiro, eu: string, varios: boolean, k: string | null, hoje: string, inicio: Vista, bolsoInicial?: string | null) {
-  const [vistaSel, setVista] = useState<Vista>(inicio);
-  const [bolsoSel, setBolso] = useState<string | null>(bolsoInicial ?? null);
-  const bolsos = useMeusBolsos(d0, eu);
-  const { cfg: cfgDe } = useBolsos();
-  const temPessoal = !varios && (d0.gastos.some(x => x.private) || d0.contas.some(c => !!c.private) || d0.extras.some(x => x.private));
-  const bolso = bolsoSel != null && (bolsoSel === BOLSO_PESSOAL ? !varios : bolsos.includes(bolsoSel)) ? bolsoSel : null;
-  const vista: Vista = bolso != null ? 'tudo' : varios || vistaSel !== 'eu' ? vistaSel : 'tudo';
-  const livre = useMemo(() => (bolso === BOLSO_PESSOAL && k ? totalDoMes(d0, k, eu, hoje, 'casa').sobra : undefined), [bolso, d0, k, eu, hoje]);
-  const d = useMemo(
-    () => (bolso != null ? dadosDoBolso(d0, bolso, eu, livre, cfgDe(bolso)) : vista === 'eu' && bolsos.length ? semBolsosCriados(d0) : d0),
-    [d0, bolso, eu, livre, vista, bolsos.length, cfgDe],
-  );
-  /* a Casa primeiro (redesenho aprovado pelo Gus em 10/12/2026: o foco do Homya é a casa); Pessoal e Tudo seguem ao lado */
-  const filtros: [string, string][] = [
-    ['casa', 'Casa'],
-    ...(varios ? [['eu', 'Pessoal'] as [string, string]] : temPessoal || bolsos.length ? [['b:', 'Pessoal'] as [string, string]] : []),
-    ...bolsos.map((b): [string, string] => [`b:${b}`, b]),
-    ['tudo', 'Tudo'],
-  ];
-  const filtro = bolso != null ? `b:${bolso}` : vista;
-  const mudar = (v: string) => (v.startsWith('b:') ? setBolso(v.slice(2)) : (setBolso(null), setVista(v as Vista)));
-  return { d, vista, bolso, bolsos, filtros, filtro, mudar, setVista };
+/* o recorte de Finanças e das Análises: sempre a casa (Marcel 30/12/2026, DEC-M-254; antes havia as abas Casa, Pessoal, Tudo e os
+   bolsos criados). Morando junto é a Casa; quem mora sozinho vê tudo, que é a casa dele. Os bolsos seguem guardados, fora da tela. */
+export function recorteDaCasa(varios: boolean): { vista: Vista; bolso: string | null } {
+  return { vista: varios ? 'casa' : 'tudo', bolso: null };
 }
 
 /* a linha Bolso sozinha num grupo, para as compras (Registrar compra e Finalizar do Mercado): vem em Casa; a frase abre com ela */
