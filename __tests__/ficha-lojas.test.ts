@@ -3,15 +3,15 @@
 declare const __dirname: string;
 const fs = jest.requireActual('fs') as { readFileSync: (p: string, e: 'utf8') => string };
 
-import { PLAN_IA, PLAN_MONEY, PRESENTE_DIAS } from '@/dados/regras/planos';
+import { PLAN_IA, PLAN_MONEY, PRESENTE_DIAS, TIPOS_A_VENDA } from '@/dados/regras/planos';
 import { PEDIDOS_EU, PEDIDOS_GRATIS, PEDIDOS_PLUS } from '../supabase/functions/homya-mcp/chat';
 
 const ficha = fs.readFileSync(__dirname + '/../lojas/ficha.md', 'utf8');
 const brl = (v: number) => 'R$ ' + v.toFixed(2).replace('.', ',');
 
 describe('ficha das lojas igual ao app', () => {
-  it('os preços dos dois planos são os do código', () => {
-    for (const t of ['plus', 'eu'] as const) {
+  it('os preços do que está à venda são os do código', () => {
+    for (const t of TIPOS_A_VENDA) {
       expect(ficha).toContain(brl(PLAN_MONEY[t].mes));
       expect(ficha).toContain(brl(PLAN_MONEY[t].ano));
     }
@@ -22,8 +22,12 @@ describe('ficha das lojas igual ao app', () => {
     expect(PLAN_IA.eu).toBe(PEDIDOS_EU);
     expect(PLAN_IA.gratis).toBe(PEDIDOS_GRATIS);
     expect(ficha).toContain(`${PEDIDOS_PLUS} pedidos por mês`);
-    expect(ficha).toContain(`${PEDIDOS_EU} pedidos por mês`);
     expect(ficha).not.toMatch(/500 pedidos|5 pedidos por mês/);
+  });
+  it('só o que o Homya da casa tem (DEC-M-253): nem o Plus Só Eu à venda, nem saúde, nem o que saiu', () => {
+    const textos = ficha.slice(ficha.indexOf('## Google Play'), ficha.indexOf('## Privacidade'));
+    expect(textos).not.toMatch(/Só Eu|hábito|saúde|código de barras|mural|aba Pessoal/i);
+    expect(ficha).not.toMatch(/R\$ 14,90|R\$ 129,90|aba Pessoal/);
   });
   it('o teste é o presente do app, sem dias grátis da loja', () => {
     expect(ficha).toContain(`${PRESENTE_DIAS} dias de presente`);

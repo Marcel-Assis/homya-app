@@ -20,7 +20,7 @@ import { tam } from '@/tema/escala';
 import { FONTE } from '@/tema/tokens';
 
 const ABRIU: [string, string][] = [
-  ['Finanças completa', 'O mês, dívidas e objetivos'],
+  ['Finanças completa', 'Limite em cada gasto e para onde foi'],
   ['A Mya', 'Peça por frase, ela monta'],
   ['Contas e tarefas sem limite', 'No Grátis, só 3 que se repetem'],
 ];

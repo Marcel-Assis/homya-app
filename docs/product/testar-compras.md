@@ -36,7 +36,6 @@ poucos minutos.
 | 4 | **Expirar**: depois de cancelar, esperar o período acabar (Android: alguns minutos; iPhone pelo TestFlight: até 1 dia) e abrir o app de novo | O app volta ao Grátis. Nada some: contas, tarefas e o que foi criado continuam lá. |
 | 5 | **Restaurar**: assine de novo (teste 1), apague o app, instale de novo, entre com o mesmo login e toque em Seu perfil › Homya Plus › Restaurar compras | Aparece "Pronto, você está no Homya Plus". |
 | 6 | **Restaurar em outro login** (opcional): no mesmo celular, entre com outra conta do Homya e toque em Restaurar compras | O Plus passa para a conta nova, e a de antes volta ao Grátis. |
-| 7 | **Plus Só Eu**: numa casa com 2 pessoas, assine o Só Eu | Só quem assinou fica no Plus; a outra pessoa continua no Grátis. |
 
 Anote, para cada teste, se deu certo ou o que apareceu de diferente (um print ajuda). Me mandem o horário aproximado de cada um: eu
 confiro no banco se o aviso da loja chegou (`store_events`) e se o plano mudou (`user_plans`).

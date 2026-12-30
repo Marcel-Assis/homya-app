@@ -54,9 +54,9 @@ Estado das regras das 4 funcionalidades: 2 lido-no-codigo, 2 nao-verificado (cri
 - Mya básica no Grátis (DEC-M-080): no chat, a frase passa pelo leitor do + e é anotada sem IA, dentro dos limites do Grátis e com Desfazer; pedido para pensar mostra "Essa eu monto no Plus" com um modelo fixo (tarefas, cardápio, dinheiro ou geral) e o convite. (`plus`; evidência: `src/dados/regras/myaBasica.ts#responderBasica`)
 - O site valida o Plus pelo login, como o celular (DEC-M-090): vale o plano do cadastro. No site não se compra: o botão de assinar e o rodapé da tela do Plus dizem que a assinatura é feita no app do celular e vale no site pelo mesmo login. (`plus`; evidência: `src/dados/regras/planos.ts#FRASE_ASSINAR_NO_APP`)
 - "Restaurar compras" traz de volta a assinatura feita com a mesma conta da loja. (`plus`; evidência: `src/dados/loja.ts#lojaRestaurar`)
-- Dois planos (DEC-M-052): Plus Casa R$ 24,90 por mês ou R$ 219,90 por ano, com 300 pedidos à IA para a casa; Plus Só Eu R$ 14,90 ou R$ 129,90, com 100 pedidos só da pessoa. Com mais de uma pessoa na casa, o Casa vem escolhido. (`plus`; evidência: `src/dados/regras/planos.ts#PLAN_MONEY`)
-- A tela do Plus começa pela Finanças (DEC-M-117): "O dinheiro com plano. A casa no automático.", com os números da pessoa (o mês livre das dívidas pela rota das Dívidas, os juros que deixa de pagar contra só a mínima e o Seu plano com as 3 partes da renda) e o que ela perde no Grátis; sem dívida nem renda, um exemplo marcado "Exemplo". O resto vem em "E a casa no automático". Na tabela, as linhas da Finanças vêm primeiro entre as só do Plus. (`plus`; evidência: `src/components/dinheiro/ResumoDoPlus.tsx#useResumoDoDinheiro`)
-- A tela do Plus é a página principal do Plus (DEC-M-064): todo convite leva a ela. Abre com o resultado ("A casa de Bia e Rafa no automático"), mostra um exemplo por recurso (percebe e resolve, você pede e ele monta, o que se repete, o dinheiro da casa, resumo da semana, preço do mercado, meses anteriores, quem fez o quê, bolsos e hábitos, este no desenho da análise do hábito da DEC-M-063), a tabela Grátis ou Plus, as perguntas e os preços, sem número de pedidos. (`plus`; evidência: `src/components/eu/Planos.tsx#usePlanos`)
+- Um plano só à venda, o da casa (DEC-M-253): R$ 24,90 por mês ou R$ 219,90 por ano, com 300 pedidos à Mya para a casa. O Plus Só Eu saiu da venda (SO_EU_A_VENDA); quem já tiver um continua com ele. (`plus`; evidência: `src/dados/regras/planos.ts#PLAN_MONEY`)
+- A tela do Plus começa pela Finanças (DEC-M-117, DEC-M-253): "O dinheiro combinado. A casa no automático.", com os 3 limites de gasto mais usados da casa, o que já foi e quanto sobra, e o que fica de fora no Grátis; sem limite nenhum, um exemplo marcado "Exemplo". O resto vem em "E a casa no automático". Na tabela, a linha da Finanças vem primeiro entre as só do Plus. (`plus`; evidência: `src/components/dinheiro/ResumoDoPlus.tsx#useResumoDoDinheiro`)
+- A tela do Plus é a página principal do Plus (DEC-M-064): todo convite leva a ela. Abre com o resultado ("A casa de Bia e Rafa no automático"), mostra um exemplo por recurso (percebe e resolve, você pede e ele monta, o que se repete, o dinheiro da casa, resumo da semana, preço do mercado, meses anteriores e quem fez o quê), a tabela Grátis ou Plus, as perguntas e os preços, sem número de pedidos. (`plus`; evidência: `src/components/eu/Planos.tsx#usePlanos`)
 - A faixa fixa embaixo, desde o topo (DEC-M-064): "Começar 14 dias de presente" e "Sem cartão · depois, a partir de R$ X por mês" (o menor anual por mês à venda) enquanto ninguém da casa usou o presente; depois, "Assinar o Plus Casa" pela loja. Quem já tem o Plus não vê faixa, menos quem está só no presente de 14 dias: esse vê "Assinar o Plus" e a pílula "Você está no presente de 14 dias" (DEC-M-109). A página não tem o menu de baixo. (`plus`; evidência: `src/dados/regras/planos.ts#presenteLivre`)
 - Depois de assinar, abrir o presente ou restaurar, a janela do Plus fecha e abre "Confirmando com a Apple…" (a Mya apagada, pagamento aceito, ligando o Plus), relendo o plano do servidor a cada 2,5 s; quando o plano desta compra chega (da loja, ou do presente), a Mya acende em "Pronto, a casa é Plus!" (ou "você é Plus", no Só Eu ou sozinho), com o plano e a data, o que abriu, quem da casa também ganhou, "Abrir Finanças" e "Ir para o Hoje". Passou de 1 minuto: diz que o Plus liga sozinho e nada é cobrado de novo (DEC-M-115). A compra conta pela loja ter passado, não pelo nome do direito no RevenueCat; restaurar aceita o direito plus/plus_casa ou qualquer assinatura ativa. (`plus`; evidência: `src/components/eu/BemVindoPlus.tsx#JanelaBemVindoPlus`)
 - No Plus, o alto de Seu perfil mostra o cartão do plano numa linha, no molde do Sua Mya (DEC-M-178): a coroa, Plus Casa/Só Eu ou Presente do Plus, até quando (renova pela loja, presente até, até a data) e para quem, e a pílula Gerenciar para quem assinou pela loja (senão Ver, que abre o Plus); a Mya logo abaixo (DEC-M-115). (`plus`; evidência: `src/components/eu/CartaoDoPlus.tsx#CartaoDoPlus`)
@@ -86,14 +86,14 @@ Estado das regras das 4 funcionalidades: 2 lido-no-codigo, 2 nao-verificado (cri
 | `I28` | plus → transversal | existente | PLAN_LIMITS e useTravas no app, no celular e no site (pelo login, DEC-M-090); a assinatura vem do RevenueCat (user_plans), e cada aviso da loja fica em store_events. |
 | `I32` | gamificacao → plus | removida | As moedas são contadas de madrugada no banco (coin_award, cron homya-moedas) e trocadas por coin_redeem; a tela e o código do app saíram na limpeza de 04/12/2026 (Gus); o banco fica até o ok do Gus o… |
 
-## Código (20 arquivos, 2700 linhas)
+## Código (20 arquivos, 2646 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/eu/Planos.tsx` | 848 | Homya Plus: | JanelaPlanos, usePlanos, FaixaFixa |
-| `src/dados/regras/planos.ts` | 294 | Planos: | PLAN_NAME, PLAN_MONEY, NOME_DO_TIPO, PLAN_PITCH, PRESENTE_DIAS, PLAN_HIST_MESES, FRASE_HISTORICO, PLAN_LIMITS, fraseDoLimite, PLAN_IA, TABELA_PLANOS, linhaDoPr… |
+| `src/components/eu/Planos.tsx` | 804 | Homya Plus: | JanelaPlanos, usePlanos, FaixaFixa |
+| `src/dados/regras/planos.ts` | 292 | Planos: | PLAN_NAME, PLAN_MONEY, NOME_DO_TIPO, PLAN_PITCH, PRESENTE_DIAS, PLAN_HIST_MESES, FRASE_HISTORICO, PLAN_LIMITS, fraseDoLimite, PLAN_IA, TABELA_PLANOS, linhaDoPr… |
 | `src/dados/regras/resultadoPlus.ts` | 225 | A prévia do Plus em cada aba (estratégia do Plus, Gus 05/12/2026: | PROMESSA_DO_PLUS, textoDoCartao, precoEnquadrado, diasParaFecharOMes, textoGuardados, guardadoDaCasa, quemPagouNoMes, RISCO_ZERO, semanaDaCasa, mercadoDoMes, p… |
 | `src/components/eu/Plus.tsx` | 158 | As travas do Homya Plus (chartsLocked, planHistOk e planFull do PWA): | FRASE_HABITOS, SoComPlanos, BrilhoPeloPlano, useTravas, useTextoDoConvite, useJanelaPlanos, SetaMesAnterior, LinhaPlus, VazioPlus, ALTURA_DA_PREVIA, PreviaPlus |
 | `src/components/eu/BemVindoPlus.tsx` | 150 | "Pronto, a casa é Plus!" (Gus 12/12/2026, prints k1 e k2 em project-files/p0-avaliacao/plus-compra, ok "ok" à… | JanelaBemVindoPlus |
@@ -105,13 +105,13 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/eu/CartaoDoPlus.tsx` | 85 | Ajustes › o cartão do Plus, no alto, para quem já tem (Gus 12/12/2026, print k3 em project-files/p0-avaliacao… | CartaoDoPlus |
 | `src/dados/regras/presentePlus.ts` | 77 | O que o Plus fez pela casa durante o presente de 14 dias (pente fino comercial do Plus, Gus 13/12/2026, DEC-M… | listaCurta, revezaEntreVoces, feitoPeloPlus, FRASE_NO_GRATIS, porDia, anoNoMensal, mensagemDaCasa |
 | `src/components/eu/AvisoDoPresente.tsx` | 72 | O aviso honesto antes do fim do presente (Gus 11/12/2026, C-03 da estratégia comercial, DEC-M-082, print 3): | AvisoDoPresente |
-| `src/components/eu/FeitoDoPlus.tsx` | 56 | O que o Plus fez pela casa no presente de 14 dias (pente fino comercial, Gus 13/12/2026, DEC-M-163; prints pl… | useFeitoDoPlus, ListaDoFeito |
 | `src/dados/regras/loja.ts` | 54 | A assinatura pelas lojas, sem tela: | PACOTE, PACOTE_EU, PACOTE_RC, PACOTE_PEDIDOS, pacoteDe, pacoteDePedidos, mostraMaisPedidos, temTeste, precoDeEntrada, precoDaLoja, nivelDaLoja |
+| `src/components/eu/FeitoDoPlus.tsx` | 52 | O que o Plus fez pela casa no presente de 14 dias (pente fino comercial, Gus 13/12/2026, DEC-M-163; prints pl… | useFeitoDoPlus, ListaDoFeito |
 | `src/dados/regras/assinaturas.ts` | 44 | Assinaturas achadas nos gastos (como o Rocket Money e o Mobills): | assinaturasNosGastos |
 | `src/dados/bemVindoPlus.ts` | 36 | Depois de assinar, abrir o presente ou restaurar (Gus 12/12/2026: | abrirBemVindoPlus, useBemVindoPlus, ESPERA_DO_PLUS_MS, RELER_O_PLUS_MS, chegouOPlus |
 | `src/app/(abas)/eu/plus.tsx` | 30 | Ajustes › Homya Plus: | Rota |
 | `src/dados/loja.web.ts` | 27 | Na web não há loja (a assinatura é feita no celular e vale no site pelo login): | lojaDisponivel, lojaEntrar, lojaPacotes, lojaComprar, lojaRestaurar, lojaGerenciar |
-| `src/components/eu/blocoDoDinheiro.ts` | 10 | O bloco do dinheiro no alto da página do Plus (DEC-M-117) chega por aqui, e não por import: | BlocoDoDinheiro, LivreDasDividas |
+| `src/components/eu/blocoDoDinheiro.ts` | 6 | O bloco do dinheiro no alto da página do Plus (DEC-M-117) chega por aqui, e não por import: | BlocoDoDinheiro |
 
 ## Testes
 
@@ -155,7 +155,7 @@ Estados: em análise 16, rejeitada 4, planejada 1. Nada aqui está aprovado só 
 - `EVO-IA-007` [rejeitada; P1] Resolver IA-007: src/components/AnuncioNativo.tsx usa requestNonPersonalizedAdsOnly e keywords; regras/anuncios.ts inclui…
 - … +9 (veja o arquivo)
 
-## Decisões do proprietário (16)
+## Decisões do proprietário (17)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -175,3 +175,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-163` Gus, 13/12/2026: Pente fino comercial do Plus com vieses verdadeiros: a página do Plus abre pelo que a pessoa tocou (a prévia de verdade ou o exemplo da porta); o que o Plus fez pela casa no presente (contas que voltam sozinhas, vezes que a Mya ajudou, tar… (thread "Vender mais o Plus com vieses" (projeto Homya): cartão "Aprovar as 7 propostas para vender o Plus?", opção "Todas como estão" às 11:25Z; prints em project-files/plus-vieses/v1)
 - `DEC-M-164` Gus, 13/12/2026: O preço por dia ("Dá R$ 0,60 por dia para a casa toda") e o anual com o mesmo ano no mensal riscado aparecem só no cartão de cada plano e no aviso de 2 dias do presente; o resto do app segue com um jeito só (por mês e por pessoa). (thread "Vender mais o Plus com vieses" (projeto Homya): cartão das 11:25Z, opção "Todas como estão" (com a alternativa "Todas, menos o preço por dia" recusada))
 - `DEC-M-165` Gus, 13/12/2026: Combinar com a casa: com mais de um morador e sem o Plus, a página do Plus oferece mandar a quem mora junto uma mensagem com quanto dá por mês para cada um no anual (e o presente, se livre), pelo WhatsApp ou outro jeito. Quem assina paga p… (thread "Vender mais o Plus com vieses" (projeto Homya): cartão das 11:25Z, opção "Todas como estão"; print p2-combinar-com-a-casa)
+- `DEC-M-253` Gus, 30/12/2026: O Homya vende um plano só, o Plus da casa (R$ 24,90 por mês ou R$ 219,90 por ano). O Plus Só Eu sai da venda, sem mudar preço; quem já tiver um continua com ele. A tela do Plus só promete o que o app da casa tem: no alto, o limite de cada … (thread "Publicar o Homya nas lojas" (projeto Homya), 21:45Z: prompt de continuidade enviado pelo Marcel ("Plano: Grátis (com Finanças básica) e Plus por casa (R$ 24,90/mês ou R$ 219,90/ano, cota de pedidos da Mya). Não quero mudar preço"; a ficha e o questionário "ainda citam aba Pessoal, hábitos e saúde e o Plus Só Eu"))

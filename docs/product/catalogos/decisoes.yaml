@@ -3076,3 +3076,15 @@ decisoes:
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Se as pessoas se perderem entre as abas sem o título, ou se o campo da Mya for menos usado abaixo do cartão.
+- id: DEC-M-253
+  quem: Gus
+  datas:
+  - 30/12/2026
+  fonte: 'thread "Publicar o Homya nas lojas" (projeto Homya), 21:45Z: prompt de continuidade enviado pelo Marcel ("Plano: Grátis (com Finanças básica) e Plus por casa (R$ 24,90/mês ou R$ 219,90/ano, cota de pedidos da Mya). Não quero mudar preço"; a ficha e o questionário "ainda citam aba Pessoal, hábitos e saúde e o Plus Só Eu")'
+  texto: 'O Homya vende um plano só, o Plus da casa (R$ 24,90 por mês ou R$ 219,90 por ano). O Plus Só Eu sai da venda, sem mudar preço; quem já tiver um continua com ele. A tela do Plus só promete o que o app da casa tem: no alto, o limite de cada gasto (os da casa ou um exemplo) no lugar das dívidas e da divisão da renda; saem os exemplos de bolsos e hábitos e as linhas de dívidas, check-up, bolsos e hábitos da tabela. A ficha das lojas, a política de privacidade e os termos dizem o mesmo: sem recurso de saúde, tudo compartilhado com a casa. Revê a DEC-M-052 (dois planos) e a DEC-M-117 (o alto da tela do Plus).'
+  modulos:
+  - plus
+  - privacidade
+  - plataforma
+  estado: aprovada pelo proprietário
+  revisar_quando: Se muita gente que mora sozinha pedir um plano mais barato.

@@ -23,8 +23,8 @@ import { ErroDaTela } from '@/components/comum/ErroDaTela';
 import { ForaDoHomya } from '@/components/comum/ForaDoHomya';
 import { BrilhoPeloPlano } from '@/components/eu/Plus';
 import { DestinoDepois } from '@/components/eu/DestinoDepois';
-import { BlocoDoDinheiro, LivreDasDividas } from '@/components/eu/blocoDoDinheiro';
-import { BlocoDoDinheiroNoPlus, useLivreDasDividas } from '@/components/dinheiro/ResumoDoPlus';
+import { BlocoDoDinheiro } from '@/components/eu/blocoDoDinheiro';
+import { BlocoDoDinheiroNoPlus } from '@/components/dinheiro/ResumoDoPlus';
 
 /* uma tela que quebra (ou o pedaço de uma versão que já saiu do site) mostra a saída no lugar do branco sem menu */
 export const ErrorBoundary = ErroDaTela;
@@ -44,7 +44,6 @@ export default function Abas() {
       <DestinoDepois />
       {/* o bloco do dinheiro da página do Plus (DEC-M-117), entregue por contexto para não fechar um ciclo de imports */}
       <BlocoDoDinheiro.Provider value={BlocoDoDinheiroNoPlus}>
-      <LivreDasDividas.Provider value={useLivreDasDividas}>
       <CriarProvider>
         <SinoProvider>
           <Tabs backBehavior="history" tabBar={p => <MenuBrilho {...p} />} screenOptions={{ headerShown: false, tabBarPosition: computador ? 'left' : 'bottom', animation: menos ? 'none' : 'fade', sceneStyle: { backgroundColor: cores.background } }}>
@@ -121,7 +120,6 @@ export default function Abas() {
           <Widgets />
         </SinoProvider>
       </CriarProvider>
-      </LivreDasDividas.Provider>
       </BlocoDoDinheiro.Provider>
     </DadosProvider>
   );

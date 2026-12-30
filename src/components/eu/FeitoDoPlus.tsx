@@ -1,11 +1,9 @@
 /* O que o Plus fez pela casa no presente de 14 dias (pente fino comercial, Gus 13/12/2026, DEC-M-163; prints plus-vieses/v1 3, 4 e 5):
    a mesma lista no cartão do Plus (Seu perfil), no aviso de 2 dias antes e na janela do fim. Cada linha: o que aconteceu, o número
-   à direita e, embaixo, os nomes (Aluguel, Luz e mais 3). O mês livre das dívidas entra quando a pessoa tem dívidas de verdade.
+   à direita e, embaixo, os nomes (Aluguel, Luz e mais 3).
    A regra está em regras/presentePlus.ts (feitoPeloPlus). */
-import { useContext } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { LivreDasDividas } from '@/components/eu/blocoDoDinheiro';
 import { DivisorSeda } from '@/components/ui/SedaLista';
 import { useDados } from '@/dados/dados';
 import { feitoPeloPlus, type LinhaDoFeito } from '@/dados/regras/presentePlus';
@@ -19,10 +17,8 @@ import { FONTE } from '@/tema/tokens';
 export function useFeitoDoPlus(de: string, ate: string): LinhaDoFeito[] {
   const { dados } = useDados();
   const uso = useUsoGuardado();
-  const livre = useContext(LivreDasDividas)();
   /* só o uso do presente (teste) conta: é o do período inteiro, não volta no dia 1 */
-  const linhas = feitoPeloPlus(dados, de, ate, uso?.teste ? uso.usados : null);
-  return livre ? [...linhas, { chave: 'dividas', titulo: 'O plano das dívidas', numero: 0, detalhe: `livre das dívidas em ${livre}` }] : linhas;
+  return feitoPeloPlus(dados, de, ate, uso?.teste ? uso.usados : null);
 }
 
 export function ListaDoFeito({ linhas, max }: { linhas: LinhaDoFeito[]; max?: number }) {

@@ -33,7 +33,7 @@ export function CartaoSeuPlano() {
     plano,
     uso,
     mes: mesChave(),
-    usos: { rotinas: usado('rotinas', eu, dados, hoje), goals: usado('goals', eu, dados, hoje), bills: usado('bills', eu, dados, hoje) },
+    usos: { rotinas: usado('rotinas', eu, dados, hoje), bills: usado('bills', eu, dados, hoje) },
   });
   return (
     <CartaoVidro>

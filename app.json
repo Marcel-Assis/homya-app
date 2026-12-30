@@ -124,14 +124,14 @@
         "expo-image-picker",
         {
           "photosPermission": "O Homya usa as suas fotos só quando você escolhe uma foto de perfil.",
-          "cameraPermission": "O Homya usa a câmera para ler o código de barras e, se você quiser, tirar a sua foto de perfil.",
+          "cameraPermission": "O Homya usa a câmera para ler o QR da nota fiscal e, se você quiser, tirar a sua foto de perfil.",
           "microphonePermission": "O Homya usa o microfone só quando você toca nele para falar com a Mya. O que você diz vira texto no campo, para você conferir antes de enviar."
         }
       ],
       [
         "expo-camera",
         {
-          "cameraPermission": "O Homya usa a câmera para ler o código de barras dos produtos e pôr na lista de compras.",
+          "cameraPermission": "O Homya usa a câmera para ler o QR da nota fiscal do mercado e guardar a compra.",
           "microphonePermission": "O Homya usa o microfone só quando você toca nele para falar com a Mya. O que você diz vira texto no campo, para você conferir antes de enviar.",
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": true
