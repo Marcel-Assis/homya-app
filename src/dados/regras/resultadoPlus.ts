@@ -260,6 +260,3 @@ export function numerosDaCasa(p: {
 }
 /* quanto o anual economiza em um ano pago mês a mês, em reais (R$ 78,90): a mesma conta da âncora (anoNoMensal) */
 export const economiaEmReais = (mes = PLAN_MONEY.plus.mes, ano = PLAN_MONEY.plus.ano) => Math.round((mes * 12 - ano) * 100) / 100;
-
-/* as cores das janelas da casa que acende, na ordem: mercado, contas, tarefas, preços e a Mya (contraste em __tests__/seda.test.ts) */
-export const CORES_DAS_JANELAS = ['cat-casa', 'cat-servicos', 'cat-limpeza', 'cat-compras', 'acao'] as const;

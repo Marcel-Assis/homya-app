@@ -128,7 +128,7 @@
 | `JanelaParte` | `src/components/dinheiro/Plano.tsx:167` | sem uso (possível código morto) |
 | `JanelaPedirAvisos` | `src/components/hoje/PedirAvisos.tsx:18` | `notificacoes` |
 | `JanelaPix` | `src/components/dinheiro/Janelas.tsx:1734` | `dinheiro.contas.dividir` |
-| `JanelaPlanos` | `src/components/eu/Planos.tsx:58` | `plus` |
+| `JanelaPlanos` | `src/components/eu/Planos.tsx:57` | `plus` |
 | `JanelaPreco` | `src/components/compras/Preco.tsx:24` | `compras.mercado.preco` |
 | `JanelaPrevisao` | `src/components/dinheiro/PrevisaoPessoal.tsx:418` | `dinheiro.mes-flexivel` |
 | `JanelaProjetos` | `src/components/tarefas/Projetos.tsx:21` | `projetos` |

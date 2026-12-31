@@ -96,18 +96,18 @@ Estado das regras das 10 funcionalidades: 1 nos-filhos, 1 parcial, 4 nao-verific
 | `I31` | perfil → transversal | existente | Baixar meus dados (meusDados) no Seu perfil; a importação do PWA foi pela função importar-pwa. |
 | `I43` | tarefas → perfil | existente | tarefaFeita conta as conclusões e, pelas regras de avaliar.ts, pede a janela de estrelas do sistema. |
 
-## Código (47 arquivos, 4370 linhas)
+## Código (47 arquivos, 4576 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
+| `src/components/eu/CenasDoPlus.tsx` | 420 | As cenas da tela do Plus (Marcel, 31/12/2026, DEC-M-265): | CenaDoAlto, CenaAntesDepois, ORDEM_DAS_CENAS, Cena |
 | `src/dados/regras/perfil.ts` | 303 | O perfil, sem tela (js/house.js, js/bordas.js e js/core.js do PWA): | LEVELS, EMOJIS_VOCE, BORDERS, STEP_TITLE, STEP_BORDER, STAGE3_TITLE, STAGE4_BORDER, GIFT_GOAL, GIFT_DAY, GIFT_STEP, SEQ_BORDERS, GIFT_RARITY, GIFT_BORDERS, gif… |
 | `src/components/eu/Ajuda.tsx` | 281 | Ajustes › Ajuda, Novidades, Fale com a gente e Mensagens da equipe (SHEETS.help, news, feedback e replies do … | Ajuda, Novidades, JanelaFale, Mensagens |
 | `src/app/(abas)/voce.tsx` | 275 | Seu perfil (o SHEETS.settings do PWA): | SeuPerfil |
 | `src/components/eu/EspacoSeda.tsx` | 273 | Seu espaço (o Pessoal no redesenho aprovado pelo Gus em 10/12/2026, prints 5-pessoal-v2 e 5b-pessoal-registra… | CartaoHabitosHoje, LinhaDoEspaco, JanelaComida, JanelaLeitura |
 | `src/dados/regras/ajuda.ts` | 259 | Ajuda, "Como faço…" e Novidades do app novo (help.js, guide.js e o CHANGELOG do PWA, com textos próprios: | normalizar, palavras, acha, COMO_FACO, FAQ, NOVIDADES, versaoMenor, temNovidade, avisosParaMim, TIPOS, perguntaDo, naoVistas, SENHA_DICA, problemaDaSenha, MAX_… |
-| `src/components/eu/CasaAcesa.tsx` | 214 | A casa que acende: | CasaAcesa |
 | `src/components/eu/Casas.tsx` | 159 | Ajustes › Minhas casas (SHEETS.houses e addhouse do PWA): | MinhasCasas |
 | `src/components/eu/Perfil.tsx` | 154 | Ajustes › Seu perfil: | PaginaPerfil, JanelaEditarPerfil, EMOJIS_DO_PERFIL, fotoDe, emojiDe |
 | `src/dados/perfil.ts` | 149 | O perfil e o plano, com as gravações (saveProfile, saveBorder, open_gift, set_hide do PWA). | useNivelDe, useEscolhaDoAnel, useFinancas, usePerfil |

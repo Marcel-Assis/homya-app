@@ -3214,8 +3214,8 @@ decisoes:
   quem: Marcel
   datas:
   - 31/12/2026
-  fonte: 'thread "Redesenhar a tela de vendas do Plus" (projeto Homya), 31/12/2026: "quero que ela venda, seja apelativa dentro da ética, mas o design precisa ser fenomenal pra mostrar o que o usuario esta perdendo e o que ele pode ganhar com o plus"'
-  texto: 'A tela do Plus é refeita para vender pelo que se perde e se ganha (revê a ordem e o alto das DEC-M-064, DEC-M-117, DEC-M-164 e DEC-M-165): "Tire a casa da cabeça.", a casa que acende (perguntas em aberto no Grátis, respostas no Plus), os números de verdade da casa, um pedido à Mya, os dois preços à vista com o anual já escolhido e, recolhidas, a comparação e as perguntas. Um botão só embaixo. Vende sem prazo inventado, contagem regressiva, culpa nem número estimado: o exemplo é marcado como exemplo e o que é da casa é contado. Os preços não mudam.'
+  fonte: 'thread "Redesenhar a tela de vendas do Plus" (projeto Homya), 31/12/2026: "quero que ela venda, seja apelativa dentro da ética, mas o design precisa ser fenomenal pra mostrar o que o usuario esta perdendo e o que ele pode ganhar com o plus"; sobre a 1ª versão (a casa que acende): "eu queria algo mais marketing visual, igual as telas das lojas" e "mostre bem que resolverá as maiores dores dos usuarios com as funçoes do plus"'
+  texto: 'A tela do Plus é refeita para vender pelo que se perde e se ganha (revê a ordem e o alto das DEC-M-064, DEC-M-117, DEC-M-164 e DEC-M-165): cenas coloridas como os prints das lojas, cada uma com uma dor da casa e a função do Plus que resolve, os números de verdade da casa, os dois preços à vista com o anual já escolhido e, recolhidas, a comparação e as perguntas. Um botão só embaixo. Vende sem prazo inventado, contagem regressiva, culpa nem número estimado: o exemplo é marcado como exemplo e o que é da casa é contado. Os preços não mudam.'
   modulos:
   - plus
   estado: proposta

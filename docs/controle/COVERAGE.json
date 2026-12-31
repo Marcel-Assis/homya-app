@@ -4503,16 +4503,16 @@
     "perfil"
    ]
   },
-  "src/components/eu/CasaAcesa.tsx": {
-   "modulo": "perfil",
-   "funcionalidades": [
-    "plus"
-   ]
-  },
   "src/components/eu/Casas.tsx": {
    "modulo": "perfil",
    "funcionalidades": [
     "casa.trocar"
+   ]
+  },
+  "src/components/eu/CenasDoPlus.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "plus"
    ]
   },
   "src/components/eu/Constancia.tsx": {
@@ -6775,6 +6775,12 @@
     "design-system.seda"
    ]
   },
+  "src/tema/cenas.ts": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "plus"
+   ]
+  },
   "src/tema/cores-lista.js": {
    "modulo": "design-system",
    "soPeloModulo": true
@@ -6889,8 +6895,8 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 768,
-   "ligados": 475,
+   "total": 769,
+   "ligados": 476,
    "justificados": 223,
    "soPeloModulo": 70,
    "semClassificacao": 0

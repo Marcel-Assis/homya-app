@@ -1,7 +1,7 @@
 /* Homya Plus: a página principal do Plus (Gus 10/12/2026, DEC-M-064), redesenhada para vender pelo que se perde e se ganha (Marcel,
    31/12/2026, DEC-M-265). Todo convite do app leva a ela: a janela dos planos (para quem bate numa trava) e a página Ajustes › Homya Plus.
-   Na ordem: a promessa, a casa que acende (CasaAcesa: as perguntas em aberto no Grátis e as respostas no Plus), os números de verdade da
-   casa (NumerosDaCasa), a Mya montando uma faxina, os dois preços, e, recolhidos, a comparação item por item e as perguntas. Quem chega por
+   Na ordem: as cenas (CenasDoPlus: cartazes como os prints das lojas, cada um com uma dor da casa e a função do Plus que resolve), os números
+   de verdade da casa (NumerosDaCasa), os dois preços, e, recolhidos, a comparação item por item e as perguntas. Quem chega por
    uma trava vê antes o que tocou. Embaixo, fixo, um botão só. Nada de prazo inventado, contagem regressiva nem culpa: só o que é verdade.
    Textos sem termos técnicos: nada de "pedidos" nem de cotas.
    Assinar compra pela loja (src/dados/loja.ts): o preço vem da loja, e embaixo ficam a frase da renovação, Restaurar compras e Gerenciar
@@ -9,17 +9,16 @@
    O presente (abrir_presente) está desligado (PRESENTE_LIGADO); ligado, a faixa volta a oferecê-lo. */
 import { useEffect, useState, type ReactNode } from 'react';
 import { Linking, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
-import { Mya } from '@/components/ui/mya';
-import { Check, ChevronDown, ChevronRight, ReceiptText, RotateCcw, ShoppingBasket, type LucideIcon } from 'lucide-react-native';
+import { Check, ChevronDown, ChevronRight } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAviso } from '@/components/ui';
-import { CasaAcesa } from '@/components/eu/CasaAcesa';
+import { Cena, CenaAntesDepois, CenaDoAlto, ORDEM_DAS_CENAS, type ChaveDaCena } from '@/components/eu/CenasDoPlus';
 import { NumerosDaCasa } from '@/components/eu/NumerosDaCasa';
 import { abrirBemVindoPlus, type OrigemDoPlus } from '@/dados/bemVindoPlus';
 import { JanelaSeda } from '@/components/ui/JanelaSeda';
 import { BotaoSeda, CartaoVidro, Pilula } from '@/components/ui/Seda';
-import { BarraSeda, DivisorSeda, LinhaRecolhida } from '@/components/ui/SedaLista';
+import { DivisorSeda, LinhaRecolhida } from '@/components/ui/SedaLista';
 import { abrirPrivacidade, abrirTermos } from '@/components/eu/Conta';
 import { pedirPresente } from '@/dados/boasvindas';
 import { useDados } from '@/dados/dados';
@@ -54,7 +53,7 @@ const traco = (t: number) => (2 * 24) / t;
 
 /* a janela, para quem bate numa trava (Ver com o Plus) e volta para onde estava; a faixa do presente fica fixa embaixo */
 /* tocou e previa (pente fino comercial, Gus 13/12/2026, DEC-M-163, print plus-vieses/v1 1): o nome do que a pessoa tocou e a prévia de
-   verdade dele (os dados dela), que abrem a página no alto. Sem prévia, o exemplo da porta sobe (EXEMPLO_DA_PORTA) */
+   verdade dele (os dados dela), que abrem a página no alto. Sem prévia, a cena da porta sobe (CENA_DA_PORTA) */
 export function JanelaPlanos({ aberta, motivo, aoFechar, tocou, previa }: { aberta: boolean; motivo?: string; aoFechar: () => void; tocou?: string; previa?: ReactNode }) {
   const p = usePlanos({ ativo: aberta, motivo, aoFim: aoFechar, tocou, previa });
   return (
@@ -87,198 +86,11 @@ function Celula({ v, plus }: { v: string; plus: boolean }) {
   return <Text style={[s.td, s.centro, { color: v ? cor : cores['texto-suave'] }]}>{v || '–'}</Text>;
 }
 
-/* ---------- os exemplos: um por recurso do Plus, com os nomes da casa quando há dois ---------- */
-
-function Exemplo({ titulo, texto, children }: { titulo: string; texto: string; children: ReactNode }) {
-  const { cores } = useSeda();
-  return (
-    <View style={s.exemplo}>
-      <View style={s.exemploTextos}>
-        <Text style={[s.exemploTitulo, { color: cores.texto }]} accessibilityRole="header">
-          {titulo}
-        </Text>
-        <Text style={[s.exemploTexto, { color: cores['texto-suave'] }]}>{texto}</Text>
-      </View>
-      {/* o exemplo é ilustração: o leitor de tela lê o título e o texto, e o resumo do exemplo num rótulo só */}
-      {children}
-    </View>
-  );
-}
-
-/* a marca da IA no exemplo: as estrelinhas de hoje. Quando a Mya entrar (MarcaIA, thread "Pôr a Mya no app"), ela vem para cá */
-function MarcaDaIA({ rotulo }: { rotulo: string }) {
-  const { cores } = useSeda();
-  return (
-    <View style={s.marca}>
-      {/* a Mya é a cara da IA (DEC-M-069); aqui sempre acesa, porque mostra o que vem com o Plus */}
-      <Mya tamanho={tam(34)} acesa parada />
-      <Text style={[s.marcaTexto, { color: cores.marca }]}>{rotulo}</Text>
-    </View>
-  );
-}
-
 function Avatar({ nome, n }: { nome: string; n: 1 | 2 }) {
   const { cores } = useSeda();
   return (
     <View style={[s.avatar, { backgroundColor: cores[n === 1 ? 'morador-1' : 'morador-2'] }]}>
       <Text style={[s.avatarLetra, { color: cores[n === 1 ? 'morador-1-texto' : 'morador-2-texto'] }]}>{nome.charAt(0).toUpperCase()}</Text>
-    </View>
-  );
-}
-
-function LinhaComIcone({ icone: I, titulo, detalhe, parte }: { icone: LucideIcon; titulo: string; detalhe: string; parte?: number }) {
-  const { cores } = useSeda();
-  return (
-    <View style={s.linhaIcone}>
-      <View style={s.linhaIconeTopo}>
-        <View style={[s.icone, { backgroundColor: cores['superficie-2'] }]}>
-          <I color={cores.texto} size={tam(20)} strokeWidth={traco(tam(20))} />
-        </View>
-        <View style={s.flex}>
-          <Text style={[s.item, { color: cores.texto }]}>{titulo}</Text>
-          <Text style={[s.itemNota, { color: cores['texto-suave'] }]}>{detalhe}</Text>
-        </View>
-      </View>
-      {parte != null ? <BarraSeda parte={parte} /> : null}
-    </View>
-  );
-}
-
-/* cada exemplo da página tem uma chave, para o da porta subir para o alto (pente fino comercial, DEC-M-163) */
-export type ChaveDoExemplo = 'monta' | 'repete' | 'precos' | 'meses' | 'quem';
-
-function UmExemplo({ a, b, qual, daPorta }: { a: string; b: string; qual: ChaveDoExemplo; daPorta?: boolean }) {
-  const { cores } = useSeda();
-  const pedido: [string, string][] = [
-    ['Conta de luz', 'R$ 180 · dia 10'],
-    ['Divisão', 'R$ 90 para cada um'],
-    ['Lembrete', 'antes de vencer'],
-  ];
-  const precos: [string, string, string, 'alerta' | 'ok' | null][] = [
-    ['Café 500 g', 'R$ 19,90 → R$ 21,50', '+8%', 'alerta'],
-    ['Leite 1 L', 'R$ 5,49 → R$ 4,99', '−9%', 'ok'],
-    ['Sabão em pó', 'R$ 32,90 → R$ 32,90', 'igual', null],
-  ];
-  const itens: Record<ChaveDoExemplo, ReactNode> = Object.fromEntries([
-    [
-      'monta',
-        <Exemplo titulo="Peça em uma frase" texto="Escreva como falaria com alguém da casa. A Mya monta e você só confere.">
-          <View style={s.miolo} accessible accessibilityLabel={`Exemplo: você escreve "Luz de 180 dia 10, dividida entre nós dois" e a Mya monta a conta, a divisão e o lembrete`}>
-            <View style={[s.bolha, { backgroundColor: cores['superficie-2'] }]}>
-              <Text style={[s.item, { color: cores.texto }]}>Luz de 180 dia 10, dividida entre nós dois</Text>
-            </View>
-            <CartaoVidro>
-              <MarcaDaIA rotulo="Pronto, montei assim" />
-              {pedido.map(([oque, como]) => (
-                <View key={oque} style={s.linhaDoPedido}>
-                  <Text style={[s.item, s.flex, { color: cores.texto }]} numberOfLines={1}>
-                    {oque}
-                  </Text>
-                  <Text style={[s.itemNota, { color: cores['texto-suave'] }]}>{como}</Text>
-                  <Check color={cores.ok} size={tam(18)} strokeWidth={traco(tam(18))} />
-                </View>
-              ))}
-            </CartaoVidro>
-          </View>
-        </Exemplo>,
-    ],
-    [
-      'repete',
-        <Exemplo titulo="O que se repete, volta sozinho" texto="Contas e compras de sempre aparecem sozinhas. Ninguém precisa lembrar.">
-          <CartaoVidro>
-            <LinhaComIcone icone={ShoppingBasket} titulo="Café e leite voltam para a lista" detalhe="toda segunda" />
-            <DivisorSeda />
-            <LinhaComIcone icone={ReceiptText} titulo="Aluguel, luz e internet aparecem no mês" detalhe="com quem paga cada uma" />
-            <DivisorSeda />
-            <LinhaComIcone icone={RotateCcw} titulo="Tirar o lixo reveza entre vocês" detalhe="terça e sexta" />
-            <Text style={[s.nota, { color: cores['texto-suave'] }]}>No Grátis: até 3 coisas que se repetem.</Text>
-          </CartaoVidro>
-        </Exemplo>,
-    ],
-    [
-      'precos',
-        <Exemplo titulo="Quanto cada coisa do mercado subiu" texto="O Homya guarda o preço de tudo o que vocês compram e mostra onde está mais barato.">
-          <CartaoVidro>
-            {precos.map(([nome, de, dif, tom], i) => (
-              <View key={nome}>
-                {i ? <DivisorSeda /> : null}
-                <View style={[s.linhaValor, s.linhaPreco]}>
-                  <View style={s.flex}>
-                    <Text style={[s.item, { color: cores.texto }]}>{nome}</Text>
-                    <Text style={[s.itemNota, { color: cores['texto-suave'] }]}>{de}</Text>
-                  </View>
-                  <Text style={[s.dif, { color: tom ? cores[tom] : cores['texto-suave'] }]}>{dif}</Text>
-                </View>
-              </View>
-            ))}
-            <Text style={[s.nota, { color: cores['texto-suave'] }]}>O café está R$ 2,30 mais barato no outro mercado.</Text>
-          </CartaoVidro>
-        </Exemplo>,
-    ],
-    [
-      'meses',
-        <Exemplo titulo="Os meses anteriores, lado a lado" texto="Veja se a casa está gastando mais ou menos que antes, sem montar gráfico nenhum.">
-          <CartaoVidro>
-            <View style={s.miolo} accessible accessibilityLabel="Exemplo: gastos da casa por mês, de julho a dezembro; dezembro gastou R$ 410 a menos que outubro">
-              <Text style={[s.itemNota, { color: cores['texto-suave'] }]}>Gastos da casa por mês</Text>
-              <View style={s.barras}>
-                {(
-                  [
-                    ['jul', 0.62],
-                    ['ago', 0.7],
-                    ['set', 0.66],
-                    ['out', 0.84],
-                    ['nov', 0.72],
-                    ['dez', 0.7],
-                  ] as const
-                ).map(([m, h], i, l) => (
-                  <View key={m} style={s.barraCol}>
-                    <View style={s.barraFundo}>
-                      <View style={[s.barraMes, { height: `${h * 100}%`, backgroundColor: i === l.length - 1 ? cores.ok : cores.barra }]} />
-                    </View>
-                    <Text style={[s.itemNota, { color: i === l.length - 1 ? cores.texto : cores['texto-suave'] }]}>{m}</Text>
-                  </View>
-                ))}
-              </View>
-              <Text style={[s.itemNota, { color: cores.texto }]}>Dezembro: R$ 410 a menos que outubro.</Text>
-            </View>
-          </CartaoVidro>
-        </Exemplo>,
-    ],
-    [
-      'quem',
-        <Exemplo titulo="Quem fez o quê na casa" texto="Sem discussão de quem fez mais: o Homya mostra como as tarefas se dividiram no mês.">
-          <CartaoVidro>
-            <View style={s.miolo}>
-              {(
-                [
-                  [a, 1, '22 tarefas · 6 h', 0.52],
-                  [b, 2, '20 tarefas · 5 h 30', 0.48],
-                ] as const
-              ).map(([nome, n, det, parte]) => (
-                <View key={nome} style={s.pessoa}>
-                  <View style={s.linhaValor}>
-                    <View style={s.quem}>
-                      <Avatar nome={nome} n={n} />
-                      <Text style={[s.item, { color: cores.texto }]}>{nome}</Text>
-                    </View>
-                    <Text style={[s.itemNota, { color: cores['texto-suave'] }]}>{det}</Text>
-                  </View>
-                  <BarraSeda parte={parte} />
-                </View>
-              ))}
-              <Text style={[s.itemNota, { color: cores['texto-suave'] }]}>Bem dividido este mês.</Text>
-            </View>
-          </CartaoVidro>
-        </Exemplo>,
-    ],
-  ] as [ChaveDoExemplo, ReactNode][]) as Record<ChaveDoExemplo, ReactNode>;
-  if (!daPorta) return <>{itens[qual]}</>;
-  /* o exemplo da porta por onde a pessoa chegou abre a página (DEC-M-163) */
-  return (
-    <View style={s.alto}>
-      <Text style={[s.rotuloTocou, { color: cores.marca }]}>VOCÊ TOCOU EM</Text>
-      {itens[qual]}
     </View>
   );
 }
@@ -316,11 +128,12 @@ function Tabela() {
 
 /* o conteúdo (na janela e na página Ajustes › Homya Plus, app/(abas)/eu/plus.tsx) e a faixa fixa do presente, que cada uma põe
    embaixo do seu jeito; aoFim sai depois de assinar ou de abrir o presente */
-/* o exemplo que sobe para o alto pela porta de entrada (portaDoPlus, a mesma da medição do painel) */
-const EXEMPLO_DA_PORTA: Record<string, ChaveDoExemplo> = {
+/* a cena que sobe para o alto pela porta de entrada (portaDoPlus, a mesma da medição do painel) */
+const CENA_DA_PORTA: Record<string, ChaveDaCena> = {
+  'cartao-dinheiro': 'dinheiro',
   'cartao-casa': 'quem',
   'cartao-compras': 'precos',
-  hist: 'meses',
+  hist: 'dinheiro',
   rotinas: 'repete',
   contas: 'repete',
 };
@@ -413,10 +226,8 @@ export function usePlanos({
     /* o produto da loja com dias grátis próprios (a loja decide): só muda a frase da renovação */
     testeDaLoja = !!loja && !!p && temTeste(p),
     livre = !semPresente && presenteLivre(dados.perfil.planos);
-  /* os exemplos com os nomes da casa quando são dois; sozinho ou com mais, a Bia e o Rafa dos prints */
-  const [a, b] = nomes.length === 2 ? nomes : ['Bia', 'Rafa'];
-  /* a porta: com a prévia de verdade, ela abre a página; sem ela, o exemplo da porta sobe */
-  const exemploDoAlto = previa ? null : (EXEMPLO_DA_PORTA[portaDoPlus(motivo)] ?? null);
+  /* a porta: com a prévia de verdade, ela abre a página; sem ela, a cena da porta sobe */
+  const cenaDaPorta = previa ? null : (CENA_DA_PORTA[portaDoPlus(motivo)] ?? (/limite de cada gasto/i.test(motivo ?? '') ? 'dinheiro' : null));
   const outros = dados.membros.filter(m => m.user_id !== eu).map(m => m.display_name.trim().split(/\s+/)[0]).filter(Boolean);
   const porPessoa = brl(PLAN_MONEY.plus.ano / 12 / Math.max(2, moradores));
   const mensagem = mensagemDaCasa({ para: outros, porPessoaMes: porPessoa, presenteLivre: livre, dias: PRESENTE_DIAS, link: LINK_DO_PLUS });
@@ -487,22 +298,18 @@ export function usePlanos({
       ) : null}
       {/* o motivo de quem chegou por uma trava (o limite, a análise), antes de tudo; com a prévia, o que a pessoa tocou já diz */}
       {motivo && !(previa && tocou) ? <Text style={[s.motivo, { color: cores.texto, borderLeftColor: cores.marca }]}>{motivo}</Text> : null}
-      {exemploDoAlto ? <UmExemplo a={a} b={b} qual={exemploDoAlto} daPorta /> : null}
-      <View style={s.promessa}>
-        <Text style={[s.chamada, { color: cores.texto }]} accessibilityRole="header">
-          Tire a casa{'\n'}
-          <Text style={{ color: cores['texto-suave'] }}>da cabeça.</Text>
-        </Text>
-        <Text style={[s.sub, { color: cores['texto-suave'] }]}>
-          {atual ? `Você está no ${PLAN_NAME.plus}. Tudo isto já é da sua casa.` : `O Plus lembra, divide e faz as contas ${moradores > 1 ? 'por vocês' : 'por você'}.`}
-        </Text>
+      <View style={s.cenas}>
+        {/* quem bateu numa trava vê primeiro a cena do que tocou */}
+        {cenaDaPorta ? <Cena qual={cenaDaPorta} /> : null}
+        <CenaDoAlto texto={atual ? `Você está no ${PLAN_NAME.plus}. Tudo isto já é da sua casa.` : `O Plus lembra, divide e faz as contas ${moradores > 1 ? 'por vocês' : 'por você'}.`} />
+        <CenaAntesDepois />
+        {ORDEM_DAS_CENAS.filter(c => c !== cenaDaPorta).map(c => (
+          <Cena key={c} qual={c} />
+        ))}
+        <Text style={[s.exemplos, { color: cores['texto-suave'] }]}>As cenas mostram uma casa de exemplo.</Text>
       </View>
 
-      <CasaAcesa jaTem={atual} />
-
       {atual ? null : <NumerosDaCasa />}
-
-      <UmExemplo a={a} b={b} qual="monta" />
 
       <View style={s.precos}>
         <View style={s.alto}>
@@ -667,43 +474,24 @@ export function FaixaFixa({ children }: { children: ReactNode }) {
 
 const s = StyleSheet.create({
   tudo: { gap: tam(44), paddingBottom: ESPACO_SEDA[4] },
+  cenas: { gap: ESPACO_SEDA[4] },
+  exemplos: { fontSize: tam(14), lineHeight: tam(19), fontFamily: FONTE.regular, textAlign: 'center' },
   secao: { fontSize: tam(24), lineHeight: tam(30), letterSpacing: -tam(0.5), fontFamily: FONTE.semi },
   previa: { maxHeight: tam(360), overflow: 'hidden' },
   rotuloTocou: { fontSize: tam(12), letterSpacing: tam(1.4), fontFamily: FONTE.semi },
   alto: { gap: ESPACO_SEDA[3], paddingTop: ESPACO_SEDA[2] },
   combinar: { gap: ESPACO_SEDA[5] },
-  promessa: { gap: ESPACO_SEDA[2], marginBottom: -ESPACO_SEDA[5] },
-  chamada: { fontSize: tam(46), lineHeight: tam(48), letterSpacing: -tam(1.8), fontFamily: FONTE.semi },
   motivo: { fontSize: tam(17), lineHeight: tam(24), fontFamily: FONTE.media, borderLeftWidth: 3, paddingLeft: ESPACO_SEDA[3], marginBottom: -ESPACO_SEDA[4] },
   sub: { fontSize: tam(18), lineHeight: tam(25), fontFamily: FONTE.regular },
-  exemplo: { gap: ESPACO_SEDA[4] },
-  exemploTextos: { gap: ESPACO_SEDA[1] },
-  exemploTitulo: { fontSize: tam(24), lineHeight: tam(30), letterSpacing: -tam(0.5), fontFamily: FONTE.semi },
-  exemploTexto: { fontSize: tam(18), lineHeight: tam(25), fontFamily: FONTE.regular },
-  miolo: { gap: ESPACO_SEDA[3] },
   frase: { fontSize: tam(16), lineHeight: tam(23), fontFamily: FONTE.regular },
-  bolha: { alignSelf: 'flex-end', borderRadius: tam(18), paddingHorizontal: ESPACO_SEDA[4], paddingVertical: ESPACO_SEDA[3], maxWidth: '90%' },
-  linhaDoPedido: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], minHeight: tam(40) },
-  linhaIcone: { gap: ESPACO_SEDA[3], paddingVertical: ESPACO_SEDA[3] },
-  linhaIconeTopo: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[4] },
-  icone: { width: tam(44), height: tam(44), borderRadius: tam(12), alignItems: 'center', justifyContent: 'center' },
   item: { fontSize: tam(16), lineHeight: tam(22), fontFamily: FONTE.regular },
   itemNota: { fontSize: tam(14), lineHeight: tam(19), fontFamily: FONTE.regular },
   nota: { fontSize: tam(14), lineHeight: tam(19), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[2] },
   linhaValor: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ESPACO_SEDA[3] },
   linhaPreco: { paddingVertical: ESPACO_SEDA[3] },
-  dif: { fontSize: tam(15), fontFamily: FONTE.media, fontVariant: ['tabular-nums'] },
-  quem: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], flexShrink: 1 },
-  pessoa: { gap: ESPACO_SEDA[2] },
   avatar: { width: tam(32), height: tam(32), borderRadius: tam(16), alignItems: 'center', justifyContent: 'center' },
   avatarLetra: { fontSize: tam(13), fontFamily: FONTE.semi },
   flex: { flex: 1 },
-  marca: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2] },
-  marcaTexto: { fontSize: tam(14), fontFamily: FONTE.media },
-  barras: { flexDirection: 'row', gap: ESPACO_SEDA[3], height: tam(130) },
-  barraCol: { flex: 1, alignItems: 'center', gap: ESPACO_SEDA[2] },
-  barraFundo: { flex: 1, width: '100%', justifyContent: 'flex-end' },
-  barraMes: { width: '100%', borderRadius: tam(6) },
   precos: { gap: ESPACO_SEDA[4] },
   planos: { gap: ESPACO_SEDA[3] },
   plano: { flexDirection: 'row', gap: ESPACO_SEDA[3], borderRadius: tam(20), borderWidth: 2, padding: ESPACO_SEDA[4] },

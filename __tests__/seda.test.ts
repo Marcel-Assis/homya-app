@@ -135,10 +135,12 @@ describe.each(MODOS)('Caderno no tema %s', modo => {
   });
 });
 
-/* a casa que acende na tela do Plus (CasaAcesa, DEC-M-265): é sempre noite, então vale o escuro nos dois temas */
-test('as janelas acesas da tela do Plus: a letra escura passa de 7:1; a pergunta apagada, de 4,5:1', () => {
-  const { CORES_DAS_JANELAS } = require('../src/dados/regras/resultadoPlus');
-  const noite = coresSeda('escuro');
-  for (const k of CORES_DAS_JANELAS as (keyof typeof noite)[]) expect(contraste(noite['acao-texto'], noite[k])).toBeGreaterThanOrEqual(7);
-  expect(contraste(noite['texto-suave'], noite.fundo)).toBeGreaterThanOrEqual(4.5);
+/* as cenas da tela do Plus (CenasDoPlus, DEC-M-265): iguais nos dois temas. O texto fica em cima, longe do clarão, sobre o degradê */
+test('as cenas do Plus: as duas frases passam de 4,5:1 no degradê, e os balões também', () => {
+  const { CENAS, PECAS_DA_CENA: p } = require('../src/tema/cenas') as typeof import('../src/tema/cenas');
+  for (const c of Object.values(CENAS)) for (const letra of [c.titulo, c.suave]) for (const fundo of [c.de, c.ate]) expect(contraste(letra, fundo)).toBeGreaterThanOrEqual(4.5);
+  expect(contraste(p.balaoTexto, p.balao)).toBeGreaterThanOrEqual(4.5);
+  expect(contraste(p.balaoTexto, p.balaoMeu)).toBeGreaterThanOrEqual(4.5);
+  expect(contraste(p.antesTexto, p.antes)).toBeGreaterThanOrEqual(4.5);
+  expect(contraste(p.depoisTexto, p.depois)).toBeGreaterThanOrEqual(4.5);
 });
