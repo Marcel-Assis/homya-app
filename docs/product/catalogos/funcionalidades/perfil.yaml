@@ -25,9 +25,9 @@ funcionalidades:
       evidencia: src/dados/regras/soCasa.ts#soDaCasa
     - regra: 'Tudo nasce da casa: a chave Quem vê e a escolha do bolso não aparecem, e o anotar grava sempre private=false.'
       evidencia: src/dados/regras/soCasa.ts#soDaCasa
-    - regra: 'O endereço do Nivo é o provisório do Gus (https://nivo.marcel-hrzn.workers.dev); app_config.flags.nivo_url troca sem build novo. Abre por cima do Homya, sem moldura (o Safari não guarda o login dentro de uma).'
+    - regra: 'O endereço do Nivo é https://homya.app/nivo (Marcel, 31/12/2026, DEC-M-262), entregue pelo Worker do site a partir do Worker do Nivo; app_config.flags.nivo_url troca sem build novo. Abre por cima do Homya, sem moldura (o Safari não guarda o login dentro de uma).'
       evidencia: src/dados/regras/soCasa.ts#enderecoDoNivo
-    - regra: 'Marcel, 27/12/2026 ("achei que enviava os dados"): no Seu lado pessoal, quem ainda não levou abre /homya/trazer do Nivo, que pede a conta do Nivo e já abre o Entrar com o Homya; quem já levou abre o Nivo no começo.'
+    - regra: 'Marcel, 27/12/2026 ("achei que enviava os dados"): no Seu lado pessoal, quem ainda não levou abre /homya/trazer do Nivo, que pede a conta do Nivo e pergunta se quer Trazer agora antes de abrir o Entrar com o Homya (31/12/2026); quem já levou abre o Nivo no começo.'
       evidencia: src/dados/regras/soCasa.ts#abrirNivoEm
     - regra: 'Os projetos (Tarefas › Projetos) moram na mesma tabela dos hábitos (goals, kind steps), mas são da casa: o filtro guarda os projetos que não são Só eu e as etapas marcadas deles. Até 24/12/2026 sumiam de Tarefas junto com os hábitos.'
       evidencia: src/dados/regras/soCasa.ts#soDaCasa

@@ -1,5 +1,5 @@
 /* Worker do site (worker/index.ts): homya.app/mcp repassa para a Edge Function homya-mcp; o resto é o site estático. */
-import trabalhador, { MCP_PUBLICO, MCP_SUPABASE, SUPABASE, destinoDe, repassar } from '../worker/index';
+import trabalhador, { MCP_PUBLICO, MCP_SUPABASE, SUPABASE, destinoDe, ehDoNivo, repassar } from '../worker/index';
 
 describe('caminhos do conector no domínio do Homya', () => {
   test('o conector e os metadados do OAuth vão para o Supabase', () => {
@@ -32,6 +32,19 @@ describe('caminhos do conector no domínio do Homya', () => {
     expect(com.status).toBe(200);
     expect(await com.text()).toBe('abc123');
     expect((await trabalhador.fetch(req, { ASSETS: assets, OPENAI_APPS_CHALLENGE: '' })).status).toBe(404);
+    expect(assets.fetch).not.toHaveBeenCalled();
+  });
+
+  test('homya.app/nivo é o app Nivo; as páginas das lojas dele ficam neste site', async () => {
+    for (const c of ['/nivo', '/nivo/', '/nivo/voce', '/nivo/homya/volta', '/nivo/sw.js', '/nivo/_expo/static/js/web/x.js']) expect(ehDoNivo(c)).toBe(true);
+    for (const c of ['/', '/nivos', '/eu/nivo', '/nivo/privacidade', '/nivo/termos.html', '/nivo/suporte', '/nivo/excluir-conta/', '/nivo/sobre', '/nivo/estilo.css']) expect(ehDoNivo(c)).toBe(false);
+    const assets = { fetch: jest.fn() };
+    const nivo = { fetch: jest.fn().mockResolvedValue(new Response('nivo')) };
+    const volta = new Request('https://homya.app/nivo/homya/volta?code=a&state=b');
+    expect(await (await trabalhador.fetch(volta, { ASSETS: assets, NIVO: nivo })).text()).toBe('nivo');
+    expect(nivo.fetch).toHaveBeenCalledWith(volta); // o caminho e o código do login vão inteiros
+    const semBarra = await trabalhador.fetch(new Request('https://homya.app/nivo?origem=pwa'), { ASSETS: assets, NIVO: nivo });
+    expect([semBarra.status, semBarra.headers.get('location')]).toEqual([302, 'https://homya.app/nivo/?origem=pwa']);
     expect(assets.fetch).not.toHaveBeenCalled();
   });
 
