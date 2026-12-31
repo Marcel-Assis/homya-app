@@ -124,7 +124,7 @@ function Cartaz({ tom, dor, titulo, suave, texto, leitura, children }: { tom: To
 
 export function CenaDoAlto({ texto }: { texto: string }) {
   return (
-    <Cartaz tom="verde" titulo="Tire a casa" suave="da cabeça." texto={texto} leitura="Exemplo do Homya com o Plus: ainda dá para gastar 663 reais e 40 centavos no mês, Rafa deve 90 reais à Bia e a faxina de sábado já está dividida.">
+    <Cartaz tom="verde" titulo="Tire a casa" suave="da cabeça." texto={texto} leitura="Exemplo do Homya com o Plus: o mês da casa em Finanças, Rafa deve 90 reais à Bia e a faxina de sábado já está dividida.">
       <View style={s.palcoAlto}>
         <Chega espera={80} style={s.centro}>
           <Celular tela="financas" />
@@ -233,18 +233,18 @@ const CENA: Record<ChaveDaCena, () => ReactNode> = {
     </Cartaz>
   ),
   dinheiro: () => (
-    <Cartaz tom="verde" dor="Pra onde foi o dinheiro?" titulo="Quanto ainda dá?" suave="Sem planilha." leitura="Exemplo: em mercado sobram 419 reais, em comer fora sobram 179 reais e 50 centavos, e na casa sobram 247 reais e 70 centavos.">
+    <Cartaz tom="verde" dor="Pra onde foi o dinheiro?" titulo="Quanto dá em" suave="cada gasto." leitura="Exemplo: no mercado ainda dá para gastar 419 reais; em comer fora sobram 179 reais e 50 centavos, na casa sobram 247 reais e 70 centavos e no lazer sobram 120 reais.">
       <View style={s.palco}>
         <Recorte giro={-1.5} style={s.folgado}>
-          <Text style={s.nota}>Ainda dá para gastar em dezembro</Text>
-          <Text style={[s.enorme, { color: C.ok }]}>R$ 663,40</Text>
+          <Text style={s.nota}>No mercado, ainda dá para gastar</Text>
+          <Text style={[s.enorme, { color: C.ok }]}>R$ 419,00</Text>
         </Recorte>
         <Recorte giro={1.5} style={[s.folgado, s.encosta]}>
           {(
             [
-              ['Mercado', 'sobram R$ 419,00', 0.65, 'ok'],
               ['Comer fora', 'sobram R$ 179,50', 0.4, 'ok'],
               ['Casa', 'sobram R$ 247,70', 0.93, 'cat-servicos'],
+              ['Lazer', 'sobram R$ 120,00', 0.55, 'ok'],
             ] as const
           ).map(([k, v, parte, cor]) => (
             <View key={k} style={s.limite}>

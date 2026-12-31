@@ -239,7 +239,7 @@ export function numerosDaCasa(p: {
   const mes = p.k.slice(0, 7);
   const feitas = p.conclusoes.filter(c => c.completed_at.slice(0, 7) === mes).length;
   const soDesteMes = p.contas.filter(c => c.active !== false && c.recurring === false && String(c.month ?? '').slice(0, 7) === mes).length;
-  if (p.saiu > 0) l.push({ chave: 'saiu', numero: brl(p.saiu), hoje: `já saíram em ${p.mes}.`, plus: 'O Plus mostra para onde foi e quanto ainda dá.' });
+  if (p.saiu > 0) l.push({ chave: 'saiu', numero: brl(p.saiu), hoje: `já saíram em ${p.mes}.`, plus: 'O Plus mostra para onde foi e quanto dá em cada gasto.' });
   if (p.moradores > 1 && feitas > 0)
     l.push({ chave: 'feitas', numero: String(feitas), hoje: `${feitas === 1 ? 'tarefa feita' : 'tarefas feitas'} em ${p.mes}.`, plus: 'O Plus mostra quem fez cada parte.' });
   if (soDesteMes > 0)

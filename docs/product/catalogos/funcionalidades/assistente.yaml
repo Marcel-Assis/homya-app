@@ -227,12 +227,14 @@ funcionalidades:
     descricao: 'O campo do alto das 5 abas é só da Mya (Gus 21/12/2026, DEC-M-215: "como já definimos a adição rápida pelo +, esse campo pode ser característico da Mya"): a Mya à esquerda, as sugestões da aba trocando, o microfone à direita; o toque abre a conversa pronta para escrever. Anotar rápido é pelo + (janela rápida). No Grátis, no lugar do campo, um banner no mesmo formato oferece a Mya e chama para o Plus, com a perda à vista. O campo que anotava sozinho (DEC-M-189) saiu: gravava sem perguntar e errava frases ambíguas ("2 cadernos" virava gasto de R$ 2).'
     onde: campo no alto do Hoje, da Casa, de Compras, de Finanças e do Pessoal
     arquivos: [src/components/ui/CampoMya.tsx, src/components/ui/BannerDaMya.tsx, src/dados/regras/bannerDaMya.ts, src/components/ui/TelaSeda.tsx]
-    simbolos: [src/components/ui/CampoMya.tsx#CampoMya, src/components/ui/BannerDaMya.tsx#BannerDaMya, src/dados/regras/bannerDaMya.ts#anotadasNoMes, src/dados/regras/bannerDaMya.ts#perdaDoBanner]
+    simbolos: [src/components/ui/CampoMya.tsx#CampoMya, src/components/ui/BannerDaMya.tsx#BannerDaMya, src/dados/regras/bannerDaMya.ts#anotadasNoMes, src/dados/regras/bannerDaMya.ts#perdaDoBanner, src/dados/regras/bannerDaMya.ts#exemploDoBanner]
     testes: [__tests__/bannerDaMya.test.ts]
     regras:
       - regra: 'No Plus o campo não grava nada sozinho: tudo o que se escreve vai para a Mya, que pergunta o que faltar.'
         evidencia: src/components/ui/CampoMya.tsx#CampoMya
-      - regra: 'No Grátis (planos ligados), o banner é um cartão ilustrado (escolha do Gus às 08:00Z): a Mya grande com o brilho dela, a conversa desenhada (a frase da aba virando o que a Mya faz) e, com 2 ou mais, quantas coisas a pessoa anotou à mão no mês (gastos, tarefas e itens da lista dela); o toque abre a página do Plus.'
+      - regra: 'No Grátis (planos ligados), o banner é um cartão ilustrado (escolha do Gus às 08:00Z): a Mya grande com o brilho dela, a dor da aba no título, a conversa desenhada (o pedido e o que a Mya entrega) e, com 2 ou mais, quantas coisas a pessoa anotou à mão no mês (gastos, tarefas e itens da lista dela); o toque abre a página do Plus.'
         evidencia: src/dados/regras/bannerDaMya.ts#perdaDoBanner
+      - regra: 'O exemplo do banner resolve uma dor da aba com algo que o Grátis não faz (DEC-M-267): reorganizar o que atrasou (Hoje e Mya), dividir a faxina (Casa), o cardápio da semana (Compras) e o limite de cada gasto (Finanças). Nunca o que se faz com um toque, como marcar uma conta como paga. Quem mora só vê a faxina da semana na Casa.'
+        evidencia: src/dados/regras/bannerDaMya.ts#exemploDoBanner
     regras_estado: lido-no-codigo
     estado: implementada

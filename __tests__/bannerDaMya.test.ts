@@ -1,4 +1,4 @@
-import { anotadasNoMes, EXEMPLO_DO_BANNER, perdaDoBanner } from '@/dados/regras/bannerDaMya';
+import { anotadasNoMes, exemploDoBanner, perdaDoBanner } from '@/dados/regras/bannerDaMya';
 
 describe('banner da Mya no Grátis', () => {
   const d = {
@@ -14,7 +14,18 @@ describe('banner da Mya no Grátis', () => {
     expect(perdaDoBanner(1)).toBe('Uma frase e está feito.');
     expect(perdaDoBanner(14)).toBe('Este mês você anotou 14 coisas à mão.');
   });
-  it('toda aba tem a frase e o que a Mya faz', () => {
-    for (const x of Object.values(EXEMPLO_DO_BANNER)) expect(x.frase && x.feito).toBeTruthy();
+  const ABAS = ['hoje', 'casa', 'compras', 'financas', 'pessoal'] as const;
+  it('toda aba parte de uma dor (uma pergunta) e diz o pedido e o que a Mya entrega', () => {
+    for (const n of [1, 3]) for (const a of ABAS) {
+      const x = exemploDoBanner(a, n);
+      expect(x.dor.endsWith('?')).toBe(true);
+      expect(x.frase && x.feito).toBeTruthy();
+    }
+  });
+  it('não vende o que o Grátis já faz com um toque (DEC-M-267)', () => {
+    for (const n of [1, 3]) for (const a of ABAS) expect(exemploDoBanner(a, n).frase).not.toMatch(/paguei|paga|acabou|anota/);
+  });
+  it('quem mora só não vê divisão', () => {
+    for (const a of ABAS) expect(JSON.stringify(exemploDoBanner(a, 1))).not.toMatch(/entre nós|deve|acerto|revez/);
   });
 });
