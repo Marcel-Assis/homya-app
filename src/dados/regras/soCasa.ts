@@ -69,8 +69,8 @@ export function ladoPessoal(d: TudoDaCasa, eu: string | null): LadoPessoal {
   return { habitos, projetos, remedios, tarefas, anotacoes, listas, contas, gastos, dividas, carros, total: habitos + projetos + remedios + tarefas + anotacoes + listas + contas + gastos + dividas + carros };
 }
 
-/* o endereço do Nivo, o app pessoal (Gus, 22/12/2026: provisório); app_config.flags.nivo_url troca sem build novo */
-export const NIVO_URL = 'https://nivo.marcel-hrzn.workers.dev';
+/* o endereço do Nivo, o app pessoal (Marcel, 31/12/2026: homya.app/nivo, pelo worker/index.ts); app_config.flags.nivo_url troca sem build novo */
+export const NIVO_URL = 'https://homya.app/nivo';
 export const enderecoDoNivo = (flags: Record<string, unknown> | null | undefined) =>
   typeof flags?.nivo_url === 'string' && /^https:\/\//.test(flags.nivo_url) ? flags.nivo_url : NIVO_URL;
 /* "Abrir o Nivo" leva tudo num toque (Marcel, 27/12/2026: "achei que enviava os dados"): quem ainda não levou abre /homya/trazer do Nivo,

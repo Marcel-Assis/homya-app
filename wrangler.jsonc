@@ -8,7 +8,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "homya-app",
-  // o código só roda antes nos caminhos do conector do Homya 2 (homya.app/mcp e os metadados do OAuth); o resto é o site estático
+  // o código só roda antes nos caminhos do conector do Homya 2 (homya.app/mcp e os metadados do OAuth) e em /nivo (o app Nivo); o resto é o site estático
   "main": "worker/index.ts",
   "compatibility_date": "2026-10-01",
   // o endereço homya-app.marcel-hrzn.workers.dev e os das prévias ficam ligados a cada publicação (sem isto, o deploy pode desligar)
@@ -18,8 +18,10 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/mcp", "/mcp/", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/*", "/.well-known/oauth-authorization-server", "/.well-known/oauth-authorization-server/*", "/.well-known/openai-apps-challenge"]
+    "run_worker_first": ["/nivo", "/nivo/*", "/mcp", "/mcp/", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/*", "/.well-known/oauth-authorization-server", "/.well-known/oauth-authorization-server/*", "/.well-known/openai-apps-challenge"]
   },
+  // o Nivo, o app pessoal, é outro Worker (repositório Marcel-Assis/nivo) e abre em homya.app/nivo (worker/index.ts)
+  "services": [{ "binding": "NIVO", "service": "nivo" }],
   // o código de verificação do domínio que o painel da OpenAI mostra no envio (não é segredo); vazio = 404
   "vars": { "OPENAI_APPS_CHALLENGE": "" },
   "previews": {}

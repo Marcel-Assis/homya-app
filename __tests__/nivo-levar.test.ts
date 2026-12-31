@@ -135,8 +135,8 @@ describe('na tela', () => {
 
 describe('Abrir o Nivo leva tudo num toque (Marcel, 27/12/2026)', () => {
   it('quem ainda não levou abre o Trazer do Nivo; quem já levou abre o começo', () => {
-    expect(abrirNivoEm('https://nivo.marcel-hrzn.workers.dev', '')).toBe('https://nivo.marcel-hrzn.workers.dev/homya/trazer');
+    expect(abrirNivoEm('https://homya.app/nivo', '')).toBe('https://homya.app/nivo/homya/trazer');
     expect(abrirNivoEm('https://nivo.exemplo.app/', null)).toBe('https://nivo.exemplo.app/homya/trazer');
-    expect(abrirNivoEm('https://nivo.marcel-hrzn.workers.dev', 'Levado para o Nivo em 24/12')).toBe('https://nivo.marcel-hrzn.workers.dev');
+    expect(abrirNivoEm('https://homya.app/nivo', 'Levado para o Nivo em 24/12')).toBe('https://homya.app/nivo');
   });
 });

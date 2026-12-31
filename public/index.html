@@ -161,6 +161,25 @@
     <div id="root"></div>
     <div id="abertura" role="progressbar" aria-label="Carregando o Homya"><img src="/icons/icon-192.png" alt="" /><div class="fio"></div></div>
     <script>
+      /* /nivo é outro app (worker/index.ts). Se esta página abriu lá, foi o service worker antigo do Homya que respondeu por ele: espera o
+         novo, que deixa o Nivo passar, e recarrega (no máximo uma vez por minuto) */
+      if (/^\/nivo(\/|$)/.test(location.pathname) && navigator.serviceWorker) {
+        (function () {
+          var foi = false;
+          function ir() {
+            var antes = +sessionStorage.getItem('homya-foi-ao-nivo') || 0;
+            if (foi || Date.now() - antes < 60000) return;
+            foi = true;
+            sessionStorage.setItem('homya-foi-ao-nivo', String(Date.now()));
+            location.reload();
+          }
+          navigator.serviceWorker.addEventListener('controllerchange', ir);
+          navigator.serviceWorker.getRegistration('/').then(function (r) { return r && r.update(); }).catch(function () {});
+          setTimeout(ir, 4000);
+        })();
+      }
+    </script>
+    <script>
       /* o tema e a cor da casa guardados no aparelho (TemaProvider, chave homya-aparencia) já na abertura; as cores são as de
          luzDoFundo e CORES_DA_CASA em src/tema/seda.ts */
       (function () {
