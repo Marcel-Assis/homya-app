@@ -43,7 +43,7 @@ Estado das regras das 3 funcionalidades: 3 lido-no-codigo (critérios em [cobert
 - As janelas (JanelaSeda, Janela, a folha curta e o Criar) abrem no meio da tela, numa caixa de até 600 px, e fecham no X, no Esc ou clicando fora. (`design-system.computador`; evidência: `src/components/ui/NoMeio.tsx#JanelaNoMeio`)
 - BlocoResumo (DEC-M-240): o bloco das abas que organizam: ícone, nome da parte e link no alto; a frase do estado e um detalhe; a barra quando há; os botões de organizar em pílulas numa linha só que rola para o lado. O setor na linha do Hoje (LinhaAgenda setor) usa cores que passam 4,5:1. (`design-system.seda`; evidência: `src/components/ui/BlocoResumo.tsx#BlocoResumo`)
 - Texto e texto suave passam 4,5:1 sobre o fundo, o cartão sólido e o vidro, nos dois temas e nas quatro cores da casa; pílula 4,5:1 sobre o fundo dela; faixa, check e barra 3:1. (`design-system.seda`; evidência: `__tests__/seda.test.ts`)
-- Formulários simples (DEC-M-116): à vista só 1 ou 2 campos; o resto vem pronto em PilulasProntas (todas à vista, quebrando de linha, DEC-M-255; cada pílula abre só a sua escolha e fecha ao escolher; a que o texto mudou acende) e o raro fica em Mais detalhes (MaisOpcoes), fechado também ao mudar um item. (`design-system.seda`; evidência: `src/components/ui/PilulasProntas.tsx#PilulasProntas`)
+- Formulários simples (DEC-M-116): à vista só 1 ou 2 campos; o resto vem pronto em PilulasProntas (todas à vista, em duas colunas iguais, e a que sobra ocupa a linha, DEC-M-256; cada pílula abre só a sua escolha e fecha ao escolher; a que o texto mudou acende) e o raro fica em Mais detalhes (MaisOpcoes), fechado também ao mudar um item. (`design-system.seda`; evidência: `src/components/ui/PilulasProntas.tsx#PilulasProntas`)
 - Quem vê no alto de todo formulário de criar, antes do nome (DEC-M-124): a chave ChaveQuemVe ("A casa \| Só eu") com a frase do que acontece embaixo, nunca numa pílula nem em Mais detalhes; o botão de criar repete a escolha ("Criar só para mim"). Conta, gasto e entrada usam a ChaveBolso ("De quem é": Casa, Pessoal, os bolsos criados), também morando sozinho; nas outras, morando sozinho, a chave some. (`design-system.seda`; evidência: `src/components/ui/ChaveQuemVe.tsx#ChaveQuemVe`)
 - A luz do fundo não usa filtro de desfoque: brilho e sombra são traços empilhados, e uma vela do fundo esconde a luz antes da lista. (`design-system.seda`; evidência: `src/components/ui/FundoLuz.tsx#FundoLuz`)
 - No Android o vidro vira cartão sólido (superficie), porque o desfoque é caro e falha em aparelhos antigos. (`design-system.seda`; evidência: `src/components/ui/Seda.tsx#CartaoVidro`)
@@ -68,7 +68,7 @@ Estado das regras das 3 funcionalidades: 3 lido-no-codigo (critérios em [cobert
 - A liga das casas abre pelo troféu ao lado do sino, no alto das 5 abas (DEC-M-099; antes ficava em destaque na Casa, DEC-M-029): liga do mês, lugar, quanto falta para subir e o ranking do grupo. (`design-system.seda`; evidência: `src/components/casa/Liga.tsx#PaginaDaLiga`)
 - O anel de luz tem dez cores para escolher desde o começo e Cobre, Prata e Ouro pelo nível; sem escolha, segue o tom do nível (DEC-M-029). (`design-system.seda`; evidência: `src/components/bordas/anel.ts#anelDe`)
 
-## Código (67 arquivos, 8351 linhas)
+## Código (67 arquivos, 8359 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -94,7 +94,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/tema/TemaProvider.tsx` | 151 | Tema e paleta do app: | TemaProvider, corDaBarraDoSistema, estiloDe, TemaEscuro, useTemaOpcional, useTema, useSeda |
 | `src/components/ui/BlocoResumo.tsx` | 149 | O bloco de resumo das abas que organizam (Gus, 24/12/2026, DEC-M-240, print 2-telas de project-files/resumo-n… | BlocoResumo |
 | `src/components/ui/Aviso.tsx` | 143 | Aviso curto no alto da tela, logo abaixo da barra de status, como os avisos do iPhone: | AvisoProvider, useAviso |
-| `src/components/ui/ChaveQuemVe.tsx` | 132 | A chave do Quem vê no alto do formulário de criar (Gus, 12/12/2026, DEC-M-124): | EscolhaChave, ChaveQuemVe, ChaveQuemVeAntiga |
+| `src/components/ui/ChaveQuemVe.tsx` | 136 | A chave do Quem vê no alto do formulário de criar (Gus, 12/12/2026, DEC-M-124): | EscolhaChave, ChaveQuemVe, ChaveQuemVeAntiga |
 | `src/components/ui/JanelaSeda.tsx` | 131 | A janela da Homya Seda (Gus, 04/12/2026, DEC-M-020): | JanelaSeda, FolhaSeda |
 | `src/components/ui/Ordenar.tsx` | 126 | Ordenar do jeito da pessoa, como no Lembretes do iPhone: | BotaoOrdenar, TituloComAcao, ListaOrdenar |
 | `src/components/ui/Teclado.tsx` | 126 | "Concluir" no teclado, para guardar o teclado e continuar vendo o resto da tela (Gus 01/11). | useTecladoProps, BarraDoTeclado, ComBarraDoTeclado, BarraDaJanela, EntradaDeTexto, useMascara, SobeComTeclado, topoNoAndroid |
@@ -110,10 +110,10 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/Botao.tsx` | 76 | Botão com o mesmo canto e o mesmo contorno do BotaoSeda (pente fino de consistência, Gus 13/12/2026: | Botao |
 | `src/components/ui/Sol.tsx` | 72 | O sol da marca, como na capa do brand book da Ticto: | Sol, LuzDoAlto |
 | `src/components/ui/Vazio.tsx` | 72 | Lista vazia que ensina (Gus 10/12/2026, redesenho etapa 2, print 21): | Vazio |
+| `src/components/ui/Campo.tsx` | 70 | Campo de texto: | Campo |
 | `src/components/ui/VazioSeda.tsx` | 69 | A aba vazia que ensina o primeiro passo com um botão só (Gus 12/12/2026, prints ambientar-abas, 6-telas-vazia… | VazioSeda |
 | `src/lib/mascaras.ts` | 69 | Máscaras dos campos de número (Gus 02/11): | decimalDosDigitos, noFormatoDecimal, tempoDosDigitos, horaDosDigitos, dataDosDigitos, aplicarMascara, tecladoDaMascara, tamanhoDaMascara |
 | `src/components/ui/Seletores.tsx` | 68 | Escolher qualquer dia (Gus, 06/12/2026: | CalendarioDia |
-| `src/components/ui/PilulasEscolha.tsx` | 67 | As pílulas de escolher com um toque (redesenho etapa 2, Gus 10/12/2026, print 20): | PilulasEscolha |
 | … | | +27 arquivos | |
 
 ## Testes

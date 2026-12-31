@@ -1,11 +1,11 @@
 /* A janela rápida do + (Gus 21/12/2026, DEC-M-217, prints em project-files/adicionar-um-clique): um toque no + e já se escreve.
-   Tarefa · Gasto · Compra no alto (abre no tipo da aba, regras/adicionar.ts), um campo com o teclado aberto (o toque no + é o
+   Tarefa · Gasto · Conta · Compra no alto (abre no tipo da aba, regras/adicionar.ts; o Gasto e a Conta levam à página deles,
+   DEC-M-256), um campo com o teclado aberto (o toque no + é o
    pedido: a regra de não abrir janela com teclado, de 01/11, vale para janela que abre sozinha), pílulas no lugar de campos e
    Salvar, que fecha e mostra o aviso com Desfazer. O nome escrito passa de um tipo para o outro. "Mais detalhes" abre o
-   formulário completo de antes com o que já foi escrito, e o "Mais" embaixo leva aos outros tipos (hábito, conta, remédio…). */
+   formulário completo de antes com o que já foi escrito, e o "Mais" embaixo leva aos outros tipos (agenda, anotação…). */
 import { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { CircleCheck, Receipt, ShoppingCart } from 'lucide-react-native';
 
 import { BotaoPilula } from '@/components/ui/SedaLista';
 import { BotaoSeda } from '@/components/ui/Seda';
@@ -13,25 +13,22 @@ import { Campo, ChaveQuemVe, EscolhaChave, useAviso, type CampoRef } from '@/com
 import { PilulasEscolha } from '@/components/ui/PilulasEscolha';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
-import { GASTO_MAX, useDinheiro } from '@/dados/dinheiro';
 import { usePerfil } from '@/dados/perfil';
 import { useTarefas } from '@/dados/tarefas';
-import { contaDoGasto, lerGastoRapido, SALVAR_DO_TIPO, TIPOS_DE_GASTO_RAPIDOS, TITULO_DO_TIPO, type TipoRapido } from '@/dados/regras/adicionar';
+import { SALVAR_DO_TIPO, temPagina, TITULO_DO_TIPO, type TipoRapido } from '@/dados/regras/adicionar';
 import type { Destino, OpcaoCriar } from '@/dados/regras/busca';
 import { costumaAcabar } from '@/dados/regras/compras';
-import { BOLSO_CASA, BOLSO_PESSOAL, bolsoParaGravar, contasDoMes, ehDividida, paga, pagamentoDe } from '@/dados/regras/dinheiro';
 import { diasPerto } from '@/dados/regras/pilulasRapidas';
 import { colunasDe, comEscolha, formDe, lerTarefaEscrita, type FormTarefa } from '@/dados/regras/tarefas';
-import { brl, diaFalado, hojeStr, semEmoji, somarDias } from '@/lib/datas';
+import { diaFalado, hojeStr } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { tam } from '@/tema/escala';
 import { FONTE } from '@/tema/tokens';
 
 /* o que "Mais detalhes" leva ao formulário completo */
 /* tarefa: a tarefa já lida, como seria gravada (o nome limpo, o dia, a hora, quem faz e quem vê) */
-export type RascunhoRapido = { titulo: string; valor: string; soEu: boolean; dia?: string; tipo?: string | null; tarefa?: Partial<FormTarefa> };
+export type RascunhoRapido = { titulo: string; soEu: boolean; tarefa?: Partial<FormTarefa> };
 
-const ICONE_DO_TIPO = { tarefa: CircleCheck, gasto: Receipt, compra: ShoppingCart };
 const nomeCurto = (nome: string) => nome.split(' ')[0];
 
 export function AdicionarRapido({
@@ -57,23 +54,19 @@ export function AdicionarRapido({
   const { cores } = useSeda();
   const { dados, eu } = useDados();
   const { criar } = useTarefas();
-  const { anotarGasto, pagarMes } = useDinheiro();
   const { anotarItem } = useCompras();
   const { cheio } = usePerfil();
   const aviso = useAviso();
   const hoje = hojeStr();
   const junto = dados.membros.length > 1;
 
-  const [tipo, setTipo] = useState<TipoRapido>(inicial);
+  const [tipo, setTipo] = useState<'tarefa' | 'compra'>(inicial === 'compra' ? 'compra' : 'tarefa');
   const [nome, setNome] = useState('');
-  const [valor, setValor] = useState('');
   const [soEu, setSoEu] = useState(soMeu);
-  const [dia, setDia] = useState(hoje);
   /* na tarefa, só o que a pessoa tocou vale por cima do que foi escrito (comEscolha, como na Nova tarefa); o Quem vê vale sempre */
   const [escolha, setEscolha] = useState<Partial<FormTarefa>>({});
-  const [tipoGasto, setTipoGasto] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
-  useEffect(() => setErro(null), [tipo, nome, valor]);
+  useEffect(() => setErro(null), [tipo, nome]);
   /* o teclado abre sozinho no campo do tipo (o toque no + é o pedido). Pelo ref e depois da folha subir: na web a janela põe o foco
      no fundo escurecido ao abrir, e o autoFocus se perdia (um espaço digitado fechava a janela) */
   const campo = useRef<CampoRef>(null);
@@ -89,10 +82,9 @@ export function AdicionarRapido({
 
   const detalhes = () =>
     aoDetalhes(tipo, {
-      titulo: tipo === 'gasto' && !nome.trim() && tipoGasto ? semEmoji(tipoGasto) : nome.trim(),
-      valor,
+      titulo: nome.trim(),
       soEu,
-      ...(tipo === 'tarefa' ? { tarefa: { titulo: tarefa.titulo, dia: tarefa.dia, hora: tarefa.hora, repete: tarefa.repete, cada: tarefa.cada, semana: tarefa.semana, diaMes: tarefa.diaMes, quem: tarefa.quem, soEu: tarefa.soEu } } : tipo === 'gasto' ? { dia, tipo: tipoGasto } : {}),
+      ...(tipo === 'tarefa' ? { tarefa: { titulo: tarefa.titulo, dia: tarefa.dia, hora: tarefa.hora, repete: tarefa.repete, cada: tarefa.cada, semana: tarefa.semana, diaMes: tarefa.diaMes, quem: tarefa.quem, soEu: tarefa.soEu } } : {}),
     });
 
   const salvarTarefa = () => {
@@ -109,25 +101,6 @@ export function AdicionarRapido({
     aviso(`${c.title}: para ${diaFalado(c.due_date, hoje)}${c.due_time ? ` às ${c.due_time}` : ''}${f.soEu ? ' · só você vê' : com ? ` · com ${com}` : ''}`, { desfazer: r.desfazer });
   };
 
-  const salvarGasto = () => {
-    if (cheio('gastos')) return detalhes();
-    const g = lerGastoRapido(valor, nome, tipoGasto, GASTO_MAX);
-    if (!g.ok) return setErro(g.erro);
-    /* "paguei a luz" com a Luz do mês ainda por pagar: marca a conta como paga, sem um gasto que somaria com ela (DEC-M-225);
-       só a conta do mesmo Quem vê (o gasto "Só eu" nunca vira pagamento que a casa vê) */
-    const k = `${dia.slice(0, 7)}-01`;
-    const abertas = contasDoMes(dados.contas, k, dados.pagamentos).filter(c => !ehDividida(c) && !!c.private === soEu && !paga(pagamentoDe(c, k, dados.pagamentos)));
-    const conta = nome.trim() ? contaDoGasto(nome, abertas, eu ?? '') : null;
-    if (conta) {
-      const volta = pagarMes(conta, k, g.valor, true, { dia });
-      aoFechar();
-      return aviso(`${conta.title} paga: ${brl(g.valor)}`, { desfazer: volta });
-    }
-    const desfazer = anotarGasto({ title: g.titulo, amount: g.valor, category: g.tipo, day: dia, ...bolsoParaGravar(soEu ? BOLSO_PESSOAL : BOLSO_CASA) });
-    aoFechar();
-    aviso(`Gasto anotado: ${brl(g.valor)}${soEu ? ' · só você vê' : ''}`, { desfazer });
-  };
-
   const salvarCompra = (texto = nome) => {
     if (!texto.trim()) return setErro('Escreva o que comprar, como Leite.');
     const r = anotarItem(texto);
@@ -137,9 +110,9 @@ export function AdicionarRapido({
     aviso(`${r.titulo} na lista`, { desfazer: r.desfazer });
   };
 
-  const salvar = tipo === 'tarefa' ? salvarTarefa : tipo === 'gasto' ? salvarGasto : () => salvarCompra();
-  /* o dia muda de sentido com o tipo: a tarefa olha para a frente (Hoje, Amanhã, Sábado), o gasto para trás (Hoje, Ontem) */
-  const trocar = (t: TipoRapido) => (setTipo(t), setDia(hoje));
+  const salvar = tipo === 'tarefa' ? salvarTarefa : () => salvarCompra();
+  /* o Gasto e a Conta têm página própria: o toque já abre lá, com o nome que foi escrito */
+  const trocar = (t: TipoRapido) => (temPagina(t) ? aoDetalhes(t, { titulo: nome.trim(), soEu }) : setTipo(t));
   const faltam = tipo === 'compra' ? costumaAcabar(dados.frequentes, dados.compras, 6) : [];
 
   return (
@@ -147,67 +120,28 @@ export function AdicionarRapido({
       {tipos.length > 1 ? (
         <EscolhaChave<TipoRapido>
           rotulo="O que você quer adicionar"
-          opcoes={tipos.map(t => ({ v: t, titulo: TITULO_DO_TIPO[t], icone: ICONE_DO_TIPO[t] }))}
+          opcoes={tipos.map(t => ({ v: t, titulo: TITULO_DO_TIPO[t] }))}
           valor={tipo}
           aoMudar={trocar}
+          compacta
         />
       ) : null}
       {/* Quem vê no alto, como em todo formulário de criar (DEC-M-124), só quando há com quem dividir; a lista de compras é sempre da casa */}
       {junto && tipo !== 'compra' ? <ChaveQuemVe soEu={soEu} aoMudar={setSoEu} /> : null}
 
-      {tipo === 'gasto' ? (
-        <>
-          <Campo
-            rotulo="Quanto (R$)"
-            value={valor}
-            onChangeText={setValor}
-            mascara="decimal"
-            placeholder="0,00"
-            className="h-16 font-semi text-[32px]"
-            ref={campo}
-            erro={erro && /quanto|valor/i.test(erro) ? erro : undefined}
-          />
-          <Campo
-            rotulo="Em quê (se quiser)"
-            value={nome}
-            onChangeText={setNome}
-            placeholder={tipoGasto ? semEmoji(tipoGasto) : 'Padaria'}
-            maxLength={80}
-            returnKeyType="done"
-            onSubmitEditing={salvar}
-            erro={erro && !/quanto|valor/i.test(erro) ? erro : undefined}
-          />
-          <PilulasEscolha<string>
-            rotulo="Tipo"
-            opcoes={TIPOS_DE_GASTO_RAPIDOS.map(t => ({ v: t, titulo: semEmoji(t) }))}
-            valor={tipoGasto}
-            aoEscolher={v => setTipoGasto(x => (x === v ? null : v))}
-          />
-          <PilulasEscolha<string>
-            rotulo="Quando"
-            opcoes={[
-              { v: hoje, titulo: 'Hoje' },
-              { v: somarDias(hoje, -1), titulo: 'Ontem' },
-            ]}
-            valor={dia}
-            aoEscolher={setDia}
-          />
-        </>
-      ) : (
-        <Campo
-          key={tipo}
-          rotulo={tipo === 'tarefa' ? 'O quê' : 'O que comprar'}
-          value={nome}
-          onChangeText={setNome}
-          placeholder={tipo === 'tarefa' ? 'Lavar a louça' : 'Leite'}
-          maxLength={80}
-          ref={campo}
-          returnKeyType="done"
-          onSubmitEditing={salvar}
-          erro={erro ?? undefined}
-          dica={tipo === 'tarefa' && !nome.trim() ? 'Pode escrever tudo: “lavar o carro sexta 18h”' : undefined}
-        />
-      )}
+      <Campo
+        key={tipo}
+        rotulo={tipo === 'tarefa' ? 'O quê' : 'O que comprar'}
+        value={nome}
+        onChangeText={setNome}
+        placeholder={tipo === 'tarefa' ? 'Lavar a louça' : 'Leite'}
+        maxLength={80}
+        ref={campo}
+        returnKeyType="done"
+        onSubmitEditing={salvar}
+        erro={erro ?? undefined}
+        dica={tipo === 'tarefa' && !nome.trim() ? 'Pode escrever tudo: “lavar o carro sexta 18h”' : undefined}
+      />
 
       {tipo === 'tarefa' ? (
         <>

@@ -60,3 +60,8 @@ test('sem className em Animated.*: o NativeWind não embrulha o Animated e a cla
   const ruins = TODAS.filter(c => /^Animated\./.test(c.tag));
   expect(ruins.map(c => `${c.onde} <${c.tag}> ${c.texto}`)).toEqual([]);
 });
+
+test('campo de texto com letra grande só pela peça Campo (grande): no iPhone a letra que não cabe na altura aparece cortada (DEC-M-256)', () => {
+  const ruins = TODAS.filter(c => /^(Campo|TextInput|EntradaDeTexto)$/.test(c.tag) && !c.onde.startsWith('components/ui/Campo.tsx') && /text-(\[(1[89]|[2-9]\d)px\]|numero|chamada|titulo-grande|relogio)/.test(c.texto));
+  expect(ruins.map(c => `${c.onde} ${c.texto}`)).toEqual([]);
+});

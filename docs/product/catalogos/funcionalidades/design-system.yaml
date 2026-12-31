@@ -15,7 +15,7 @@ funcionalidades:
         evidencia: src/components/ui/BlocoResumo.tsx#BlocoResumo
       - regra: 'Texto e texto suave passam 4,5:1 sobre o fundo, o cartão sólido e o vidro, nos dois temas e nas quatro cores da casa; pílula 4,5:1 sobre o fundo dela; faixa, check e barra 3:1.'
         evidencia: __tests__/seda.test.ts
-      - regra: 'Formulários simples (DEC-M-116): à vista só 1 ou 2 campos; o resto vem pronto em PilulasProntas (todas à vista, quebrando de linha, DEC-M-255; cada pílula abre só a sua escolha e fecha ao escolher; a que o texto mudou acende) e o raro fica em Mais detalhes (MaisOpcoes), fechado também ao mudar um item.'
+      - regra: 'Formulários simples (DEC-M-116): à vista só 1 ou 2 campos; o resto vem pronto em PilulasProntas (todas à vista, em duas colunas iguais, e a que sobra ocupa a linha, DEC-M-256; cada pílula abre só a sua escolha e fecha ao escolher; a que o texto mudou acende) e o raro fica em Mais detalhes (MaisOpcoes), fechado também ao mudar um item.'
         evidencia: src/components/ui/PilulasProntas.tsx#PilulasProntas
       - regra: 'Quem vê no alto de todo formulário de criar, antes do nome (DEC-M-124): a chave ChaveQuemVe ("A casa | Só eu") com a frase do que acontece embaixo, nunca numa pílula nem em Mais detalhes; o botão de criar repete a escolha ("Criar só para mim"). Conta, gasto e entrada usam a ChaveBolso ("De quem é": Casa, Pessoal, os bolsos criados), também morando sozinho; nas outras, morando sozinho, a chave some.'
         evidencia: src/components/ui/ChaveQuemVe.tsx#ChaveQuemVe

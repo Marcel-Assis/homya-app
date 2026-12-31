@@ -1,6 +1,7 @@
 /* Criar (o + do menu, em qualquer tela). Desde 21/12/2026 (Gus, DEC-M-217) o + abre direto a janela rápida (AdicionarRapido):
-   Tarefa · Gasto · Compra no alto, já no tipo da aba, e os outros tipos num "Mais" embaixo. Antes eram 2 toques (a grade de
-   quadrados do Criar v2 e depois o formulário). */
+   Tarefa · Gasto · Conta · Compra no alto, já no tipo da aba, e os outros tipos num "Mais" embaixo. Antes eram 2 toques (a grade de
+   quadrados do Criar v2 e depois o formulário). O Gasto e a Conta abrem direto a página deles, e em Finanças o + já abre nela
+   (Marcel 31/12/2026, DEC-M-256). */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { SlideInDown } from 'react-native-reanimated';
@@ -12,7 +13,7 @@ import { AdicionarRapido, type RascunhoRapido } from '@/components/AdicionarRapi
 import { JanelasDoCriar, useIrPara, useMostrar } from '@/components/Criar';
 import { MOV } from '@/components/ui';
 import { useNasceSoMeu } from '@/dados/origem';
-import { TIPOS_RAPIDOS, tipoDaAba, type TipoRapido } from '@/dados/regras/adicionar';
+import { temPagina, TIPOS_RAPIDOS, tipoDaAba, type TipoRapido } from '@/dados/regras/adicionar';
 import { GRUPOS_CRIAR, type Destino, type SecaoCriar } from '@/dados/regras/busca';
 import { gravar, ler } from '@/lib/guardado';
 import { useSeda, useTema } from '@/tema/TemaProvider';
@@ -113,7 +114,6 @@ export function CriarProvider({ children }: { children: ReactNode }) {
   /* a seção (no Pessoal, o hábito primeiro no "Mais", DEC-M-201) e o tipo em que a janela rápida abre (DEC-M-217) */
   const [secao, setSecao] = useState<SecaoCriar | undefined>();
   const [tipo, setTipo] = useState<TipoRapido>('tarefa');
-  const abrir = useCallback((x?: SecaoCriar, t?: TipoRapido) => (setSecao(x), setTipo(t ?? tipoDaAba(x)), setAberta(true)), []);
   const fechar = useCallback(() => setAberta(false), []);
   const { ir, janela, fechar: fecharJanela } = useIrPara(fechar);
   /* "Mais detalhes": o formulário completo de antes, com o que já foi escrito na janela rápida */
@@ -121,9 +121,21 @@ export function CriarProvider({ children }: { children: ReactNode }) {
   const detalhes = useCallback(
     (t: TipoRapido, r: RascunhoRapido) => {
       setRascunho(r);
-      ir(t === 'gasto' ? { janela: 'gasto' } : { janela: 'tarefa' });
+      ir({ janela: temPagina(t) ? t : 'tarefa' });
     },
     [ir],
+  );
+  const mostrar = useMostrar();
+  const veFinancas = mostrar({ id: 'conta', parte: 'bills' });
+  const abrir = useCallback(
+    (x?: SecaoCriar, pedido?: TipoRapido) => {
+      const t = pedido ?? tipoDaAba(x);
+      if (temPagina(t) && veFinancas) return setRascunho(null), ir({ janela: t }, true);
+      setSecao(x);
+      setTipo(t);
+      setAberta(true);
+    },
+    [ir, veFinancas],
   );
   const criar = useCallback(
     (id: string) => {

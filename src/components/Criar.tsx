@@ -47,7 +47,8 @@ export function useMostrar() {
   );
 }
 
-/* abre o destino depois que o Anotar fecha (no celular, uma janela não abre enquanto a outra ainda está saindo) */
+/* abre o destino depois que o Anotar fecha (no celular, uma janela não abre enquanto a outra ainda está saindo).
+   semEspera: não havia janela aberta (o + de Finanças), então abre na hora */
 export function useIrPara(fecharAnotar: () => void) {
   const router = useRouter();
   const soMeu = useNasceSoMeu(); // o que abre em outra aba (o Projeto, em Tarefas) leva junto que veio do Pessoal
@@ -55,10 +56,10 @@ export function useIrPara(fecharAnotar: () => void) {
   const t = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => void (t.current && clearTimeout(t.current)), []);
   const ir = useCallback(
-    (d: Destino) => {
+    (d: Destino, semEspera = false) => {
       fecharAnotar();
       if ('rota' in d) return router.navigate((soMeu && d.rota.startsWith('/tarefas?abrir=projetos') ? `${d.rota}&pessoal=1` : d.rota) as never);
-      t.current = setTimeout(() => setJanela(d.janela), Platform.OS === 'web' ? 0 : 400);
+      t.current = setTimeout(() => setJanela(d.janela), Platform.OS === 'web' || semEspera ? 0 : 400);
     },
     [fecharAnotar, router, soMeu],
   );
@@ -83,9 +84,9 @@ export function JanelasDoCriar({ janela, aoFechar, rascunho }: { janela: Janela 
         novo
         aoFechar={aoFechar}
         bolso={soMeu ? BOLSO_PESSOAL : undefined}
-        rascunho={rascunho ? { titulo: rascunho.titulo, valor: rascunho.valor, soEu: rascunho.soEu, bolso: rascunho.soEu ? BOLSO_PESSOAL : BOLSO_CASA, dia: rascunho.dia, tipo: rascunho.tipo } : undefined}
+        rascunho={rascunho ? { titulo: rascunho.titulo, valor: '', soEu: rascunho.soEu, bolso: rascunho.soEu ? BOLSO_PESSOAL : BOLSO_CASA } : undefined}
       />
-      <JanelaConta aberta={janela === 'conta'} conta={null} mes={mes} aoFechar={aoFechar} inicial={soMeu ? { titulo: '', valor: null, soEu: true, bolso: BOLSO_PESSOAL } : undefined} />
+      <JanelaConta aberta={janela === 'conta'} conta={null} mes={mes} aoFechar={aoFechar} inicial={rascunho?.titulo ? { titulo: rascunho.titulo, valor: null } : soMeu ? { titulo: '', valor: null, soEu: true, bolso: BOLSO_PESSOAL } : undefined} />
       <JanelaHabito alvo={janela === 'habito' ? { novo: true } : janela === 'treino' ? { novo: true, kind: 'gym' } : janela === 'estudo' ? { novo: true, kind: 'study' } : janela === 'dieta' ? { novo: true, kind: 'diet' } : null} aoFechar={aoFechar} />
       {carro ? <JanelaAbastecer alvo={janela === 'abastecer' ? { l: null } : null} carro={carro} aoFechar={aoFechar} /> : null}
       <JanelaPix aberta={janela === 'pix'} aoFechar={aoFechar} />

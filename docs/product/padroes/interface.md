@@ -61,7 +61,9 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
 - **Sem internet** (`SeloRede`, DEC-M-221): o aviso fica sempre logo abaixo do título, nas abas e nas páginas, com o canto e o contorno dos cartões e numa
   linha só ("Sem internet · 3 mudanças esperam a conexão"). Toda mensagem de erro diz o que fazer em seguida (heurística 9).
 - **Valor e status na mesma linha** (a pílula ao lado do número, alinhada pela base); a pílula de status nunca quebra em duas linhas. As pílulas de escolha dos formulários (`PilulasProntas`, `PilulasEscolha`, `Fichas` com `sobreCartao`) quebram de linha,
-  para nenhuma opção ficar escondida na borda (DEC-M-255).
+  para nenhuma opção ficar escondida na borda (DEC-M-255). As `PilulasProntas` ficam em duas colunas da mesma largura; a que sobra ocupa a linha (DEC-M-256).
+- **Valor em destaque** num campo: sempre `<Campo grande>`, nunca um tamanho de letra na classe. No celular, a letra que não cabe na altura do campo aparece
+  cortada, e na web não se vê (DEC-M-256; barrado em `__tests__/nativo-classes.test.ts`).
 - **Agenda** (`LinhaAgenda`): data à esquerda, faixa de 3 px da categoria, nome e detalhe, e o check à direita, onde o polegar alcança.
 - **Menu** (`MenuVidro`): Casa · Compras · Hoje · Finanças · Pessoal (DEC-M-179, 14/12/2026; Finanças era Dinheiro até 06/12/2026), ícones poltrona, cesta, linha do tempo, carteira e a pessoa sem círculo (`UserRound`, DEC-M-221), flutuante, de vidro, com o Hoje no meio num botão redondo que sobe.
   Ícones Lucide de contorno, traço 2 (os ícones cheios do Suave saem); aba ligada em `texto`, as outras em `texto-suave`.
