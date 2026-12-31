@@ -191,7 +191,7 @@ Estado das regras das 32 funcionalidades: 1 nos-filhos, 19 lido-no-codigo, 5 par
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; recorteDaCasa fixa Finanças e Análises na casa (DEC-M-254); a soma dos bolsos dá o Tudo. |
 | `I39` | habitos.dieta → dinheiro | existente | gastoReal calcula só a parte das compras que a dieta usa no período; mostrado na dieta, não lançado de novo em Dinheiro. |
 
-## Código (48 arquivos, 11049 linhas)
+## Código (47 arquivos, 10950 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -228,7 +228,6 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/paginasDinheiro.ts` | 110 | As páginas dedicadas de Finanças (Gus, 25/10), sem tela e sem rede (testado em __tests__/paginas-dinheiro.tes… | MESES_LIVRES, historicoDaConta, anoDaConta, saiuDoMes, linhasDaCategoria, diasContados, evolucaoDosGastos, saldoPorMes, quandoChega |
 | `src/dados/cotacao.ts` | 107 | Dólar e euro em real (js/moedas.js do PWA): | juntarCotacao, useCotacao, PAINEL, lerPainel, usePainelCotacoes |
 | `src/dados/regras/parcelas.ts` | 102 | Compras parceladas (Finanças completa, lote 1b, telas aprovadas pelo Gus em 12/12/2026 10:15Z). | MAX_VEZES, mesDaFatura, lerParcela, diaDaParcela, nomeDaParcela, semParcela, valoresDasParcelas, gruposDeParcelas, parcelasPorMes, avisoDasParcelas, efeitoDaCo… |
-| `src/components/dinheiro/ResumoDoPlus.tsx` | 99 | O dinheiro da casa como vitrine do Plus (DEC-M-117; desde a DEC-M-253, só com o que o Homya da casa tem): | EXEMPLO_DO_DINHEIRO, useResumoDoDinheiro, BlocoDoDinheiroNoPlus |
 | `src/dados/bolsos.ts` | 98 | Os bolsos que a pessoa criou (pockets, v174, Gus 02/11): | useBolsos |
 | `src/dados/regras/dividirGasto.ts` | 85 | Dividir um gasto (bar, pizza, restaurante; gastoDiv* do PWA, js/gastos.js, como o Splitwise e o Tricount). | FORA_MAX, idCurto, divGastoDoForm, calcDivGasto, divGastoValor, divGastoParaGravar, pctPelaRenda |
 | `src/dados/regras/montarMes.ts` | 85 | "Montar o seu mês" (Gus, 31/10): | CONTAS_FIXAS, ETAPAS_DO_MES, contaDaFicha, lerReais, erroDaConta, formDaConta, verbaNoMes, sobraDoMes, outraEtapa |
@@ -237,7 +236,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/avaliarFinancas.ts` | 48 | A avaliação do mês pela IA, nas Análises (Gus 06/12/2026: | lerAvaliacao, avaliacaoGuardada, avaliarMes |
 | `src/dados/regras/revisao.ts` | 46 | Pedir para outra pessoa ver um gasto ou uma conta (curadoria 18/10 do PWA, ideia 7, como o Monarch; money_rev… | revisaoDepois, tituloRev, estadoRev, pedidosRev |
 | `src/dados/regras/gastoRepetido.ts` | 43 | "Parece repetido" (revisão do produto, Gus 22/12/2026, DEC-M-224): | gastosRepetidos, quandoFoiACompra |
-| … | | +8 arquivos | |
+| `src/components/dinheiro/Planilha.tsx` | 37 | O que a planilha fazia, dentro de Finanças (Gus, 06/12/2026, "Finanças à altura do nome"): | useLevarParaPlanilha |
+| … | | +7 arquivos | |
 
 ## Banco (o que o código deste módulo lê e grava)
 

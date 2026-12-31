@@ -96,7 +96,7 @@ Estado das regras das 10 funcionalidades: 1 nos-filhos, 1 parcial, 4 nao-verific
 | `I31` | perfil → transversal | existente | Baixar meus dados (meusDados) no Seu perfil; a importação do PWA foi pela função importar-pwa. |
 | `I43` | tarefas → perfil | existente | tarefaFeita conta as conclusões e, pelas regras de avaliar.ts, pede a janela de estrelas do sistema. |
 
-## Código (45 arquivos, 4096 linhas)
+## Código (47 arquivos, 4370 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -107,6 +107,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/app/(abas)/voce.tsx` | 275 | Seu perfil (o SHEETS.settings do PWA): | SeuPerfil |
 | `src/components/eu/EspacoSeda.tsx` | 273 | Seu espaço (o Pessoal no redesenho aprovado pelo Gus em 10/12/2026, prints 5-pessoal-v2 e 5b-pessoal-registra… | CartaoHabitosHoje, LinhaDoEspaco, JanelaComida, JanelaLeitura |
 | `src/dados/regras/ajuda.ts` | 259 | Ajuda, "Como faço…" e Novidades do app novo (help.js, guide.js e o CHANGELOG do PWA, com textos próprios: | normalizar, palavras, acha, COMO_FACO, FAQ, NOVIDADES, versaoMenor, temNovidade, avisosParaMim, TIPOS, perguntaDo, naoVistas, SENHA_DICA, problemaDaSenha, MAX_… |
+| `src/components/eu/CasaAcesa.tsx` | 214 | A casa que acende: | CasaAcesa |
 | `src/components/eu/Casas.tsx` | 159 | Ajustes › Minhas casas (SHEETS.houses e addhouse do PWA): | MinhasCasas |
 | `src/components/eu/Perfil.tsx` | 154 | Ajustes › Seu perfil: | PaginaPerfil, JanelaEditarPerfil, EMOJIS_DO_PERFIL, fotoDe, emojiDe |
 | `src/dados/perfil.ts` | 149 | O perfil e o plano, com as gravações (saveProfile, saveBorder, open_gift, set_hide do PWA). | useNivelDe, useEscolhaDoAnel, useFinancas, usePerfil |
@@ -126,6 +127,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/hojeJunto.ts` | 65 | Hoje junto com o Nivo (Gus 24/12/2026, ok aos prints hoje-junto/1-hoje-do-homya 25/12 01:24Z; DEC-M-241; comb… | OPCOES_ONDE, ATE_NIVO, CAMINHO_DE_LIGAR, ondeValido, lerNivoHoje, doNivoHoje, detalheDoNivo, comoMostrar, textoDaLinhaDoNivo, TEXTO_O_QUE_VAI |
 | `src/components/eu/Suporte.tsx` | 61 | Código de suporte (SHEETS.supportcode do PWA): | JanelaSuporte |
 | `src/dados/regras/exportar.ts` | 61 | Baixar meus dados (exportData do PWA, portabilidade da LGPD): | meusDados |
+| `src/components/eu/NumerosDaCasa.tsx` | 60 | "Na sua casa, hoje": | NumerosDaCasa |
 | `src/dados/atualizar.ts` | 55 | Lê o build mínimo (app_config.versao_minima) e diz se este aparelho precisa atualizar. | buildDoApp, usePrecisaAtualizar, versaoComBuild |
 | `src/dados/hojeJunto.ts` | 54 | Hoje junto com o Nivo (DEC-M-241): | useHojeJunto |
 | `src/components/seda/AtualizeOHomya.tsx` | 52 | A tela "Atualize o Homya" (Gus 13/12/2026, DEC-M-175): | AtualizeOHomya |
@@ -140,9 +142,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/eu/AparenciaSeda.tsx` | 35 | Ajustes › Aparência na Seda (Gus, 10/12/2026, redesenho etapa 2). | AparenciaSeda |
 | `src/app/(abas)/eu/perfil/index.tsx` | 28 | Ajustes › Perfil: | Pagina |
 | `src/dados/conta.ts` | 28 | Excluir cadastro exige confirmação do servidor. | excluirCadastro |
-| `src/app/(abas)/eu/novidades.tsx` | 26 | Ajustes › Novidades: | Pagina |
-| `src/dados/adminDoApp.ts` | 25 | É admin do app? (app_admins no banco, is_app_admin): | useAdminDoApp |
-| … | | +5 arquivos | |
+| … | | +7 arquivos | |
 
 ## Banco (o que o código deste módulo lê e grava)
 

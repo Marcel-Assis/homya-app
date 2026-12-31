@@ -222,3 +222,44 @@ export function perdasDoGratis(p: DadosDaPerda): string[] {
   l.push('A Mya, que monta tudo por uma frase, fica no Plus.');
   return l.slice(0, 3);
 }
+
+/* "Na sua casa, hoje", na tela do Plus (Marcel, 31/12/2026, DEC-M-264): o que a casa já anotou e o que o Plus tira disso. Só o que
+   aconteceu: o zero some, nada é estimado, e cada frase é verdade no Grátis de hoje. Até 3, na ordem do que mais pesa. */
+export type NumeroDaCasa = { chave: 'saiu' | 'feitas' | 'contas' | 'precos'; numero: string; hoje: string; plus: string };
+export function numerosDaCasa(p: {
+  saiu: number;
+  mes: string; // "dezembro"
+  k: string; // o mês, AAAA-MM-01
+  moradores: number;
+  conclusoes: { completed_at: string }[];
+  contas: { active?: boolean | null; recurring?: boolean | null; month?: string | null }[];
+  idasComPreco: number;
+}): NumeroDaCasa[] {
+  const l: NumeroDaCasa[] = [];
+  const mes = p.k.slice(0, 7);
+  const feitas = p.conclusoes.filter(c => c.completed_at.slice(0, 7) === mes).length;
+  const soDesteMes = p.contas.filter(c => c.active !== false && c.recurring === false && String(c.month ?? '').slice(0, 7) === mes).length;
+  if (p.saiu > 0) l.push({ chave: 'saiu', numero: brl(p.saiu), hoje: `já saíram em ${p.mes}.`, plus: 'O Plus mostra para onde foi e quanto ainda dá.' });
+  if (p.moradores > 1 && feitas > 0)
+    l.push({ chave: 'feitas', numero: String(feitas), hoje: `${feitas === 1 ? 'tarefa feita' : 'tarefas feitas'} em ${p.mes}.`, plus: 'O Plus mostra quem fez cada parte.' });
+  if (soDesteMes > 0)
+    l.push({
+      chave: 'contas',
+      numero: String(soDesteMes),
+      hoje: soDesteMes === 1 ? 'conta entrou só neste mês.' : 'contas entraram só neste mês.',
+      plus: 'No Plus, todas as que se repetem voltam sozinhas.',
+    });
+  if (p.idasComPreco > 0)
+    l.push({
+      chave: 'precos',
+      numero: String(p.idasComPreco),
+      hoje: p.idasComPreco === 1 ? 'compra com os preços guardados.' : 'compras com os preços guardados.',
+      plus: 'O Plus mostra quanto cada coisa subiu e onde sai mais barato.',
+    });
+  return l.slice(0, 3);
+}
+/* quanto o anual economiza em um ano pago mês a mês, em reais (R$ 78,90): a mesma conta da âncora (anoNoMensal) */
+export const economiaEmReais = (mes = PLAN_MONEY.plus.mes, ano = PLAN_MONEY.plus.ano) => Math.round((mes * 12 - ano) * 100) / 100;
+
+/* as cores das janelas da casa que acende, na ordem: mercado, contas, tarefas, preços e a Mya (contraste em __tests__/seda.test.ts) */
+export const CORES_DAS_JANELAS = ['cat-casa', 'cat-servicos', 'cat-limpeza', 'cat-compras', 'acao'] as const;

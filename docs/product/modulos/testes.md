@@ -14,7 +14,7 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (202 arquivos, 19952 linhas)
+## Código (202 arquivos, 19990 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -39,6 +39,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/hoje.test.ts` | 241 | O Hoje: |  |
 | `__tests__/mya.test.ts` | 207 | A Mya (docs/product/mya/README.md): |  |
 | `__tests__/apoio/casa-falsa.tsx` | 206 | Uma casa de mentira para os testes das ligações: | mockEstado, abrirCasa, tabelasDa |
+| `__tests__/resultado-plus.test.ts` | 203 | a prévia do Plus em cada aba (estratégia do Plus, Gus 05/12/2026): |  |
 | `__tests__/cartao-da-ia.test.ts` | 198 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (EST-31, Gus 10/12/2026): |  |
 | `__tests__/mcp-receitas.test.ts` | 196 | Receitas completas no conector e na Mya (DEC-M-170, 13/12/2026): |  |
 | `__tests__/cardapio.test.ts` | 195 | O cardápio da semana (v228, Gus 13/12/2026): |  |
@@ -46,7 +47,6 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/pets.test.ts` | 185 | Os pets da casa (v229): |  |
 | `__tests__/rotina.test.ts` | 185 | Rotina (Gus, 12/11): |  |
 | `__tests__/pedidos.test.ts` | 177 | Para você responder: |  |
-| `__tests__/resultado-plus.test.ts` | 173 | a prévia do Plus em cada aba (estratégia do Plus, Gus 05/12/2026): |  |
 | `testes-web/dados.js` | 167 | Os dados de exemplo das telas (os mesmos dos prints das propostas): |  |
 | `__tests__/boasvindas.test.ts` | 165 | Boas-vindas: |  |
 | `__tests__/casa.test.ts` | 162 | A Casa no app novo: |  |
@@ -54,10 +54,10 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/hoje-junto.test.ts` | 149 | Hoje junto com o Nivo (DEC-M-241, src/dados/regras/hojeJunto.ts e supabase/functions/homya-mcp/nivo-hoje.ts): |  |
 | `__tests__/resumo.test.ts` | 146 | O resumo da semana e do mês por regra fixa (P2 da avaliação crítica, 12/12/2026; desenho C-06): |  |
 | `__tests__/dupla.test.ts` | 145 | Fazer um hábito junto (Gus 12/12/2026, DEC-M-121 e DEC-M-122): |  |
+| `__tests__/seda.test.ts` | 145 | Homya Seda (DEC-M-020): |  |
 | `__tests__/nivo-levar.test.ts` | 143 | Entrar com o Homya para o Nivo (supabase/functions/homya-mcp/nivo.ts, combinado integracao-homya v4): |  |
 | `__tests__/comecar.test.ts` | 142 |  |  |
 | `__tests__/plus-dois-planos.test.ts` | 140 | Os dois planos do Plus (Casa e Só Eu), o cartão "Seu plano" e o que fica guardado no Grátis (Gus, 06/12/2026,… |  |
-| `__tests__/seda.test.ts` | 137 | Homya Seda (DEC-M-020): |  |
 | `__tests__/pontos-pwa.test.ts` | 136 | Pontos e prêmios e Quem fez o quê fecham igual nos dois apps. |  |
 | `__tests__/remedios.test.ts` | 129 | Remédio com horário e prazo: |  |
 | … | | +162 arquivos | |

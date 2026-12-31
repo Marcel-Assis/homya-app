@@ -134,3 +134,11 @@ describe.each(MODOS)('Caderno no tema %s', modo => {
     for (const k of ['cat-casa', 'cat-limpeza', 'cat-compras', 'cat-servicos', 'anel-azul', 'mya-1', 'mya-2', 'mya-3'] as const) expect(contraste(c[k], c.fundo)).toBeGreaterThanOrEqual(3);
   });
 });
+
+/* a casa que acende na tela do Plus (CasaAcesa, DEC-M-264): é sempre noite, então vale o escuro nos dois temas */
+test('as janelas acesas da tela do Plus: a letra escura passa de 7:1; a pergunta apagada, de 4,5:1', () => {
+  const { CORES_DAS_JANELAS } = require('../src/dados/regras/resultadoPlus');
+  const noite = coresSeda('escuro');
+  for (const k of CORES_DAS_JANELAS as (keyof typeof noite)[]) expect(contraste(noite['acao-texto'], noite[k])).toBeGreaterThanOrEqual(7);
+  expect(contraste(noite['texto-suave'], noite.fundo)).toBeGreaterThanOrEqual(4.5);
+});
