@@ -1,5 +1,5 @@
 /* Homya Plus: a página principal do Plus (Gus 10/12/2026, DEC-M-064), redesenhada para vender pelo que se perde e se ganha (Marcel,
-   31/12/2026, DEC-M-264). Todo convite do app leva a ela: a janela dos planos (para quem bate numa trava) e a página Ajustes › Homya Plus.
+   31/12/2026, DEC-M-265). Todo convite do app leva a ela: a janela dos planos (para quem bate numa trava) e a página Ajustes › Homya Plus.
    Na ordem: a promessa, a casa que acende (CasaAcesa: as perguntas em aberto no Grátis e as respostas no Plus), os números de verdade da
    casa (NumerosDaCasa), a Mya montando uma faxina, os dois preços, e, recolhidos, a comparação item por item e as perguntas. Quem chega por
    uma trava vê antes o que tocou. Embaixo, fixo, um botão só. Nada de prazo inventado, contagem regressiva nem culpa: só o que é verdade.

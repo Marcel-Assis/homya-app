@@ -223,7 +223,7 @@ export function perdasDoGratis(p: DadosDaPerda): string[] {
   return l.slice(0, 3);
 }
 
-/* "Na sua casa, hoje", na tela do Plus (Marcel, 31/12/2026, DEC-M-264): o que a casa já anotou e o que o Plus tira disso. Só o que
+/* "Na sua casa, hoje", na tela do Plus (Marcel, 31/12/2026, DEC-M-265): o que a casa já anotou e o que o Plus tira disso. Só o que
    aconteceu: o zero some, nada é estimado, e cada frase é verdade no Grátis de hoje. Até 3, na ordem do que mais pesa. */
 export type NumeroDaCasa = { chave: 'saiu' | 'feitas' | 'contas' | 'precos'; numero: string; hoje: string; plus: string };
 export function numerosDaCasa(p: {

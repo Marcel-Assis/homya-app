@@ -171,7 +171,7 @@ describe('o que fica de fora no Grátis (Gus 06/12: todo convite mostra a perda)
   });
 });
 
-describe('"Na sua casa, hoje" na tela do Plus (DEC-M-264)', () => {
+describe('"Na sua casa, hoje" na tela do Plus (DEC-M-265)', () => {
   const base = { saiu: 0, mes: 'dezembro', k: '2026-12-01', moradores: 2, conclusoes: [], contas: [], idasComPreco: 0 };
   it('sem nada anotado, não inventa: a seção some', () => {
     expect(numerosDaCasa(base)).toEqual([]);

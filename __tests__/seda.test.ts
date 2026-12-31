@@ -135,7 +135,7 @@ describe.each(MODOS)('Caderno no tema %s', modo => {
   });
 });
 
-/* a casa que acende na tela do Plus (CasaAcesa, DEC-M-264): é sempre noite, então vale o escuro nos dois temas */
+/* a casa que acende na tela do Plus (CasaAcesa, DEC-M-265): é sempre noite, então vale o escuro nos dois temas */
 test('as janelas acesas da tela do Plus: a letra escura passa de 7:1; a pergunta apagada, de 4,5:1', () => {
   const { CORES_DAS_JANELAS } = require('../src/dados/regras/resultadoPlus');
   const noite = coresSeda('escuro');

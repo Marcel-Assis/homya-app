@@ -1,4 +1,4 @@
-/* "Na sua casa, hoje": o que a casa da pessoa já anotou e o que o Plus tira disso (Marcel, 31/12/2026, DEC-M-264). Só número de verdade
+/* "Na sua casa, hoje": o que a casa da pessoa já anotou e o que o Plus tira disso (Marcel, 31/12/2026, DEC-M-265). Só número de verdade
    (numerosDaCasa, em regras/resultadoPlus.ts), até 3; sem nenhum, a seção não aparece. Só para quem está no Grátis. */
 import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';

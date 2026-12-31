@@ -1,4 +1,4 @@
-/* A casa que acende: a vitrine da tela do Plus (Marcel, 31/12/2026, DEC-M-264: "mostrar o que o usuário está perdendo e o que ele pode
+/* A casa que acende: a vitrine da tela do Plus (Marcel, 31/12/2026, DEC-M-265: "mostrar o que o usuário está perdendo e o que ele pode
    ganhar com o Plus"). Uma casa à noite em que cada janela é uma pergunta de quem mora junto. No Grátis, a janela fica apagada, com a
    pergunta em aberto; no Plus, acende na cor da área, com a resposta. A Mya mora no sótão e acende junto. Abre no Grátis e acende sozinha
    uma vez; a pessoa troca quando quiser. É sempre um exemplo, com a Bia e o Rafa dos prints: nunca põe número inventado (menos ainda uma

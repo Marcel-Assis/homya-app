@@ -3210,7 +3210,7 @@ decisoes:
   - onboarding
   estado: aprovada pelo proprietário
   revisar_quando: Se quase ninguém assinar sem experimentar antes.
-- id: DEC-M-264
+- id: DEC-M-265
   quem: Marcel
   datas:
   - 31/12/2026
