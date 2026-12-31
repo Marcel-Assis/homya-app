@@ -71,11 +71,9 @@ export const TABELA_PLANOS: [string, string, string][] = [
   /* a Finanças básica é de todos (DEC-M-216) */
   ['Tarefas, lista do mercado, contas e gastos', '✓', '✓'],
   ['Anotar rápido pelo +', '✓', '✓'],
-  ['Quantas tarefas, hábitos e listas', 'com limite', 'sem limite'],
+  ['Quantas tarefas e listas', 'com limite', 'sem limite'],
   /* a Finanças primeiro entre o que é só do Plus (Gus 12/12/2026 11:42, "vender o Plus com a Finanças") */
-  ['Seu plano do mês e limites por área', '', '✓'],
-  ['Dívidas com data para acabar', '', '✓'],
-  ['Check-up e a Mya ajudando a negociar', '', '✓'],
+  ['Quanto dá para gastar em cada área', '', '✓'],
   ['O que se repete volta sozinho', 'até 3', 'tudo'],
   ['O Homya percebe e resolve', 'só avisa', '✓'],
   ['Você pede, ele monta', '', '✓'],
@@ -84,8 +82,6 @@ export const TABELA_PLANOS: [string, string, string][] = [
   ['Preço de cada coisa do mercado', '', '✓'],
   ['Gráficos e análises', '', '✓'],
   ['Quem fez o quê', '', '✓'],
-  ['Bolsos além de Pessoal e Casa', '', '✓'],
-  ['Como vão os seus hábitos', '', '✓'],
 ];
 /* as perguntas da tela do Plus (Gus 10/12/2026: sem "7 dias grátis", sem "cancelar no site" e sem número de pedidos) */
 const FAQ_TODAS: [string, string][] = [
@@ -97,8 +93,8 @@ const FAQ_TODAS: [string, string][] = [
     'Qual a diferença entre o Plus Casa e o Plus Só Eu?',
     'O Plus Casa vale para todos que moram na casa de quem assinou, até 6 pessoas. O Plus Só Eu vale só para você. Se alguém vier morar com você, dá para passar para o Casa, e a loja cobra só a diferença.',
   ],
-  ['O que acontece com o que eu já tenho?', 'Nada é apagado. No Grátis, as finanças e as análises ficam guardadas e voltam inteiras quando a casa tiver o Plus. Tarefas, compras e hábitos seguem no Grátis. No limite, o que já existe continua.'],
-  ['Por que o dinheiro da casa é do Plus?', 'Porque é o que substitui a planilha do mês: as contas, quem paga cada uma, para onde foi o dinheiro e os limites, tudo junto e feito sozinho. É a parte que mais dá trabalho para manter, e é o que o Plus paga.'],
+  ['O que acontece com o que eu já tenho?', 'Nada é apagado. No Grátis, os limites e as análises ficam guardados e voltam inteiros quando a casa tiver o Plus. Contas, gastos, tarefas e compras seguem no Grátis. No limite, o que já existe continua.'],
+  ['O que da Finanças é do Plus?', 'As contas, os gastos e quem pagou são de todos. O Plus põe um limite em cada gasto, mostra para onde foi o dinheiro e quem deve para quem na casa.'],
   ['A Mya tem limite?', 'Tem um limite por mês, folgado para o dia a dia de uma casa. Em Ajustes, você vê quanto já usou. No dia 1, ele volta inteiro, e o resto do app nunca para.'],
   ['Como cancelo?', 'Na loja onde você assinou: no iPhone, em Ajustes › Assinaturas; no Android, na Google Play › Assinaturas. O plano vale até o fim do período pago. O presente não precisa cancelar: ele acaba sozinho.'],
   ['Vale no celular e no site?', 'Sim. O plano fica no cadastro de quem assinou: entre no site, no Android ou no iPhone e ele vem junto.'],
@@ -125,7 +121,9 @@ export const mesesGratisNoAnual = (t: TipoPlus = 'plus') => Math.floor((PLAN_MON
 /* à venda (Gus 10/12/2026: "tá faltando o plano Só Eu"): o webhook já grava casa = false sem o direito plus_casa (revenuecat/regras.ts) e
    a cota do Só Eu (100) já está no servidor. Vende de verdade quando a RevenueCat tiver os pacotes eu_mes/eu_ano e o plus_casa só nas
    assinaturas do Casa; até lá, tocar no Só Eu cai em "A assinatura ainda não abriu na loja" */
-export const SO_EU_A_VENDA = true;
+/* fora da venda (o rumo de 30/12/2026, DEC-M-253): o Homya é só da casa, então se vende um plano só, o da casa. Quem já tiver um Só Eu
+   continua com ele: o servidor e planoDe seguem entendendo casa = false */
+export const SO_EU_A_VENDA = false;
 export const TIPOS_A_VENDA: TipoPlus[] = SO_EU_A_VENDA ? ['eu', 'plus'] : ['plus'];
 /* as perguntas: a do Só Eu só quando ele estiver à venda */
 export const PLAN_FAQ: [string, string][] = FAQ_TODAS.filter(([q]) => SO_EU_A_VENDA || !q.includes('Só Eu'));
@@ -202,7 +200,7 @@ export function resumoDoPlano(a: {
   plano: Nivel;
   uso: { mes: string; usados: number; limite: number; teste?: boolean } | null;
   mes: string;
-  usos: Partial<Record<'rotinas' | 'goals' | 'bills', number>>;
+  usos: Partial<Record<'rotinas' | 'bills', number>>;
   /* o dia em que acaba o presente de 14 dias (dd/mm), quando o Plus da pessoa é ele */
   presenteAte?: string;
 }): { titulo: string; detalhe: string; linhas: LinhaDoPlano[]; botao: string } {
@@ -215,19 +213,19 @@ export function resumoDoPlano(a: {
     return {
       /* um nome só para o período grátis: "presente" (DEC-M-163; antes saía "teste grátis" aqui e "presente" no resto) */
       titulo: teste ? 'Presente de Homya Plus' : 'Homya Plus',
-      detalhe: teste ? 'Tudo do Plus liberado enquanto durar o presente.' : 'Tudo liberado: o plano do mês, tarefas e hábitos sem limite e a Mya.',
+      detalhe: teste ? 'Tudo do Plus liberado enquanto durar o presente.' : 'Tudo liberado: o limite de cada gasto, tarefas sem limite e a Mya.',
       linhas: ia,
       botao: 'Ver o seu plano',
     };
   }
-  const linhas = (['rotinas', 'goals', 'bills'] as const).map(k => {
+  const linhas = (['rotinas', 'bills'] as const).map(k => {
     const L = PLAN_LIMITS.find(x => x[0] === k)!;
     const nome = L[1].charAt(0).toUpperCase() + L[1].slice(1);
     return { nome, usados: Math.min(a.usos[k] ?? 0, L[3]), limite: L[3] };
   });
   return {
     titulo: PLAN_NAME.free,
-    detalhe: 'O plano do mês, as análises e a Mya ficam no Plus. Veja quanto você já usou do Grátis.',
+    detalhe: 'Os limites de gasto, as análises e a Mya ficam no Plus. Veja quanto você já usou do Grátis.',
     linhas,
     botao: 'Ver o Homya Plus',
   };

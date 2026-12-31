@@ -163,7 +163,7 @@ Estado das regras das 27 funcionalidades: 1 nos-filhos, 18 lido-no-codigo, 6 nao
 | `I04` | compras → habitos.dieta | existente | O preço de cada alimento sai da última compra do mesmo produto (precoDoAlimento) e o gasto real só conta a parte que a dieta come (gastoReal). |
 | `I05` | compras → dinheiro | existente | Comprar numa outra lista grava o valor como gasto (comprarOutro). |
 | `I13` | remedios → compras | proposta | reposição só se a pessoa quiser; despesa só com compra real; nome privado |
-| `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
+| `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; recorteDaCasa fixa Finanças e Análises na casa (DEC-M-254); a soma dos bolsos dá o Tudo. |
 | `I41` | compras → operacao | existente | No celular, a página da nota é lida direto (notaPeloCelular); a função nfce do banco é o apoio. Na web, só o total. |
 
 ## Código (36 arquivos, 7861 linhas)

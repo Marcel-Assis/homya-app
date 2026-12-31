@@ -33,11 +33,10 @@ describe('pacoteDe com o Plus Só Eu', () => {
 describe('cartão Seu plano', () => {
   const mes = '2026-12-01';
   it('no Grátis, mostra os limites que mais pesam e chama para o Plus', () => {
-    const r = resumoDoPlano({ plano: 'free', uso: null, mes, usos: { rotinas: 5, goals: 2 } });
+    const r = resumoDoPlano({ plano: 'free', uso: null, mes, usos: { rotinas: 5 } });
     expect(r.titulo).toBe('Grátis');
     expect(r.linhas).toEqual([
       { nome: 'Tarefas que se repetem', usados: 3, limite: 3 },
-      { nome: 'Hábitos ativos', usados: 2, limite: 3 },
       { nome: 'Contas que se repetem', usados: 0, limite: 3 },
     ]);
     expect(r.botao).toBe('Ver o Homya Plus');
@@ -78,11 +77,13 @@ describe('tabela e venda do Só Eu (revisão do PR #392)', () => {
     expect(tudo).not.toMatch(/pedido|\b7 dias|300|100 por/i);
     const cancelar = PLAN_FAQ.find(([q]: [string]) => q === 'Como cancelo?')[1];
     expect(cancelar).not.toMatch(/site/);
-    expect(TABELA_PLANOS).toHaveLength(16);
+    expect(TABELA_PLANOS).toHaveLength(12);
+    /* só o que o Homya da casa tem (DEC-M-253) */
+    expect(tudo).not.toMatch(/hábito|dívida|bolso|check-up|Só Eu/i);
     expect(TABELA_PLANOS[0]).toEqual(['Tarefas, lista do mercado, contas e gastos', '✓', '✓']); // a Finanças básica é de todos (DEC-M-216)
     /* a Finanças primeiro entre o que é só do Plus (vender o Plus com a Finanças, Gus 12/12/2026) */
     const soPlus = TABELA_PLANOS.filter(([, g]: [string, string]) => g === '');
-    expect(soPlus[0][0]).toBe('Seu plano do mês e limites por área');
+    expect(soPlus[0][0]).toBe('Quanto dá para gastar em cada área');
   });
   it('o presente: livre até alguém da casa usar; o convite muda junto; "a partir de" é fixo no Plus Casa anual (P2, 12/12/2026)', () => {
     const { presenteLivre, textoDoConvite, aPartirDe, A_PARTIR_DE, PLAN_MONEY, SO_EU_A_VENDA } = jest.requireActual('@/dados/regras/planos');
@@ -96,10 +97,10 @@ describe('tabela e venda do Só Eu (revisão do PR #392)', () => {
     expect(A_PARTIR_DE).toBeCloseTo(PLAN_MONEY.plus.ano / 12, 2);
     expect(typeof SO_EU_A_VENDA).toBe('boolean');
   });
-  it('o Só Eu só entra à venda quando o servidor separar os planos', () => {
+  it('um plano só à venda, o da casa (DEC-M-253)', () => {
     const { SO_EU_A_VENDA, TIPOS_A_VENDA } = jest.requireActual('@/dados/regras/planos');
-    expect(TIPOS_A_VENDA.includes('eu')).toBe(SO_EU_A_VENDA);
-    expect(TIPOS_A_VENDA).toContain('plus');
+    expect(SO_EU_A_VENDA).toBe(false);
+    expect(TIPOS_A_VENDA).toEqual(['plus']);
   });
 });
 

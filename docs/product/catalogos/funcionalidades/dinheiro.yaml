@@ -6,7 +6,7 @@ funcionalidades:
     mcp: {estado: coberto, blocos: [ver_contas, ver_gastos, anotar_gasto, pagar_conta]}
     nome: Finanças
     aliases: [dinheiro, financas, contas da casa]
-    descricao: Responde "quanto falta pagar e quanto sobra" no mês, por bolso (Pessoal, Casa, os criados, Tudo). Até 06/12/2026 a aba se chamava Dinheiro; os endereços antigos (/dinheiro…) levam para /financas (DEC-M-043).
+    descricao: Responde "quanto falta pagar e quanto sobra" no mês, só com o que é da casa (DEC-M-254). Até 06/12/2026 a aba se chamava Dinheiro; os endereços antigos (/dinheiro…) levam para /financas (DEC-M-043).
     onde: aba Finanças (/financas)
     simbolos: ["src/app/(abas)/financas.tsx#Financas", "src/app/(abas)/dinheiro.tsx#DinheiroAntigo", "src/app/(abas)/dinheiro/[...resto].tsx#PaginaDeDinheiroAntiga", src/dados/dinheiro.ts#useDinheiro, src/dados/dinheiro.ts#useDadosDinheiro, src/dados/regras/dinheiro.ts#mesDinheiro]
     regras_estado: nos-filhos
@@ -14,7 +14,7 @@ funcionalidades:
   - id: dinheiro.resumo
     mcp: {estado: coberto, blocos: [ver_contas, ver_gastos, anotar_gasto, pagar_conta]}
     nome: Falta pagar e sobra do mês
-    descricao: A capa com o que falta pagar, o que já saiu e o que sobra da renda; segue o bolso escolhido.
+    descricao: A capa com o que falta pagar, o que já saiu e o que sobra da renda, só da casa.
     simbolos: [src/dados/regras/dinheiro.ts#faltaPagar, src/dados/regras/dinheiro.ts#totalDoMes, src/dados/regras/dinheiro.ts#aPagarDoMes, src/components/dinheiro/Sobra.tsx#JanelaSobra, src/dados/regras/dinheiro.ts#sobraAberta]
     regras:
     - regra: Falta pagar soma as contas do mês sem pagamento (na dividida, o que falta dela), as atrasadas de meses anteriores e o gasto do carro que vence.
@@ -37,7 +37,7 @@ funcionalidades:
     regras:
     - regra: A pílula do cartão do mês mostra as atrasadas antes de tudo (erro), depois tudo pago (ok), depois sem valor (alerta), senão em dia; no mês que passou não mostra atrasada.
       evidencia: src/dados/regras/dinheiroSeda.ts#cartaoDoMes
-    - regra: Os bolsos são abas sublinhadas e não há fileira de atalhos; Para onde foi abre as Análises (o tipo tocado abre a página dele), Últimos gastos abre o Extrato e Limites do mês abre o Plano (DEC-M-022).
+    - regra: Finanças e Análises mostram só a casa, sem abas de bolsos (DEC-M-254), e não há fileira de atalhos; Para onde foi abre as Análises (o tipo tocado abre a página dele), Últimos gastos abre o Extrato e Limites do mês abre o Plano (DEC-M-022).
       evidencia: "src/app/(abas)/financas.tsx#Financas"
     - regra: Excluir e "Deixar no mês" saíram do deslizar da lista; ficam dentro da conta e na janela de pagar.
       evidencia: "src/app/(abas)/financas.tsx#Financas"
@@ -55,8 +55,8 @@ funcionalidades:
     nome: Bolsos
     aliases: [bolso, carteira, pessoal e casa]
     descricao: Cada gasto, conta, entrada e compra é de um bolso (Casa, Pessoal ou um criado, com renda e plano próprios); renomear ou excluir muda item por item.
-    onde: Dinheiro › filtro de bolsos; Dinheiro › Bolsos (/dinheiro/bolsos)
-    simbolos: ["src/app/(abas)/financas/bolsos.tsx#PaginaBolsos", src/components/dinheiro/Bolso.tsx#useFiltroDeBolso, src/components/dinheiro/Bolso.tsx#EscolhaBolso, src/components/dinheiro/Bolso.tsx#JanelaNovoBolso, src/components/dinheiro/Bolso.tsx#JanelaRendaDoBolso, src/dados/bolsos.ts#useBolsos, src/dados/dinheiro.ts#useDinheiro.mudarBolso, src/dados/regras/dinheiro.ts#bolsoDe, src/dados/regras/dinheiro.ts#dadosDoBolso]
+    onde: /financas/bolsos, sem entrada nas telas desde a DEC-M-254 (Finanças e Análises mostram só a casa; os dados ficam guardados)
+    simbolos: ["src/app/(abas)/financas/bolsos.tsx#PaginaBolsos", src/components/dinheiro/Bolso.tsx#recorteDaCasa, src/components/dinheiro/Bolso.tsx#EscolhaBolso, src/components/dinheiro/Bolso.tsx#JanelaNovoBolso, src/components/dinheiro/Bolso.tsx#JanelaRendaDoBolso, src/dados/bolsos.ts#useBolsos, src/dados/dinheiro.ts#useDinheiro.mudarBolso, src/dados/regras/dinheiro.ts#bolsoDe, src/dados/regras/dinheiro.ts#dadosDoBolso]
     plano: "Grátis: Pessoal e Casa; Plus: bolsos criados"
     integracoes: [I35]
     regras:

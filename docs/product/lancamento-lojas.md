@@ -1,10 +1,17 @@
 # Lançamento nas lojas (versão 1.0)
 
 Roteiro do primeiro envio à App Store e ao Google Play. Textos e questionários: [lojas/ficha.md](../../lojas/ficha.md).
-Decisão (DEC-M-028, mudada pelo Gus em 05/12/2026): a 1.0 sai com o Homya Plus e a IA depois da janela de consentimento. Os planos e cotas
-vigentes são os da DEC-M-052 (Plus Casa e Plus Só Eu, presente de 14 dias no lugar do teste de 7 dias; resumo em [monetizacao.md](monetizacao.md)).
-Os valores antigos que ainda aparecem abaixo e em [lojas/ficha.md](../../lojas/ficha.md) (R$ 19,90, 500 pedidos, 7 dias, 5 pedidos no Grátis) precisam
-ser trocados antes do envio: [estrategia.md](estrategia.md) (EST-01, decisão D-03).
+Decisão (DEC-M-028, mudada pelo Gus em 05/12/2026): a 1.0 sai com o Homya Plus e a IA depois da janela de consentimento. Um plano só, o da casa,
+e o presente de 14 dias (DEC-M-064, DEC-M-253; resumo em [monetizacao.md](monetizacao.md)).
+
+## Onde estamos (30/12/2026, conferido no Play Console)
+
+- **Google Play**: a rejeição de 07/12 foi resolvida; o teste fechado está ativo com a 1.0.2 (21/12) e o pedido de acesso à produção foi enviado em 30/12
+  (o Google responde em até 7 dias, às vezes mais). A conta de comerciante foi criada em 30/12. As assinaturas
+  `plus_mes` (plano básico `mensal`) e `plus_ano` (`anual`) estão em rascunho, só para o Brasil: ativar na hora da compra de teste.
+- **App Store**: 1.0.2 (25) no TestFlight desde 21/12. O contrato de apps pagos segue parado no formulário de impostos.
+- **Ordem que falta**: build novo só da casa › teste no aparelho › declaração de saúde e ficha nas duas lojas ([ficha.md](../../lojas/ficha.md)) › prints novos ›
+  compra de teste ([testar-compras.md](testar-compras.md)) › revisão.
 
 ## Já pronto (04/12/2026)
 
@@ -27,7 +34,7 @@ ser trocados antes do envio: [estrategia.md](estrategia.md) (EST-01, decisão D-
 4. **E-mail de suporte** para a ficha.
 5. **Venda do Plus** (passo a passo na thread): na Apple, o contrato de apps pagos (Business › Agreements), os dados de banco e impostos
    e o Small Business Program (15% em vez de 30%); no Google, o perfil de pagamentos; no RevenueCat, a conta, o app das duas lojas, os
-   produtos mensal e anual com 7 dias grátis e o entitlement `plus`. As chaves públicas vão para `EXPO_PUBLIC_REVENUECAT_IOS` e
+   produtos mensal e anual, sem dias grátis, e os entitlements `plus` e `plus_casa`. As chaves públicas vão para `EXPO_PUBLIC_REVENUECAT_IOS` e
    `EXPO_PUBLIC_REVENUECAT_ANDROID` no ambiente `production` do EAS; o segredo do webhook e a chave secreta, para os segredos da função
    `revenuecat` no Supabase (nunca no chat nem no repositório).
 6. **Teste no aparelho** (TestFlight e teste fechado da Play, uns 20 minutos), abaixo.
@@ -52,14 +59,18 @@ ser trocados antes do envio: [estrategia.md](estrategia.md) (EST-01, decisão D-
    3. Criar conta dividida, marcar como paga e ver o aviso chegar no outro aparelho.
    4. Concluir tarefa, desfazer; voltar do Android.
    5. Campos com o teclado aberto nas janelas.
-   6. Letra do sistema no maior tamanho no Hoje, Dinheiro, Casa e Compras.
-   7. Código de barras e QR da nota fiscal (#146).
+   6. Letra do sistema no maior tamanho no Hoje, Finanças, Casa e Compras.
+   7. QR da nota fiscal.
    8. Widgets na tela inicial (#83).
    9. Modo avião: criar, editar e apagar; voltar a internet e conferir no outro aparelho.
    10. Excluir cadastro de uma conta descartável.
-   11. IA: a janela Antes de começar no primeiro pedido; Agora não volta; desligar a chave em Seu perfil pede de novo.
+   11. IA: a janela Antes de começar no primeiro pedido; Agora não volta; desligar a chave nos Ajustes pede de novo.
    12. Plus: assinar com a conta de teste da loja (sandbox na Apple, testador de licença no Google), ver o Plus nos dois aparelhos da
        mesma casa, cancelar e restaurar a compra.
+   13. As telas de 28/12: menu Casa · Compras · Hoje · Finanças · Mya; as abas sem título; a foto no alto abre Você; a Mya na aba dela e no campo
+       abaixo do cartão principal.
+   14. Avisos: chega o da conta paga e o da vez na tarefa; os botões do aviso funcionam com o app fechado.
+   15. Nada de hábito, saúde, carro ou "Só eu" aparece em nenhuma tela, nem na busca nem no +.
 5. Prints das lojas (lojas/ficha.md › Imagens), com o ok do Gus.
 6. Preencher as fichas, o questionário de privacidade e a classificação; enviar para revisão. O Google exige teste fechado
    antes da produção para conta pessoal criada depois de novembro de 2023: 12 testadores no teste fechado por 14 dias seguidos

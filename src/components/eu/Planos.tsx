@@ -13,7 +13,7 @@
 import { Fragment, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Linking, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { Mya } from '@/components/ui/mya';
-import { Check, ChevronDown, CreditCard, ReceiptText, RotateCcw, ShoppingBasket, Wallet, type LucideIcon } from 'lucide-react-native';
+import { Check, ChevronDown, ReceiptText, RotateCcw, ShoppingBasket, type LucideIcon } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAviso } from '@/components/ui';
@@ -152,7 +152,7 @@ function LinhaComIcone({ icone: I, titulo, detalhe, parte }: { icone: LucideIcon
 }
 
 /* cada exemplo da página tem uma chave, para o da porta subir para o alto (pente fino comercial, DEC-M-163) */
-export type ChaveDoExemplo = 'ia' | 'monta' | 'repete' | 'dinheiro' | 'semana' | 'precos' | 'meses' | 'quem' | 'bolsos' | 'habitos';
+export type ChaveDoExemplo = 'ia' | 'monta' | 'repete' | 'dinheiro' | 'semana' | 'precos' | 'meses' | 'quem';
 
 function Exemplos({ a, b, primeiro }: { a: string; b: string; primeiro?: ChaveDoExemplo | null }) {
   const { cores } = useSeda();
@@ -348,46 +348,6 @@ function Exemplos({ a, b, primeiro }: { a: string; b: string; primeiro?: ChaveDo
           </CartaoVidro>
         </Exemplo>,
     ],
-    [
-      'bolsos',
-        <Exemplo titulo="Separar o dinheiro em bolsos" texto="Além de Pessoal e Casa, crie outros, cada um com a sua renda e o seu plano.">
-          <CartaoVidro>
-            <LinhaComIcone icone={Wallet} titulo="Viagem de julho" detalhe="R$ 1.850 de R$ 4.000" parte={0.46} />
-            <DivisorSeda />
-            <LinhaComIcone icone={CreditCard} titulo={`Trabalho de ${a}`} detalhe="R$ 620 de entrada este mês" parte={0.7} />
-          </CartaoVidro>
-        </Exemplo>,
-    ],
-    [
-      'habitos',
-      /* o mesmo desenho da análise do hábito (AnaliseHabito, DEC-M-063): como você está, as barras com o alvo e o que a gente percebeu */
-        <Exemplo titulo="Como vão os seus hábitos" texto="Para cada hábito, como você está, o que mudou e o que dá para melhorar nesta semana.">
-          <CartaoVidro>
-            <View style={s.miolo} accessible accessibilityLabel="Exemplo: beber água, 1,6 litro por dia nesta semana, 15% menos que a sua média; nos dias de meditar, a leitura rende mais">
-              <Rotulo>COMO VOCÊ ESTÁ</Rotulo>
-              <Text style={[s.frase, { color: cores.texto }]}>
-                {'Beber água nesta semana: 1,6 L por dia, '}
-                <Text style={{ color: cores.alerta }}>15% menos</Text>
-                {' que a sua média (1,9 L).'}
-              </Text>
-              <View style={s.barrasHabito}>
-                <View style={[s.alvo, { borderColor: cores['texto-suave'] }]} />
-                {[0.9, 0.86, 0.8, 0.76, 0.72, 0.66, 0.5].map((h, i, l) => (
-                  <View key={i} style={s.barraCol}>
-                    <View style={s.barraFundo}>
-                      <View style={[s.barraMes, { height: `${h * 100}%`, backgroundColor: cores.ok, opacity: i === l.length - 1 ? 1 : 0.45 }]} />
-                    </View>
-                  </View>
-                ))}
-              </View>
-              <DivisorSeda />
-              <Text style={[s.rotulo, { color: cores.marca }]}>O QUE A GENTE PERCEBEU</Text>
-              <Text style={[s.item, { color: cores.texto }]}>Nos dias de Meditar, a Leitura rende mais</Text>
-              <Text style={[s.itemNota, { color: cores['texto-suave'] }]}>22 páginas nos dias de Meditar, contra 7 nos outros.</Text>
-            </View>
-          </CartaoVidro>
-        </Exemplo>,
-    ],
   ];
   /* o exemplo da porta por onde a pessoa chegou vai para o alto da página, com "Você tocou em" (DEC-M-163); os outros seguem na ordem */
   const doAlto = primeiro ? itens.find(([k]) => k === primeiro) : undefined;
@@ -419,8 +379,6 @@ function Exemplos({ a, b, primeiro }: { a: string; b: string; primeiro?: ChaveDo
 const EXEMPLO_DA_PORTA: Record<string, ChaveDoExemplo> = {
   'cartao-casa': 'quem',
   'cartao-compras': 'precos',
-  'cartao-pessoal': 'habitos',
-  habitos: 'habitos',
   hist: 'meses',
   charts: 'meses',
   rotinas: 'repete',
@@ -518,7 +476,7 @@ export function usePlanos({
   const [a, b] = nomes.length === 2 ? nomes : ['Bia', 'Rafa'];
   /* o título com a casa da pessoa (plano do Plus, 06/12/2026): o resultado é dela, não de um app qualquer */
   /* o título começa pelo dinheiro (print v4): a Finanças é a base do Plus */
-  const titulo = 'O dinheiro com plano. A casa no automático.';
+  const titulo = 'O dinheiro combinado. A casa no automático.';
   const Dinheiro = useContext(BlocoDoDinheiro);
   /* a porta: com a prévia de verdade, ela abre a página; sem ela, o exemplo da porta sobe (o do dinheiro já é o bloco do alto) */
   const exemploDoAlto = previa ? null : (EXEMPLO_DA_PORTA[portaDoPlus(motivo)] ?? null);
@@ -601,7 +559,7 @@ export function usePlanos({
         <Text style={[s.sub, { color: cores['texto-suave'] }]}>
           {atual
             ? `Você está no ${PLAN_NAME.plus}. Tudo isto já é da sua casa:`
-            : `No Grátis, ${moradores > 1 ? 'vocês anotam e organizam' : 'você anota e organiza'}. No Plus, o Homya monta o plano do dinheiro e faz o trabalho chato por ${moradores > 1 ? 'vocês' : 'você'}:`}
+            : `No Grátis, ${moradores > 1 ? 'vocês anotam e organizam' : 'você anota e organiza'}. No Plus, o Homya mostra quanto dá para gastar e faz o trabalho chato por ${moradores > 1 ? 'vocês' : 'você'}:`}
         </Text>
       </View>
 
@@ -695,7 +653,7 @@ export function usePlanos({
                   { borderColor: sel ? cores.texto : cores.borda, borderWidth: sel ? 2 : 1, backgroundColor: sel ? cores.brilho : 'transparent' },
                   pressed && { opacity: 0.7 },
                 ]}>
-                {t === 'plus' && moradores > 1 ? (
+                {t === 'plus' && moradores > 1 && TIPOS_A_VENDA.length > 1 ? (
                   <View style={s.pilula}>
                     <Pilula tom="ok">O da casa</Pilula>
                   </View>
@@ -812,11 +770,9 @@ const s = StyleSheet.create({
   marca: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2] },
   marcaTexto: { fontSize: tam(14), fontFamily: FONTE.media },
   barras: { flexDirection: 'row', gap: ESPACO_SEDA[3], height: tam(130) },
-  barrasHabito: { flexDirection: 'row', gap: ESPACO_SEDA[3], height: tam(100) },
   barraCol: { flex: 1, alignItems: 'center', gap: ESPACO_SEDA[2] },
   barraFundo: { flex: 1, width: '100%', justifyContent: 'flex-end' },
   barraMes: { width: '100%', borderRadius: tam(6) },
-  alvo: { position: 'absolute', left: 0, right: 0, top: '20%', borderTopWidth: 1, borderStyle: 'dashed', zIndex: 1 },
   precos: { gap: ESPACO_SEDA[4] },
   planos: { flexDirection: 'row', gap: ESPACO_SEDA[3] },
   plano: { flex: 1, borderRadius: tam(18), padding: ESPACO_SEDA[4], gap: tam(4), minHeight: ESPACO_SEDA.toque, alignItems: 'flex-start' },

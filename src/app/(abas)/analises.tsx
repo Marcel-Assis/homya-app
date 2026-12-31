@@ -5,7 +5,7 @@
    1. a comparação com o mês passado, quanto da renda e por dia; 2. as sugestões da IA (1 pedido; ficam guardadas no aparelho);
    3. para onde foi: a barra por tipo e cada tipo abre os itens dele (os itens somam o tipo, os tipos somam o total);
    4. fixas e dia a dia; 5. as maiores saídas; 6. as contas que vieram diferentes da média; 7. o mercado; 8. os últimos 6 meses;
-   9. por bolso e por pessoa.
+   9. por pessoa.
    Ano: o total, a média, o que sobrou e quanto da renda; as sugestões da IA; o mês a mês; para onde foi (com o que entrou em cada
    tipo, o mesmo nome junto); o que mais subiu; fixas e dia a dia; onde mais foi dinheiro; o mercado; cada mês.
    Regras em src/dados/regras/analises.ts e analisesMais.ts. */
@@ -27,10 +27,10 @@ import { usePerfil } from '@/dados/perfil';
 import { avaliacaoGuardada, avaliarMes, type Avaliacao } from '@/dados/avaliarFinancas';
 import { analiseDoMes, anoDinheiro, porPessoa, type Fatia } from '@/dados/regras/analises';
 import { agrupar, anoEmDetalhe, contasQueMudaram, contasQueSubiramNoAno, fixasEDiaADia, itensDaFatia, itensQueSairam, mercadoDoMes, tipoNaLinha, resumoDoAnoParaIA, resumoParaIA, ritmo, type ItemSaiu } from '@/dados/regras/analisesMais';
-import { porBolso, totalDoMes, type Vista } from '@/dados/regras/dinheiro';
+import { totalDoMes, type Vista } from '@/dados/regras/dinheiro';
 import { planoDoMes } from '@/dados/regras/plano';
 import { corDoTipo } from '@/dados/regras/dinheiroSeda';
-import { useFiltroDeBolso } from '@/components/dinheiro/Bolso';
+import { recorteDaCasa } from '@/components/dinheiro/Bolso';
 import { brl, curto, deYmd, hojeStr, mesChave, nomeMes, somarMeses } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA, type CorSeda } from '@/tema/seda';
@@ -59,9 +59,10 @@ export default function Analises() {
   const [Y, setY] = useState(+agora.slice(0, 4));
   const [aberta, setAberta] = useState<string | null>(null);
   const varios = dados.membros.length > 1;
-  // o mesmo filtro de Finanças: Pessoal · Casa · os bolsos criados · Tudo (abre no que estava aberto lá)
-  const { d, vista, bolso, filtros, filtro, mudar: mudarFiltro } = useFiltroDeBolso(d0, euU, varios, periodo === 'mes' ? k : null, hoje, q.vista ?? (varios ? 'casa' : 'tudo') /* como Finanças: morando junto, a Casa abre primeiro (10/12/2026) */, q.bolso ?? null);
-  const PB = useMemo(() => (periodo === 'mes' && vista === 'tudo' && bolso == null && filtros.length > 2 ? porBolso(d0, k, euU, hoje, true) : []), [periodo, vista, bolso, filtros.length, d0, k, euU, hoje]);
+  // o mesmo recorte de Finanças: só a casa (DEC-M-254)
+  const d = d0;
+  const { vista, bolso } = recorteDaCasa(varios);
+  const filtro = vista; // a chave da avaliação da Mya guardada
   const nome = (u: string) => (u === eu ? 'Você' : (dados.membros.find(m => m.user_id === u)?.display_name ?? 'Alguém'));
   const { cfg: cfgBolso } = useBolsos();
   const planoAt = bolso ? (cfgBolso(bolso)?.plan ?? null) : dados.planoDinheiro;
@@ -256,25 +257,15 @@ export default function Analises() {
     <Tela titulo="Análises" voltar={['Finanças', '/financas']} aba="financas">
       <PreviaPlus titulo="Análises no Homya Plus" motivo="As análises e os gráficos são do Homya Plus." altura={680}>
         <View style={s.topo}>
-          {filtros.length > 2 ? (
-            <AbasSeda
-              rotulo="O que mostrar"
-              opcoes={filtros}
-              valor={filtro}
-              aoMudar={mudarFiltro}
-              acao={{ titulo: periodo === 'mes' ? 'Ver o ano' : 'Ver o mês', aoTocar: () => setPeriodo(periodo === 'mes' ? 'ano' : 'mes') }}
-            />
-          ) : (
-            <AbasSeda
-              rotulo="Período"
-              opcoes={[
-                ['mes', 'Mês'],
-                ['ano', 'Ano'],
-              ]}
-              valor={periodo}
-              aoMudar={setPeriodo}
-            />
-          )}
+          <AbasSeda
+            rotulo="Período"
+            opcoes={[
+              ['mes', 'Mês'],
+              ['ano', 'Ano'],
+            ]}
+            valor={periodo}
+            aoMudar={setPeriodo}
+          />
           {periodo === 'mes'
             ? nav(`${Maiuscula(nomeMes(k))} ${k.slice(0, 4)}`, () => setK(somarMeses(k, -1)), () => setK(somarMeses(k, 1)), true, k < agora)
             : nav(String(Y), () => setY(Y - 1), () => setY(Y + 1), Y > primeiroAno, Y < +agora.slice(0, 4))}
@@ -398,19 +389,7 @@ export default function Analises() {
                   </CartaoVidro>
                 </SecaoSeda>
 
-                {/* 10. por bolso e por pessoa */}
-                {PB.length > 1 ? (
-                  <SecaoSeda titulo="Por bolso" nota="Toque num bolso para ver só ele.">
-                    <CartaoVidro>
-                      {PB.map((x, i) => (
-                        <View key={x.b || 'pessoal'}>
-                          {i ? <DivisorSeda /> : null}
-                          <LinhaSeda titulo={x.nome} valor={brl(x.v)} aoTocar={() => mudarFiltro(x.b === 'casa' ? 'casa' : varios && !x.b ? 'eu' : `b:${x.b}`)} />
-                        </View>
-                      ))}
-                    </CartaoVidro>
-                  </SecaoSeda>
-                ) : null}
+                {/* 9. por pessoa */}
                 {P.filter(x => x.v > 0).length > 1 ? (
                   <SecaoSeda titulo="Quem pagou quanto">
                     <CartaoVidro>

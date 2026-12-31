@@ -14,7 +14,7 @@ import { csvDoMes } from '@/dados/regras/planilha';
 import { hojeStr, nomeMes } from '@/lib/datas';
 
 /* baixa (web) ou compartilha (celular) o CSV do mês, na vista aberta: d são os dados já recortados pelo bolso da aba
-   (useFiltroDeBolso), para a planilha ter só o que a tela mostra (Codex no #385) */
+   (recorteDaCasa), para a planilha ter só o que a tela mostra (Codex no #385) */
 export function useLevarParaPlanilha(d: DadosDinheiro, mes: string, vista: Vista) {
   const { eu } = useDados();
   const aviso = useAviso();
