@@ -78,7 +78,10 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
   "de quem" é o texto à direita, que troca Só as suas › As da casa › De todos). O `Segmentado` fica só para escolha dentro de formulário.
   No Dinheiro (lote 5, Gus 04/12 20:16Z): Análises (bolsos nas abas, "Ver o ano" à direita), Gastos, Histórico e Plano do mês (Pessoal · Casa · Tudo);
   o filtro do extrato é um texto à direita que troca a cada toque.
-- **Entrada** (lote 8, Gus 04/12 21:06Z): a tela inicial mostra a frase "A casa em ordem. Peça e o Homya monta.", um exemplo do que a IA faz
+- **Cena de apresentação** (Marcel 31/12/2026, DEC-M-266): só na tela de entrar, o alto é a cena verde dos prints das lojas (`FundoCena`, cores em
+  `CENA_SEDA`), nos dois temas, com o título em dois tons e cartões claros levemente inclinados; os botões ficam numa folha com cantos de 28 na cor do fundo.
+  As telas de dentro do app seguem na Seda lisa.
+- **Entrada** (lote 8, Gus 04/12 21:06Z; o desenho atual é o da DEC-M-266, acima): a tela inicial mostra a frase "A casa em ordem. Peça e o Homya monta.", um exemplo do que a IA faz
   (`ExemploDaIa`, nunca com nome de pessoa: quem entra pode ter qualquer nome) e só Apple, Google e "Entrar com e-mail"; o e-mail abre o formulário com
   `AbasSeda` (Criar cadastro · Já tenho cadastro, "Voltar" à direita). Com a IA liberada, a 1ª vez no Hoje abre a janela "Peça ao Homya" (`PecaAoHomya`).
 - **Liga e anel** (DEC-M-029, Gus 04/12 21:28Z): a liga das casas tem cartão próprio na Casa (`CartaoDaLiga`), abaixo de "A casa na semana";

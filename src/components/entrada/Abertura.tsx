@@ -27,11 +27,11 @@ export const TELAS_DA_ABERTURA = 5;
 const nada = () => {};
 
 /* a palavra "homya." do alto, como no alto das abas (TelaSeda) */
-export function MarcaHomya() {
+export function MarcaHomya({ cor, ponto }: { cor?: string; ponto?: string }) {
   const { cores } = useSeda();
   return (
-    <Text style={[s.marca, { color: cores.texto }]} accessibilityRole="header" accessibilityLabel="Homya">
-      homya<Text style={{ color: cores.marca }}>.</Text>
+    <Text style={[s.marca, { color: cor ?? cores.texto }]} accessibilityRole="header" accessibilityLabel="Homya">
+      homya<Text style={{ color: ponto ?? cores.marca }}>.</Text>
     </Text>
   );
 }
