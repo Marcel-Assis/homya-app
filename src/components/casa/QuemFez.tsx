@@ -11,6 +11,7 @@ import { PreviaPlus, SetaMesAnterior, useTravas } from '@/components/eu/Plus';
 import { Anel, Barras, CaixaDoIcone, corDaFatia, Grupo, Icone, Linha, AbasSeda, Texto } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useCasa, useCtxCasa } from '@/dados/casa';
+import { TempoNasTarefas } from '@/components/casa/TempoNasTarefas';
 import { JanelaVoto } from '@/components/casa/Janelas';
 import { LinhaEvento, useEventosDaCasa } from '@/components/casa/NaCasa';
 import type { Voto } from '@/dados/regras/casa';
@@ -103,6 +104,7 @@ function Inicio() {
         </Grupo>
       ) : null}
       {varias ? <SemanaDeCada p={p} faixa={P} /> : null}
+      <TempoNasTarefas />
       {/* o que aconteceu na casa, do mais novo ao mais antigo, com a votação aberta (a página "Na casa" juntou-se a esta: Gus
           14/12/2026, coerência: três lugares mostravam quem fez o quê) */}
       <UltimasNaCasa />

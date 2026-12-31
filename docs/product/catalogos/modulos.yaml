@@ -67,8 +67,8 @@ modulos:
   - id: tarefas
     nome: Tarefas
     doc: docs/product/modulos/tarefas.md
-    termos: [tarefa, tarefas, afazer, fazer, repetir, recorrente, recorrência, atrasada, quem faz, passos, subtarefa, revezamento, vez, ideias, tasks]
-    padroes: [src/components/tarefas/**, src/dados/tarefas.ts, src/dados/regras/tarefas.ts, src/dados/regras/pilulasRapidas.ts, src/dados/regras/amanha.ts, "src/app/(abas)/tarefas.tsx"]
+    termos: [tarefa, tarefas, afazer, fazer, repetir, recorrente, recorrência, atrasada, quem faz, passos, subtarefa, revezamento, vez, ideias, cronômetro, tempo, tasks]
+    padroes: [src/components/tarefas/**, src/dados/tarefas.ts, src/dados/cronometro.ts, src/dados/regras/cronometro.ts, src/dados/regras/tarefas.ts, src/dados/regras/pilulasRapidas.ts, src/dados/regras/amanha.ts, "src/app/(abas)/tarefas.tsx"]
   - id: hoje
     nome: Hoje
     doc: docs/product/modulos/hoje.md

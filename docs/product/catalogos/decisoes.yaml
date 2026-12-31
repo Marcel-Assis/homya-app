@@ -3154,3 +3154,16 @@ decisoes:
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: A cada leva grande de telas, repetir o uso do app como morador.
+- id: DEC-M-259
+  quem: Marcel
+  datas:
+  - 31/12/2026
+  fonte: 'thread "Criar cronômetro de tarefas no Plus" (projeto Homya): "seria legal do lado da bolinha de check uma bolinha de cronômetro pras tarefas, com relatório de tempo gasto em cada tarefa, no plus" (08:26Z) e "Aprovar e publicar" no cartão, com os prints do fluxo (12:48Z)'
+  texto: 'No Plus, a tarefa de hoje ou atrasada, sua ou de qualquer um, ganha a bolinha do cronômetro ao lado da de concluir, no Hoje e em Tarefas (revê a DEC-M-255, que tirou o cronômetro da janela da tarefa, e abre uma exceção à regra de só a bolinha de marcar na lista). Um toque começa, outro pausa; um conta por vez, e começar outra tarefa pausa a anterior sem perder o tempo. Concluir salva os minutos. Quatro horas seguidas é esquecimento, zera e não entra no relatório. O relatório, Tempo nas tarefas, fica em Casa › Quem fez o quê, com o total e a média de cada tarefa na semana ou no mês. No Grátis, a bolinha não aparece e o relatório mostra a prévia do Plus.'
+  modulos:
+  - tarefas
+  - hoje
+  - casa
+  - plus
+  estado: aprovada pelo proprietário
+  revisar_quando: Se quase ninguém do Plus usar a bolinha ou se ela atrapalhar o toque em concluir.

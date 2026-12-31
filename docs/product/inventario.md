@@ -174,7 +174,7 @@
 | `PaginaPerfil` | `src/components/eu/Perfil.tsx:21` | `perfil` |
 | `PaginaPontos` | `src/components/casa/Pontos.tsx:54` | `gamificacao` |
 | `PaginaProduto` | `src/components/compras/Produto.tsx:13` | `compras.precos` |
-| `PaginaQuemFez` | `src/components/casa/QuemFez.tsx:32` | `casa.quemfez` |
+| `PaginaQuemFez` | `src/components/casa/QuemFez.tsx:33` | `casa.quemfez` |
 | `PaginaReceita` | `src/components/compras/Cardapio.tsx:532` | `compras.cardapio.detalhes`, `compras.cardapio.receita` |
 | `PaginaResumo` | `src/app/(abas)/resumo.tsx:41` | `hoje.resumodasemana` |
 | `PaginaRotina` | `src/app/(abas)/rotina.tsx:40` | `rotina` |

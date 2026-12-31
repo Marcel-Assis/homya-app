@@ -36,6 +36,7 @@ import { detalheDoRemedio, ehRemedio } from '@/dados/regras/remedios';
 import { useSino } from '@/components/Sino';
 import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
+import { BolinhaDoTempo } from '@/components/tarefas/BolinhaDoTempo';
 import { concluirBloco } from '@/components/tarefas/LinhaBloco';
 import { AlvoPasseio, CarregandoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaRecolhida, NumeroDoCartao, SecaoSeda, VazioSeda, useAviso, useComemorar } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
@@ -275,6 +276,7 @@ export default function Hoje() {
         morador={comCasa && (i.tipo === 'feito' || minha) ? eu1 : undefined}
         feito={i.tipo === 'feito'}
         setor={setorDe(i) ?? undefined}
+        controle={i.tipo === 'tarefa' ? <BolinhaDoTempo t={i.t} eu={eu} /> : undefined}
         aoMarcar={temCheck(i) ? () => resolver(i) : undefined}
         aoTocar={abrir(i)}
         rotuloTocar={i.tipo === 'conta' ? `Abrir ${i.titulo}` : undefined}
@@ -316,6 +318,7 @@ export default function Hoje() {
         feito={false}
         atrasado={i.estado === 'atrasado' || i.tipo === 'atrasadas'}
         setor={setorDe(i) ?? undefined}
+        controle={i.tipo === 'tarefa' ? <BolinhaDoTempo t={i.t} eu={eu} /> : undefined}
         aoMarcar={temCheck(i) ? () => resolver(i) : undefined}
         aoTocar={abrir(i)}
         rotuloTocar={i.tipo === 'conta' ? `Abrir ${i.titulo}` : undefined}

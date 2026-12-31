@@ -14,7 +14,7 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
 > - Menu de baixo: Casa · Compras · Hoje · Finanças · Mya, todos iguais; cada ícone sempre na cor da área (Casa `cat-casa`, Compras `cat-compras`,
 >   Finanças `alerta`, Hoje `texto`, Mya `anel-rosa`); a aba aberta tem uma pílula suave da cor atrás do ícone e o nome em negrito na cor.
 > - O campo da Mya fica logo abaixo do cartão principal, com a borda translúcida que gira (`BordaQueGira`, sem comer os cantos: raio interno = externo − borda).
-> - Listas: só a bolinha de marcar em cada linha (a conta marcada é o Paguei, com Desfazer); tocar na linha abre o resto. Título 18, linha de baixo 14, mais espaço.
+> - Listas: só a bolinha de marcar em cada linha (a conta marcada é o Paguei, com Desfazer) e, na tarefa de hoje ou atrasada, no Plus, a do cronômetro antes dela (`BolinhaDoTempo`, DEC-M-259); tocar na linha abre o resto. Título 18, linha de baixo 14, mais espaço.
 > - A ideia da Mya é uma linha simples, sem neon nem caixa. O fundo é liso, com um brilho leve no canto de baixo.
 > - A sugestão do campo convida para o que levaria vários passos à mão ou para uma conclusão tirada dos dados; nunca o que a tela já mostra nem um toque só.
 
