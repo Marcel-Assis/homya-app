@@ -3,7 +3,7 @@
 declare const __dirname: string;
 const fs = jest.requireActual('fs') as { readFileSync: (p: string, e: 'utf8') => string };
 
-import { PLAN_IA, PLAN_MONEY, PRESENTE_DIAS, TIPOS_A_VENDA } from '@/dados/regras/planos';
+import { PLAN_IA, PLAN_MONEY, PRESENTE_LIGADO, TIPOS_A_VENDA } from '@/dados/regras/planos';
 import { PEDIDOS_EU, PEDIDOS_GRATIS, PEDIDOS_PLUS } from '../supabase/functions/homya-mcp/chat';
 
 const ficha = fs.readFileSync(__dirname + '/../lojas/ficha.md', 'utf8');
@@ -29,8 +29,10 @@ describe('ficha das lojas igual ao app', () => {
     expect(textos).not.toMatch(/Só Eu|hábito|saúde|código de barras|mural|aba Pessoal/i);
     expect(ficha).not.toMatch(/R\$ 14,90|R\$ 129,90|aba Pessoal/);
   });
-  it('o teste é o presente do app, sem dias grátis da loja', () => {
-    expect(ficha).toContain(`${PRESENTE_DIAS} dias de presente`);
+  it('sem dias grátis: o presente do app está desligado (DEC-M-263) e a loja não tem teste', () => {
+    const textos = ficha.slice(ficha.indexOf('## Google Play'), ficha.indexOf('## Privacidade'));
+    expect(PRESENTE_LIGADO).toBe(false);
+    expect(textos).not.toMatch(/dias de presente/);
     expect(ficha).not.toMatch(/7 dias grátis/);
   });
 });

@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(17);
+select plan(18);
 
 insert into auth.users (id, instance_id, aud, role, email) values
   ('00000000-0000-4000-a000-0000000000d1', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'soeu@teste.invalid'),
@@ -54,6 +54,13 @@ select ok(pg_temp.pedir('00000000-0000-4000-a000-0000000000d3') ->> 'id' is not 
 select is(pg_temp.pedir('00000000-0000-4000-a000-0000000000d3') ->> 'motivo', 'pessoa', 'grátis: o quarto não passa, nem no mês seguinte');
 
 -- 5. Presente de 14 dias: uma vez por pessoa e por casa; quem tem Plus não precisa
+-- desligado por padrão (v244, DEC-M-263): sem a chave flags.presente, ninguém abre
+update public.app_config set value = value - 'presente' where key = 'flags';
+select pg_temp.entrar('00000000-0000-4000-a000-0000000000d4');
+select is(public.abrir_presente() ->> 'motivo', 'desligado', 'presente: desligado, não abre');
+select pg_temp.sair();
+insert into public.app_config (key, value) values ('flags', '{"presente": true}')
+  on conflict (key) do update set value = public.app_config.value || '{"presente": true}';
 select pg_temp.entrar('00000000-0000-4000-a000-0000000000d4');
 select ok((public.abrir_presente() ->> 'ok')::boolean, 'presente: abre para quem nunca teve');
 select is(public.abrir_presente() ->> 'motivo', 'ja_tem_plus', 'presente: não abre de novo durante o presente');

@@ -17,7 +17,7 @@ No Homya tudo é compartilhado. No Nivo tudo é individual. (Gus, 22/12/2026, DE
 | | Homya | Nivo |
 |---|---|---|
 | Para quem | Quem mora junto (ou sozinho) e quer a casa em dia | Quem quer chegar num objetivo pessoal |
-| Endereço | https://homya.app (web) e apps nas lojas | Provisório: https://nivo.marcel-hrzn.workers.dev (começa como PWA) |
+| Endereço | https://homya.app (web) e apps nas lojas | https://homya.app/nivo (web; Marcel, 31/12/2026). O antigo https://nivo.marcel-hrzn.workers.dev continua funcionando |
 | Banco | Supabase homya-app (btxhdniugpyfmhtspiqj) | Supabase **nivo** (nlmmfactdktyawjhvlqg). Corrigido na v4: o app-pessoal (lryajyomsmvvkyroqvhv) foi um projeto provisório, está pausado e não é usado |
 | Login | Conta do Homya | Conta própria do Nivo, com o mesmo e-mail do Homya (ver seção 4) |
 | Assinatura | Plus por casa | Plano por pessoa |
