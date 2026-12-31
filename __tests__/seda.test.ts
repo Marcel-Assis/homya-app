@@ -2,7 +2,7 @@
    texto 4,5:1 sobre o fundo, o cartão sólido e o vidro (misturado sobre o fundo, que é o pior caso); pílula sobre o fundo dela;
    o que se toca ou desenha informação (check, faixa, barra cheia) 3:1. */
 import { encaixeDoPapel, papelDoFundo, PROPORCAO_DO_PAPEL } from '../src/tema/papeis';
-import { CORES_DA_CASA, CORES_SEDA, coresSeda, FUNDO_SEDA_PADRAO, FUNDOS_SEDA, luzDoFundo, MASCARA_DO_FUNDO, type ModoSeda } from '../src/tema/seda';
+import { CENA_SEDA, CORES_DA_CASA, CORES_SEDA, coresSeda, FUNDO_SEDA_PADRAO, FUNDOS_SEDA, luzDoFundo, MASCARA_DO_FUNDO, type ModoSeda } from '../src/tema/seda';
 
 const rgb = (hex: string) => [0, 2, 4].map(i => parseInt(hex.replace('#', '').slice(i, i + 2), 16));
 const lum = (hex: string) => {
@@ -75,7 +75,7 @@ test('a luz do fundo: quase preta no escuro, quase branca no claro, e some antes
 });
 
 test('quem nunca escolheu cor (o Índigo era o padrão guardado) começa no Verde; as paletas escolhidas viram a cor mais perto', () => {
-  const { corDaPaleta } = require('../src/tema/seda');
+  const { CENA_SEDA, corDaPaleta } = require('../src/tema/seda');
   expect(corDaPaleta(undefined)).toBe('verde');
   expect(corDaPaleta('indigo')).toBe('verde');
   expect(corDaPaleta('azul')).toBe('azul');
@@ -115,7 +115,7 @@ describe('papéis de parede do fundo', () => {
 /* o Caderno (DEC-M-243): o estilo do Nivo, papel e tinta. As mesmas regras AA, e o marca-texto lima: a tinta sobre a faixa lima (claro) e a
    palavra lima sobre o papel escuro; o anel do círculo de marcar 3:1 sobre o papel (o círculo sozinho, 1,2:1, não bastava) */
 describe.each(MODOS)('Caderno no tema %s', modo => {
-  const { CADERNO, LIMA } = require('../src/tema/seda');
+  const { CENA_SEDA, CADERNO, LIMA } = require('../src/tema/seda');
   const c = coresSeda(modo, 'verde', 'caderno');
   test('todas as cores existem, em hex, e a cor da casa não muda nada', () => {
     for (const k of CORES_SEDA) expect(c[k]).toMatch(/^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$/);
@@ -132,5 +132,19 @@ describe.each(MODOS)('Caderno no tema %s', modo => {
   test('o que se toca ou desenha informação: 3:1 sobre o papel', () => {
     expect(contraste(CADERNO.anel[modo], c.fundo)).toBeGreaterThanOrEqual(3);
     for (const k of ['cat-casa', 'cat-limpeza', 'cat-compras', 'cat-servicos', 'anel-azul', 'mya-1', 'mya-2', 'mya-3'] as const) expect(contraste(c[k], c.fundo)).toBeGreaterThanOrEqual(3);
+  });
+});
+
+/* a cena da entrada (CENA_SEDA): o título, a frase e a pergunta sobre o verde, nos dois temas */
+describe.each(['claro', 'escuro'] as const)('Cena de apresentação no tema %s', modo => {
+  const c = CENA_SEDA[modo];
+  test('texto e texto suave: 4,5:1 sobre o alto e o pé do degradê', () => {
+    for (const f of [c.de, c.ate]) {
+      expect(contraste(c.texto, f)).toBeGreaterThanOrEqual(4.5);
+      expect(contraste(c.textoSuave, f)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+  test('a pergunta no balão: 4,5:1', () => {
+    expect(contraste(c.balaoTexto, c.balao)).toBeGreaterThanOrEqual(4.5);
   });
 });

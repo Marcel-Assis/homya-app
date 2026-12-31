@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Homya</title>
-    <meta name="description" content="As contas, as tarefas e as compras da casa onde você mora, num lugar só" />
+    <title>Homya: contas, tarefas e compras de quem mora junto</title>
+    <meta name="description" content="O Homya é um aplicativo para quem mora junto organizar as contas, as tarefas e as compras da casa. Grátis no celular e no computador." />
     <!-- instalar na tela inicial (o mesmo manifest.json e id do PWA antigo: no Android, o ícone que já estava instalado vira o app novo) -->
     <link rel="manifest" href="/manifest.json" />
     <meta name="theme-color" content="#F5F6F6" media="(prefers-color-scheme: light)" />
@@ -157,7 +157,30 @@
   </head>
 
   <body>
-    <noscript>O Homya precisa do JavaScript ligado no navegador.</noscript>
+    <!-- o que é o Homya para quem abre sem JavaScript (e para quem confere o site): o mesmo texto de src/components/entrada/SobreOHomya.tsx -->
+    <noscript>
+      <style>
+        body { overflow: auto; }
+        #abertura { display: none; }
+        #sobre { max-width: 640px; margin: 0 auto; padding: 32px 24px; font: 17px/1.6 system-ui, sans-serif; color-scheme: light dark; color: CanvasText; }
+      </style>
+      <main id="sobre">
+        <h1>Homya</h1>
+        <p>O Homya é um aplicativo para quem mora junto organizar a casa. Cada pessoa entra com a sua conta, e todos veem as mesmas contas, tarefas e compras, no celular e no computador.</p>
+        <h2>Contas</h2>
+        <p>O que vence, quanto é e quem paga. Quando alguém paga, a casa recebe um aviso.</p>
+        <h2>Tarefas</h2>
+        <p>Quem faz o quê, e quando. O app reveza e lembra de quem é a vez.</p>
+        <h2>Compras</h2>
+        <p>Uma lista só para todo mundo. O que um anota em casa, o outro vê no mercado.</p>
+        <h2>Dinheiro do mês</h2>
+        <p>Quanto entra na casa, quanto já saiu e quanto ainda dá para gastar.</p>
+        <h2>Os dados do seu login</h2>
+        <p>Ao entrar com o Google ou a Apple, o Homya recebe o seu nome, o seu e-mail e os dados básicos do perfil. Eles servem para criar a sua conta e reconhecer você quando voltar.</p>
+        <p><a href="/privacidade.html">Política de privacidade</a> · <a href="/termos.html">Termos de uso</a> · <a href="/excluir-conta.html">Excluir minha conta</a></p>
+        <p>Para entrar, ligue o JavaScript no navegador.</p>
+      </main>
+    </noscript>
     <div id="root"></div>
     <div id="abertura" role="progressbar" aria-label="Carregando o Homya"><img src="/icons/icon-192.png" alt="" /><div class="fio"></div></div>
     <script>
