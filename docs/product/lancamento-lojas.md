@@ -6,18 +6,21 @@ e o presente de 14 dias (DEC-M-064, DEC-M-253; resumo em [monetizacao.md](moneti
 
 ## Onde estamos (31/12/2026, conferido no Play Console e na App Store Connect)
 
-- **Google Play**: a 2.0.0 (16) está publicada na loja desde 31/12, só no Brasil, com `plus_mes` e `plus_ano` ativos. Publicação gerenciada desligada:
+- **Google Play**: a 2.0.0 (16) está publicada na loja desde 31/12, só no Brasil, com `plus_mes` e `plus_ano` ativos. A 2.0.1 (17) foi enviada à
+  produção em 31/12 e está em análise. Publicação gerenciada desligada:
   versão enviada à produção e aprovada entra na loja sozinha.
 - **App Store**: a 2.0.0 (27) está em revisão desde 31/12, com publicação automática. Os contratos e os formulários fiscais estão ativos.
 - **Build 2.0.1** (Marcel, 31/12/2026, DEC-M-261): leva a janela do próprio Google para entrar, no Android e no iPhone. O Android passa pelo teste fechado e só
   vai à loja depois do teste do login; o iPhone só vai à revisão depois que a Apple responder a 2.0.0.
-- **Ordem que falta**: login com Google na 2.0.1 no aparelho › compra de teste no Android ([testar-compras.md](testar-compras.md)) › resposta da Apple.
+- **Build 2.0.2** (Marcel, 31/12/2026): a 2.0.1 sem a oferta dos 14 dias de Plus (PR 558). O Android vai ao teste fechado e à loja, no lugar da 2.0.1 se ela ainda estiver em
+  análise; o iPhone pula a 2.0.1 e vai direto com esta, depois que a Apple responder a 2.0.0.
+- **Ordem que falta**: login com Google na 2.0.2 no aparelho › compra de teste no Android ([testar-compras.md](testar-compras.md)) › resposta da Apple.
 
 ## Já pronto (04/12/2026)
 
 - O app compila para iPhone, Android e web com o código da `main` (`npx expo export` das três plataformas) e o `expo-doctor` passa nas 20 verificações.
 - Pacotes do Expo na versão que o SDK 58 pede; o número do build sobe sozinho no EAS (`appVersionSource: remote`).
-- **Versão** (Marcel, 30/12/2026): cada build novo sobe o número do app (depois da 2.0.1, 2.0.2, 2.0.3…), igual nas duas lojas; na Apple, a versão da página tem de ser a mesma do build.
+- **Versão** (Marcel, 30/12/2026): cada build novo sobe o número do app (depois da 2.0.2, 2.0.3, 2.0.4…), igual nas duas lojas; na Apple, a versão da página tem de ser a mesma do build.
 - Sem SDK de propaganda.
 - Janela de consentimento da IA (Antes de começar) antes do primeiro pedido, com a chave IA do Homya em Seu perfil (regra 5.1.2(i) da Apple).
 - Política (https://homya.app/privacidade), termos e excluir cadastro (https://homya.app/excluir-conta) no ar; a política já fala da IA.
