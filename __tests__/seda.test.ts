@@ -75,7 +75,7 @@ test('a luz do fundo: quase preta no escuro, quase branca no claro, e some antes
 });
 
 test('quem nunca escolheu cor (o Índigo era o padrão guardado) começa no Verde; as paletas escolhidas viram a cor mais perto', () => {
-  const { CENA_SEDA, corDaPaleta } = require('../src/tema/seda');
+  const { corDaPaleta } = require('../src/tema/seda');
   expect(corDaPaleta(undefined)).toBe('verde');
   expect(corDaPaleta('indigo')).toBe('verde');
   expect(corDaPaleta('azul')).toBe('azul');
@@ -115,7 +115,7 @@ describe('papéis de parede do fundo', () => {
 /* o Caderno (DEC-M-243): o estilo do Nivo, papel e tinta. As mesmas regras AA, e o marca-texto lima: a tinta sobre a faixa lima (claro) e a
    palavra lima sobre o papel escuro; o anel do círculo de marcar 3:1 sobre o papel (o círculo sozinho, 1,2:1, não bastava) */
 describe.each(MODOS)('Caderno no tema %s', modo => {
-  const { CENA_SEDA, CADERNO, LIMA } = require('../src/tema/seda');
+  const { CADERNO, LIMA } = require('../src/tema/seda');
   const c = coresSeda(modo, 'verde', 'caderno');
   test('todas as cores existem, em hex, e a cor da casa não muda nada', () => {
     for (const k of CORES_SEDA) expect(c[k]).toMatch(/^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$/);
