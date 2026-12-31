@@ -2980,6 +2980,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/google-no-site.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/guardar.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -4384,12 +4388,6 @@
    "soPeloModulo": true
   },
   "src/components/entrada/Abertura.tsx": {
-   "modulo": "onboarding",
-   "funcionalidades": [
-    "auth"
-   ]
-  },
-  "src/components/entrada/BotaoGoogleWeb.tsx": {
    "modulo": "onboarding",
    "funcionalidades": [
     "auth"
@@ -6716,6 +6714,12 @@
     "sync.versao"
    ]
   },
+  "src/dados/voltaDoGoogle.ts": {
+   "modulo": "auth",
+   "funcionalidades": [
+    "auth"
+   ]
+  },
   "src/dados/voltou.ts": {
    "modulo": "onboarding",
    "funcionalidades": [
@@ -6889,9 +6893,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 768,
+   "total": 769,
    "ligados": 475,
-   "justificados": 223,
+   "justificados": 224,
    "soPeloModulo": 70,
    "semClassificacao": 0
   }

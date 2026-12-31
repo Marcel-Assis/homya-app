@@ -4,7 +4,7 @@ import * as AppleAuthentication from 'expo-apple-authentication';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 
-import { entrarComAppleNaWeb, loginDiretoNaWeb } from './entrarWeb';
+import { entrarComAppleNaWeb, irAoGoogle, loginDiretoNaWeb } from './entrarWeb';
 import { supabase } from './supabase';
 
 WebBrowser.maybeCompleteAuthSession();
@@ -160,6 +160,8 @@ function googleNativo(): ModuloGoogle | null {
 }
 
 export async function entrarComGoogle(): Promise<Resultado> {
+  // no site e no PWA, a página do Google aberta pelo homya.app (sem o endereço do Supabase); a volta é tratada em entrar.tsx
+  if (Platform.OS === 'web' && (await irAoGoogle())) return {};
   const g = googleNativo();
   if (!g) return entrarPeloNavegador('google');
   try {

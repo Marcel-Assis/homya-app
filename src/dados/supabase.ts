@@ -1,5 +1,6 @@
 /* O cliente do Supabase: o mesmo banco do PWA (homya.app). A chave pública pode ficar no app porque quem protege os
    dados são as regras RLS por casa. O endereço e a chave vêm do .env (nunca do repositório): veja .env.example. */
+import './voltaDoGoogle'; // primeiro: guarda a volta do Google e limpa o endereço antes de o Supabase ler
 import 'react-native-url-polyfill/auto';
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from './banco.tipos';
