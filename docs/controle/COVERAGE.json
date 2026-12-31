@@ -2837,6 +2837,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/cronometro.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/curadoria-hoje.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -4126,6 +4130,12 @@
     "gamificacao.liga"
    ]
   },
+  "src/components/casa/TempoNasTarefas.tsx": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "tarefas.tempo"
+   ]
+  },
   "src/components/comecar/Comecar.tsx": {
    "modulo": "onboarding",
    "funcionalidades": [
@@ -4866,6 +4876,12 @@
     "agenda"
    ]
   },
+  "src/components/tarefas/BolinhaDoTempo.tsx": {
+   "modulo": "tarefas",
+   "funcionalidades": [
+    "tarefas.tempo"
+   ]
+  },
   "src/components/tarefas/DoHabito.tsx": {
    "modulo": "habitos",
    "funcionalidades": [
@@ -5428,6 +5444,12 @@
     "dinheiro.contas"
    ]
   },
+  "src/dados/cronometro.ts": {
+   "modulo": "tarefas",
+   "funcionalidades": [
+    "tarefas.tempo"
+   ]
+  },
   "src/dados/dados.tsx": {
    "modulo": "sync",
    "funcionalidades": [
@@ -5917,6 +5939,12 @@
    "modulo": "compras",
    "funcionalidades": [
     "compras.seda"
+   ]
+  },
+  "src/dados/regras/cronometro.ts": {
+   "modulo": "tarefas",
+   "funcionalidades": [
+    "tarefas.tempo"
    ]
   },
   "src/dados/regras/dicas.ts": {
@@ -6840,9 +6868,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 762,
-   "ligados": 470,
-   "justificados": 222,
+   "total": 767,
+   "ligados": 474,
+   "justificados": 223,
    "soPeloModulo": 70,
    "semClassificacao": 0
   }

@@ -44,7 +44,7 @@ Catálogo: [casa.yaml](../catalogos/funcionalidades/casa.yaml), [hoje.yaml](../c
 - **Mural e regras da casa** (`casa.mural`): Saiu no enxugamento (Gus 27/12/2026, DEC-M-249): o Homya ficou só com o essencial da casa. O código saiu; os dados ficam no banco.
 - **Pets** (`casa.pets`): Saiu no enxugamento (Gus 27/12/2026, DEC-M-249): o Homya ficou só com o essencial da casa. O código saiu; os dados ficam no banco. _Também: pet, cachorro, gato, bicho, animal de estimação, vacina do cachorro, vermífugo, banho e tosa, ração._
 - **Carteirinha por foto e custo do pet no ano** (`casa.pets.plus`): Saiu no enxugamento (Gus 27/12/2026, DEC-M-249): o Homya ficou só com o essencial da casa. O código saiu; os dados ficam no banco. _Também: carteirinha de vacina, foto da carteirinha, quanto custa o pet, custo do cachorro._
-- **Quem fez o quê** (`casa.quemfez`): A semana ou o mês de cada um, o bloco "Na casa" (o que aconteceu, do mais novo ao mais antigo, 5 à vista e o resto em Ver mais, com a votação aberta; era a página /casa/atividade, que se juntou a esta: DEC-M-185) e, no Plus, as tarefas por dia e a divisão (o tempo gasto, os quadros de número, as mais feitas e as semanas da casa saíram, DEC-M-255). "Tudo o que aconteceu na casa" do sino abre aqui. _Também: na casa, atividade, o que aconteceu._
+- **Quem fez o quê** (`casa.quemfez`): A semana ou o mês de cada um, o bloco "Na casa" (o que aconteceu, do mais novo ao mais antigo, 5 à vista e o resto em Ver mais, com a votação aberta; era a página /casa/atividade, que se juntou a esta: DEC-M-185) e, no Plus, as tarefas por dia e a divisão (os quadros de número, as mais feitas e as semanas da casa saíram, DEC-M-255) e o Tempo nas tarefas, quanto cada uma levou na semana ou no mês (DEC-M-259). "Tudo o que aconteceu na casa" do sino abre aqui. _Também: na casa, atividade, o que aconteceu._
 - **Casa na Homya Seda (a semana da casa)** (`casa.seda`): A aba na identidade Seda (DEC-M-020). Desde a DEC-M-240 (Gus, 24/12/2026: as abas organizam, o Hoje executa) a tela inteira é uma pilha de blocos de resumo (BlocoResumo), um por parte que a casa usa: Tarefas, Cômodos, Pets, Mural e Anotações, cada um com o estado em uma frase e os botões de organizar (+ Tarefa, Quem fez o quê, Dia da faxina, + Cômodo, Pôr ração na lista, Escrever no mural); depois Para votar e Mais da casa sem as linhas que já têm bloco. O Custo da casa (repetia Finanças) e o "Criar outra coisa na casa" (repetia o +) saíram na DEC-M-255. _Também: esta semana, casa na semana, casa seda, agenda da semana._
 - **Votação da casa** (`casa.votos`): Decisão que vale para a casa toda (tirar tarefa, mudar a meta) passa por maioria dos responsáveis.
 - **Pedidos para você responder** (`hoje.pedidos`): Votações, convites e pedidos que esperam a pessoa; o sino conta; o Hoje mostra inteiro só o que vence hoje.
@@ -84,7 +84,7 @@ Estado das regras das 16 funcionalidades: 1 nos-filhos, 11 nao-verificado, 4 lid
 | `I27` | casa → transversal | existente | PERMISSOES por morador (dependente) no app e my_perm nas regras de linha (RLS) do banco. |
 | `I36` | casa → tarefas | existente | A tarefa diz o cômodo (comodosDaTarefa); a página do cômodo mostra o que está em dia e o mais esquecido; o Dia da faxina cria os passos por cômodo. |
 
-## Código (41 arquivos, 5092 linhas)
+## Código (42 arquivos, 5169 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -95,7 +95,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/pets.ts` | 319 | Os pets da casa (v229, Gus 13/12/2026, prints aprovados em project-files/pets, DEC-M-135 a DEC-M-138), sem te… | TIPOS_PET, nomeDoTipo, TIPOS_CUIDADO, nomeDoCuidado, REPETE_CUIDADO, textoDoRepete, GRUPOS_CUIDADO, cuidadosDeSempre, gruposDoTipo, petDaTarefa, tituloDoCuidad… |
 | `src/app/(abas)/casa.tsx` | 252 | Casa na Homya Seda (DEC-M-020; enxuta pela DEC-M-120, Gus 12/12/2026): | Casa |
 | `src/dados/equipe.ts` | 246 | Ajustes › Ajuda: | versaoDoApp, useEquipe, mandarSugestao, temSenha, alterarSenha, useCompartilharPrecos, sairDaCasa, tirarDaCasa, CATEGORIAS_AVISO, SILENCIOS, HORAS_DA_MANHA, HO… |
-| `src/components/casa/QuemFez.tsx` | 240 | Casa › Quem fez o quê, uma página (Gus, 25/10): | useEmDia, PaginaQuemFez |
+| `src/components/casa/QuemFez.tsx` | 242 | Casa › Quem fez o quê, uma página (Gus, 25/10): | useEmDia, PaginaQuemFez |
 | `src/dados/regras/pedidos.ts` | 224 | Para você responder: | pedidos, numeroDoSino, pedidosDoHoje |
 | `src/dados/casa.ts` | 217 | As gravações da Casa, como no PWA (saveGoal, applyGoalLocal e syncWeekGoal em js/house.js; startVote, castVot… | ctxCasaDe, useCtxCasa, useCasa |
 | `src/app/(abas)/comodo/[id].tsx` | 206 | A página do cômodo (Gus 25/10, "Páginas dedicadas"): |  |
@@ -112,6 +112,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/casa/IconeComodo.tsx` | 90 | O ícone de traço de um cômodo (no lugar do emoji do PWA): | ICONES_COMODO, iconeDoComodo, chaveDoIcone, IconeComodo, EscolhaDoIcone |
 | `src/dados/convite.ts` | 88 | O convite para a casa: | pedirConvite, abrirConvite, useConvite, useConvidarAgora |
 | `src/components/casa/Quando.tsx` | 79 | Escolher o dia e a hora sem a roda do iPhone: | lerHora, LinhasDiaHora |
+| `src/components/casa/TempoNasTarefas.tsx` | 75 | Quem fez o quê › Tempo nas tarefas (DEC-M-259, Homya Plus): | TempoNasTarefas |
 | `src/dados/regras/atalhosDaCasa.ts` | 74 | Os atalhos do alto da Casa (as pílulas Compras, Tarefas, Faxina; Gus 01/11): | ATALHOS_DA_CASA, PREFIXO_ATALHO, chaveNaTela, atalhosQueExistem, atalhoLigado, atalhosNaOrdem, atalhosAVista, comOrdemDosAtalhos, LINHA_DO_ATALHO |
 | `src/dados/pedidos.ts` | 71 | Os pedidos que esperam a sua resposta (regras em regras/pedidos.ts), com os dados de todas as áreas já carreg… | useSemanaParaMarcar, usePedidos |
 | `src/components/casa/Moradores.tsx` | 62 | Casa › Quem mora (curadoria de espaço, 01/11): | PaginaMoradores |
@@ -129,8 +130,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/casa/AvatarCasa.tsx` | 18 | A casa: | AvatarCasa |
 | `src/dados/regras/linhasDaCasa.ts` | 18 | As linhas da Casa que a pessoa liga e desliga (CASA_LINHAS e casaLinesAll do PWA), sem tela e sem rede (testa… | CHAVES_DA_CASA, chavesDaCasa, ordemNa |
 | `src/app/(abas)/casa/morador/[id].tsx` | 6 | Casa › Quem mora › a pessoa (a página está em src/components/casa/Morador.tsx) |  |
-| `src/app/(abas)/casa/moradores.tsx` | 5 | Casa › Quem mora (a página está em src/components/casa/Moradores.tsx) |  |
-| … | | +1 arquivos | |
+| … | | +2 arquivos | |
 
 ## Banco (o que o código deste módulo lê e grava)
 
