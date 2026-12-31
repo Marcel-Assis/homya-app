@@ -86,19 +86,19 @@ Estado das regras das 4 funcionalidades: 2 lido-no-codigo, 2 nao-verificado (cri
 | `I28` | plus → transversal | existente | PLAN_LIMITS e useTravas no app, no celular e no site (pelo login, DEC-M-090); a assinatura vem do RevenueCat (user_plans), e cada aviso da loja fica em store_events. |
 | `I32` | gamificacao → plus | removida | As moedas são contadas de madrugada no banco (coin_award, cron homya-moedas) e trocadas por coin_redeem; a tela e o código do app saíram na limpeza de 04/12/2026 (Gus); o banco fica até o ok do Gus o… |
 
-## Código (20 arquivos, 2646 linhas)
+## Código (20 arquivos, 2651 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/eu/Planos.tsx` | 804 | Homya Plus: | JanelaPlanos, usePlanos, FaixaFixa |
-| `src/dados/regras/planos.ts` | 292 | Planos: | PLAN_NAME, PLAN_MONEY, NOME_DO_TIPO, PLAN_PITCH, PRESENTE_DIAS, PLAN_HIST_MESES, FRASE_HISTORICO, PLAN_LIMITS, fraseDoLimite, PLAN_IA, TABELA_PLANOS, linhaDoPr… |
+| `src/components/eu/Planos.tsx` | 805 | Homya Plus: | JanelaPlanos, usePlanos, FaixaFixa |
+| `src/dados/regras/planos.ts` | 295 | Planos: | PLAN_NAME, PLAN_MONEY, NOME_DO_TIPO, PLAN_PITCH, PRESENTE_DIAS, PRESENTE_LIGADO, PLAN_HIST_MESES, FRASE_HISTORICO, PLAN_LIMITS, fraseDoLimite, PLAN_IA, TABELA_… |
 | `src/dados/regras/resultadoPlus.ts` | 225 | A prévia do Plus em cada aba (estratégia do Plus, Gus 05/12/2026: | PROMESSA_DO_PLUS, textoDoCartao, precoEnquadrado, diasParaFecharOMes, textoGuardados, guardadoDaCasa, quemPagouNoMes, RISCO_ZERO, semanaDaCasa, mercadoDoMes, p… |
 | `src/components/eu/Plus.tsx` | 158 | As travas do Homya Plus (chartsLocked, planHistOk e planFull do PWA): | FRASE_HABITOS, SoComPlanos, BrilhoPeloPlano, useTravas, useTextoDoConvite, useJanelaPlanos, SetaMesAnterior, LinhaPlus, VazioPlus, ALTURA_DA_PREVIA, PreviaPlus |
 | `src/components/eu/BemVindoPlus.tsx` | 150 | "Pronto, a casa é Plus!" (Gus 12/12/2026, prints k1 e k2 em project-files/p0-avaliacao/plus-compra, ok "ok" à… | JanelaBemVindoPlus |
 | `src/components/eu/Previas.tsx` | 144 | As peças da prévia do Plus (o resultado de verdade, com os nomes e sem borrar; Gus 05/12/2026, DEC-M-036): | CORES_DA_PREVIA, PreviaNumero, PreviaBarras, PreviaDivisao, PreviaAcerto, PreviaVariacoes |
-| `src/components/eu/CartaoDoResultado.tsx` | 114 | A prévia do Plus no fim de cada aba (estratégia do Plus, Gus 05/12/2026): | CartaoDoResultado |
+| `src/components/eu/CartaoDoResultado.tsx` | 115 | A prévia do Plus no fim de cada aba (estratégia do Plus, Gus 05/12/2026): | CartaoDoResultado |
 | `src/dados/loja.ts` | 97 | A compra dentro do app (RevenueCat, sobre o StoreKit e o Play Billing). | lojaDisponivel, lojaEntrar, lojaPacotes, lojaComprar, lojaRestaurar, lojaGerenciar |
 | `src/dados/regras/myaBasica.ts` | 91 | A Mya básica do Grátis (Gus, 11/12/2026, C-01 da estratégia comercial, DEC-M-080), sem tela, sem rede e sem I… | pedeOPlus, modeloDoPedido, responderBasica, textoDoAnotado, textoDoForaDoLimite |
 | `src/components/eu/PreviaDaCasa.tsx` | 88 | O alto da tela do Plus (Gus, 05/12/2026: | PreviaDaCasa |
@@ -155,7 +155,7 @@ Estados: em análise 16, rejeitada 4, planejada 1. Nada aqui está aprovado só 
 - `EVO-IA-007` [rejeitada; P1] Resolver IA-007: src/components/AnuncioNativo.tsx usa requestNonPersonalizedAdsOnly e keywords; regras/anuncios.ts inclui…
 - … +9 (veja o arquivo)
 
-## Decisões do proprietário (17)
+## Decisões do proprietário (18)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -176,3 +176,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-164` Gus, 13/12/2026: O preço por dia ("Dá R$ 0,60 por dia para a casa toda") e o anual com o mesmo ano no mensal riscado aparecem só no cartão de cada plano e no aviso de 2 dias do presente; o resto do app segue com um jeito só (por mês e por pessoa). (thread "Vender mais o Plus com vieses" (projeto Homya): cartão das 11:25Z, opção "Todas como estão" (com a alternativa "Todas, menos o preço por dia" recusada))
 - `DEC-M-165` Gus, 13/12/2026: Combinar com a casa: com mais de um morador e sem o Plus, a página do Plus oferece mandar a quem mora junto uma mensagem com quanto dá por mês para cada um no anual (e o presente, se livre), pelo WhatsApp ou outro jeito. Quem assina paga p… (thread "Vender mais o Plus com vieses" (projeto Homya): cartão das 11:25Z, opção "Todas como estão"; print p2-combinar-com-a-casa)
 - `DEC-M-253` Gus, 30/12/2026: O Homya vende um plano só, o Plus da casa (R$ 24,90 por mês ou R$ 219,90 por ano). O Plus Só Eu sai da venda, sem mudar preço; quem já tiver um continua com ele. A tela do Plus só promete o que o app da casa tem: no alto, o limite de cada … (thread "Publicar o Homya nas lojas" (projeto Homya), 21:45Z: prompt de continuidade enviado pelo Marcel ("Plano: Grátis (com Finanças básica) e Plus por casa (R$ 24,90/mês ou R$ 219,90/ano, cota de pedidos da Mya). Não quero mudar preço"; a ficha e o questionário "ainda citam aba Pessoal, hábitos e saúde e o Plus Só Eu"))
+- `DEC-M-263` Marcel, 31/12/2026: O presente automático de 14 dias do Plus fica desligado (suspende a parte do presente das DEC-M-052, DEC-M-064, DEC-M-082 e DEC-M-163). O Plus vem só da loja ou do painel do admin. O app, os termos e a ficha das lojas deixam de oferecer os… (thread "Dar o Plus pelo painel de administração" (projeto Homya), 31/12/2026: "Quero tirar o plus de todos os usuários e dar através o meu painel de adm" e "Desligar o presente", no cartão de decisão)

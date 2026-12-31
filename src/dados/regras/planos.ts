@@ -21,6 +21,9 @@ export const PLAN_PITCH = 'Para todos que moram na casa';
 /* o presente de 14 dias, sem cartão (DEC-M-052, v202): o único "teste" que o app oferece (Gus 10/12/2026, DEC-M-064: sai o "7 dias
    grátis"). Uma vez por pessoa e por casa; o banco decide (abrir_presente) */
 export const PRESENTE_DIAS = 14;
+/* o presente está desligado (Marcel, 31/12/2026, DEC-M-263): o Plus vem da loja ou do painel do admin, e nenhuma tela oferece os 14 dias.
+   Quem já tinha aberto continua até a data. No banco, a chave é app_config.flags.presente (abrir_presente, v244): para voltar, ligue as duas */
+export const PRESENTE_LIGADO: boolean = false;
 /* o Grátis vê só o mês atual (histórico de compras, semanas da Casa); os de antes ficam no Plus, e o dado continua guardado. Os meses de Finanças são da básica, abertos (DEC-M-216) */
 export const PLAN_HIST_MESES = 0;
 /* a frase da linha que leva ao Plus no lugar dos meses de antes */
@@ -96,7 +99,7 @@ const FAQ_TODAS: [string, string][] = [
   ['O que acontece com o que eu já tenho?', 'Nada é apagado. No Grátis, os limites e as análises ficam guardados e voltam inteiros quando a casa tiver o Plus. Contas, gastos, tarefas e compras seguem no Grátis. No limite, o que já existe continua.'],
   ['O que da Finanças é do Plus?', 'As contas, os gastos e quem pagou são de todos. O Plus põe um limite em cada gasto, mostra para onde foi o dinheiro e quem deve para quem na casa.'],
   ['A Mya tem limite?', 'Tem um limite por mês, folgado para o dia a dia de uma casa. Em Ajustes, você vê quanto já usou. No dia 1, ele volta inteiro, e o resto do app nunca para.'],
-  ['Como cancelo?', 'Na loja onde você assinou: no iPhone, em Ajustes › Assinaturas; no Android, na Google Play › Assinaturas. O plano vale até o fim do período pago. O presente não precisa cancelar: ele acaba sozinho.'],
+  ['Como cancelo?', 'Na loja onde você assinou: no iPhone, em Ajustes › Assinaturas; no Android, na Google Play › Assinaturas. O plano vale até o fim do período pago.'],
   ['Vale no celular e no site?', 'Sim. O plano fica no cadastro de quem assinou: entre no site, no Android ou no iPhone e ele vem junto.'],
 ];
 /* a linha do tempo do presente, com as datas de verdade (saber o que vem e quando tira o medo de ser cobrado): hoje libera tudo, no
@@ -126,7 +129,7 @@ export const mesesGratisNoAnual = (t: TipoPlus = 'plus') => Math.floor((PLAN_MON
 export const SO_EU_A_VENDA = false;
 export const TIPOS_A_VENDA: TipoPlus[] = SO_EU_A_VENDA ? ['eu', 'plus'] : ['plus'];
 /* as perguntas: a do Só Eu só quando ele estiver à venda */
-export const PLAN_FAQ: [string, string][] = FAQ_TODAS.filter(([q]) => SO_EU_A_VENDA || !q.includes('Só Eu'));
+export const PLAN_FAQ: [string, string][] = FAQ_TODAS.filter(([q]) => (SO_EU_A_VENDA || !q.includes('Só Eu')) && (PRESENTE_LIGADO || !q.includes('presente')));
 /* o preço do botão do presente ("depois, a partir de R$ 18,33 por mês"), FIXO e revisado (avaliação crítica P2, 12/12/2026): antes era o
    menor preço do que estava à venda e mudou sozinho para R$ 10,83 quando o Só Eu entrou à venda (SO_EU_A_VENDA), sem ninguém revisar.
    O presente é da casa toda, então o "depois" é o Plus Casa no anual (R$ 219,90 / 12). Mudou o preço do Casa, o teste
@@ -135,7 +138,7 @@ export const A_PARTIR_DE = 18.33;
 export const aPartirDe = () => A_PARTIR_DE;
 /* o presente ainda está livre: ninguém da casa usou (o plano dele fica com source 'presente'). É só para o texto do botão: quem
    decide é o banco (abrir_presente, uma vez por pessoa e por casa) */
-export const presenteLivre = (planos: Plano[] | null | undefined) => !(planos || []).some(p => p.source === 'presente');
+export const presenteLivre = (planos: Plano[] | null | undefined, ligado = PRESENTE_LIGADO) => ligado && !(planos || []).some(p => p.source === 'presente');
 /* o botão de todo convite do Plus (Gus 10/12/2026: todo convite leva à tela do Plus) */
 export const textoDoConvite = (livre: boolean) => (livre ? `Começar ${PRESENTE_DIAS} dias de presente` : 'Ver o Homya Plus');
 

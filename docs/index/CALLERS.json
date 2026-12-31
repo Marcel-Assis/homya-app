@@ -1231,6 +1231,7 @@
   "src/dados/copiaLocal.ts#chavePrevisao": ["src/components/dinheiro/PrevisaoPessoal.tsx#JanelaPrevisao","src/components/dinheiro/PrevisaoPessoal.tsx#Local"],
   "src/dados/regras/revisao.ts#estadoRev": ["src/components/dinheiro/Revisao.tsx#LinhaRevisao"],
   "src/dados/regras/dinheiro.ts#sobraAberta": ["src/components/dinheiro/Sobra.tsx#Sobra"],
+  "src/dados/regras/planos.ts#PRESENTE_LIGADO": ["src/components/entrada/Abertura.tsx#TELAS","src/components/eu/BoasVindas.tsx#BoasVindas","src/components/eu/CartaoDoResultado.tsx#CartaoDoResultado","src/components/eu/Planos.tsx#usePlanos","src/dados/boasvindas.ts#abrirPresente","src/dados/boasvindas.ts#tentarPresentePendente","src/dados/regras/resultadoPlus.ts#RISCO_ZERO"],
   "src/dados/entrarWeb.ts#GOOGLE_ID_WEB": ["src/components/entrada/BotaoGoogleWeb.tsx#BotaoGoogleWeb"],
   "src/dados/entrarWeb.ts#carregarScript": ["src/components/entrada/BotaoGoogleWeb.tsx#BotaoGoogleWeb"],
   "src/dados/entrarWeb.ts#entrarComTokenDoGoogle": ["src/components/entrada/BotaoGoogleWeb.tsx#BotaoGoogleWeb"],

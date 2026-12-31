@@ -14,6 +14,7 @@ import { Check, Gift } from 'lucide-react-native';
 import { Botao, LinhaAgenda } from '@/components/ui';
 import { Mya } from '@/components/ui/mya';
 import { nomeMes, hojeStr } from '@/lib/datas';
+import { PRESENTE_LIGADO } from '@/dados/regras/planos';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA, type CoresSeda } from '@/tema/seda';
 import { LARGURA_DA_ENTRADA, useComputador } from '@/tema/largura';
@@ -210,7 +211,7 @@ const TELAS: Tela[] = [
     tituloSuave: 'A Mya monta.',
     sub: 'Ela organiza o mês, a faxina e a lista do mercado. Você confere e toca em Aplicar.',
     figura: <ComAMya />,
-    extra: <Presente />,
+    extra: PRESENTE_LIGADO ? <Presente /> : undefined,
   },
 ];
 

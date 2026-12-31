@@ -11,6 +11,7 @@ import { Check, Clock } from 'lucide-react-native';
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { useTextoDoConvite, useTravas } from '@/components/eu/Plus';
 import { BotaoSeda, CartaoVidro } from '@/components/ui/Seda';
+import { PRESENTE_LIGADO } from '@/dados/regras/planos';
 import { cartaoEscondido, DIAS_SEM_O_CARTAO, precoEnquadrado, RISCO_ZERO, textoDoCartao, type AbaDoResultado } from '@/dados/regras/resultadoPlus';
 import { hojeStr, nomeMes, somarDias, somarMeses } from '@/lib/datas';
 import { gravar, ler } from '@/lib/guardado';
@@ -87,7 +88,7 @@ export function CartaoDoResultado({ aba, mes, moradores, children }: { aba: AbaD
       <View style={s.botao}>
         <BotaoSeda titulo={convite} onPress={() => setAberta(true)} />
       </View>
-      <Text style={[s.preco, { color: cores['texto-suave'] }]}>{`${RISCO_ZERO} Depois, ${precoEnquadrado(moradores)}`}</Text>
+      <Text style={[s.preco, { color: cores['texto-suave'] }]}>{PRESENTE_LIGADO ? `${RISCO_ZERO} Depois, ${precoEnquadrado(moradores)}` : `${precoEnquadrado(moradores)} ${RISCO_ZERO}`}</Text>
       <Pressable accessibilityRole="button" onPress={agoraNao} style={({ pressed }) => [s.agoraNao, pressed && { opacity: 0.6 }]}>
         <Text style={[s.agoraNaoTexto, { color: cores['texto-suave'] }]}>Agora não</Text>
       </Pressable>

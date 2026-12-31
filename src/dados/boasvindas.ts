@@ -8,6 +8,7 @@ import { gravar, ler } from '@/lib/guardado';
 import { chamarFuncao, gravarLinha, novoId } from './fila';
 import { NOVATO } from './regras/dicas';
 import { supabase } from './supabase';
+import { PRESENTE_LIGADO } from './regras/planos';
 import { marcarAvisoDoDia2 } from './diaDois';
 import { aplicarDe, CINCO, colunasDaTarefaPronta, type Caminho, type ContaNova, type Divisao, type Origem, type Respostas, type TarefaPronta } from './regras/boasvindas';
 import { tipoDaConta } from './regras/plano';
@@ -141,7 +142,7 @@ export function gravarComoConheceu(o: Origem, casa: string) {
    novo ao abrir (tentarPresentePendente). Na web não abre: lá não há compra. */
 const PENDENTE = 'homya-presente-pendente';
 export async function abrirPresente(web: boolean): Promise<{ ate: string } | null> {
-  if (web) return null;
+  if (web || !PRESENTE_LIGADO) return null;
   try {
     const { data: fl, error: e1 } = await supabase.from('app_config').select('value').eq('key', 'flags').maybeSingle();
     if (e1) throw e1;
@@ -158,7 +159,7 @@ export async function abrirPresente(web: boolean): Promise<{ ate: string } | nul
 }
 /** O presente que não abriu por falta de internet: tenta de novo (uma vez por abertura do Hoje). true = abriu agora. */
 export async function tentarPresentePendente(web: boolean): Promise<boolean> {
-  if (web || !(await ler<boolean>(PENDENTE, false))) return false;
+  if (web || !PRESENTE_LIGADO || !(await ler<boolean>(PENDENTE, false))) return false;
   return !!(await abrirPresente(web));
 }
 
