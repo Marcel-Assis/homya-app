@@ -13,6 +13,7 @@ import { JanelaProjetos } from '@/components/tarefas/Projetos';
 import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
 import { LinhaAtrasadas } from '@/components/tarefas/LinhaAtrasadas';
+import { BolinhaDoTempo } from '@/components/tarefas/BolinhaDoTempo';
 import { PassosDaTarefa } from '@/components/tarefas/LinhaBloco';
 import { useAcoesDaTarefa } from '@/components/tarefas/acoes';
 import { useTarefas } from '@/dados/tarefas';
@@ -179,6 +180,7 @@ export default function Tarefas() {
                         detalhe={eu ? comDia(g.chave, t, detalheDaTarefa(t, eu, dados.membros, hoje)) : []}
                         estado={g.atrasado ? 'atrasado' : 'normal'}
                         rotuloConcluir={`Concluir ${t.title}`}
+                        controle={<BolinhaDoTempo t={t} eu={eu} />}
                         aoConcluir={() => concluirTarefa(t)}
                         aoTocar={() => setAlvo({ t })}
                         acoes={acoes(t)}
@@ -223,6 +225,7 @@ export default function Tarefas() {
                             detalhe={eu ? detalheDaTarefa(k, eu, dados.membros, hoje) : []}
                             estado={k.due_date < hoje ? 'atrasado' : 'normal'}
                             rotuloConcluir={`Concluir ${k.title}`}
+                            controle={<BolinhaDoTempo t={k} eu={eu} />}
                             aoConcluir={() => concluirTarefa(k)}
                             aoTocar={() => setAlvo({ t: k })}
                             acoes={acoes(k)}

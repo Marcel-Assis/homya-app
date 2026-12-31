@@ -117,7 +117,7 @@ funcionalidades:
     mcp: {estado: parcial, blocos: [ver_detalhe, ver_tarefas], motivo: "Lê quem fez cada tarefa (ver_detalhe); o placar não."}
     nome: Quem fez o quê
     aliases: [na casa, atividade, o que aconteceu]
-    descricao: 'A semana ou o mês de cada um, o bloco "Na casa" (o que aconteceu, do mais novo ao mais antigo, 5 à vista e o resto em Ver mais, com a votação aberta; era a página /casa/atividade, que se juntou a esta: DEC-M-185) e, no Plus, as tarefas por dia e a divisão (o tempo gasto, os quadros de número, as mais feitas e as semanas da casa saíram, DEC-M-255). "Tudo o que aconteceu na casa" do sino abre aqui.'
+    descricao: 'A semana ou o mês de cada um, o bloco "Na casa" (o que aconteceu, do mais novo ao mais antigo, 5 à vista e o resto em Ver mais, com a votação aberta; era a página /casa/atividade, que se juntou a esta: DEC-M-185) e, no Plus, as tarefas por dia e a divisão (os quadros de número, as mais feitas e as semanas da casa saíram, DEC-M-255) e o Tempo nas tarefas, quanto cada uma levou na semana ou no mês (DEC-M-259). "Tudo o que aconteceu na casa" do sino abre aqui.'
     arquivos: ["src/app/(abas)/casa/quem-fez.tsx"]
     simbolos: [src/components/casa/QuemFez.tsx#PaginaQuemFez, src/components/casa/NaCasa.tsx#useEventosDaCasa, src/components/casa/NaCasa.tsx#LinhaEvento, src/dados/regras/pontos.ts#quemFez, src/dados/regras/casa.ts#equilibrio]
     regras_estado: nao-verificado

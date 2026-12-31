@@ -58,9 +58,11 @@ funcionalidades:
     estado: implementada
   - id: tarefas.tempo
     mcp: {estado: coberto, blocos: [tempo_da_tarefa]}
-    nome: Tempo gasto na tarefa
-    descricao: 'O cronômetro, o temporizador e o "quanto tempo levou" saíram do app (Marcel, 31/12/2026, DEC-M-255). O tempo já gravado fica no banco e o conector ainda lê e grava.'
-    simbolos: [src/dados/regras/tarefas.ts#tempoGasto, src/dados/regras/tarefas.ts#marcarComTempo]
+    nome: Cronômetro da tarefa
+    aliases: [cronômetro, tempo gasto, tempo da tarefa]
+    descricao: 'No Plus, a bolinha do cronômetro ao lado da de concluir, no Hoje e em Tarefas, só na tarefa de hoje ou atrasada que é sua ou de qualquer um (DEC-M-259; volta, mais simples, o que a DEC-M-255 tirou da janela). Um toque começa, outro pausa; começar outra tarefa pausa a que contava. O check conclui e leva os minutos, e o Desfazer devolve a contagem. A contagem fica no aparelho e segue com o app fechado; menos de meio minuto ou 4 horas direto não viram tempo. O relatório mora em Casa › Quem fez o quê › Tempo nas tarefas.'
+    onde: Hoje e Tarefas, em cada linha
+    simbolos: [src/components/tarefas/BolinhaDoTempo.tsx#BolinhaDoTempo, src/dados/cronometro.ts#useCronometro, src/dados/cronometro.ts#levarTempo, src/dados/regras/cronometro.ts#tocar, src/dados/regras/cronometro.ts#minutosDaTarefa, src/components/casa/TempoNasTarefas.tsx#TempoNasTarefas, src/dados/regras/tarefas.ts#tempoGasto, src/dados/regras/tarefas.ts#marcarComTempo]
     regras_estado: nao-verificado
     estado: implementada
   - id: tarefas.ideias
