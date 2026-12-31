@@ -33,7 +33,7 @@ test('Hoje: a agenda do Hoje, com o que venceu primeiro, a hora na coluna e a fa
   expect(f.linhas).toEqual([
     { semana: 'TER', dia: '20', cat: 'limpeza', t: 'Luz', d: 'atrasada desde ontem', venceu: true, id: 'Luz' },
     { semana: '', dia: '20h', cat: 'limpeza', t: 'Lixo', d: '', venceu: false, id: 'Lixo' },
-    { semana: 'TODO\nDIA', dia: '', cat: 'limpeza', t: 'Louça', d: '', venceu: false, id: 'Louça' },
+    { semana: 'SEM\nHORA', dia: '', cat: 'limpeza', t: 'Louça', d: '', venceu: false, id: 'Louça' },
   ]);
   expect(f.url).toBe('homya:///');
   expect(f.urlPedir).toBe('');
@@ -47,7 +47,7 @@ test('Hoje: "sua vez" com mais gente na casa, o Amanhã e o "Peça ao Homya…" 
   });
   expect(f.linhas[0].d).toBe('sua vez');
   expect(f.amanha).toEqual([
-    { semana: 'TODO\nDIA', dia: '', cat: 'casa', t: 'Luz', d: 'R$ 212,40', venceu: false, id: '' },
+    { semana: 'SEM\nHORA', dia: '', cat: 'casa', t: 'Luz', d: 'R$ 212,40', venceu: false, id: '' },
     { semana: '', dia: '09h', cat: 'servicos', t: 'Dentista', d: '', venceu: false, id: '' },
   ]);
   expect(f.urlPedir).toBe('homya:///pedir');

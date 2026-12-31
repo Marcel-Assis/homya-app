@@ -93,11 +93,11 @@ export function setorDoItem(tipo: string, doPet = false): Setor | null {
   }
 }
 
-/* o número do Seu dia em palavras (DEC-M-240): "5 coisas" e "ainda faltam hoje na casa · 4 já feitas" no lugar de "4 de 9 feitas" */
+/* o número do Seu dia em palavras (DEC-M-240): "5 coisas" e "ainda faltam para você hoje · 4 já feitas" (só as suas: "na casa" fazia parecer o total de todos, DEC-M-258) no lugar de "4 de 9 feitas" */
 export function numeroDoSeuDia(feitas: number, total: number): { valor: string | null; frase: string } {
   if (!total) return { valor: null, frase: 'Nada para hoje' };
   const faltam = Math.max(0, total - feitas);
-  if (!faltam) return { valor: 'Tudo feito', frase: `${feitas} ${feitas === 1 ? 'coisa feita' : 'coisas feitas'} hoje na casa` };
+  if (!faltam) return { valor: 'Tudo feito', frase: `${feitas} ${feitas === 1 ? 'coisa feita' : 'coisas feitas'} hoje` };
   const ja = feitas ? ` · ${feitas} já ${feitas === 1 ? 'feita' : 'feitas'}` : '';
-  return { valor: `${faltam} ${faltam === 1 ? 'coisa' : 'coisas'}`, frase: `ainda ${faltam === 1 ? 'falta' : 'faltam'} hoje na casa${ja}` };
+  return { valor: `${faltam} ${faltam === 1 ? 'coisa' : 'coisas'}`, frase: `ainda ${faltam === 1 ? 'falta' : 'faltam'} para você hoje${ja}` };
 }

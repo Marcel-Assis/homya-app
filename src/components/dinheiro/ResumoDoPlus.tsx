@@ -1,5 +1,5 @@
 /* O dinheiro da casa como vitrine do Plus (DEC-M-117; desde a DEC-M-253, só com o que o Homya da casa tem): os limites de cada gasto,
-   com o que já foi e quanto sobra, os mesmos de Finanças › Quanto dá em cada gasto. Com limites na casa, os números dela; sem nenhum,
+   com o que já foi e quanto sobra, os mesmos de Finanças › Limite de cada gasto. Com limites na casa, os números dela; sem nenhum,
    um exemplo marcado como exemplo. As dívidas, os juros e a divisão da renda saíram: são da vida de cada um (Nivo, DEC-M-228). */
 import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';

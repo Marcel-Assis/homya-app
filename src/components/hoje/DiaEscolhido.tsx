@@ -34,8 +34,8 @@ export function DiaEscolhido({ dia, hoje, aoAbrirTarefa, aoAbrirCompromisso }: {
           <Text style={[s.fraseTexto, { color: cores['texto-suave'] }]}>{fraseDoDiaPassado(feitas.length, itens.length)}</Text>
         </View>
       ) : null}
-      {nada ? (
-        <Text style={[s.vazio, { color: cores['texto-suave'] }]}>{passou ? 'Nada ficou registrado neste dia.' : 'Nada marcado para este dia.'}</Text>
+      {nada && !passou ? (
+        <Text style={[s.vazio, { color: cores['texto-suave'] }]}>Nada marcado para este dia.</Text>
       ) : null}
       {feitas.map(c => {
         const t = c.task_id ? dados.tarefas.find(x => x.id === c.task_id) : undefined;

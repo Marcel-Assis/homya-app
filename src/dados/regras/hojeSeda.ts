@@ -25,7 +25,7 @@ export const corDoTipo = (tipo: string | null | undefined): CategoriaSeda =>
   COR_DO_TIPO.get((tipo ?? '').replace(/^[^\p{L}]+/u, '').trim()) ?? 'cat-outros';
 export type TomSeda = 'ok' | 'alerta' | 'erro';
 
-/* a coluna da esquerda: a hora ("08h", "19h30"); sem hora, "TODO DIA" pequeno, em duas linhas e sem o número grande (a varredura de
+/* a coluna da esquerda: a hora ("08h", "19h30"); sem hora, "SEM HORA" pequeno (era "TODO DIA", que parecia "todos os dias": DEC-M-258), em duas linhas e sem o número grande (a varredura de
    04/12/2026 achou "TODO" pequeno com "dia" grande estranho); a que venceu, o dia da semana e o número do dia */
 const SIGLAS = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
 export function colunaDaHora(hm: string | null, venceuEm?: string | null): { semana: string; dia: string } {
@@ -33,7 +33,7 @@ export function colunaDaHora(hm: string | null, venceuEm?: string | null): { sem
     const [a, m, d] = venceuEm.slice(0, 10).split('-').map(Number);
     return { semana: SIGLAS[new Date(a, m - 1, d).getDay()], dia: String(d) };
   }
-  if (!hm) return { semana: 'TODO\nDIA', dia: '' };
+  if (!hm) return { semana: 'SEM\nHORA', dia: '' };
   const [h, m] = hm.slice(0, 5).split(':').map(Number);
   return { semana: '', dia: m ? `${String(h).padStart(2, '0')}h${String(m).padStart(2, '0')}` : `${String(h).padStart(2, '0')}h` };
 }

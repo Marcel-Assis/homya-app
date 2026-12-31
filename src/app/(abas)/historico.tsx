@@ -61,7 +61,7 @@ export default function Historico() {
   const lojas = useMemo(() => ondeMaisBarato(dados.idas, dados.itensIdas, hojeStr()), [dados.idas, dados.itensIdas]);
 
   return (
-    <Tela titulo="Histórico" voltar={['Compras', '/compras']}>
+    <Tela titulo="Preços e histórico" voltar={['Compras', '/compras']}>
       <View className="mb-6">
         <AbasSeda
           rotulo="Mostrar"

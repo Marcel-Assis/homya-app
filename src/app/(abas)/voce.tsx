@@ -62,7 +62,7 @@ function Cabecalho() {
   if (!casa) return null;
   return (
     <View style={s.cabecalho}>
-      <Pressable accessibilityRole="button" accessibilityLabel={`${casa.display_name}. Abrir o seu perfil`} onPress={() => router.push('/eu/perfil')} hitSlop={8}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${casa.display_name}. Abrir o seu perfil`} onPress={() => router.push({ pathname: '/eu/perfil', params: { de: 'ajustes' } })} hitSlop={8}>
         <Avatar
           nome={casa.display_name}
           tamanho={72}
@@ -105,7 +105,7 @@ export default function SeuPerfil() {
   if (!casa) return null;
 
   return (
-    <Tela titulo="Ajustes" voltar={['Hoje', '/']} cabecalho={<Cabecalho />}>
+    <Tela titulo="Ajustes" voltar={['Você', '/eu']} cabecalho={<Cabecalho />}>
       <View style={s.secoes}>
       {/* o que mais se usa primeiro (Gus 25/12/2026, DEC-M-245: os Ajustes estavam longe): aparência e avisos no alto, sem rolar */}
       <SecaoSeda titulo="Você">
@@ -157,12 +157,13 @@ export default function SeuPerfil() {
             detalhe="o app para o que é só seu"
             aoTocar={() => void abrirLink(abrirNivoEm(enderecoDoNivo(dados.perfil.flags), textoDoLevado(sessao?.user.user_metadata)))}
           />
-          <DivisorSeda />
+          {/* a chave só para quem já ligou: ligar começa pelo Nivo (DEC-M-258) */}
           {junto.ligacao ? (
+            <>
+            <DivisorSeda />
             <LinhaSeda icone={Link2} titulo="Juntar o Hoje com o Nivo" detalhe="o Hoje mostra o que é seu no Nivo" fim={<ChaveSeda ligado aoMudar={v => (v ? null : setJanela('nivo'))} rotulo="Juntar o Hoje com o Nivo" />} />
-          ) : (
-            <LinhaSeda icone={Link2} titulo="Juntar o Hoje com o Nivo" detalhe="liga pelo Nivo" fim={<ChaveSeda ligado={false} aoMudar={() => void abrirLink(junto.enderecoDeLigar)} rotulo="Juntar o Hoje com o Nivo" />} />
-          )}
+            </>
+          ) : null}
         </CartaoVidro>
       </SecaoSeda>
 

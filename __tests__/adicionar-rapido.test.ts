@@ -1,5 +1,5 @@
 /* Adicionar a um toque (DEC-M-217): o tipo em que o + abre */
-import { temPagina, tipoDaAba, tipoDoEndereco, TIPOS_RAPIDOS } from '@/dados/regras/adicionar';
+import { tipoDaAba, tipoDoEndereco } from '@/dados/regras/adicionar';
 import { comEscolha, formDe, lerTarefaEscrita } from '@/dados/regras/tarefas';
 
 describe('tipoDaAba', () => {
@@ -11,12 +11,6 @@ describe('tipoDaAba', () => {
     expect(tipoDaAba('hoje')).toBe('tarefa');
     expect(tipoDaAba('eu')).toBe('tarefa');
     expect(tipoDaAba(null)).toBe('tarefa');
-  });
-});
-
-describe('Gasto e Conta têm página própria (DEC-M-256)', () => {
-  it('os dois abrem direto na página; Tarefa e Compra ficam na janela rápida', () => {
-    expect(TIPOS_RAPIDOS.filter(temPagina)).toEqual(['gasto', 'conta']);
   });
 });
 

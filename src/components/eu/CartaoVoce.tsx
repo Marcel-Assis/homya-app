@@ -1,6 +1,6 @@
 /* Você, no alto do Pessoal (Gus 21/12/2026, print 2-perfil aprovado: "colocar a Mya no lugar da foto do perfil, maior, e pôr o perfil
    dentro de pessoal"): a foto com o anel, o apelido e, com o jogo ligado, o nível, o título e a barra até o próximo nível. Tocar abre
-   Seu perfil (perfil, ajustes, ajuda e conta), que antes abria pela foto no canto de toda aba. Cores só por token da Seda. */
+   Seu perfil (foto, nome e nível); os ajustes têm a linha deles logo abaixo (DEC-M-258). Cores só por token da Seda. */
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
@@ -28,8 +28,8 @@ export function CartaoVoce() {
     <CartaoVidro>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${casa.display_name}, ${linha}. Abrir Seu perfil: perfil, ajustes, ajuda e conta`}
-        onPress={() => router.navigate('/voce')}
+        accessibilityLabel={`${casa.display_name}, ${linha}. Abrir Seu perfil`}
+        onPress={() => router.navigate({ pathname: '/eu/perfil', params: { de: 'eu' } })}
         style={({ pressed }) => [s.linha, pressed && { opacity: 0.7 }]}>
         <Avatar
           nome={casa.display_name}

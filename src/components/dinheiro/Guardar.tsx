@@ -13,7 +13,7 @@ import { FRASE_HABITOS } from '@/components/eu/Plus';
 import { useDados } from '@/dados/dados';
 import { usePerfil } from '@/dados/perfil';
 import { lerValor } from '@/dados/regras/compras';
-import type { Vista } from '@/dados/regras/dinheiro';
+import { avisoPouco, type Vista } from '@/dados/regras/dinheiro';
 import { guardarDaVista, guardarPorMes, pagamentosQueContam, podeLancar, prazos, progresso, ritmo, type Objetivo, type Vez } from '@/dados/regras/guardar';
 import { brl, curto, hojeStr, somarDias } from '@/lib/datas';
 
@@ -415,7 +415,7 @@ export function FormObjetivo({
         mascara="decimal"
         placeholder="0,00"
         erro={erros.alvo}
-        aviso={!erros.alvo && A != null && !Number.isNaN(A) && A > 0 && A < 5 ? 'Abaixo de R$ 5: confira a vírgula (180 é R$ 180,00; 1,80 é R$ 1,80).' : undefined}
+        aviso={erros.alvo ? undefined : avisoPouco(alvo)}
       />
       <Grupo nota="Com prazo, o Homya mostra se você está no ritmo para chegar lá.">
         <Escolha

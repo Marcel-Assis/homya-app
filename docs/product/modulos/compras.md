@@ -166,7 +166,7 @@ Estado das regras das 27 funcionalidades: 1 nos-filhos, 18 lido-no-codigo, 6 nao
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; recorteDaCasa fixa Finanças e Análises na casa (DEC-M-254); a soma dos bolsos dá o Tudo. |
 | `I41` | compras → operacao | existente | No celular, a página da nota é lida direto (notaPeloCelular); a função nfce do banco é o apoio. Na web, só o total. |
 
-## Código (36 arquivos, 7849 linhas)
+## Código (36 arquivos, 7831 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -176,11 +176,11 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/compras/Cardapio.tsx` | 907 | Compras › Cardápio da semana (Gus 13/12/2026, prints aprovados em project-files/cardapio-semana, DEC-M-130 a … | PaginaCardapio, JanelaReceita, PaginaReceita, PaginaPassos, usePratoDeHoje, useResumoDoCardapio, useCardapioDeHoje |
 | `src/app/(abas)/compras.tsx` | 559 | Compras na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022). | Compras |
 | `src/dados/compras.ts` | 513 | As gravações de Compras, como no PWA (addShop, toggleShop, savePrice, deleteShop e finalizePurchase em js/sho… | useCompras |
-| `src/app/(abas)/mercado.tsx` | 417 | Modo mercado: | Mercado |
+| `src/app/(abas)/mercado.tsx` | 416 | Modo mercado: | Mercado |
 | `src/dados/regras/cardapio.ts` | 351 | O cardápio da semana com receitas (Gus 13/12/2026, prints aprovados em project-files/cardapio-semana, DEC-M-1… | REFEICOES, NOME_REFEICAO, ITENS_MAX, DIAS_SEMANA, refeicaoDaHora, HORA_DA_REFEICAO, lugarNaLista, diasDaSemana, siglaDoDia, textoDaSemana, pratoDe, pratosDeHoj… |
 | `src/components/compras/Outras.tsx` | 331 | Outras listas, fora do mercado (como no PWA, shop-outras.js): | ListaOutra, JanelaNovaLista |
-| `src/components/compras/Registrar.tsx` | 318 | Registrar compra (Gus 01/11): | JanelaRegistrar, PilulasDaCompra |
-| `src/components/compras/Mercado.tsx` | 295 | O mercado da casa (SHEETS.market, budget, tripbud e aisleord do PWA), numa janela com páginas: | JanelaMercado |
+| `src/components/compras/Registrar.tsx` | 306 | Registrar compra (Gus 01/11): | JanelaRegistrar, PilulasDaCompra |
+| `src/components/compras/Mercado.tsx` | 290 | O mercado da casa (SHEETS.market, budget, tripbud e aisleord do PWA), numa janela com páginas: | JanelaMercado |
 | `src/components/compras/NotaFiscal.tsx` | 278 | Nota fiscal pelo QR (SHEETS.nfce do PWA): | JanelaNota |
 | `src/app/(abas)/historico.tsx` | 276 | Histórico (Compras › Histórico e preços): | Historico |
 | `src/components/compras/Item.tsx` | 232 | O item da lista (SHEETS.shopedit do PWA): | JanelaItem |

@@ -41,14 +41,14 @@ Catálogo: [dinheiro.yaml](../catalogos/funcionalidades/dinheiro.yaml). Estado =
 | · `dinheiro.dividas-rota` | Dívidas com juros, ordem e data de ficar livre | — | removida | todos |
 | · `dinheiro.gastos` | Gastos do dia a dia | + › Gasto; Dinheiro › Gastos (/dinheiro/gastos); /dinheiro/categoria/[k] | implementada | Grátis: 60 gastos por mês |
 | · `dinheiro.guardar` | Guardar e quitar (objetivos de dinheiro) | Finanças › Guardar e quitar e o cartão do topo | implementada | todos |
-| · `dinheiro.limites-por-area` | Limites do mês por área e Seu plano (saiu) | Saiu da vista (DEC-M-231): /financas/limites leva para a Finanças; os limites da casa ficam em "Quanto dá em cada gasto". | removida | todos |
+| · `dinheiro.limites-por-area` | Limites do mês por área e Seu plano (saiu) | Saiu da vista (DEC-M-231): /financas/limites leva para a Finanças; os limites da casa ficam em "Limite de cada gasto". | removida | todos |
 | · `dinheiro.mercado` | Mercado no mês (verba e previsão) | — | implementada | todos |
 | · `dinheiro.mes` | O mês numa tela e o mês que fechou | aba Dinheiro › O mês; alto da aba nos dias 1 a 3 | implementada | todos |
 | · `dinheiro.mes-flexivel` | Imprevisto, Calendário do dinheiro e Virada do mês | Finanças › Quanto vai sobrar?; Finanças › Aconteceu um imprevisto (/financas/imprevisto); Finanças › Calendário do dinheiro (/financas/calendario); Finanças › (mês fechou) › Preparar <mês> (/financas/virada) | implementada | todos |
 | · `dinheiro.montarmes` | Montar as Finanças (folha pulável da 1ª visita) | — | implementada | todos |
 | · `dinheiro.parcelas-cartao` | Compras parceladas e Parcelas no cartão | — | removida | todos |
 | · `dinheiro.planilha` | Levar para a planilha e colar o extrato | aba Dinheiro › Mais de Finanças | implementada | todos |
-| · `dinheiro.plano` | Orçamento da casa (o início da Finanças) | aba Finanças (/financas), cartão principal e Quanto dá em cada gasto | implementada | todos |
+| · `dinheiro.plano` | Orçamento da casa (o início da Finanças) | aba Finanças (/financas), cartão principal e Limite de cada gasto | implementada | todos |
 | · `dinheiro.plus` | Finanças básica no Grátis (o resto no Plus) | aba Finanças no Grátis | implementada | todos |
 | · `dinheiro.renda` | Renda e entradas extras | — | implementada | todos |
 | · `dinheiro.renda-fontes` | Quanto cada um põe na casa | Finanças › Entra na casa, ou Mais de Finanças › O que entra na casa › Quanto cada um põe (/financas/renda) | implementada | todos |
@@ -83,7 +83,7 @@ Catálogo: [dinheiro.yaml](../catalogos/funcionalidades/dinheiro.yaml). Estado =
 - **Montar as Finanças (folha pulável da 1ª visita)** (`dinheiro.montarmes`): Gus 25/12/2026 (DEC-M-246, print 4-por-area-v2): na 1ª visita com Finanças vazia, abre sozinha uma folha com as contas de costume já com valor e dia (Aluguel, Luz, Água, Internet marcadas; Condomínio não), o valor muda ali mesmo, "+ Outra conta", "Mais contas comuns", "Já tem numa planilha? Colar as linhas" e Pular; o total das marcadas aparece no botão. Substitui o Montar o mês em etapas; quem pulou acha "Montar o mês da casa" no cartão do alto.
 - **Compras parceladas e Parcelas no cartão** (`dinheiro.parcelas-cartao`): Saiu no enxugamento (Gus 27/12/2026, DEC-M-249): o Homya ficou só com o essencial da casa. O código saiu; os dados ficam no banco. _Também: parcelado, parcelas, compra em vezes, 10x, cartão parcelado, pix, débito, cartão, já tem dono._
 - **Levar para a planilha e colar o extrato** (`dinheiro.planilha`): Leva o mês num CSV para Excel ou Google Planilhas e transforma as linhas coladas do extrato do banco em gastos, conferidos antes de anotar (DEC-M-043). _Também: exportar csv, planilha, excel, google planilhas, colar extrato, importar extrato._
-- **Orçamento da casa (o início da Finanças)** (`dinheiro.plano`): O cartão principal da Finanças é o orçamento da casa, em texto simples (Gus 24/12/2026, DEC-M-231, print 4-financas-inicio): o número grande diz quanto a casa ainda pode gastar no mês; embaixo, Já gastamos, Ainda vamos pagar, Combinamos gastar (a soma dos limites) e Entra na casa (abre Quanto cada um põe). Logo abaixo, "Quanto dá em cada gasto": os limites por tipo da casa com a barra e quanto sobra. O Plano do mês (50/30/20, a aba Pessoal e o plano dos bolsos) saiu: era do dinheiro de cada um e foi para o Nivo (DEC-M-228); /plano leva para a Finanças. _Também: orçamento, orçamento da casa, plano do mês, limite por categoria, quanto dá em cada gasto, ainda dá para gastar._
+- **Orçamento da casa (o início da Finanças)** (`dinheiro.plano`): O cartão principal da Finanças é o orçamento da casa, em texto simples (Gus 24/12/2026, DEC-M-231, print 4-financas-inicio): o número grande diz quanto a casa ainda pode gastar no mês; embaixo, Já gastamos, Ainda vamos pagar, Combinamos gastar (a soma dos limites) e Entra na casa (abre Quanto cada um põe). Logo abaixo, "Limite de cada gasto": os limites por tipo da casa com a barra e quanto sobra. O Plano do mês (50/30/20, a aba Pessoal e o plano dos bolsos) saiu: era do dinheiro de cada um e foi para o Nivo (DEC-M-228); /plano leva para a Finanças. _Também: orçamento, orçamento da casa, plano do mês, limite por categoria, quanto dá em cada gasto, ainda dá para gastar._
 - **Finanças básica no Grátis (o resto no Plus)** (`dinheiro.plus`): A Finanças básica é de todos (Gus 21/12/2026, DEC-M-216, no lugar de "Finanças inteira no Plus" de 06/12/2026): contas, gastos, pagar, o total do mês e os meses de antes. No Grátis, o plano do mês e os limites, as dívidas, os objetivos, o check-up, o imprevisto, a previsão do que sobra, as análises, conferir com o banco, colar o extrato e levar para a planilha mostram "Plus" e abrem a janela do Plus com o motivo; o cartão "Seu próximo passo", o "Seu plano" e o do mês que fechou ficam de fora. _Também: finanças no plus, finanças grátis, trava de finanças, finanças básica._
 - **Renda e entradas extras** (`dinheiro.renda`): A renda do mês (por pessoa ou bolso) e as entradas extras; a renda guarda o valor antigo nos meses passados.
 - **Quanto cada um põe na casa** (`dinheiro.renda-fontes`): No lugar de Sua renda (Gus 24/12/2026, DEC-M-231, print 3-financas-casa): o que entra na casa no mês é a soma do que cada um põe; a página mostra o total contra as contas e gastos do mês, cada morador com o seu valor e "Mudar quanto eu ponho". Cada um muda só o seu valor; a casa vê o que cada um põe, nunca o salário. O salário em partes, as fontes e "quem vê a sua renda" foram para o Nivo (DEC-M-228); nada foi apagado no banco. _Também: renda, sua renda, quanto eu ponho, aporte, parte de cada um, entra na casa._
@@ -191,15 +191,15 @@ Estado das regras das 32 funcionalidades: 1 nos-filhos, 19 lido-no-codigo, 5 par
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; recorteDaCasa fixa Finanças e Análises na casa (DEC-M-254); a soma dos bolsos dá o Tudo. |
 | `I39` | habitos.dieta → dinheiro | existente | gastoReal calcula só a parte das compras que a dieta usa no período; mostrado na dieta, não lançado de novo em Dinheiro. |
 
-## Código (48 arquivos, 11024 linhas)
+## Código (48 arquivos, 11049 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/dinheiro/Janelas.tsx` | 1843 | As janelas de Finanças: | JanelaConta, JanelaPagar, JanelaGastos, Extrato, JanelaGasto, JanelaRenda, JanelaEntrada, JanelaPix, JanelaCarroFeito |
+| `src/components/dinheiro/Janelas.tsx` | 1872 | As janelas de Finanças: | JanelaConta, FormContaNova, FormGastoNovo, JanelaPagar, JanelaGastos, Extrato, JanelaGasto, JanelaRenda, JanelaEntrada, JanelaPix, JanelaCarroFeito |
 | `src/dados/dinheiro.ts` | 945 | As gravações de Finanças: | paraDinheiro, useDadosDinheiro, CONTA_MAX, GASTO_MAX, repeteDe, extrasDaConta, useDinheiro |
-| `src/app/(abas)/financas.tsx` | 848 | Finanças, na Homya Seda (Gus, 04/12/2026, DEC-M-020: | Financas |
+| `src/app/(abas)/financas.tsx` | 856 | Finanças, na Homya Seda (Gus, 04/12/2026, DEC-M-020: | Financas |
 | `src/dados/regras/dinheiro.ts` | 668 | Finanças, sem tela e sem rede (testado em __tests__/dinheiro.test.ts). | BOLSO_CASA, BOLSO_PESSOAL, bolsoDe, nomeDoBolso, bolsoParaGravar, bolsosDe, nomeDoBolsoNovo, marcaDoBolso, idasDaVista, notasDoMes, semBolsosCriados, bolsoSuge… |
 | `src/components/dinheiro/Dividir.tsx` | 599 | A conta dividida entre moradores (rateio do homya.app, js/bills.js): | CodigoParaPagar, divisaoDoForm, ajustarDivisao, divisaoParaGravar, PaginaDividir, PagarDividida, PaginaDividirGasto |
 | `src/app/(abas)/analises.tsx` | 499 | Análises (Finanças › Análises), na Homya Seda e mais completas (Gus 06/12/2026: | Analises |
@@ -220,11 +220,11 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/plano.ts` | 148 | O Plano do mês (js/plano.js do PWA), sem tela e sem rede (testado em __tests__/plano-pwa.test.ts): | semPlano, PARTES, DIVISOES, PADRAO, TIPOS_CONTA, tipoDaConta, divisaoOk, divisaoTxt, configDoPlano, parteDoTipo, limitesDoPlano, planoDoMes, fraseDoPlano, limi… |
 | `src/app/(abas)/financas/bolsos.tsx` | 145 | Bolsos (Finanças › Bolsos, Gus 02/11): | PaginaBolsos |
 | `src/dados/regras/analises.ts` | 139 | Análises de Finanças, sem tela (js/bills.js do PWA: | porcentagens, fatias, mesmoDiaAntes, saiuAte, analiseDoMes, porPessoa, anoDinheiro |
-| `src/app/(abas)/financas/gastos.tsx` | 132 | Gastos do mês, página dedicada (Gus, 25/10; Mobills e YNAB): | PaginaGastos |
 | `src/dados/regras/dividas.ts` | 128 | O caminho para sair das dívidas (Finanças completa, lote 1, Gus 12/12/2026: | ordenar, minimaDe, somaDasMinimas, simular, ganhoSobreAMinima, nuncaAcaba, mesLivre, nomeDoMesLivre, mesLivreCurto, faixaDoDeslizar, porMesDaRota, cfgDaDivida,… |
 | `src/app/(abas)/financas/categoria/[k].tsx` | 126 | Uma categoria dos gastos, página dedicada (Gus, 25/10): |  |
+| `src/app/(abas)/financas/gastos.tsx` | 124 | Gastos do mês, página dedicada (Gus, 25/10; Mobills e YNAB): | PaginaGastos |
 | `src/components/dinheiro/Paginas.tsx` | 115 | Peças das páginas dedicadas de Finanças (Gus, 25/10): | Maiuscula, mesCurto, MESES_DOS_GASTOS, CapaNumero, MesDaPagina, useDesdeDosGastos, EvolucaoDosGastos, CampoBusca |
-| `src/app/(abas)/financas/renda.tsx` | 114 | Quanto cada um põe na casa (Gus, 24/12/2026, DEC-M-231, print 3-financas-casa): | QuantoCadaUmPoe |
+| `src/app/(abas)/financas/renda.tsx` | 110 | Quanto cada um põe na casa (Gus, 24/12/2026, DEC-M-231, print 3-financas-casa): | QuantoCadaUmPoe |
 | `src/dados/regras/paginasDinheiro.ts` | 110 | As páginas dedicadas de Finanças (Gus, 25/10), sem tela e sem rede (testado em __tests__/paginas-dinheiro.tes… | MESES_LIVRES, historicoDaConta, anoDaConta, saiuDoMes, linhasDaCategoria, diasContados, evolucaoDosGastos, saldoPorMes, quandoChega |
 | `src/dados/cotacao.ts` | 107 | Dólar e euro em real (js/moedas.js do PWA): | juntarCotacao, useCotacao, PAINEL, lerPainel, usePainelCotacoes |
 | `src/dados/regras/parcelas.ts` | 102 | Compras parceladas (Finanças completa, lote 1b, telas aprovadas pelo Gus em 12/12/2026 10:15Z). | MAX_VEZES, mesDaFatura, lerParcela, diaDaParcela, nomeDaParcela, semParcela, valoresDasParcelas, gruposDeParcelas, parcelasPorMes, avisoDasParcelas, efeitoDaCo… |

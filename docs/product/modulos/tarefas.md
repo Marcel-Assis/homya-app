@@ -29,7 +29,7 @@ Catálogo: [tarefas.yaml](../catalogos/funcionalidades/tarefas.yaml). Estado = o
 
 ### O que cada uma faz
 
-- **Tarefas** (`tarefas`): As tarefas da pessoa e da casa nas abas Hoje · Todas · Semana · Mês (Homya Seda); morando junto, "de quem" à direita troca Só as suas › As da casa › De todos. Abre pela ficha Tarefas do Hoje. _Também: afazeres, to-do, todo, lista de tarefas._
+- **Tarefas** (`tarefas`): As tarefas da pessoa e da casa nas abas Hoje · Todas · Semana · Mês (Homya Seda); morando junto, "de quem" à direita troca entre Ver só as minhas e Ver de todos; abre com as de todos (DEC-M-258). Abre pela ficha Tarefas do Hoje. _Também: afazeres, to-do, todo, lista de tarefas._
 - **Acompanhamento das tarefas** (`tarefas.acompanhamento`): O bloco e o gráfico por semana saíram da página Tarefas (DEC-M-255); quem fez o quê fica na página própria, e a última vez de cada tarefa, na janela dela.
 - **Concluir tarefa** (`tarefas.concluir`): O círculo conclui com retorno (estouro e vibração), dá pontos e pode registrar o hábito ligado; Desfazer volta. _Também: marcar feito, feito._
 - **Nova tarefa** (`tarefas.criar`): O quê, dia (nasce em Hoje; calendário) e hora (pílula Sem hora \| Escolher hora, que abre ali o campo 00:00, DEC-M-193), quem vê (chave A casa \| Só eu no alto, antes do nome, DEC-M-124; nasce Só eu quando criada a partir do Pessoal), quem faz (a vez entre moradores), repetição, aviso, cômodo, passos e pontos; dois níveis (Mais detalhes). Desde a DEC-M-255 a janela só tem o essencial à vista (o nome com o círculo de concluir, as pílulas (com o calendário, os dias da semana e a ordem do revezamento dentro delas), Marcar quem fez e quando, Pular esta vez e Excluir); cômodo, aviso, até quando e passos ficam em Mais detalhes. Dia, hora, repetição e pessoa escritos no nome acendem as pílulas e valem ao salvar; o que a pessoa escolhe (nas pílulas ou no Mais) vale por cima (comEscolha).
@@ -58,15 +58,15 @@ Estado das regras das 10 funcionalidades: 1 nos-filhos, 8 nao-verificado, 1 lido
 | `I36` | casa → tarefas | existente | A tarefa diz o cômodo (comodosDaTarefa); a página do cômodo mostra o que está em dia e o mais esquecido; o Dia da faxina cria os passos por cômodo. |
 | `I43` | tarefas → perfil | existente | tarefaFeita conta as conclusões e, pelas regras de avaliar.ts, pede a janela de estrelas do sistema. |
 
-## Código (11 arquivos, 2447 linhas)
+## Código (11 arquivos, 2451 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/tarefas/JanelaTarefa.tsx` | 994 | A janela da tarefa (SHEETS.task do PWA, js/tasks.js): | JanelaTarefa, FormTarefaDaMeta |
+| `src/components/tarefas/JanelaTarefa.tsx` | 1001 | A janela da tarefa (SHEETS.task do PWA, js/tasks.js): | JanelaTarefa, FormTarefaDaMeta, FormTarefaNova |
 | `src/dados/regras/tarefas.ts` | 621 | Tarefas (a aba tasks do PWA, js/tasks.js): | filtrar, porDia, diaCurto, comExtras, detalheDaTarefa, proximoDaVez, ateDomingo, optsAoAdiar, regraDe, proximaData, quandoVolta, caiNoDia, rotuloRepetir, formD… |
-| `src/app/(abas)/tarefas.tsx` | 286 | Tarefas: | Tarefas |
+| `src/app/(abas)/tarefas.tsx` | 283 | Tarefas: | Tarefas |
 | `src/dados/tarefas.ts` | 211 | As gravações de Tarefas, como saveTask, taskEditSave, deleteTask e o "pular esta vez" do PWA (js/tasks.js): | useTarefas |
 | `src/dados/regras/amanha.ts` | 75 | Amanhã, depois das 20h (hojeAmanhaHtml e amanhaOf em js/home.js do PWA), sem tela e sem rede (testado em __te… | AMANHA_H, caiNoDia, montarAmanha, mostraAmanha |
 | `src/dados/cronometro.ts` | 60 | O cronômetro da tarefa (DEC-M-259, Homya Plus): | tocarCronometro, levarTempo, minutosParaAviso, useCronometro |

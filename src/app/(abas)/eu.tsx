@@ -6,7 +6,7 @@
    resto do que era só da pessoa saíram da vista; nada foi apagado no banco. A versão antiga (Pessoal com hábitos) está no histórico do git. */
 import { StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { CircleHelp, Download, ExternalLink, ListChecks, Settings, Wallet, type LucideIcon } from 'lucide-react-native';
+import { Download, ExternalLink, ListChecks, Settings, Wallet, type LucideIcon } from 'lucide-react-native';
 
 import { CartaoVoce } from '@/components/eu/CartaoVoce';
 import { useBaixarDados } from '@/components/eu/Conta';
@@ -86,13 +86,10 @@ export default function Voce() {
           </SecaoSeda>
         ) : null}
 
-        <SecaoSeda titulo="Mais">
-          {linhas([
-            { k: 'nivo', icone: ExternalLink, titulo: 'Abrir o Nivo', detalhe: 'o app para o que é só seu', aoTocar: () => void abrirLink(nivo) },
-            { k: 'ajustes', icone: Settings, titulo: 'Ajustes', detalhe: 'avisos, tema, casa e conta', aoTocar: () => router.push('/voce') },
-            { k: 'ajuda', icone: CircleHelp, titulo: 'Ajuda', aoTocar: () => router.push('/eu/ajuda') },
-          ])}
-        </SecaoSeda>
+        {/* uma porta só: o Nivo e a Ajuda já estão em Ajustes (DEC-M-258) */}
+        {linhas([
+            { k: 'ajustes', icone: Settings, titulo: 'Ajustes', detalhe: 'avisos, tema, casa, ajuda e conta', aoTocar: () => router.push('/voce') },
+        ])}
       </View>
     </TelaSeda>
   );

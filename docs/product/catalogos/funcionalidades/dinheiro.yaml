@@ -79,7 +79,7 @@ funcionalidades:
     descricao: Contas fixas, variáveis, parceladas e de cartão, com vencimento, quem paga e repetição.
     onde: Dinheiro › lista de contas; /conta/[id]
     arquivos: [src/dados/cotacao.ts, src/dados/regras/parcelas.ts, src/dados/regras/dividas.ts]
-    simbolos: ["src/app/(abas)/conta/[id].tsx#PaginaConta", src/components/dinheiro/Janelas.tsx#JanelaConta, src/dados/dinheiro.ts#useDinheiro.salvarConta, src/dados/dinheiro.ts#useDinheiro.tirarConta, src/dados/regras/dinheiro.ts#contasDoMes, src/dados/regras/dinheiro.ts#linhaDaConta]
+    simbolos: ["src/app/(abas)/conta/[id].tsx#PaginaConta", src/components/dinheiro/Janelas.tsx#JanelaConta, src/components/dinheiro/Janelas.tsx#FormContaNova, src/dados/dinheiro.ts#useDinheiro.salvarConta, src/dados/dinheiro.ts#useDinheiro.tirarConta, src/dados/regras/dinheiro.ts#contasDoMes, src/dados/regras/dinheiro.ts#linhaDaConta]
     plano: "Grátis: até 3 contas que se repetem; passado o limite, entra de uma vez"
     regras:
     - regra: As contas do mês vêm ordenadas pelo dia do vencimento; a "só eu" de outra pessoa o banco já não entrega.
@@ -185,7 +185,7 @@ funcionalidades:
     descricao: Novo gasto (valor, categoria, dia, bolso, forma de pagar), a página de gastos com busca e o extrato do mês.
     onde: + › Gasto; Dinheiro › Gastos (/dinheiro/gastos); /dinheiro/categoria/[k]
     arquivos: ["src/app/(abas)/financas/categoria/[k].tsx"]
-    simbolos: [src/components/dinheiro/Janelas.tsx#JanelaGasto, src/components/dinheiro/Janelas.tsx#JanelaGastos, src/components/dinheiro/Janelas.tsx#Extrato, "src/app/(abas)/financas/gastos.tsx#PaginaGastos", src/dados/dinheiro.ts#useDinheiro.anotarGasto, src/dados/dinheiro.ts#useDinheiro.mudarGasto, src/dados/dinheiro.ts#useDinheiro.excluirGasto, src/dados/regras/dinheiro.ts#GASTO_TIPOS, src/dados/regras/dinheiro.ts#extratoDoMes, src/dados/regras/gastoRepetido.ts#gastosRepetidos]
+    simbolos: [src/components/dinheiro/Janelas.tsx#JanelaGasto, src/components/dinheiro/Janelas.tsx#FormGastoNovo, src/components/dinheiro/Janelas.tsx#JanelaGastos, src/components/dinheiro/Janelas.tsx#Extrato, "src/app/(abas)/financas/gastos.tsx#PaginaGastos", src/dados/dinheiro.ts#useDinheiro.anotarGasto, src/dados/dinheiro.ts#useDinheiro.mudarGasto, src/dados/dinheiro.ts#useDinheiro.excluirGasto, src/dados/regras/dinheiro.ts#GASTO_TIPOS, src/dados/regras/dinheiro.ts#extratoDoMes, src/dados/regras/gastoRepetido.ts#gastosRepetidos]
     plano: "Grátis: 60 gastos por mês"
     regras:
     - regra: O tipo do gasto vem do nome quando a pessoa não escolhe.
@@ -213,8 +213,8 @@ funcionalidades:
     mcp: {estado: coberto, blocos: [ver_plano, mudar_plano]}
     nome: Orçamento da casa (o início da Finanças)
     aliases: [orçamento, orçamento da casa, plano do mês, limite por categoria, quanto dá em cada gasto, ainda dá para gastar]
-    descricao: 'O cartão principal da Finanças é o orçamento da casa, em texto simples (Gus 24/12/2026, DEC-M-231, print 4-financas-inicio): o número grande diz quanto a casa ainda pode gastar no mês; embaixo, Já gastamos, Ainda vamos pagar, Combinamos gastar (a soma dos limites) e Entra na casa (abre Quanto cada um põe). Logo abaixo, "Quanto dá em cada gasto": os limites por tipo da casa com a barra e quanto sobra. O Plano do mês (50/30/20, a aba Pessoal e o plano dos bolsos) saiu: era do dinheiro de cada um e foi para o Nivo (DEC-M-228); /plano leva para a Finanças.'
-    onde: aba Finanças (/financas), cartão principal e Quanto dá em cada gasto
+    descricao: 'O cartão principal da Finanças é o orçamento da casa, em texto simples (Gus 24/12/2026, DEC-M-231, print 4-financas-inicio): o número grande diz quanto a casa ainda pode gastar no mês; embaixo, Já gastamos, Ainda vamos pagar, Combinamos gastar (a soma dos limites) e Entra na casa (abre Quanto cada um põe). Logo abaixo, "Limite de cada gasto": os limites por tipo da casa com a barra e quanto sobra. O Plano do mês (50/30/20, a aba Pessoal e o plano dos bolsos) saiu: era do dinheiro de cada um e foi para o Nivo (DEC-M-228); /plano leva para a Finanças.'
+    onde: aba Finanças (/financas), cartão principal e Limite de cada gasto
     simbolos: ["src/app/(abas)/financas.tsx#Financas", "src/app/(abas)/plano.tsx#Plano", src/components/dinheiro/Plano.tsx#JanelaLimite, src/dados/regras/plano.ts#planoDoMes, src/dados/regras/plano.ts#limitesDoPlano, src/dados/dinheiro.ts#useDinheiro.gravarPlano]
     regras:
     - regra: O número grande é o combinado (a soma dos limites, só no Plus) ou, sem limite, o que entra na casa, menos o que já gastamos e o que ainda vamos pagar no mês; passou, vira "passou do que combinamos" em vermelho. Sem nada que entre nem limite, mostra o que já gastamos.
@@ -403,7 +403,7 @@ funcionalidades:
     nome: Limites do mês por área e Seu plano (saiu)
     aliases: [limites, verbas, verba por área, 50/30/20, 60/30/10, 70/20/10, divisão da renda, seu plano, remanejar]
     descricao: 'A renda dividida (50/30/20, 60/30/10 ou 70/20/10, cada uma com o porquê; a sugerida pelo peso das contas fixas) e um limite para cada área do dia a dia (comer fora, lazer, transporte…), começando pela média dos últimos 3 meses. Mexeu numa parte ou área, em valor ou em %, as outras se ajustam. Aparece em /financas/limites, como último passo do check-up e, no início de Finanças, como "Seu plano" (as 3 partes e as áreas com quanto ainda dá). Só Plus, como toda Finanças (Gus 12/12/2026 13:15Z a 13:20Z).'
-    onde: 'Saiu da vista (DEC-M-231): /financas/limites leva para a Finanças; os limites da casa ficam em "Quanto dá em cada gasto".'
+    onde: 'Saiu da vista (DEC-M-231): /financas/limites leva para a Finanças; os limites da casa ficam em "Limite de cada gasto".'
     simbolos: [src/components/dinheiro/MontarLimites.tsx#MontarLimites, "src/app/(abas)/financas/limites.tsx#PaginaLimites", src/dados/regras/mesFlexivel.ts#limitesParaAreas, src/dados/regras/mesFlexivel.ts#rebalancear, src/dados/regras/mesFlexivel.ts#divisaoSugerida]
     regras:
     - regra: As áreas são os tipos de gasto do dia a dia; contas fixas, Outros, Guardar, mercado (verba em Compras) e carro ficam fora. Com gastos, a média dos meses fechados com gasto (de 50 em 50); sem, um ponto de partida pela renda.

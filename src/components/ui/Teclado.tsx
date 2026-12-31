@@ -8,7 +8,7 @@ import { createContext, useContext, useEffect, useState, type ComponentRef, type
 // eslint-disable-next-line sonarjs/deprecation -- o React Native ainda não tem outra barra acima do teclado do iPhone
 import { InputAccessoryView, Keyboard, KeyboardAvoidingView, Platform, Pressable, TextInput, View, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native';
 
-import { aplicarMascara, tamanhoDaMascara, tecladoDaMascara, type Mascara } from '@/lib/mascaras';
+import { aplicarMascara, decimalDosDigitos, noFormatoDecimal, tamanhoDaMascara, tecladoDaMascara, type Mascara } from '@/lib/mascaras';
 
 import { Texto } from './Texto';
 
@@ -94,7 +94,7 @@ export function useMascara(m: Mascara | undefined, value: string | undefined, ao
   if (!m) return {};
   const atual = value ?? '';
   return {
-    value: atual,
+    value: m === 'decimal' && !livre && atual && noFormatoDecimal(atual) ? decimalDosDigitos(atual) : atual,
     keyboardType: tecladoDaMascara(m),
     inputMode: m === 'decimal' ? 'decimal' : 'numeric',
     maxLength: tamanhoDaMascara(m),

@@ -1,5 +1,5 @@
 /* Casa › Quem fez o quê, uma página (Gus, 25/10): as tarefas da semana, quem fez (a semana ou o mês de cada um; tocar abre a página da
-   pessoa), as últimas da casa e, no Plus, as tarefas por dia e a divisão entre quem mora. O Tempo gasto, os quadros de número, as mais
+   pessoa), as últimas da casa e, no Plus, as tarefas por dia. A Divisão repetia o Quem fez e saiu (DEC-M-258). O Tempo gasto, os quadros de número, as mais
    feitas e as semanas da casa saíram na DEC-M-255 (as semanas moram em Pontos). As contas moram em regras/pontos.ts. */
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -8,7 +8,7 @@ import { ChevronRight } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { PreviaPlus, SetaMesAnterior, useTravas } from '@/components/eu/Plus';
-import { Anel, Barras, CaixaDoIcone, corDaFatia, Grupo, Icone, Linha, Rosca, AbasSeda, Texto } from '@/components/ui';
+import { Anel, Barras, CaixaDoIcone, corDaFatia, Grupo, Icone, Linha, AbasSeda, Texto } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useCasa, useCtxCasa } from '@/dados/casa';
 import { TempoNasTarefas } from '@/components/casa/TempoNasTarefas';
@@ -17,10 +17,9 @@ import { LinhaEvento, useEventosDaCasa } from '@/components/casa/NaCasa';
 import type { Voto } from '@/dados/regras/casa';
 import { cartaoDaSemana } from '@/dados/regras/casaSeda';
 import { useJogo } from '@/dados/pontos';
-import { fmtPct, pcts, periodoDeQuemFez, quemFez, quemFezAgora } from '@/dados/regras/pontos';
+import { periodoDeQuemFez, quemFez, quemFezAgora } from '@/dados/regras/pontos';
 import { curto, deYmd, DIAS_SEMANA } from '@/lib/datas';
 import { useTema } from '@/tema/TemaProvider';
-import { degradeDe, type Cor } from '@/tema/tokens';
 
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 
@@ -64,11 +63,6 @@ function Inicio() {
     dica: `${curto(d.dia)}: ${plural(d.n, 'tarefa', 'tarefas')}`,
     partes: varias ? d.por.map((v, j) => ({ v, cor: j + 1 })) : undefined,
   }));
-  const quem = Q.por.filter(x => x.n > 0);
-  const fatias = pcts(
-    quem.map(x => x.n),
-    1,
-  );
   return (
     <>
       {/* Semana · Mês logo abaixo do título, como nas outras telas Seda (varredura, Gus 04/12) */}
@@ -116,7 +110,7 @@ function Inicio() {
       <UltimasNaCasa />
 
       {Q.n ? (
-      <PreviaPlus titulo="Tarefas por dia e a divisão da casa" motivo="Os gráficos da casa são do Homya Plus." altura={420}>
+      <PreviaPlus titulo="Tarefas por dia" motivo="Os gráficos da casa são do Homya Plus." altura={240}>
             <Grupo brilho rotulo="Tarefas por dia">
               <View className="px-4 py-3">
                 <Barras itens={barras} media={Q.media} rotulo={`Tarefas por dia: ${P.nome.toLowerCase()}`} />
@@ -135,41 +129,6 @@ function Inicio() {
               </View>
             </Grupo>
 
-          {varias && quem.length ? (
-            <Grupo brilho rotulo="Divisão" nota={equilibrio(fatias)}>
-              <View className="flex-row items-center gap-4 px-4 py-4">
-                <Rosca
-                  tamanho={112}
-                  centro={String(Q.tot)}
-                  sub="tarefas"
-                  rotulo={quem.map((x, i) => `${nome(x.m.user_id)}: ${fmtPct(fatias[i])}`).join(', ')}
-                  fatias={quem.map(x => {
-                    const j = ctx.membros.indexOf(x.m);
-                    return { v: x.n, cor: corDaFatia(cores, j), deg: degradeDe(cores, `grafico-${(j % 5) + 1}` as Cor) };
-                  })}
-                />
-                <View className="flex-1 gap-2">
-                  {quem.map((x, i) => (
-                    <View key={x.m.user_id}>
-                      <View className="flex-row items-center gap-1.5">
-                        <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: corDaFatia(cores, ctx.membros.indexOf(x.m)) }} />
-                        <Texto estilo="detalhe" className="flex-1 font-semi" numberOfLines={1}>
-                          {nome(x.m.user_id)}
-                        </Texto>
-                        <Texto estilo="detalhe" tom="suave">
-                          {fmtPct(fatias[i])}
-                        </Texto>
-                      </View>
-                      <Texto estilo="detalhe" tom="suave" numberOfLines={1} className="ml-4">
-                        {[plural(x.n, 'tarefa', 'tarefas'), jogo ? `${x.p} pts` : null, x.maisFeita].filter(Boolean).join(' · ')}
-                      </Texto>
-                    </View>
-                  ))}
-                </View>
-              </View>
-            </Grupo>
-          ) : null}
-
       </PreviaPlus>
       ) : null}
     </>
@@ -186,7 +145,7 @@ function UltimasNaCasa() {
   if (!ctx || !eventos.length) return null;
   return (
     <>
-      <Grupo rotulo="Na casa">
+      <Grupo rotulo="O que aconteceu na casa">
         {(todas ? eventos : eventos.slice(0, ULTIMAS)).map(e => (
           <LinhaEvento key={e.id} e={e} ctx={ctx} aoVotar={setVoto} />
         ))}
@@ -230,12 +189,4 @@ function SemanaDeCada({ p, faixa }: { p: 'semana' | 'mes'; faixa: { de: string; 
       </Grupo>
     </>
   );
-}
-
-/* uma frase sobre a divisão (como o "equilíbrio" do PWA): até 15 pontos de diferença da divisão igual é equilibrado */
-function equilibrio(p: number[]) {
-  if (p.length < 2) return 'Só uma pessoa fez tarefas no período.';
-  const igual = 100 / p.length,
-    maior = Math.max(...p.map(v => Math.abs(v - igual)));
-  return maior <= 15 ? 'Divisão equilibrada: cada um faz a sua parte.' : 'Divisão desigual: dá para revezar mais as tarefas.';
 }

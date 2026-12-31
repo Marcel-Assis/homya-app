@@ -17,7 +17,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import { ChevronLeft, ChevronRight, FileSpreadsheet, Plus as Mais, ReceiptText, Repeat, ShoppingCart, Users, Wallet, X } from 'lucide-react-native';
 
-import { useAbrirCriar } from '@/components/CriarJanela';
+import { useAbrirCriar, useCriarDireto } from '@/components/CriarJanela';
 import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
 import { AlvoPasseio, Realce, LinhaRecolhida, BarraSeda, BotaoPilula, BotaoSeda, ChaveSeda, CartaoVidro, DivisorSeda, FichasSeda, LinhaAgenda, LinhaPorta, LinhaSeda, ListaOrdenar, Pilula, SecaoSeda, Troca, useAviso } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
@@ -210,6 +210,9 @@ export default function Financas() {
   const nome = (u: string, cap = false) => (u === eu ? (cap ? 'Você' : 'você') : (dados.membros.find(m => m.user_id === u)?.display_name ?? 'Alguém'));
   const { cores, caderno } = useSeda();
   const abrirCriar = useAbrirCriar();
+  /* no mês de agora, a mesma tela do + (DEC-M-257); num mês que passou ou que vem, a janela da conta daquele mês */
+  const criarDireto = useCriarDireto();
+  const novaConta = () => (k === agora ? criarDireto('conta') : setConta({ c: null }));
   /* a IA em testes: com a flag, o campo abre o pedido por frase; sem ela, o Criar com os blocos de Finanças */
   const comIA = useIALiberada();
   const comCasa = varios;
@@ -365,13 +368,16 @@ export default function Financas() {
     const comprometido = Math.round((passou ? saiu : saiu + falta.v) * 100) / 100;
     const cabe = Math.round((teto - comprometido) * 100) / 100;
     const faltam = k === agora ? diasNoMes(k) - Number(hoje.slice(8, 10)) : 0;
-    const rotulo = `${Maiuscula(mes)}${faltam > 0 ? ` · ${faltam === 1 ? 'falta 1 dia' : `faltam ${faltam} dias`}` : k === agora ? ' · último dia' : ''}`;
-    const legenda = !teto
+    /* o mês já está no alto da tela: aqui, só quanto falta para ele acabar (DEC-M-258) */
+    const rotulo = k !== agora ? Maiuscula(mes) : faltam > 1 ? `Faltam ${faltam} dias no mês` : faltam === 1 ? 'Falta 1 dia no mês' : 'Último dia do mês';
+    /* mês passado sem nada anotado: "sobrou R$ 5.100" enganava, porque ninguém anotou nada (DEC-M-258) */
+    const vazio = passou && !saiu;
+    const legenda = vazio ? `nada anotado em ${mes}` : !teto
       ? passou ? `gastamos em ${mes}` : 'já gastamos este mês'
       : cabe >= 0
         ? passou ? `sobrou do que ${planejado ? 'combinamos' : 'entrou'}` : 'ainda dá para gastar este mês'
         : passou ? `passou do que ${planejado ? 'combinamos' : 'entrou'}` : `passou do que ${planejado ? 'combinamos' : 'entra na casa'}`;
-    return { lims, planejado, teto, comprometido, rotulo, legenda, v: teto ? Math.abs(cabe) : saiu, negativo: !!teto && cabe < 0, parte: teto ? comprometido / teto : 0 };
+    return { lims, planejado, teto, comprometido, rotulo, legenda, v: teto && !vazio ? Math.abs(cabe) : saiu, negativo: !!teto && cabe < 0, parte: teto ? comprometido / teto : 0 };
   }, [gratis, orcPlano, M.renda, passou, saiu, falta.v, k, agora, hoje, mes]);
   const pilula = pilulaDoMes({ abertas: abertasTodas, atrasadas: atrasou, ultimoVencimento, passou, total: cm.total });
   const [verAcerto, setVerAcerto] = useState(false);
@@ -535,10 +541,10 @@ export default function Financas() {
           {/* o campo da Mya logo abaixo do cartão principal (Gus 28/12/2026, print 4d-campo-ordem) */}
           <CampoDaTela />
 
-          {/* 1a. Quanto dá em cada gasto (os limites por tipo da casa, do Plus; DEC-M-231): o que já foi, a barra e quanto sobra; tocar muda
+          {/* 1a. Limite de cada gasto (os limites por tipo da casa, do Plus; DEC-M-231): o que já foi, a barra e quanto sobra; tocar muda
               o limite, e "Pôr limite em outro gasto" cria outro. No Grátis, uma linha com o selo abre o Plus */}
           {!dep && !passou ? (
-            <SecaoSeda titulo="Quanto dá em cada gasto">
+            <SecaoSeda titulo="Limite de cada gasto">
               <CartaoVidro>
                 {!gratis
                   ? orc.lims.map((x, i) => (
@@ -547,7 +553,7 @@ export default function Financas() {
                         <LinhaSeda
                           icone={iconeDoTipo(x.c)}
                           titulo={Maiuscula(nomeNoPlano(x.c))}
-                          detalhe={`${brl(x.v)} de ${brl(x.L)}`}
+                          detalhe={`limite ${brl(x.L)}`}
                           valor={x.sobra >= 0 ? `sobram ${brl(x.sobra)}` : `passou ${brl(-x.sobra)}`}
                           tomValor={x.sobra < 0 ? 'erro' : 'texto-suave'}
                           aoTocar={() => setLimite({ tipo: x.c })}
@@ -599,7 +605,7 @@ export default function Financas() {
           ) : aPagar.length || M.carroVenc.length || pagas.length || notas.length ? (
             <SecaoSeda
               titulo="Contas a pagar"
-              acao={dep ? undefined : { titulo: 'Nova conta ›', aoTocar: () => setConta({ c: null }), rotulo: 'Nova conta' }}>
+              acao={dep ? undefined : { titulo: 'Nova conta ›', aoTocar: novaConta, rotulo: 'Nova conta' }}>
               {/* logo abaixo do cartão principal (Gus 12/12/2026 18:43Z: "muito longe pro usuário achar as contas que faltam pagar");
                   as pagas recolhidas numa linha no fim, a um toque (DEC-M-120), também com tudo pago (DEC-M-255) */}
               <>
@@ -650,7 +656,7 @@ export default function Financas() {
               </>
             </SecaoSeda>
           ) : !carregando ? (
-            <SecaoSeda titulo="Contas a pagar" acao={dep ? undefined : { titulo: 'Nova conta ›', aoTocar: () => setConta({ c: null }), rotulo: 'Nova conta' }}>
+            <SecaoSeda titulo="Contas a pagar" acao={dep ? undefined : { titulo: 'Nova conta ›', aoTocar: novaConta, rotulo: 'Nova conta' }}>
               <Text style={[s.vazio, { color: cores['texto-suave'] }]}>Nenhuma conta no mês. Toque numa para cadastrar: ela se repete todo mês e o Homya avisa antes de vencer.</Text>
               {!dep ? (
                 <FichasSeda rotulo="Contas mais comuns" opcoes={CONTAS_COMECO.map(t => [t, t] as [string, string])} icones={Object.fromEntries(CONTAS_COMECO.map(t => [t, Mais]))} valor={null} aoMudar={t => setConta({ c: null, inicial: { titulo: t, valor: null } })} />
@@ -728,7 +734,7 @@ export default function Financas() {
           {/* 3. O acerto do mês: quem deve a quem (contas e gastos divididos, e o mercado se a casa ligou). Fora do foco (Gus
               10/12/2026): aparece aqui só quando alguém deve; senão abre por "Acerto da casa", em Mais de Finanças */}
           {/* no Grátis, o acerto, para onde foi, os últimos gastos e os limites ficam no cartão do resultado (estratégia do Plus, Gus 05/12/2026) */}
-          {temAcerto && !acertoSobe ? blocoAcerto() : null}
+          {temAcerto && !acertoSobe && dividas.length ? blocoAcerto() : null}
 
           {/* Mais de Finanças em 4 linhas diretas, sem janela no meio (Gus 27/12/2026, DEC-M-249, print 3-financas): saíram Objetivos,
               Calendário do dinheiro, Conferir com o banco, Colar o extrato e Ordem das contas. As Análises abrem por "Para onde foi" */}
@@ -746,13 +752,15 @@ export default function Financas() {
               {varios && vista !== 'eu' && k <= agora && !dividas.length ? (
                 <>
                   <DivisorSeda />
-                  <LinhaSeda icone={Users} titulo="Acerto da casa" detalhe={verAcerto ? 'aberto acima' : 'ninguém deve nada'} aoTocar={() => setVerAcerto(v => !v)} />
+                  <LinhaSeda icone={Users} titulo="Acerto da casa" detalhe={verAcerto && !gratis ? 'aberto logo abaixo' : 'ninguém deve nada'} {...selo} aoTocar={noPlus('O acerto da casa fica no Homya Plus.', () => setVerAcerto(v => !v))} />
                 </>
               ) : null}
               <DivisorSeda />
               <LinhaSeda icone={FileSpreadsheet} titulo="Levar para a planilha" detalhe="para o Excel ou o Google Planilhas" {...selo} aoTocar={noPlus('Levar para a planilha fica no Homya Plus.', levarParaPlanilha)} />
             </CartaoVidro>
           </SecaoSeda>
+          {/* aberto pela linha logo acima (antes abria lá no alto, fora da vista: DEC-M-258) */}
+          {temAcerto && !acertoSobe && !dividas.length ? blocoAcerto() : null}
 
         </View>
       </Troca>

@@ -72,7 +72,7 @@ Catálogo: [hoje.yaml](../catalogos/funcionalidades/hoje.yaml). Estado = o que e
 
 Estado das regras das 10 funcionalidades: 4 lido-no-codigo, 6 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
-- O Hoje executa o que as abas organizam (DEC-M-240): o número do Seu dia diz quanto falta em palavras ("5 coisas", "ainda faltam hoje na casa · 4 já feitas"); cada linha diz de qual aba veio na primeira palavra colorida do detalhe (Casa, Finanças, Compras, Pets; a tarefa de cuidado de um pet é dos Pets) e traz o botão de fazer: o check na tarefa, "Paguei" na conta, "Pôr na lista" no jantar com ingrediente faltando e, com itens na lista de Compras, a linha "Ir ao mercado" com "Começar" (ou "Voltar" com a compra começada). (`hoje`; evidência: `src/dados/regras/resumos.ts#setorDoItem`)
+- O Hoje executa o que as abas organizam (DEC-M-240): o número do Seu dia diz quanto falta em palavras ("5 coisas", "ainda faltam para você hoje · 4 já feitas"); cada linha diz de qual aba veio na primeira palavra colorida do detalhe (Casa, Finanças, Compras, Pets; a tarefa de cuidado de um pet é dos Pets) e traz o botão de fazer: o check na tarefa, "Paguei" na conta, "Pôr na lista" no jantar com ingrediente faltando e, com itens na lista de Compras, a linha "Ir ao mercado" com "Começar" (ou "Voltar" com a compra começada). (`hoje`; evidência: `src/dados/regras/resumos.ts#setorDoItem`)
 - O cartão Seu dia conta como feito o que saiu da lista hoje sem virar conclusão: a conta paga por você, a etapa marcada à mão e a refeição com horário já marcada (assim a barra não encolhe ao marcar). (`hoje`; evidência: `src/dados/regras/hoje-mais.ts#refeicoesFeitasHoje`)
 - Amanhã segue o Hoje: sem Finanças liberada (Grátis), as contas ficam de fora; o que é de amanhã só abre, não se marca. As feitas e o amanhã dividem a linha do pé do cartão ("1 feita · Amanhã: regar as plantas"); aberta, mostra as feitas, o amanhã e "Abrir a agenda" (DEC-M-183). (`hoje`; evidência: `src/dados/regras/amanha.ts#montarAmanha`)
 - Os passos da tarefa ficam embaixo dela na lista do dia (Gus 02/11 e de novo 21/12/2026, DEC-M-209; tinham sumido na Seda): quadrado em cada passo, à direita, na coluna do círculo da tarefa (Marcel 21/12/2026, DEC-M-219), com o nome recuado e a linha à esquerda; o feito fica riscado; o contador "1 de 3" abre e fecha; a primeira tarefa com passos por fazer já abre com eles. Marcar e desmarcar têm Desfazer; o passo não conta como outra tarefa. (`hoje`; evidência: `src/components/hoje/PassosSeda.tsx#PassosSeda`)
@@ -95,13 +95,13 @@ Estado das regras das 10 funcionalidades: 4 lido-no-codigo, 6 nao-verificado (cr
 | `I19` | filmes → hoje | existente | A sessão marcada (quando, quem vai) aparece no Hoje (filmesNoHoje). |
 | `I34` | hoje → transversal | existente | montarHoje e linhaDoHoje juntam tarefas, contas, hábitos, refeições, remédios, compromissos, carro, filmes, etapas de projeto e a rotina numa linha do tempo; só o que é seu (forMe). |
 
-## Código (20 arquivos, 3254 linhas)
+## Código (20 arquivos, 3253 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/app/(abas)/index.tsx` | 546 | Hoje, na Homya Seda (Gus, 04/12/2026, DEC-M-020; prints v13 aprovados: | Hoje |
+| `src/app/(abas)/index.tsx` | 545 | Hoje, na Homya Seda (Gus, 04/12/2026, DEC-M-020; prints v13 aprovados: | Hoje |
 | `src/dados/regras/hoje.ts` | 452 | O que entra no Hoje, sem tela e sem rede (testado em __tests__/hoje.test.ts). | ehFreq, venceu, textoVenceu, ehMinha, deixada, MESES_ATRASADA, vencimento, inicioDaConta, contaNoMes, guardarDe, compromissoHoje, maesComDentro, blocosDoHoje, … |
 | `src/dados/regras/resumo.ts` | 309 | O resumo da semana (no domingo e na segunda) e do mês (do dia 1 ao 3), sem IA (P2 da avaliação crítica, 12/12… | resumoDeHoje, periodoDoResumo, rotuloDoPeriodo, chaveDoResumo, periodoAnterior, proximoPeriodo, textoDoMercado, emDiaNoPeriodo, quemFezNoPeriodo, contasNoPerio… |
 | `src/app/(abas)/resumo.tsx` | 211 | Um Resumo só (Gus aprovou os prints em 14/12/2026, DEC-M-190, project-files/campo-e-resumo/3-resumo): | PaginaResumo |
@@ -154,7 +154,7 @@ Estados: em análise 12. Nada aqui está aprovado só por estar listado. Arquivo
 - `EVO-PROGRESS-009` [em análise] - Próxima passagem 2B: aprofundar Hoje, turnos/rotina/links, cômodos, mural, convites, perfis, faxina,…
 - `EVO-PROGRESS-014` [em análise] - Consolidação documental concluída: FINDINGS (106 IA + 44 F, 150 referências, 15 frentes, sem…
 
-## Decisões do proprietário (20)
+## Decisões do proprietário (21)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -178,3 +178,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-219` Marcel, 21/12/2026: No alto do Hoje, a saudação vem logo abaixo do "homya." e a barra de sete dias fica embaixo dela, com o mês junto dos dias (sem o vão de antes); o "homya." passa de 22 para 26 px. A caixinha de cada passo da tarefa vai para a direita, na c… (thread "Arrumar topo da tela Hoje" (projeto Homya): "Arrume esse layout do boa tarde e do carrossel de dias, e do homya escrito" e "O checkbox das subtarefas precisa estar do lado direito tbm" às 20:02Z; "Aprovado" às 20:26Z sobre os prints project-files/topo-hoje)
 - `DEC-M-220` Marcel, 21/12/2026: Nas 5 abas, a primeira faixa do alto (o "homya.", o troféu, o sino e a Mya) fica parada no alto, independente da rolagem. Parada no alto da aba, ela não tem fundo; quando o conteúdo passa por baixo, ganha o vidro do menu (desfoque e a cor … (thread "Arrumar topo da tela Hoje" (projeto Homya): "Deixa fixo no topo a primeira faixa independente da rolagem" às 21:02Z, com o print do alto do Hoje)
 - `DEC-M-241` Gus, 24/12/2026, 25/12/2026: Hoje junto: quem usa o Homya e o Nivo liga os dois e escolhe onde ver tudo (No Homya, No Nivo ou Nos dois). No Hoje do Nivo entram as tarefas da casa da pessoa de hoje e as contas que ela paga, sem o valor; no Hoje do Homya entra o bloco D… (thread "Separar o Homya e o novo app de planos" (projeto Homya): "integração do Homya com o Nivo, com opção do usuário utilizar o Hoje de um ou de outro pra centralizar" e "o usuário conseguiria ver as tarefas do Homya no Nivo e vice-versa, pelo Hoje" (24/12, 23:16Z a 23:17Z); thread "Juntar o Hoje do Homya e do Nivo": "ok" aos prints hoje-junto/1-hoje-do-homya e 2-hoje-do-nivo (25/12, 01:24Z); combinado integracao-homya v9, seção 10)
+- `DEC-M-258` Marcel, 31/12/2026: Pente fino contra a confusão. Um número, um lugar: quanto ainda dá para gastar aparece só em Finanças (sai de Gastos e de Quanto cada um põe). O texto de um toque diz o que ele faz, não o estado de agora (Tarefas abre com as de todos e ofe… (thread "Simplificar as telas do Homya" (projeto Homya), 31/12/2026: "O homya precisa ser o mais simples possível" e "Crie uma lista de fluxos de usuário"; ok no cartão "Publicar tudo")
