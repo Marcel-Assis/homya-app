@@ -114,7 +114,7 @@ Estados: em análise 12. Nada aqui está aprovado só por estar listado. Arquivo
 - `EVO-IA-030` [em análise; P2] Resolver IA-030: **IA-030 P2 (semântica de previsão)**: regras/tarefas.ts 103–146 calcula próxima data a partir da conclusão quando ad,…
 - `EVO-INT-I20` [em análise] Integração I20: Nota → tarefa
 
-## Decisões do proprietário (7)
+## Decisões do proprietário (8)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -125,3 +125,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-046` Gus, 06/12/2026: Dia e Hora aceitam qualquer valor: o Dia abre o calendário do mês (‹ › troca o mês) e a Hora abre um campo 00:00 (a grade de horas foi recusada nos prints), no lugar dos próximos 7 dias e dos 4 horários; peça CalendarioDia. Vale para taref… (thread "Deixar o Pessoal realmente privado" (projeto Homya), mensagens do Gus às 13:52Z ("quando abro o Dia aparece apenas opções limitadas de data, deveria aparecer qualquer data", "na hora também", "o comportamento do repetir está estranho ... deixar simplificado"))
 - `DEC-M-193` Gus, 14/12/2026: Na nova tarefa (e ao mudar uma), a pílula Hora abre só duas escolhas: Sem hora e Escolher hora. Escolher hora abre ali mesmo o campo "Que horas?", no formato 00:00 como todo campo de hora do app (digita 1830 e vira 18:30; só "18" vira 18:0… (thread "Simplificar o horário ao criar tarefa" (projeto Homya): o Gus pediu às 10:43Z ("o horario que nao gostei que ficou sem horario / manha / tarde / noite / outro horario, deveria ser sem horario / escolher horas") e aprovou o print às 10:55Z ("ok"); print em project-files/hora-tarefa)
 - `DEC-M-255` Marcel, 31/12/2026: Cada informação e cada botão num lugar só. Na tarefa, à vista ficam o nome com o círculo de concluir, as pílulas (dia, hora, repete e quem faz, sem corte na borda), Marcar quem fez e quando, Pular esta vez e Excluir; o resto fica em Mais d… (thread "Simplificar as telas do Homya" (projeto Homya): "o homya tem um excesso de funcionalidades desnecessarias ... arrume tudo por favor" (01:18Z) e "Aprovar tudo" no cartão "Aprovar as telas mais simples e publicar no homya.app?", com os prints de antes e depois (01:41Z))
+- `DEC-M-259` Marcel, 31/12/2026: No Plus, a tarefa de hoje ou atrasada, sua ou de qualquer um, ganha a bolinha do cronômetro ao lado da de concluir, no Hoje e em Tarefas (revê a DEC-M-255, que tirou o cronômetro da janela da tarefa, e abre uma exceção à regra de só a boli… (thread "Criar cronômetro de tarefas no Plus" (projeto Homya): "seria legal do lado da bolinha de check uma bolinha de cronômetro pras tarefas, com relatório de tempo gasto em cada tarefa, no plus" (08:26Z) e "Aprovar e publicar" no cartão, com os prints do fluxo (12:48Z))
