@@ -84,7 +84,7 @@ O que o Homya guarda está em https://homya.app/privacidade (`public/privacidade
 |---|---|---|---|---|
 | E-mail, nome (apelido) | sim | funcionamento do app (cadastro) | sim | não |
 | Foto de perfil | opcional | funcionamento do app | sim | não |
-| Conteúdo da pessoa (tarefas, listas, anotações, mural, conversa com a IA) | sim | funcionamento do app | sim | não |
+| Conteúdo da pessoa (tarefas, listas, anotações, conversa com a IA) | sim | funcionamento do app | sim | não |
 | Dados financeiros (contas, gastos e quanto cada um põe, que a pessoa digita) | opcional | funcionamento do app | sim | não |
 | Saúde e condicionamento | **não** (foi para o Nivo, DEC-M-228) | — | — | — |
 | Uso do app (abas e recursos, por nome) | sim | análise e melhoria | sim | não |
@@ -92,10 +92,8 @@ O que o Homya guarda está em https://homya.app/privacidade (`public/privacidade
 | Código do aparelho para avisos | sim, se ligar | avisos | sim | não |
 | Compras (a assinatura do Plus) | sim | funcionamento do app | sim | não |
 
-- **Saúde, só depois do build novo**: o build 1.0.2 de 21/12 ainda tem hábitos, sono e ciclo, e a declaração tem de bater com o que está no ar. Com o build
-  da casa ativo na faixa de teste: Play Console › Conteúdo do app › Apps de saúde, desmarcar tudo e marcar "Meu app não tem recursos de saúde"; em Segurança
-  dos dados, tirar Saúde e condicionamento físico; na App Store Connect, tirar Health & Fitness. O que quem já usava anotou segue guardado, só para a
-  pessoa baixar ou levar para o Nivo; o app não coleta mais.
+- **Saúde**: declarado "Meu app não tem recursos de saúde" no Google e tirado da privacidade da Apple em 30/12/2026, com o build da casa no teste. O que quem já
+  usava anotou segue guardado, só para a pessoa baixar ou levar para o Nivo; o app não coleta mais.
 - **Recursos financeiros** (Google): "Meu app não oferece recursos financeiros" (o Homya só anota; não move dinheiro nem dá crédito).
 - Apple: nada é usado para rastrear (sem "App Tracking Transparency"); sem SDK de propaganda (o AdMob saiu do app).
 - Google (Segurança dos dados): dados criptografados em trânsito: **sim**; a pessoa pode pedir para apagar: **sim**, no app
@@ -125,12 +123,13 @@ O que o Homya guarda está em https://homya.app/privacidade (`public/privacidade
 ## Imagens
 
 - **Ícone**: 1024 × 1024 sem transparência (`assets/images/icon.png`); Google: 512 × 512 e a arte de destaque 1024 × 500.
-- **Prints** (Marcel 30/12/2026: "elas precisam vender"; substituem a v4 de 25/12): iPhone 6,9" (1320 × 2868) e Android (1080 × 1920), os 8 em
+- **Prints** (Marcel 30/12/2026: "elas precisam vender"; substituem a v4 de 25/12): iPhone (a App Store Connect pediu 1206 × 2622) e Android (1080 × 1920), os 8 em
   `project-files/homya-lojas/prints-v3` (pastas `iphone` e `android`; fonte em `fonte/`: `cap5.js` tira as telas, `v3.js` monta).
   Título grande, cor forte e um pedaço da tela real do app ampliado. A ideia segue a do Gus (25/12): a casa combinada, sem ninguém precisar cobrar. Na ordem:
   1. "A casa combinada. Sem ninguém precisar cobrar." 2. "É só pedir. A Mya organiza a casa." (selo Plus) 3. "Chega de cobrar no grupo da casa." (antes × com o Homya)
   4. "Pagou? A casa fica sabendo." 5. "Combinem uma vez. O app reveza." 6. "Quanto ainda dá para gastar? Sem planilha."
   7. "Acabou o café? Já está na lista de todos." 8. "Chame quem mora com você. Pronto."
   **Telas reais, sempre**: a Apple (2.3.3) pede o app em uso em mais da metade dos prints, e o Google pede a experiência real, sem "grátis" nem preço no print.
+  No Google, os prints e o banner vão marcados como feitos com IA (Marcel, 31/12/2026).
   A casa de exemplo é Bia, Rafa e Ana. Mudou uma tela que aparece num print, refaça o print.
 - **Roteiro do envio**: [docs/product/lancamento-lojas.md](../docs/product/lancamento-lojas.md).
