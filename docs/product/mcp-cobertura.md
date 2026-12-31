@@ -133,7 +133,7 @@
 - `tarefas.criar` Nova tarefa: ver_tarefas, criar_tarefa, editar_tarefa, concluir_tarefa
 - `tarefas.passos` Passos e tarefas dentro de tarefas: marcar_passo, editar_tarefa
 - `tarefas.repetir` Tarefa que se repete: ver_tarefas, criar_tarefa, editar_tarefa, concluir_tarefa
-- `tarefas.tempo` Tempo gasto e cronômetro: tempo_da_tarefa
+- `tarefas.tempo` Tempo gasto na tarefa: tempo_da_tarefa
 
 ## Fora do conector
 

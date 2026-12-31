@@ -10,7 +10,7 @@ Complemento ao [protocolo de testes por impacto](../testes-por-impacto.md). O ca
 | 02 | [Casa, reconhecimento, benefícios e pedidos](02-casa-gamificacao-comercial.md) | 16 | 95 | Asserções lidas |
 | 03 | [Organização, planejamento e Hoje](03-organizacao-planejamento-hoje.md) | 9 | 111 | Asserções lidas |
 | 04 | [Compras, Dinheiro e Bolsos](04-compras-dinheiro-bolsos.md) | 11 | 168 | Asserções lidas |
-| 05 | [Hábitos, saúde, captura e contratos transversais](05-habitos-saude-captura.md) | 27 | 154 | Asserções lidas |
+| 05 | [Hábitos, saúde, captura e contratos transversais](05-habitos-saude-captura.md) | 26 | 152 | Asserções lidas |
 | 06 | [Interface, Casa, Veículos e plataforma](06-interface-casa-veiculos.md) | 20 | 129 | Asserções lidas |
 | 07 | [Integrações, ferramentas, conteúdos e plataforma](07-integracoes-ferramentas-plataforma.md) | 21 | 243 | Asserções lidas |
 | **Total** | | **116** | **986** | **Revisão nominal completa** |

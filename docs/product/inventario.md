@@ -80,7 +80,7 @@
 | `FormDieta` | `src/components/eu/FormDieta.tsx:66` | `habitos.dieta` |
 | `FormHabito` | `src/components/eu/FormHabito.tsx:64` | `P-HABITO-COR`, `habitos.criar` |
 | `FormObjetivo` | `src/components/dinheiro/Guardar.tsx:324` | `dinheiro.guardar` |
-| `FormTarefaDaMeta` | `src/components/tarefas/JanelaTarefa.tsx:164` | sem uso (possível código morto) |
+| `FormTarefaDaMeta` | `src/components/tarefas/JanelaTarefa.tsx:183` | sem uso (possível código morto) |
 | `Janela` | `src/components/ui/Janela.tsx:29` | peça do design system |
 | `JanelaAbastecer` | `src/components/dinheiro/Carro.tsx:158` | `carro.abastecer` |
 | `JanelaAceiteSaude` | `src/components/eu/AceiteSaude.tsx:20` | `perfil.conta` |
@@ -139,7 +139,7 @@
 | `JanelaSenha` | `src/components/eu/Conta.tsx:98` | `perfil.conta` |
 | `JanelaSobra` | `src/components/dinheiro/Sobra.tsx:33` | `dinheiro.resumo` |
 | `JanelaSuporte` | `src/components/eu/Suporte.tsx:13` | `perfil.ajuda` |
-| `JanelaTarefa` | `src/components/tarefas/JanelaTarefa.tsx:86` | `tarefas.criar` |
+| `JanelaTarefa` | `src/components/tarefas/JanelaTarefa.tsx:85` | `tarefas.criar` |
 | `JanelaVerba` | `src/components/dinheiro/Carro.tsx:357` | `carro.verba` |
 | `JanelaVoto` | `src/components/casa/Janelas.tsx:144` | `casa.votos` |
 | `MontarArea` | `src/components/comecar/MontarArea.tsx:77` | `casa.montar`, `dinheiro.montarmes` |
@@ -171,7 +171,7 @@
 | `PaginaPerfil` | `src/components/eu/Perfil.tsx:21` | `perfil` |
 | `PaginaPontos` | `src/components/casa/Pontos.tsx:54` | `gamificacao` |
 | `PaginaProduto` | `src/components/compras/Produto.tsx:13` | `compras.precos` |
-| `PaginaQuemFez` | `src/components/casa/QuemFez.tsx:38` | `casa.quemfez` |
+| `PaginaQuemFez` | `src/components/casa/QuemFez.tsx:33` | `casa.quemfez` |
 | `PaginaReceita` | `src/components/compras/Cardapio.tsx:532` | `compras.cardapio.detalhes`, `compras.cardapio.receita` |
 | `PaginaResumo` | `src/app/(abas)/resumo.tsx:41` | `hoje.resumodasemana` |
 | `PaginaRotina` | `src/app/(abas)/rotina.tsx:40` | `rotina` |

@@ -2,13 +2,13 @@
    casa (Tarefas, Cômodos, Pets, Lista do mercado…) num cartão curto. No alto, o ícone, o nome da parte e o link que abre a página;
    no meio, o estado em uma frase e um detalhe; embaixo, a barra (quando há) e os botões de organizar numa linha só que rola para o
    lado (regra das pílulas, Gus 02/11). Fazer, marcar e pagar ficam no Hoje: aqui só se cria, divide e programa.
-   BotaoCriarOutra é a linha tracejada do fim da aba ("Criar outra coisa na casa"). */
+   Criar outra coisa é no + de baixo (a linha tracejada do fim da aba saiu na DEC-M-255). */
 import { type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ArrowRight, ChevronRight, Plus, type LucideIcon } from 'lucide-react-native';
 
 import { useSeda } from '@/tema/TemaProvider';
-import { CADERNO, ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
+import { CADERNO, ESPACO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 import { CartaoVidro } from './Seda';
@@ -126,20 +126,6 @@ function BlocoCaderno({ titulo, link, aoAbrir, frase, detalhe, acoes, children }
   );
 }
 
-export function BotaoCriarOutra({ titulo, aoTocar }: { titulo: string; aoTocar: () => void }) {
-  const { cores, caderno } = useSeda();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={titulo}
-      onPress={aoTocar}
-      style={({ pressed }) => [s.criar, caderno ? s.criarCaderno : { borderColor: cores.borda }, pressed && { opacity: 0.6 }]}>
-      <Plus color={caderno ? cores.texto : cores['texto-suave']} size={tam(18)} strokeWidth={traco(tam(18))} />
-      <Text style={[s.criarTexto, caderno ? s.acaoCadernoTexto : null, { color: caderno ? cores.texto : cores['texto-suave'] }]}>{titulo}</Text>
-    </Pressable>
-  );
-}
-
 const s = StyleSheet.create({
   topo: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2] },
   titulo: { fontSize: tam(13), fontFamily: FONTE.regular, flexShrink: 1 },
@@ -149,9 +135,6 @@ const s = StyleSheet.create({
   barra: { marginTop: ESPACO_SEDA[3] },
   acoes: { marginTop: ESPACO_SEDA[3], marginHorizontal: -ESPACO_SEDA[4] },
   acoesDentro: { gap: ESPACO_SEDA[2], paddingHorizontal: ESPACO_SEDA[4] },
-  criar: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], minHeight: ESPACO_SEDA.toque + tam(8), paddingHorizontal: ESPACO_SEDA[4], borderWidth: 1, borderStyle: 'dashed', borderRadius: RAIO_SEDA.cartao },
-  criarTexto: { fontSize: tam(16), fontFamily: FONTE.regular },
-  criarCaderno: { borderWidth: 0, paddingHorizontal: 0, gap: ESPACO_SEDA[2] },
   blocoCaderno: { paddingVertical: ESPACO_SEDA[2] },
   topoCaderno: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], minHeight: 44 },
   tituloCaderno: { fontSize: tam(22), lineHeight: tam(28), letterSpacing: -tam(0.4), fontFamily: CADERNO.fonteTitulo, flexShrink: 1 },

@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { CalendarDays, ClipboardList, ListChecks, ShoppingCart, Timer } from 'lucide-react-native';
+import { CalendarDays, ClipboardList, ListChecks, ShoppingCart } from 'lucide-react-native';
 
 import { useCriarDireto } from '@/components/CriarJanela';
 import { TarefasDoParado } from '@/components/casa/Parado';
@@ -16,15 +16,13 @@ import { LinhaAtrasadas } from '@/components/tarefas/LinhaAtrasadas';
 import { PassosDaTarefa } from '@/components/tarefas/LinhaBloco';
 import { useAcoesDaTarefa } from '@/components/tarefas/acoes';
 import { useTarefas } from '@/dados/tarefas';
-import { AbasSeda, Barras, Grupo, Linha, LinhaItem, Vazio, Troca, useAviso } from '@/components/ui';
+import { AbasSeda, Grupo, Linha, LinhaItem, Vazio, Troca, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
-import { textoDoTempo, useCronometro } from '@/dados/cronometro';
 import { useDados } from '@/dados/dados';
-import { acompanhamentoDeTarefas, agrupar, atrasadasDe, comExtras, detalheDaTarefa, diaCurto, filtrar, porDia, quandoVolta, type Filtro, type GrupoComExtras } from '@/dados/regras/tarefas';
+import { agrupar, atrasadasDe, comExtras, detalheDaTarefa, diaCurto, filtrar, porDia, quandoVolta, type Filtro, type GrupoComExtras } from '@/dados/regras/tarefas';
 import { proximaIda } from '@/dados/regras/compras';
 import { projetosDe } from '@/dados/regras/projetos';
-import { blocosDoHoje, venceu, type Compromisso, type Tarefa } from '@/dados/regras/hoje';
-import { PreviaPlus } from '@/components/eu/Plus';
+import { blocosDoHoje, type Compromisso, type Tarefa } from '@/dados/regras/hoje';
 import { diaFalado, diaLocal, hojeStr, hora } from '@/lib/datas';
 import { LinhaDaMya } from '@/components/seda/CartaoSugestaoIA';
 
@@ -80,8 +78,6 @@ export default function Tarefas() {
   }, [abrirPagina]);
   const nProjetos = eu ? projetosDe(dados.habitos, eu).filter(g => g.status === 'active').length : 0;
   const [dia, setDia] = useState(hojeStr());
-  const crono = useCronometro(true);
-  const tCrono = crono ? dados.tarefas.find(t => t.id === crono.tarefa && t.status === 'open') : null;
   const hoje = hojeStr();
   const junto = dados.membros.length > 1;
   const minhas = useMemo(() => (eu ? filtrar(dados.tarefas, junto ? filtro : 'tudo', eu, dados.membros) : []), [dados.tarefas, dados.membros, eu, filtro, junto]);
@@ -143,12 +139,6 @@ export default function Tarefas() {
 
       {/* zona 5: as tarefas de hoje com quem não abre o app há 2 dias, para passar para você */}
       {vista === 'lista' ? <TarefasDoParado /> : null}
-
-      {tCrono && crono ? (
-        <Grupo rotulo="Cronômetro">
-          <LinhaItem titulo={tCrono.title} detalhe={[crono.inicio ? textoDoTempo(crono) : `pausado em ${textoDoTempo(crono)}`]} icone={Timer} aoTocar={() => setAlvo({ t: tCrono })} rotuloTocar={`Abrir ${tCrono.title}, cronômetro ligado`} />
-        </Grupo>
-      ) : null}
 
       {/* trocar Lista · Semana · Mês ou de quem: o que vem abaixo entra num fade curto */}
       <Troca chave={`${vista}-${filtro}-${quando}`}>
@@ -275,11 +265,11 @@ export default function Tarefas() {
 
         {/* a Mya logo abaixo da lista (DEC-M-140) */}
         {vista === 'lista' ? <LinhaDaMya tela={de === 'casa' ? 'casa' : 'hoje'} bloco={de === 'casa' ? 'casa-tarefas' : 'hoje-lista'} /> : null}
-        {/* zona 6: o acompanhamento; depois o raro, no fim */}
-        {vista === 'lista' && eu ? <Acompanhamento /> : null}
-        {vista === 'lista' ? (
+        {/* os números e o gráfico da semana saíram daqui (DEC-M-255): moram em Casa › Quem fez o quê. Projetos só para quem tem um; o
+            primeiro nasce no + */}
+        {vista === 'lista' && nProjetos ? (
           <Grupo>
-            <Linha icone={ClipboardList} titulo="Projetos" valor={nProjetos ? String(nProjetos) : undefined} aoTocar={() => setProjetos(true)} />
+            <Linha icone={ClipboardList} titulo="Projetos" valor={String(nProjetos)} aoTocar={() => setProjetos(true)} />
           </Grupo>
         ) : null}
       </Troca>
@@ -288,32 +278,5 @@ export default function Tarefas() {
       <JanelaTarefa alvo={alvo} aoFechar={() => setAlvo(null)} />
       <JanelaCompromisso alvo={comp} aoFechar={() => setComp(null)} />
     </Tela>
-  );
-}
-
-/* o Acompanhamento (Gus 25/10, "Páginas dedicadas"): o número da semana é livre; as semanas no gráfico, com a média, no Plus */
-function Acompanhamento() {
-  const { dados, eu } = useDados();
-  const hoje = hojeStr();
-  const A = useMemo(() => acompanhamentoDeTarefas(dados.conclusoes, eu ?? '', hoje), [dados.conclusoes, eu, hoje]);
-  const atrasadas = useMemo(() => (eu ? filtrar(dados.tarefas, 'seu', eu, dados.membros).filter(t => venceu(t, hoje)).length : 0), [dados.tarefas, dados.membros, eu, hoje]);
-  const junto = dados.membros.length > 1;
-  /* sem nenhuma tarefa feita por você, o acompanhamento seria só zeros: aparece depois da primeira (avaliação de iniciantes, 30/10) */
-  if (!dados.conclusoes.some(c => c.user_id === eu)) return null;
-  return (
-    <>
-      <Grupo rotulo="Acompanhamento" brilho>
-        <Linha titulo="Feitas por você na semana" valor={String(A.minhas)} />
-        <Linha titulo="Atrasadas" valor={String(atrasadas)} />
-        {junto && A.parte != null ? <Linha titulo="Sua parte na casa" valor={`${Math.round(A.parte * 100)}%`} /> : null}
-      </Grupo>
-      <PreviaPlus titulo="As suas semanas, com a média" motivo="O gráfico das suas semanas e a média são do Homya Plus.">
-        <Grupo rotulo="Por semana">
-          <View className="px-2 py-3">
-            <Barras itens={A.barras} media={A.media} rotulo="Tarefas feitas por semana" />
-          </View>
-        </Grupo>
-      </PreviaPlus>
-    </>
   );
 }

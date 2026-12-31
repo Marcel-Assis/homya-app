@@ -1,6 +1,6 @@
 /* A página do cômodo (Gus 25/10, "Páginas dedicadas"): a capa com quanto o cômodo está em dia e a última vez que alguém cuidou;
-   as tarefas dele, cada uma com a última vez e quem fez; o Dia da faxina; e o Acompanhamento (o que foi feito ali, o mês atual no
-   Grátis; quem cuida e o cômodo mais esquecido da casa no Plus). Mora na Casa; Editar abre o nome e o Excluir. */
+   as tarefas dele, cada uma com a última vez e quem fez; o Dia da faxina; e o que foi feito ali (o mês atual no Grátis). Quem cuida e
+   o cômodo mais esquecido saíram na DEC-M-255. Mora na Casa; Editar abre o nome e o Excluir. */
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -8,7 +8,7 @@ import { Sparkles, Trash2 } from 'lucide-react-native';
 
 import { EscolhaDoIcone, IconeComodo, chaveDoIcone } from '@/components/casa/IconeComodo';
 import { JanelaFaxina } from '@/components/casa/Janelas';
-import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
+import { LinhaPlus, useTravas } from '@/components/eu/Plus';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
 import { Barra, Botao, Campo, Capa, Grupo, Janela, Linha, LinhaItem, Texto, Vazio, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
@@ -16,13 +16,13 @@ import { useCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
 import { comodosDe, proximaFaxina, tarefasDoComodo, ultimaVez, type Comodo, type CtxCasa } from '@/dados/regras/casa';
 import { semanaDoComodo, textoDaSemana } from '@/dados/regras/casaSeda';
-import { divisaoDoComodo, feitasDoComodo, maisEsquecido, ultimaDaTarefa } from '@/dados/regras/comodo';
+import { feitasDoComodo, ultimaDaTarefa } from '@/dados/regras/comodo';
 import type { Tarefa } from '@/dados/regras/hoje';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
 import { curto, diaFalado, diaLocal } from '@/lib/datas';
 import { porItem } from '@/lib/porItem';
 
-const MAX_FEITO = 5;
+const MAX_FEITO = 3;
 
 function PaginaComodo() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -126,13 +126,11 @@ function Tarefas({ ctx, r, aoAbrir }: { ctx: CtxCasa; r: Comodo; aoAbrir: (t: Ta
   );
 }
 
-/* o Acompanhamento: o que foi feito ali (o mês atual no Grátis); quem cuida e o mais esquecido da casa no Plus */
+/* o que foi feito ali (o mês atual no Grátis) */
 function Acompanhamento({ ctx, r }: { ctx: CtxCasa; r: Comodo }) {
   const { histDesde } = useTravas();
   const F = feitasDoComodo(ctx, r.id, histDesde);
   const nome = (u: string) => (u === ctx.eu ? 'Você' : (ctx.membros.find(m => m.user_id === u)?.display_name.split(' ')[0] ?? 'Alguém'));
-  const D = divisaoDoComodo(F.lista, ctx.membros);
-  const E = maisEsquecido(ctx);
   const [todos, setTodos] = useState(false);
   const mais = F.lista.length - MAX_FEITO;
   return (
@@ -152,28 +150,6 @@ function Acompanhamento({ ctx, r }: { ctx: CtxCasa; r: Comodo }) {
         )}
       </Grupo>
       {F.antes ? <LinhaPlus titulo={`Mais ${F.antes} dos meses anteriores`} motivo={FRASE_HISTORICO} /> : null}
-      {D.length > 1 || E ? (
-      <PreviaPlus titulo="Quem cuida e o cômodo mais esquecido" motivo="Quanto cada um cuida do cômodo e qual cômodo está esquecido são do Homya Plus.">
-        {D.length > 1 ? (
-          <Grupo rotulo="Quem cuida">
-            {D.map((x, i) => (
-              <View key={x.m} className="gap-2 px-4 py-3">
-                <View className="flex-row justify-between">
-                  <Texto>{nome(x.m)}</Texto>
-                  <Texto tom="suave">{`${x.n} · ${Math.round(x.p * 100)}%`}</Texto>
-                </View>
-                <Barra pct={x.p} rotulo={`${nome(x.m)}: ${Math.round(x.p * 100)}%`} cor={i === 0 ? 'grafico-1' : i === 1 ? 'grafico-2' : 'grafico-3'} />
-              </View>
-            ))}
-          </Grupo>
-        ) : null}
-        {E ? (
-          <Grupo rotulo="Na casa">
-            <Linha titulo="Mais esquecido" valor={E.r.id === r.id ? `este, ${E.n == null ? 'nunca cuidado' : `há ${E.n} dias`}` : `${E.r.n}, ${E.n == null ? 'nunca cuidado' : `há ${E.n} dias`}`} />
-          </Grupo>
-        ) : null}
-      </PreviaPlus>
-      ) : null}
     </>
   );
 }

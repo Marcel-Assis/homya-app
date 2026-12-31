@@ -12,7 +12,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { usePratoDeHoje } from '@/components/compras/Cardapio';
-import { CalendarDays, ChartLine, Check, ChefHat, ClipboardCheck, Clock, House, Lightbulb, MessageCircle, Plus, Receipt, ShoppingBag, ShoppingBasket, Store } from 'lucide-react-native';
+import { CalendarDays, ChartLine, Check, ChefHat, ClipboardCheck, Clock, Gauge, House, Lightbulb, MessageCircle, Plus, Receipt, ShoppingBasket, Store } from 'lucide-react-native';
 
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
@@ -27,7 +27,7 @@ import { CartaoDoResultado, PreviaBarras, PreviaNumero, PreviaVariacoes } from '
 import { pedirFalaNoChat, pedirFocoNoChat } from '@/dados/focoDoChat';
 import { mercadoDoMes, precoPorMercado } from '@/dados/regras/resultadoPlus';
 import { usePerfil } from '@/dados/perfil';
-import { AbasSeda, AlvoPasseio, BlocoResumo, BotaoCriarOutra, BotaoPilula, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaSeda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
+import { AbasSeda, AlvoPasseio, BlocoResumo, BotaoPilula, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaSeda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
 import { JanelaSeda } from '@/components/ui/JanelaSeda';
 import { CampoDaTela, TelaSeda } from '@/components/ui/TelaSeda';
@@ -41,7 +41,7 @@ import {
   sequenciaDasSecoes, sobraDaIda, sobraDaVerba, textoDaLista, totalCarrinho, ultimosPrecos, produtos, variacoesDePreco, type ItemLista,
 } from '@/dados/regras/compras';
 import { cartaoDoMercado, fraseDoLimite, sugestoesDasCompras } from '@/dados/regras/comprasSeda';
-import { fraseAcabando, outrasComItens } from '@/dados/regras/resumos';
+import { fraseAcabando } from '@/dados/regras/resumos';
 import { secaoDaAba } from '@/dados/regras/busca';
 import { brl, hojeStr, mesChave, nomeMes } from '@/lib/datas';
 import { chaveProduto, lerQtd } from '@/dados/regras/anotar';
@@ -92,7 +92,7 @@ export default function Compras() {
         </AlvoPasseio>
       }>
       <ComecarDaArea controle={comeco} />
-      <ListaMercado comIA={comIA} aoNovaLista={() => (cheio('others') ? planos.abrir('Outras listas além da do mercado são do Homya Plus. As que você já tem continuam aqui.') : setNova(true))} />
+      <ListaMercado comIA={comIA} />
 
       <JanelaNovaLista
         aberta={nova}
@@ -107,7 +107,7 @@ export default function Compras() {
   );
 }
 
-function ListaMercado({ comIA, aoNovaLista }: { comIA: boolean; aoNovaLista?: () => void }) {
+function ListaMercado({ comIA }: { comIA: boolean }) {
   const { dados, carregando } = useDados();
   /* a prévia do Plus: o mercado do mês e o preço de um produto em cada mercado (estratégia do Plus, Gus 05/12/2026) */
   const mercadoPlus = useMemo(() => mercadoDoMes(dados.idas, mesChave()), [dados.idas]);
@@ -254,7 +254,6 @@ function ListaMercado({ comIA, aoNovaLista }: { comIA: boolean; aoNovaLista?: ()
     if (!feitos.length) return aviso('Esses itens já estão na lista');
     aviso(feitos.length === 1 ? `Na lista: ${feitos[0]!.titulo}` : `${feitos.length} itens na lista`, { desfazer: () => feitos.forEach(r => r.desfazer?.()) });
   };
-  const outras = outrasComItens(dados.outros, listasOutras(dados.outros, dados.listasProntas));
   const ordenar = { titulo: 'Ordenar', rotulo: 'Ordenar as seções na ordem do mercado', aoTocar: () => setMercado('ordem' as PagMercado) };
 
   const cm = cartaoDoMercado({
@@ -274,7 +273,7 @@ function ListaMercado({ comIA, aoNovaLista }: { comIA: boolean; aoNovaLista?: ()
   return (
     <View style={s.blocos}>
       {/* Compras organiza, o Hoje executa (Gus, 24/12/2026, DEC-M-240, print 2-telas de project-files/resumo-nas-abas): a aba é uma
-          pilha de blocos (a lista do mercado, o que está acabando, o cardápio, as outras listas, os mercados), cada um com o estado em
+          pilha de blocos (a lista do mercado, o que está acabando, o cardápio, os mercados), cada um com o estado em
           uma frase e os botões de organizar. A ida ao mercado ("Começar compra") aparece no Hoje quando a lista tem itens; uma compra
           já começada continua aqui também, para não se perder. */}
       <AlvoPasseio nome="compras.lista">
@@ -289,7 +288,6 @@ function ListaMercado({ comIA, aoNovaLista }: { comIA: boolean; aoNovaLista?: ()
         acoes={[
           ...(noCarrinho ? [{ titulo: `Voltar à compra · ${noCarrinho}`, principal: true, rotulo: `Voltar à compra: ${noCarrinho} no carrinho`, aoTocar: () => router.navigate(lojaSel ? { pathname: '/mercado', params: { loja: lojaSel.nome } } : '/mercado') }] : []),
           { titulo: '+ Item', principal: !noCarrinho, rotulo: 'Anotar item na lista', aoTocar: () => setVerLista(true) },
-          { titulo: verba ? 'Mudar o limite' : 'Pôr um limite', aoTocar: () => setMercado('verba') },
           ...(lista.length ? [{ titulo: 'Enviar a lista', aoTocar: enviar }] : []),
         ]}>
         {cm.pilula && cm.pilula.tom !== 'ok' ? (
@@ -389,13 +387,13 @@ function ListaMercado({ comIA, aoNovaLista }: { comIA: boolean; aoNovaLista?: ()
       ) : null}
 
       {/* Acabando: pelo jeito que a casa compra; um toque põe tudo na lista */}
-      {acabar.length ? (
+      {acabar.length && !verLista ? (
         <BlocoResumo
           icone={Clock}
           titulo="Acabando"
           frase={fraseAcabando(acabar.map(f => f.titulo))}
           detalhe="pelo jeito que vocês compram"
-          acoes={[{ titulo: acabar.length === 1 ? 'Pôr na lista' : `Pôr os ${acabar.length} na lista`, principal: true, aoTocar: porTodosNaLista }]}
+          acoes={[{ titulo: acabar.length === 1 ? 'Pôr na lista' : `Pôr os ${acabar.length} na lista`, aoTocar: porTodosNaLista }]}
         />
       ) : null}
 
@@ -406,20 +404,9 @@ function ListaMercado({ comIA, aoNovaLista }: { comIA: boolean; aoNovaLista?: ()
         aoAbrir={() => router.push('/compras/cardapio')}
         frase={cardapio.prato ? `Hoje: ${cardapio.prato.toLowerCase()}` : cardapio.temReceitas ? 'Nada escolhido para hoje' : 'Nenhuma receita ainda'}
         detalhe={cardapio.falta ? `faltam ${cardapio.falta} ${cardapio.falta === 1 ? 'item' : 'itens'} da semana` : cardapio.temReceitas ? null : 'receitas e o que vão comer na semana'}
-        acoes={[{ titulo: 'Montar a semana', principal: !acabar.length, aoTocar: () => router.push('/compras/cardapio') }]}
       />
 
-      {/* as outras listas (farmácia, pet…), cada uma abre a sua página */}
-      {outras.length ? (
-        <BlocoResumo
-          icone={ShoppingBag}
-          titulo="Outras listas"
-          aoAbrir={() => router.push({ pathname: '/compras/lista/[k]', params: { k: outras[0]!.l } })}
-          frase={outras.map(o => `${o.l} ${o.n}`).join(' · ')}
-          acoes={outras.length > 1 ? outras.map(o => ({ titulo: o.l, aoTocar: () => router.push({ pathname: '/compras/lista/[k]', params: { k: o.l } }) })) : []}
-        />
-      ) : null}
-
+      {/* as outras listas e o + de criar moram nas abas do alto; o cartão delas e o "Criar outra lista" repetiam (DEC-M-255) */}
       {/* os mercados: onde a lista sai mais barata (só com dois mercados com preço, no Plus) */}
       {!gratis && maisBarata && prevs.length >= 2 && lista.length ? (
         <BlocoResumo
@@ -431,7 +418,6 @@ function ListaMercado({ comIA, aoNovaLista }: { comIA: boolean; aoNovaLista?: ()
         />
       ) : null}
 
-      {aoNovaLista ? <BotaoCriarOutra titulo="Criar outra lista" aoTocar={aoNovaLista} /> : null}
 
       {/* a sugestão de repetir: um produto comprado num ritmo regular, que ainda não volta sozinho */}
       {sugestao ? (
@@ -493,6 +479,8 @@ function ListaMercado({ comIA, aoNovaLista }: { comIA: boolean; aoNovaLista?: ()
             tomValor="texto-suave"
             aoTocar={() => setMercado('dia')}
           />
+          <DivisorSeda />
+          <LinhaSeda icone={Gauge} titulo="Limite do mercado" valor={verba ? brl(verba.verba) : 'Escolher'} tomValor="texto-suave" aoTocar={() => setMercado('verba')} />
         </CartaoVidro>
       </SecaoSeda>
 

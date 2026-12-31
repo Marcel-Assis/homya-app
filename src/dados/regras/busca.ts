@@ -37,7 +37,7 @@ export const FUNCOES: Funcao[] = [
   { id: 'minhaslistas', titulo: 'Minhas listas', onde: 'Pessoal', palavras: 'minhas listas lista pessoal so eu meu mercado presentes roupas compras privada', ir: { rota: '/eu/listas' } },
   { id: 'notas', titulo: 'Anotações', onde: 'Pessoal e Casa', palavras: 'anotacoes notas ideias bloco diario lembrete pasta', ir: { rota: '/notas' } },
   { id: 'filmes', titulo: 'Para assistir', onde: 'Casa', palavras: 'filme filmes sessao cinema assistir nota estrelas serie series anime animes teatro peca novela documentario streaming', ir: { rota: '/casa/filmes' } },
-  { id: 'quemfez', titulo: 'Quem fez o quê', onde: 'Casa', palavras: 'quem fez divisao tarefas tempo gasto em dia atividade o que aconteceu feito por quem votacao historico da casa na casa', ir: { rota: '/casa/quem-fez' }, parte: 'casa' },
+  { id: 'quemfez', titulo: 'Quem fez o quê', onde: 'Casa', palavras: 'quem fez divisao tarefas em dia atividade o que aconteceu feito por quem votacao historico da casa na casa', ir: { rota: '/casa/quem-fez' }, parte: 'casa' },
   { id: 'casa', titulo: 'Casa', onde: 'Menu', palavras: 'liga ranking mural regras filmes assistir comodos faxina convidar convite', ir: { rota: '/casa' }, parte: 'casa' },
   /* o resto do BUSCA_FN do PWA, agora que o app novo já tem (Gus, 26/10) */
   { id: 'colar', titulo: 'Colar uma lista do WhatsApp', onde: 'Compras › Anotar item', palavras: 'colar lista whatsapp receber mandaram compartilhar receita', ir: { rota: '/compras' } },
@@ -58,7 +58,6 @@ export const FUNCOES: Funcao[] = [
   { id: 'agenda', titulo: 'Agenda do dia e mês das tarefas', onde: 'Tarefas', palavras: 'agenda dia semana mes calendario horario grade', ir: { rota: '/tarefas' } },
   { id: 'remedio', titulo: 'Remédio na hora', onde: 'Criar › Remédio', palavras: 'remedio remedios medicamento medicacao comprimido antibiotico tomar horario vezes por dia prazo dose', ir: { janela: 'remedio' } },
   { id: 'adiar', titulo: 'Adiar ou pular uma tarefa', onde: 'Tarefas › deslizar', palavras: 'adiar amanha pular depois deslizar', ir: { rota: '/tarefas' } },
-  { id: 'cronometro', titulo: 'Cronômetro da tarefa', onde: 'Tarefas › a tarefa', palavras: 'cronometro tempo quanto tempo levou timer', ir: { rota: '/tarefas' } },
   { id: 'faxina', titulo: 'Dia da faxina', onde: 'Casa', palavras: 'faxina limpeza geral mutirao dividir comodos', ir: { rota: '/casa?abrir=faxina' }, parte: 'casa' },
   { id: 'comodos', titulo: 'Cômodos', onde: 'Casa', palavras: 'comodos comodo cozinha banheiro quarto sala lavanderia quem mexe', ir: { rota: '/casa' }, parte: 'casa' },
   { id: 'liga', titulo: 'Liga e ranking', onde: 'Casa', palavras: 'liga ranking subir divisao elo temporada mes lenda bronze competir outras casas', ir: { rota: '/casa/liga' }, parte: 'casa' },

@@ -1,6 +1,6 @@
 /* Gastos do mês, página dedicada (Gus, 25/10; Mobills e YNAB): a capa com o que saiu e quanto ainda dá dos limites do Plano;
-   Lista (o extrato por dia, buscar, mudar, Novo gasto), Categorias (cada uma abre a página dela, com o limite) e Evolução
-   (★ Homya Plus: mês a mês, a comparação, onde mais subiu e a média por dia). Abre pela linha Gastos e pelo Extrato do mês. */
+   Lista (o extrato por dia, buscar, mudar, Novo gasto), e Categorias (cada uma abre a página dela, com o limite). A Evolução
+   saiu (DEC-M-255): o mês a mês da casa mora nas Análises. Abre pela linha Gastos e pelo Extrato do mês. */
 import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -8,7 +8,7 @@ import { Plus, Receipt } from 'lucide-react-native';
 
 import { AbasSeda, Botao, Grupo, LinhaItem, Troca, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
-import { CampoBusca, CapaNumero, EvolucaoDosGastos, MesDaPagina, useDesdeDosGastos } from '@/components/dinheiro/Paginas';
+import { CampoBusca, CapaNumero, MesDaPagina, useDesdeDosGastos } from '@/components/dinheiro/Paginas';
 import { Extrato, JanelaEntrada, JanelaGasto, JanelaGastos, type VistaExtrato } from '@/components/dinheiro/Janelas';
 import { iconeDaLinha } from '@/components/dinheiro/iconesDosTipos';
 import { useDadosDinheiro } from '@/dados/dinheiro';
@@ -19,7 +19,7 @@ import { limiteDoTipo, limiteEstado, limiteTxt } from '@/dados/regras/plano';
 import { centavos } from '@/dados/regras/partes';
 import { brl, hojeStr, mesChave, nomeMes, semEmoji } from '@/lib/datas';
 
-type Secao = 'lista' | 'categorias' | 'evolucao';
+type Secao = 'lista' | 'categorias';
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
 
 export default function PaginaGastos() {
@@ -74,7 +74,6 @@ export default function PaginaGastos() {
           opcoes={[
             ['lista', 'Lista'],
             ['categorias', 'Categorias'],
-            ['evolucao', 'Evolução'],
           ]}
           valor={sec}
           aoMudar={setSec}
@@ -99,8 +98,7 @@ export default function PaginaGastos() {
               nota={M.parteCasa ? 'Os seus gastos da casa já estão em Sua parte da casa. Veja todos em Tudo.' : undefined}
             />
           </>
-        ) : sec === 'categorias' ? (
-          S.categorias.length ? (
+        ) : S.categorias.length ? (
             <Grupo rotulo={`Por categoria · ${S.categorias.length}`} nota="O limite de cada uma se muda no Plano do mês.">
               {S.categorias.map((c, i) => {
                 const L = lims[i];
@@ -121,10 +119,7 @@ export default function PaginaGastos() {
             </Grupo>
           ) : (
             <Vazio icone={Receipt} titulo={`Nada saiu em ${mes}`} texto="Anote o que sai no dia a dia: o Homya separa por categoria sozinho." botao={{ titulo: 'Novo gasto', aoTocar: () => setNovo(true) }} />
-          )
-        ) : (
-          <EvolucaoDosGastos k={k} vista={vista} />
-        )}
+          )}
       </Troca>
       {sec === 'categorias' && S.categorias.length ? <Botao titulo="Novo gasto" icone={Plus} onPress={() => setNovo(true)} /> : null}
 

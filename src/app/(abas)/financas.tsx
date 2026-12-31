@@ -203,7 +203,7 @@ export default function Financas() {
   /* as compras do mês lidas pela nota fiscal, junto das pagas (Gus 21/12/2026, print 4-problema-nota) */
   const notas = useMemo(() => notasDoMes(d, k, vista, euU), [d, k, vista, euU]);
   // sem nada a pagar, a lista abre nas pagas
-  const mostrarPagas = pagas.length > 0 && (verPagas || (!aPagar.length && !M.carroVenc.length));
+  const mostrarPagas = pagas.length > 0 && verPagas;
   const paraOrdenar = ordem.ordenar(M.lista).map(c => ({ id: c.id, titulo: c.title }));
   const mesesVelhas = [...new Set(velhas.map(x => nomeMes(x.k)))];
   const rotVelhas = mesesVelhas.length === 1 ? `De ${mesesVelhas[0]}` : 'De meses anteriores';
@@ -547,7 +547,7 @@ export default function Financas() {
                         <LinhaSeda
                           icone={iconeDoTipo(x.c)}
                           titulo={Maiuscula(nomeNoPlano(x.c))}
-                          detalhe={`gastamos ${brl(x.v)} de ${brl(x.L)}`}
+                          detalhe={`${brl(x.v)} de ${brl(x.L)}`}
                           valor={x.sobra >= 0 ? `sobram ${brl(x.sobra)}` : `passou ${brl(-x.sobra)}`}
                           tomValor={x.sobra < 0 ? 'erro' : 'texto-suave'}
                           aoTocar={() => setLimite({ tipo: x.c })}
@@ -601,7 +601,7 @@ export default function Financas() {
               titulo="Contas a pagar"
               acao={dep ? undefined : { titulo: 'Nova conta ›', aoTocar: () => setConta({ c: null }), rotulo: 'Nova conta' }}>
               {/* logo abaixo do cartão principal (Gus 12/12/2026 18:43Z: "muito longe pro usuário achar as contas que faltam pagar");
-                  as pagas recolhidas numa linha no fim, a um toque (DEC-M-120); sem nada a pagar, elas já aparecem */}
+                  as pagas recolhidas numa linha no fim, a um toque (DEC-M-120), também com tudo pago (DEC-M-255) */}
               <>
                   {velhas.length ? (
                     <>
@@ -622,10 +622,10 @@ export default function Financas() {
                     return [...out, ...carros.map(linhaCarro)];
                   })()}
                   {!aPagar.length && !M.carroVenc.length ? <Text style={[s.vazio, { color: cores['texto-suave'] }]}>{`Tudo pago em ${mes}.`}</Text> : null}
-                  {pagas.length + notas.length && (aPagar.length || M.carroVenc.length) ? (
+                  {pagas.length + notas.length ? (
                     <LinhaRecolhida titulo={pagas.length + notas.length === 1 ? '1 paga' : `${pagas.length + notas.length} pagas`} aberta={verPagas} aoTocar={() => setVerPagas(v => !v)} rotulo={`${pagas.length + notas.length} pagas em ${mes}. ${verPagas ? 'Esconder' : 'Mostrar'}`} />
                   ) : null}
-                  {mostrarPagas || (notas.length && (verPagas || (!aPagar.length && !M.carroVenc.length))) ? (
+                  {mostrarPagas || (notas.length && verPagas) ? (
                     <>
                       {pagas.map(linha)}
                       {notas.map(n => {
@@ -750,7 +750,7 @@ export default function Financas() {
                 </>
               ) : null}
               <DivisorSeda />
-              <LinhaSeda icone={FileSpreadsheet} titulo="Levar para a planilha" detalhe={`${Maiuscula(mes)} num arquivo do Excel ou do Google Planilhas`} {...selo} aoTocar={noPlus('Levar para a planilha fica no Homya Plus.', levarParaPlanilha)} />
+              <LinhaSeda icone={FileSpreadsheet} titulo="Levar para a planilha" detalhe="para o Excel ou o Google Planilhas" {...selo} aoTocar={noPlus('Levar para a planilha fica no Homya Plus.', levarParaPlanilha)} />
             </CartaoVidro>
           </SecaoSeda>
 

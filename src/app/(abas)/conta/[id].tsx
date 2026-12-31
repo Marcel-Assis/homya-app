@@ -148,7 +148,7 @@ function PaginaConta() {
                 <CodigoParaPagar codigo={c.pay_code} />
               </View>
             ) : null}
-            <Grupo rotulo="A conta" nota={dep ? undefined : 'Toque para mudar o valor, o dia, a divisão ou a moeda.'}>
+            <Grupo rotulo="A conta">
               <Linha
                 titulo="Valor"
                 icone={FileText}
