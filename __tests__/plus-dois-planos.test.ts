@@ -85,11 +85,14 @@ describe('tabela e venda do Só Eu (revisão do PR #392)', () => {
     const soPlus = TABELA_PLANOS.filter(([, g]: [string, string]) => g === '');
     expect(soPlus[0][0]).toBe('Quanto dá para gastar em cada área');
   });
-  it('o presente: livre até alguém da casa usar; o convite muda junto; "a partir de" é fixo no Plus Casa anual (P2, 12/12/2026)', () => {
-    const { presenteLivre, textoDoConvite, aPartirDe, A_PARTIR_DE, PLAN_MONEY, SO_EU_A_VENDA } = jest.requireActual('@/dados/regras/planos');
-    expect(presenteLivre(null)).toBe(true);
-    expect(presenteLivre([{ user_id: 'a', tier: 'plus', until: null, lifetime: false, source: 'admin' }])).toBe(true);
-    expect(presenteLivre([{ user_id: 'b', tier: 'plus', until: '2026-01-01', lifetime: false, source: 'presente' }])).toBe(false);
+  it('o presente: desligado, nunca livre (DEC-M-262); ligado, livre até alguém da casa usar; o convite muda junto; "a partir de" é fixo no Plus Casa anual (P2, 12/12/2026)', () => {
+    const { presenteLivre, textoDoConvite, aPartirDe, A_PARTIR_DE, PLAN_FAQ, PLAN_MONEY, SO_EU_A_VENDA } = jest.requireActual('@/dados/regras/planos');
+    expect(presenteLivre(null)).toBe(false);
+    expect(textoDoConvite(presenteLivre(null))).toBe('Ver o Homya Plus');
+    expect(JSON.stringify(PLAN_FAQ)).not.toContain('presente');
+    expect(presenteLivre(null, true)).toBe(true);
+    expect(presenteLivre([{ user_id: 'a', tier: 'plus', until: null, lifetime: false, source: 'admin' }], true)).toBe(true);
+    expect(presenteLivre([{ user_id: 'b', tier: 'plus', until: '2026-01-01', lifetime: false, source: 'presente' }], true)).toBe(false);
     expect(textoDoConvite(true)).toBe('Começar 14 dias de presente');
     expect(textoDoConvite(false)).toBe('Ver o Homya Plus');
     // fixo: não muda quando o Só Eu entra ou sai da venda; mudou o preço do Casa, este teste obriga a revisar o texto do botão

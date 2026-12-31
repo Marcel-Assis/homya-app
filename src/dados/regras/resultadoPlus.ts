@@ -7,7 +7,7 @@
    - risco zero: 7 dias grátis e o aviso 2 dias antes da cobrança;
    - enquadramento do preço: por pessoa da casa e por dia.
    Regras puras: a tela passa os dados que já tem e recebe o que desenhar. */
-import { PLAN_LIMITS, PLAN_MONEY, PRESENTE_DIAS } from './planos';
+import { PLAN_LIMITS, PLAN_MONEY, PRESENTE_DIAS, PRESENTE_LIGADO } from './planos';
 import { brl } from '@/lib/datas';
 import { porMedida } from './compras';
 
@@ -113,8 +113,8 @@ export function quemPagouNoMes(
     .sort((a, b) => b.v - a.v);
 }
 
-/* o presente de 14 dias (DEC-M-064: sai o "7 dias grátis") */
-export const RISCO_ZERO = `${PRESENTE_DIAS} dias de presente, sem cartão. No fim, volta ao Grátis sem cobrar.`;
+/* o que tira o medo de assinar: com o presente ligado, os 14 dias; desligado (DEC-M-262), cancelar quando quiser */
+export const RISCO_ZERO = PRESENTE_LIGADO ? `${PRESENTE_DIAS} dias de presente, sem cartão. No fim, volta ao Grátis sem cobrar.` : 'Cancele quando quiser, na loja.';
 
 /* ---------- os dados de cada prévia ---------- */
 

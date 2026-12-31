@@ -19,6 +19,7 @@ import { Campo, FundoLuz, Icone, Segmentado, Texto } from '@/components/ui';
 import { BotaoSeda, CartaoVidro } from '@/components/ui/Seda';
 import { useSeda, useTema } from '@/tema/TemaProvider';
 import { abrirPresente, comecarCasa, type CasaCriada } from '@/dados/boasvindas';
+import { PRESENTE_LIGADO } from '@/dados/regras/planos';
 import { guardarDestino } from '@/dados/destinoDepois';
 import { conviteGuardado, esquecerConvite } from '@/dados/conviteLink';
 import { conviteDoLink } from '@/dados/regras/link';
@@ -103,7 +104,7 @@ export function BoasVindas() {
       escolherCasa(r.id);
       return void recarregar();
     }
-    /* o presente de 14 dias (v202) abre aqui, como antes; ele aparece depois, no Hoje e no Plus */
+    /* o presente de 14 dias (v202) abre aqui quando está ligado (DEC-M-262: desligado); ele aparece depois, no Hoje e no Plus */
     void abrirPresente(Platform.OS === 'web');
     if (sozinho) {
       escolherCasa(r.id);
@@ -155,7 +156,7 @@ export function BoasVindas() {
       <>
         <BotaoSeda titulo="Ir para o Hoje" contorno onPress={() => void terminar()} />
         <Texto estilo="detalhe" tom="suave" className="mt-3 text-center">
-          Cor, avisos e o presente de 14 dias aparecem depois, no Hoje.
+          {PRESENTE_LIGADO ? 'Cor, avisos e o presente de 14 dias aparecem depois, no Hoje.' : 'Cor e avisos aparecem depois, no Hoje.'}
         </Texto>
       </>
     );

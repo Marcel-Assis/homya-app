@@ -73,7 +73,7 @@ PEÇA EM UMA FRASE
 Escreva "luz de 180 reais dia 10, dividida entre nós dois" e a Mya, a IA do Homya, monta a conta, a divisão e o lembrete. Você vê a proposta e só muda alguma coisa quando tocar em Aplicar. No Grátis, a Mya anota frases simples ("leite, pão, luz dia 10"); montar e organizar a casa por você é do Homya Plus.
 
 HOMYA PLUS
-Um plano só, para a casa toda: até 6 pessoas, com o limite de cada gasto, as análises, quem deve para quem, quem fez cada parte na Casa e a Mya (300 pedidos por mês para a casa). R$ 24,90 por mês ou R$ 219,90 por ano. Para experimentar, 14 dias de presente para a casa toda, sem cartão, que não viram assinatura. O plano vale pelo login no celular e no site homya.app.
+Um plano só, para a casa toda: até 6 pessoas, com o limite de cada gasto, as análises, quem deve para quem, quem fez cada parte na Casa e a Mya (300 pedidos por mês para a casa). R$ 24,90 por mês ou R$ 219,90 por ano. O plano vale pelo login no celular e no site homya.app.
 ```
 
 ## Privacidade (o questionário de cada loja)
@@ -109,13 +109,13 @@ O que o Homya guarda está em https://homya.app/privacidade (`public/privacidade
   numa casa de exemplo com dois moradores (contas divididas, uma paga com aviso, tarefas que se revezam, lista de compras e o mês em Finanças).
   Criar no banco de produção só com o ok do Gus ou do Marcel; o e-mail e a senha ficam só no campo da loja, nunca neste repositório.
 - **Nota para a revisão** (App Review Information › Notes):
-  `O Homya organiza a casa de quem mora junto: contas e quem paga cada uma, o orçamento do mês, tarefas que se revezam e a lista de compras. Tudo é compartilhado entre os moradores. Use a conta de teste para ver uma casa com dados. Excluir o cadastro: toque na sua foto, no alto › Ajustes › Excluir meu cadastro. O Homya Plus é um plano só (R$ 24,90 por mês ou R$ 219,90 por ano): quem assina libera o Plus para todos da mesma casa, até 6 moradores. Não há período grátis na loja: o app oferece 14 dias de presente sem cartão, que acabam sozinhos e não viram assinatura. Fica na sua foto › Ajustes › Seu plano e em cada convite do Plus nas abas. A Mya, a IA do Homya, é só do Plus e envia o pedido à Anthropic só depois do ok da pessoa na janela Antes de começar. O app só anota contas e gastos: não movimenta dinheiro, não dá crédito e não se conecta a bancos. Não há recursos de saúde.`
+  `O Homya organiza a casa de quem mora junto: contas e quem paga cada uma, o orçamento do mês, tarefas que se revezam e a lista de compras. Tudo é compartilhado entre os moradores. Use a conta de teste para ver uma casa com dados. Excluir o cadastro: toque na sua foto, no alto › Ajustes › Excluir meu cadastro. O Homya Plus é um plano só (R$ 24,90 por mês ou R$ 219,90 por ano): quem assina libera o Plus para todos da mesma casa, até 6 moradores. Não há período grátis. Fica na sua foto › Ajustes › Seu plano e em cada convite do Plus nas abas. A Mya, a IA do Homya, é só do Plus e envia o pedido à Anthropic só depois do ok da pessoa na janela Antes de começar. O app só anota contas e gastos: não movimenta dinheiro, não dá crédito e não se conecta a bancos. Não há recursos de saúde.`
   Conferir os caminhos no build final.
 - **Homya Plus** (na 1.0): a venda no app é pela compra dentro do app (RevenueCat sobre o StoreKit e o Play Billing; passos no
   `LEIA-ME.md`, "Assinatura pelas lojas"). Produtos (os mesmos números de `PLAN_MONEY` em `src/dados/regras/planos.ts`;
   mudou lá, muda aqui): Plus da casa mensal R$ 24,90 (pacote `plus_mes`) e anual R$ 219,90 (`plus_ano`), com os direitos `plus` e `plus_casa`;
   e o pacote avulso +50 pedidos à Mya,
-  R$ 4,90 (`pedidos_50`, consumível). Sem período grátis na loja (DEC-M-064: o teste é o presente de 14 dias do app). As duas
+  R$ 4,90 (`pedidos_50`, consumível). Sem período grátis na loja (DEC-M-064), e o presente de 14 dias do app está desligado (DEC-M-262). As duas
   assinaturas num grupo de assinatura só. O Plus Só Eu saiu da venda (DEC-M-253): não cadastrar `eu_mes` nem `eu_ano`. Na Apple as assinaturas sobem junto com o primeiro build, cada uma com um print da tela do Plus. Antes do envio:
   publicar a função `revenuecat` no Supabase (já publicada em 11/12/2026; publicar de novo em Actions › Publicar função)
   e ligar `flags.planos` no painel (Ajustes › Planos). Testes da cobrança: [docs/product/testar-compras.md](../docs/product/testar-compras.md).

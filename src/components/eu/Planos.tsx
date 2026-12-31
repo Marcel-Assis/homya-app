@@ -40,6 +40,7 @@ import {
   PLAN_MONEY,
   PLAN_NAME,
   PRESENTE_DIAS,
+  PRESENTE_LIGADO,
   presenteLivre,
   soNoPresente,
   TABELA_PLANOS,
@@ -681,7 +682,7 @@ export function usePlanos({
         {loja ? (
           <>
             <Text style={[s.renova, { color: cores['texto-suave'] }]}>
-              {`O presente de ${PRESENTE_DIAS} dias não pede cartão e não vira assinatura. A assinatura renova sozinha ao fim de cada período, pelo preço da loja, e é cobrada na sua conta da ${Platform.OS === 'ios' ? 'Apple' : 'Google Play'}${testeDaLoja ? ' depois do período grátis da loja' : ''}. Cancele na loja até 24 horas antes da renovação.`}
+              {`${PRESENTE_LIGADO ? `O presente de ${PRESENTE_DIAS} dias não pede cartão e não vira assinatura. ` : ''}A assinatura renova sozinha ao fim de cada período, pelo preço da loja, e é cobrada na sua conta da ${Platform.OS === 'ios' ? 'Apple' : 'Google Play'}${testeDaLoja ? ' depois do período grátis da loja' : ''}. Cancele na loja até 24 horas antes da renovação.`}
             </Text>
             <View style={s.links}>
               <LinkSeda titulo="Restaurar compras" enviando={enviando === 'restaurar'} disabled={!!enviando} onPress={restaurar} />
