@@ -3230,3 +3230,15 @@ decisoes:
   - plus
   estado: proposta
   revisar_quando: Se a proporção de quem abre a tela e assina não subir nas primeiras semanas (Marketing › Homya Plus, no painel).
+- id: DEC-M-266
+  quem: Marcel
+  datas:
+  - 31/12/2026
+  fonte: 'thread "Melhorar a tela de login" (projeto Homya): "a tela inicial tambem precisa melhorar" (22:06Z) e "pode" (22:27Z), depois dos prints em project-files/homya-tela-de-login'
+  texto: 'A tela de login ganha o desenho dos prints das lojas: a cena verde nos dois temas (CENA_SEDA, FundoCena), o título "A casa combinada. Sem ninguém precisar cobrar." e as perguntas do grupo da casa com o Homya respondendo; os botões de entrar ficam numa folha embaixo (substitui o desenho da 1ª tela da DEC-M-142). O verde da cena é a exceção à regra de cor só em status, categoria e morador. No site, a mesma tela explica o que é o Homya, sem pedir login.'
+  modulos:
+  - auth
+  - onboarding
+  - design-system
+  estado: aprovada pelo proprietário
+  revisar_quando: Se menos pessoas passarem da tela de entrar para a casa montada (aba Funil do painel).

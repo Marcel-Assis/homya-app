@@ -3360,6 +3360,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/sobre-o-homya.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/sono-pagina.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -4387,7 +4391,13 @@
     "auth"
    ]
   },
-  "src/components/entrada/CartoesDaEntrada.tsx": {
+  "src/components/entrada/CenaDaEntrada.tsx": {
+   "modulo": "onboarding",
+   "funcionalidades": [
+    "auth"
+   ]
+  },
+  "src/components/entrada/SobreOHomya.tsx": {
    "modulo": "onboarding",
    "funcionalidades": [
     "auth"
@@ -5048,6 +5058,12 @@
   "src/components/ui/Fichas.tsx": {
    "modulo": "design-system",
    "soPeloModulo": true
+  },
+  "src/components/ui/FundoCena.tsx": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "auth"
+   ]
   },
   "src/components/ui/FundoLuz.tsx": {
    "modulo": "design-system",
@@ -6899,9 +6915,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 770,
-   "ligados": 476,
-   "justificados": 224,
+   "total": 773,
+   "ligados": 478,
+   "justificados": 225,
    "soPeloModulo": 70,
    "semClassificacao": 0
   }

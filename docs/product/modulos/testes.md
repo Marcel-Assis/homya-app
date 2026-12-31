@@ -14,7 +14,7 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (203 arquivos, 20035 linhas)
+## Código (204 arquivos, 20073 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -50,9 +50,9 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `testes-web/dados.js` | 167 | Os dados de exemplo das telas (os mesmos dos prints das propostas): |  |
 | `__tests__/boasvindas.test.ts` | 165 | Boas-vindas: |  |
 | `__tests__/casa.test.ts` | 162 | A Casa no app novo: |  |
+| `__tests__/seda.test.ts` | 161 | Homya Seda (DEC-M-020): |  |
 | `__tests__/notas.test.ts` | 153 | As Anotações da Casa: |  |
 | `__tests__/hoje-junto.test.ts` | 149 | Hoje junto com o Nivo (DEC-M-241, src/dados/regras/hojeJunto.ts e supabase/functions/homya-mcp/nivo-hoje.ts): |  |
-| `__tests__/seda.test.ts` | 147 | Homya Seda (DEC-M-020): |  |
 | `__tests__/resumo.test.ts` | 146 | O resumo da semana e do mês por regra fixa (P2 da avaliação crítica, 12/12/2026; desenho C-06): |  |
 | `__tests__/dupla.test.ts` | 145 | Fazer um hábito junto (Gus 12/12/2026, DEC-M-121 e DEC-M-122): |  |
 | `__tests__/nivo-levar.test.ts` | 143 | Entrar com o Homya para o Nivo (supabase/functions/homya-mcp/nivo.ts, combinado integracao-homya v4): |  |
@@ -60,7 +60,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/plus-dois-planos.test.ts` | 140 | Os dois planos do Plus (Casa e Só Eu), o cartão "Seu plano" e o que fica guardado no Grátis (Gus, 06/12/2026,… |  |
 | `__tests__/pontos-pwa.test.ts` | 136 | Pontos e prêmios e Quem fez o quê fecham igual nos dois apps. |  |
 | `__tests__/remedios.test.ts` | 129 | Remédio com horário e prazo: |  |
-| … | | +163 arquivos | |
+| … | | +164 arquivos | |
 
 ## Testes
 

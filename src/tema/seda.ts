@@ -167,6 +167,14 @@ export function coresSeda(modo: ModoSeda, cor: CorDaCasa = COR_DA_CASA_PADRAO, e
   return { ...BASE[modo], marca: casa(cor).acento[modo], 'mya-1': m1, 'mya-2': m2, 'mya-3': m3 };
 }
 
+/* A cena de apresentação (a entrada): o alto verde em degradê, nos dois temas, com o título em dois tons e cartões claros de exemplo,
+   o mesmo desenho dos prints das lojas (Marcel, 31/12/2026). de = o alto, ate = o pé, luz = o brilho do canto; texto e textoSuave
+   passam em 4,5:1 sobre os dois tons; balao e balaoTexto são a pergunta de quem mora junto. Peça: FundoCena. */
+export const CENA_SEDA: Record<ModoSeda, { de: string; ate: string; luz: string; texto: string; textoSuave: string; balao: string; balaoTexto: string }> = {
+  claro: { de: '#0A5F43', ate: '#06402D', luz: '#1FA672', texto: '#FFFFFF', textoSuave: '#A8DCC5', balao: '#1A6E51', balaoTexto: '#FFFFFF' },
+  escuro: { de: '#073F2D', ate: '#04211A', luz: '#15805A', texto: '#FFFFFF', textoSuave: '#93CDB4', balao: '#125340', balaoTexto: '#ECF7F2' },
+};
+
 /* a luz do fundo (FundoLuz): duas dobras grandes quase pretas e um trecho curto de brilho desfocado que vaza pela borda de um cartão.
    Sem fio fino nas bordas, só luz desfocada, que esconde as imperfeições do traço (Gus, 04/12: "luz aparecendo sem querer").
    Desenho num quadro de 390 × 844, alinhado ao topo e cortado nas laterais (xMidYMin slice). */

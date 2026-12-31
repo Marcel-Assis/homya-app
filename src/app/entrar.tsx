@@ -20,28 +20,36 @@
    mês livre das dívidas, marcado Plus; CartoesDaEntrada) e, na frase de baixo, o dinheiro do mês com um plano.
    Vender o Homya pelo que se conecta (Gus 13/12/2026, DEC-M-142, print v3 entrada-a-primeira-tela): no alto, quatro perguntas do dia a
    dia com a resposta (CartoesDaEntrada: a luz paga, a vez da louça, quanto sobra no mês, o jantar que vira a lista); o título volta a ser
-   a linha da marca, "A casa em ordem. A cabeça mais leve.", e a frase diz o que o app faz para quem nunca o viu. */
-import { useCallback, useEffect, useRef, useState } from 'react';
+   a linha da marca, "A casa em ordem. A cabeça mais leve.", e a frase diz o que o app faz para quem nunca o viu.
+   A cena e a folha (Marcel, 31/12/2026, DEC-M-266): o alto é a cena verde dos prints das lojas (FundoCena, CenaDaEntrada: a pergunta do
+   grupo da casa e o Homya respondendo) e os botões ficam numa folha que sobe de baixo, sempre à vista. O e-mail e o código viram dois
+   links lado a lado. No site, embaixo da folha, SobreOHomya explica o app para quem chega sem conhecer (o Google confere isso para
+   mostrar "Homya" na janela de login); no computador, a cena fica à esquerda e a folha à direita. */
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import * as AppleAuthentication from 'expo-apple-authentication';
-import { KeyboardAvoidingView, Platform, ScrollView, View, useWindowDimensions } from 'react-native';
-import { LARGURA_DA_ENTRADA, useComputador } from '@/tema/largura';
-import { KeyRound, Mail } from 'lucide-react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { useComputador } from '@/tema/largura';
+import { ChevronDown, KeyRound, Mail } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Captcha } from '@/components/Captcha';
 import { fraseDoCaptcha } from '@/components/captcha-comum';
-import { Logo } from '@/components/Logo';
 import { abrirPrivacidade, abrirTermos } from '@/components/eu/Conta';
-import { AbasSeda, Botao, Campo, FundoLuz, MarcaApple, MarcaGoogle, Texto, type CampoRef } from '@/components/ui';
+import { AbasSeda, Botao, Campo, FundoCena, MarcaApple, MarcaGoogle, Texto, type CampoRef } from '@/components/ui';
 import { MarcaHomya } from '@/components/entrada/Abertura';
-import { CartoesDaEntrada } from '@/components/entrada/CartoesDaEntrada';
+import { CenaDaEntrada } from '@/components/entrada/CenaDaEntrada';
+import { SobreOHomya } from '@/components/entrada/SobreOHomya';
 import { guardarConvite } from '@/dados/conviteLink';
 import { entrarComVoltaDoGoogle, loginDiretoNaWeb, prepararAppleNaWeb } from '@/dados/entrarWeb';
 import { pegarVoltaDoGoogle } from '@/dados/voltaDoGoogle';
 import { appleNoAparelho, entrarComApple, entrarComGoogle, entrarComSenha, esqueciSenha, JA_ENTROU, type Desvio } from '@/dados/entrar';
 import { ler } from '@/lib/guardado';
 import { configurado } from '@/dados/supabase';
-import { useTema } from '@/tema/TemaProvider';
+import { corDaBarraDoSistema, useSeda, useTema } from '@/tema/TemaProvider';
+import { CENA_SEDA, ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
+import { FONTE } from '@/tema/tokens';
+import { tam } from '@/tema/escala';
 
 type Modo = 'entrar' | 'criar';
 const emailOk = (e: string) => /^\S+@\S+\.\S+$/.test(e.trim());
@@ -58,8 +66,10 @@ export default function Entrar() {
   const insets = useSafeAreaInsets();
   /* no computador o entrar fica numa coluna no meio (src/tema/largura.ts) */
   const computador = useComputador();
-  const { width: janela } = useWindowDimensions();
-  const { modo: tema, corDaCasa } = useTema();
+  const { height: alturaDaJanela, width: larguraDaJanela } = useWindowDimensions();
+  const { modo: tema } = useTema();
+  const { cores } = useSeda();
+  const cena = CENA_SEDA[tema];
   /* a primeira tela só tem os botões de um toque; o e-mail abre o formulário (volta com Voltar) */
   const [comEmail, setComEmail] = useState(false);
   const [modo, setModoBruto] = useState<Modo>(() => (jaEntrouNaWeb() ? 'entrar' : 'criar'));
@@ -83,6 +93,8 @@ export default function Entrar() {
   }>({});
   const [aviso, setAviso] = useState('');
   const [enviando, setEnviando] = useState<'' | 'senha' | 'apple' | 'google' | 'esqueci'>('');
+  const rolagem = useRef<ComponentRef<typeof ScrollView>>(null);
+  const ondeSobre = useRef(0);
   const senhaRef = useRef<CampoRef>(null);
   /* quem já entrou neste aparelho abre em "Já tenho cadastro" */
   useEffect(() => {
@@ -179,50 +191,80 @@ export default function Entrar() {
     if (r.erro) setErro({ social: r.erro });
   };
 
+  /* na web do celular, a barra do navegador continua o verde da cena; ao sair daqui, volta a cor do tema */
+  useEffect(() => {
+    if (Platform.OS !== 'web' || computador) return;
+    corDaBarraDoSistema(cena.de, 'escuro');
+    return () => corDaBarraDoSistema(cores.fundo, tema);
+  }, [cena.de, computador, cores.fundo, tema]);
+
+  /* o formulário de e-mail e o "Confira o seu e-mail" trocam o título; a cena de exemplos sai para o teclado caber */
+  const noFormulario = comEmail || confirmar;
+  const tituloDaFolha = confirmar ? 'Confira o seu e-mail' : comEmail ? (modo === 'entrar' ? 'Entre no seu Homya' : 'Crie o seu Homya') : 'Entre ou crie a sua conta';
+  const fraseDaFolha = confirmar
+    ? `Enviamos um link para ${email.trim()}. Abra o link e o seu cadastro fica pronto.`
+    : comEmail && modo === 'entrar'
+      ? 'Que bom ver você de novo.'
+      : 'Grátis, em menos de um minuto.';
+  const chamada = [s.chamada, computador ? [s.chamadaGrande, larguraDaJanela < 1280 && s.chamadaMedia] : (alturaDaJanela < 700 || larguraDaJanela < 360) && s.chamadaBaixa, { color: cena.texto }];
+
   return (
-    <KeyboardAvoidingView behavior="padding" className="flex-1 bg-background">
-      <FundoLuz modo={tema} cor={corDaCasa} />
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{
-          paddingTop: insets.top + (comEmail || confirmar ? 48 : 12),
-          paddingBottom: insets.bottom + 32,
-          paddingHorizontal: computador ? Math.max(16, (janela - LARGURA_DA_ENTRADA) / 2) : 16,
-          flexGrow: 1,
-        }}>
-        {!confirmar && !comEmail ? (
-          <View className="mb-6 flex-1">
-            <View className="mt-6">
-              <CartoesDaEntrada />
+    <KeyboardAvoidingView behavior="padding" style={[s.tela, { backgroundColor: computador ? cores.fundo : cena.de }]}>
+      <StatusBar style="light" />
+      <ScrollView ref={rolagem} keyboardShouldPersistTaps="handled" bounces={false} contentContainerStyle={s.rolagem}>
+        <View style={[s.primeira, computador && s.lado, { minHeight: computador ? Math.max(720, alturaDaJanela) : alturaDaJanela }, Platform.OS !== 'web' && s.inteira]}>
+          <FundoCena modo={tema} />
+          <View style={[s.cena, computador && s.cenaLarga, { paddingTop: insets.top + (computador ? tam(48) : tam(8)) }, noFormulario && !computador && s.cenaCurta]}>
+            <View style={s.alto}>
+              <MarcaHomya cor={cena.texto} ponto={cena.textoSuave} />
+              {Platform.OS === 'web' && !noFormulario ? (
+                <Pressable accessibilityRole="button" onPress={() => rolagem.current?.scrollTo({ y: ondeSobre.current, animated: true })} style={s.conheca}>
+                  <Text style={[s.conhecaTexto, { color: cena.texto }]}>O que é o Homya</Text>
+                  <ChevronDown size={tam(20)} color={cena.texto} strokeWidth={2} />
+                </Pressable>
+              ) : null}
             </View>
-            <View className="min-h-8 flex-1" />
-            <MarcaHomya />
-            {/* a 1ª das 3 telas da entrada (DEC-M-142, print v3): a linha da marca e o que o Homya faz, para quem nunca viu o app */}
-            <Texto estilo="chamada" className="mt-6" accessibilityRole="header">
-              A casa em ordem.{'\n'}
-              <Texto estilo="chamada" tom="suave">
-                A cabeça mais leve.
-              </Texto>
-            </Texto>
-            <Texto estilo="corpo" tom="suave" className="mt-3">
-              Um app para quem mora junto organizar as contas, as tarefas e as compras. O que um anota, o outro já vê.
-            </Texto>
+            {noFormulario && !computador ? (
+              <>
+                <Text style={[chamada, s.chamadaCurta]} accessibilityRole="header">
+                  {tituloDaFolha}
+                </Text>
+                <Text style={[s.frase, { color: cena.textoSuave }]}>{fraseDaFolha}</Text>
+              </>
+            ) : (
+              <>
+                <View style={computador && s.meio}>
+                  <Text style={chamada} accessibilityRole="header">
+                    A casa combinada.{'\n'}
+                    <Text style={{ color: cena.textoSuave }}>Sem ninguém{'\n'}precisar cobrar.</Text>
+                  </Text>
+                  <Text style={[s.frase, computador && s.fraseGrande, { color: cena.textoSuave }]}>
+                    As contas, as tarefas e as compras de quem mora junto, num app{'\u00a0'}só.
+                  </Text>
+                  {computador ? <CenaDaEntrada modo={tema} grande /> : null}
+                </View>
+                {computador ? null : <CenaDaEntrada modo={tema} />}
+              </>
+            )}
           </View>
-        ) : (
-          <View className="mb-8">
-            <Logo tamanho={36} />
-            <Texto estilo="chamada" className="mt-8" accessibilityRole="header">
-              {confirmar ? 'Confira o seu e-mail' : modo === 'entrar' ? 'Entre no seu Homya' : 'Crie o seu Homya'}
-            </Texto>
-            <Texto estilo="corpo" tom="suave" className="mt-2">
-              {confirmar
-                ? `Enviamos um link para ${email.trim()}. Abra o link e o seu cadastro fica pronto.`
-                : modo === 'criar'
-                  ? 'Grátis, em menos de um minuto.'
-                  : 'Que bom ver você de novo.'}
-            </Texto>
-          </View>
-        )}
+          <View
+            style={[
+              s.folha,
+              { backgroundColor: cores.fundo, paddingBottom: Platform.OS === 'web' ? tam(24) : insets.bottom + tam(16) },
+              noFormulario && !computador && s.folhaCheia,
+              computador && s.folhaLarga,
+            ]}>
+            <View style={s.coluna}>
+            {computador ? (
+              <View className="mb-6">
+                <Text style={[s.tituloDaFolha, { color: cores.texto }]} accessibilityRole="header">
+                  {tituloDaFolha}
+                </Text>
+                <Texto estilo="corpo" tom="suave" className="mt-2">
+                  {fraseDaFolha}
+                </Texto>
+              </View>
+            ) : null}
         {confirmar ? (
           <View>
             <Botao titulo="Já confirmei, entrar" onPress={() => (setConfirmar(false), setModo('entrar'))} />
@@ -267,7 +309,7 @@ export default function Entrar() {
                 buttonStyle={
                   tema === 'escuro' ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
                 }
-                cornerRadius={25}
+                cornerRadius={RAIO_SEDA.botao}
                 onPress={() => umToque('apple')}
                 style={{
                   height: 50,
@@ -284,33 +326,32 @@ export default function Entrar() {
                 className="mb-3"
               />
             )}
-            <Botao titulo="Continuar com Google" tipo="suave" marca={<MarcaGoogle />} onPress={() => umToque('google')} enviando={enviando === 'google'} />
+            <Botao titulo="Continuar com Google" tipo="suave" className="border border-border" marca={<MarcaGoogle />} onPress={() => umToque('google')} enviando={enviando === 'google'} />
             {erro.social ? (
               <Texto estilo="detalhe" tom="atrasado" className="mt-3" accessibilityLiveRegion="polite">
                 {erro.social}
               </Texto>
             ) : null}
-            <Botao titulo="Continuar com e-mail" tipo="suave" icone={Mail} onPress={() => setComEmail(true)} className="mt-3" />
-            <View className="mt-4 items-center">
-              {comCodigo ? (
-                <View className="w-full">
-                  <Campo
-                    rotulo="Código do convite"
-                    placeholder="ABC123"
-                    value={codigo}
-                    onChangeText={mudarCodigo}
-                    autoCapitalize="characters"
-                    autoCorrect={false}
-                    maxLength={9}
-                    autoFocus
-                  />
-                  <Texto estilo="detalhe" tom="suave" className="-mt-2">
-                    Agora entre com a Apple, o Google ou o e-mail: você já cai na casa de quem te chamou.
-                  </Texto>
-                </View>
-              ) : (
-                <Botao titulo="Recebeu um convite? Entrar com o código" tipo="texto" icone={KeyRound} onPress={() => setComCodigo(true)} />
-              )}
+            {comCodigo ? (
+              <View className="mt-4 w-full">
+                <Campo
+                  rotulo="Código do convite"
+                  placeholder="ABC123"
+                  value={codigo}
+                  onChangeText={mudarCodigo}
+                  autoCapitalize="characters"
+                  autoCorrect={false}
+                  maxLength={9}
+                  autoFocus
+                />
+                <Texto estilo="detalhe" tom="suave" className="-mt-2">
+                  Agora entre com a Apple, o Google ou o e-mail: você já cai na casa de quem te chamou.
+                </Texto>
+              </View>
+            ) : null}
+            <View style={s.outros}>
+              <Botao titulo="Usar e-mail" tipo="texto" pequeno icone={Mail} onPress={() => setComEmail(true)} />
+              {comCodigo ? null : <Botao titulo="Tenho um convite" tipo="texto" pequeno icone={KeyRound} onPress={() => setComCodigo(true)} accessibilityHint="Para entrar na casa de quem te chamou" />}
             </View>
             </>
             ) : (
@@ -381,7 +422,7 @@ export default function Entrar() {
             </View>
             )}
             {modo === 'criar' || !comEmail ? (
-              <Texto estilo="detalhe" tom="suave" className="mt-4 text-center">
+              <Texto estilo="detalhe" tom="suave" className="mt-1 text-center">
                 Ao continuar, você aceita os{' '}
                 <Texto estilo="detalhe" className="font-media text-primary" accessibilityRole="link" onPress={abrirTermos}>
                   Termos de uso
@@ -395,7 +436,46 @@ export default function Entrar() {
             ) : null}
           </>
         )}
+            </View>
+          </View>
+        </View>
+        {Platform.OS === 'web' ? (
+          <View style={[s.sobre, { backgroundColor: cores.fundo }]} onLayout={e => (ondeSobre.current = e.nativeEvent.layout.y)}>
+            <SobreOHomya largo={computador} />
+          </View>
+        ) : null}
       </ScrollView>
     </KeyboardAvoidingView>
   );
 }
+
+const s = StyleSheet.create({
+  tela: { flex: 1 },
+  rolagem: { flexGrow: 1 },
+  primeira: { overflow: 'hidden' },
+  inteira: { flexGrow: 1, minHeight: 0 },
+  lado: { flexDirection: 'row' },
+  cena: { flexGrow: 1, paddingHorizontal: tam(24), paddingBottom: tam(12) },
+  cenaLarga: { flex: 1, paddingHorizontal: tam(72), paddingBottom: tam(56) },
+  cenaCurta: { flexGrow: 0, paddingBottom: tam(28) },
+  /* no computador, a marca fica no alto e a mensagem com a cena, no meio da altura */
+  meio: { flex: 1, justifyContent: 'center', width: '100%', maxWidth: 560, alignSelf: 'center', gap: ESPACO_SEDA[4] },
+  alto: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: ESPACO_SEDA.toque },
+  conheca: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[1], minHeight: ESPACO_SEDA.toque },
+  conhecaTexto: { fontFamily: FONTE.media, fontSize: tam(17), lineHeight: tam(22) },
+  chamada: { fontFamily: FONTE.semi, fontSize: tam(44), lineHeight: tam(47), letterSpacing: -tam(1.6), marginTop: tam(16) },
+  /* celular baixo ou estreito (iPhone SE, Fold dobrado): o título diminui para os exemplos caberem */
+  chamadaBaixa: { fontSize: tam(36), lineHeight: tam(39), letterSpacing: -tam(1.2), marginTop: tam(4) },
+  chamadaGrande: { fontSize: tam(64), lineHeight: tam(68), letterSpacing: -tam(2.4), marginTop: 0 },
+  chamadaMedia: { fontSize: tam(50), lineHeight: tam(54), letterSpacing: -tam(1.8) },
+  chamadaCurta: { fontSize: tam(32), lineHeight: tam(38) },
+  frase: { fontFamily: FONTE.regular, fontSize: tam(18), lineHeight: tam(25), marginTop: ESPACO_SEDA[2] },
+  fraseGrande: { fontSize: tam(22), lineHeight: tam(31), marginBottom: ESPACO_SEDA[6], maxWidth: 440 },
+  folha: { borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: tam(24), paddingTop: tam(28) },
+  folhaCheia: { flexGrow: 1 },
+  folhaLarga: { width: 440, marginRight: tam(72), alignSelf: 'center', borderRadius: 28, paddingHorizontal: tam(44), paddingTop: tam(44), paddingBottom: tam(36) },
+  coluna: { width: '100%', maxWidth: 420, alignSelf: 'center' },
+  tituloDaFolha: { fontFamily: FONTE.semi, fontSize: tam(30), lineHeight: tam(36), letterSpacing: -tam(0.8) },
+  outros: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', marginTop: ESPACO_SEDA[2] },
+  sobre: { paddingHorizontal: tam(24) },
+});
