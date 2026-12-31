@@ -1,5 +1,5 @@
 /* a prévia do Plus em cada aba (estratégia do Plus, Gus 05/12/2026): os dados de verdade que cada cartão desenha e o texto em volta */
-import { constancia, mercadoDoMes, precoEnquadrado, precoPorMercado, semanaDaCasa, textoDoCartao, cartaoEscondido, PROMESSA_DO_PLUS, perdasDoGratis } from '@/dados/regras/resultadoPlus';
+import { constancia, mercadoDoMes, precoEnquadrado, precoPorMercado, semanaDaCasa, textoDoCartao, cartaoEscondido, PROMESSA_DO_PLUS, perdasDoGratis, numerosDaCasa, economiaEmReais } from '@/dados/regras/resultadoPlus';
 
 describe('prévia do Plus', () => {
   it('o texto de Finanças: a promessa e o mês que sai da tela no dia 1', () => {
@@ -168,5 +168,35 @@ describe('o que fica de fora no Grátis (Gus 06/12: todo convite mostra a perda)
     const l = perdasDoGratis({ ...base, divida: { quem: 'Você', valor: 10 }, faltam: 1 });
     expect(l[0]).toBe('Você deve R$ 10,00 na casa. No Grátis, o acerto não aparece.');
     expect(l[1]).toBe('Dezembro sai da tela amanhã, e o Grátis não guarda para comparar.');
+  });
+});
+
+describe('"Na sua casa, hoje" na tela do Plus (DEC-M-265)', () => {
+  const base = { saiu: 0, mes: 'dezembro', k: '2026-12-01', moradores: 2, conclusoes: [], contas: [], idasComPreco: 0 };
+  it('sem nada anotado, não inventa: a seção some', () => {
+    expect(numerosDaCasa(base)).toEqual([]);
+  });
+  it('conta só o que é do mês, no singular e no plural, e para em 3', () => {
+    const l = numerosDaCasa({
+      ...base,
+      saiu: 1084.3,
+      conclusoes: [{ completed_at: '2026-12-03T10:00:00Z' }, { completed_at: '2026-11-30T10:00:00Z' }],
+      contas: [
+        { active: true, recurring: false, month: '2026-12-01' },
+        { active: true, recurring: false, month: '2026-11-01' },
+        { active: true, recurring: true, month: null },
+      ],
+      idasComPreco: 4,
+    });
+    expect(l.map(x => x.chave)).toEqual(['saiu', 'feitas', 'contas']);
+    expect(l[0].numero.replace(/\s/g, ' ')).toBe('R$ 1.084,30');
+    expect(l[1]).toMatchObject({ numero: '1', hoje: 'tarefa feita em dezembro.' });
+    expect(l[2]).toMatchObject({ numero: '1', hoje: 'conta entrou só neste mês.' });
+  });
+  it('quem mora sozinho não vê "quem fez cada parte"', () => {
+    expect(numerosDaCasa({ ...base, moradores: 1, conclusoes: [{ completed_at: '2026-12-03T10:00:00Z' }], idasComPreco: 1 }).map(x => x.chave)).toEqual(['precos']);
+  });
+  it('a economia do anual é a conta certa', () => {
+    expect(economiaEmReais()).toBe(78.9);
   });
 });

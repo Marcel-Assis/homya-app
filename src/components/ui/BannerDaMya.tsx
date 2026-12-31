@@ -1,6 +1,6 @@
 /* O banner da Mya no Grátis (Gus 21/12/2026, DEC-M-215; versão "A, cartão ilustrado", escolhida às 08:00Z): no lugar do campo da
-   Mya, um cartão com a Mya grande e o brilho dela, e uma conversa desenhada (a frase da aba virando o que a Mya faz, "paguei a luz
-   180" → "Luz paga"). Embaixo, a perda com dado real (PLUS MOSTRA A PERDA, Gus 06/12/2026): quantas coisas a pessoa anotou à mão no
+   Mya, um cartão com a Mya grande e o brilho dela, e uma conversa desenhada (a dor da aba, o pedido e o que a Mya entrega: "O dinheiro acaba
+   antes do mês?" → "põe limite em cada gasto" → "Quanto dá no mercado, no lazer…", DEC-M-267). Embaixo, a perda com dado real (PLUS MOSTRA A PERDA, Gus 06/12/2026): quantas coisas a pessoa anotou à mão no
    mês, e o "Ver o Plus". Anotar rápido, no Grátis, é pelo +. Regras em dados/regras/bannerDaMya.ts. */
 import { useId, useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -14,7 +14,7 @@ import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 import { useDados } from '@/dados/dados';
 import { mesChave } from '@/lib/datas';
-import { anotadasNoMes, EXEMPLO_DO_BANNER, perdaDoBanner, type AbaDoBanner } from '@/dados/regras/bannerDaMya';
+import { anotadasNoMes, exemploDoBanner, perdaDoBanner, type AbaDoBanner } from '@/dados/regras/bannerDaMya';
 import { Mya } from './mya';
 import { useMenosMovimento } from './Movimento';
 import { BotaoPilula } from './SedaLista';
@@ -28,14 +28,14 @@ export function BannerDaMya({ aba }: { aba: AbaDoBanner }) {
   const id = useId().replace(/:/g, '');
   const { dados, eu } = useDados();
   const n = useMemo(() => (eu ? anotadasNoMes(dados, eu, mesChave()) : 0), [dados, eu]);
-  const ex = EXEMPLO_DO_BANNER[aba];
+  const ex = exemploDoBanner(aba, dados.membros.length);
   const perda = perdaDoBanner(n);
   const abrir = () => router.push('/eu/plus');
   return (
     <Pressable
       onPress={abrir}
       accessibilityRole="button"
-      accessibilityLabel={`Escreva, a Mya faz por você. Por exemplo: ${ex.frase}, e fica ${ex.feito}. ${perda} Ver o Plus`}
+      accessibilityLabel={`${ex.dor.replace('\n', ' ')} Peça à Mya: ${ex.frase}. Ela entrega: ${ex.feito}. ${perda} Ver o Plus`}
       style={[s.cartao, { backgroundColor: cores.superficie, borderColor: cores['mya-1'] }]}>
       {/* o brilho da Mya vazando do canto de cima, nas cores dela (as da casa) */}
       <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} pointerEvents="none">
@@ -51,7 +51,7 @@ export function BannerDaMya({ aba }: { aba: AbaDoBanner }) {
       <View style={s.mya} pointerEvents="none">
         <Mya tamanho={TAM_DA_MYA} acesa parada={menos} />
       </View>
-      <Text style={[s.titulo, { color: cores.texto }]}>{'Escreva.\nA Mya faz por você.'}</Text>
+      <Text style={[s.titulo, { color: cores.texto }]}>{ex.dor}</Text>
       <View style={s.conversa}>
         <View style={[s.balao, { backgroundColor: cores['superficie-2'], borderColor: cores.borda }]}>
           <Text style={[s.balaoTexto, { color: cores.texto }]}>{ex.frase}</Text>

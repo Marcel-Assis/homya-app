@@ -4365,12 +4365,6 @@
     "dinheiro.mes-flexivel"
    ]
   },
-  "src/components/dinheiro/ResumoDoPlus.tsx": {
-   "modulo": "dinheiro",
-   "funcionalidades": [
-    "plus"
-   ]
-  },
   "src/components/dinheiro/Revisao.tsx": {
    "modulo": "dinheiro",
    "funcionalidades": [
@@ -4523,6 +4517,12 @@
     "casa.trocar"
    ]
   },
+  "src/components/eu/CenasDoPlus.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "plus"
+   ]
+  },
   "src/components/eu/Constancia.tsx": {
    "modulo": "habitos",
    "funcionalidades": [
@@ -4623,6 +4623,12 @@
    "modulo": "onboarding",
    "funcionalidades": [
     "onboarding"
+   ]
+  },
+  "src/components/eu/NumerosDaCasa.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "plus"
    ]
   },
   "src/components/eu/PaginaCorrida.tsx": {
@@ -4744,12 +4750,6 @@
    "modulo": "perfil",
    "funcionalidades": [
     "perfil.ajuda"
-   ]
-  },
-  "src/components/eu/blocoDoDinheiro.ts": {
-   "modulo": "plus",
-   "funcionalidades": [
-    "plus"
    ]
   },
   "src/components/eu/campos.tsx": {
@@ -6795,6 +6795,12 @@
     "design-system.seda"
    ]
   },
+  "src/tema/cenas.ts": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "plus"
+   ]
+  },
   "src/tema/cores-lista.js": {
    "modulo": "design-system",
    "soPeloModulo": true
@@ -6909,8 +6915,8 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 772,
-   "ligados": 477,
+   "total": 773,
+   "ligados": 478,
    "justificados": 225,
    "soPeloModulo": 70,
    "semClassificacao": 0

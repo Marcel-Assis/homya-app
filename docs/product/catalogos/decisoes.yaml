@@ -3220,6 +3220,16 @@ decisoes:
   - auth
   estado: aprovada pelo proprietário
   revisar_quando: Se o Google recusar a marca de novo ou o login falhar no PWA do iPhone.
+- id: DEC-M-265
+  quem: Marcel
+  datas:
+  - 31/12/2026
+  fonte: 'thread "Redesenhar a tela de vendas do Plus" (projeto Homya), 31/12/2026: "quero que ela venda, seja apelativa dentro da ética, mas o design precisa ser fenomenal pra mostrar o que o usuario esta perdendo e o que ele pode ganhar com o plus"; sobre a 1ª versão (a casa que acende): "eu queria algo mais marketing visual, igual as telas das lojas" e "mostre bem que resolverá as maiores dores dos usuarios com as funçoes do plus"; aprovada às 19:46 (São Paulo), depois dos prints da versão em cenas: "prints ok"'
+  texto: 'A tela do Plus é refeita para vender pelo que se perde e se ganha (revê a ordem e o alto das DEC-M-064, DEC-M-117, DEC-M-164 e DEC-M-165): cenas coloridas como os prints das lojas, cada uma com uma dor da casa e a função do Plus que resolve, os números de verdade da casa, os dois preços à vista com o anual já escolhido e, recolhidas, a comparação e as perguntas. Um botão só embaixo. Vende sem prazo inventado, contagem regressiva, culpa nem número estimado: o exemplo é marcado como exemplo e o que é da casa é contado. Os preços não mudam.'
+  modulos:
+  - plus
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a proporção de quem abre a tela e assina não subir nas primeiras semanas (Marketing › Homya Plus, no painel).
 - id: DEC-M-266
   quem: Marcel
   datas:
@@ -3232,3 +3242,14 @@ decisoes:
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Se menos pessoas passarem da tela de entrar para a casa montada (aba Funil do painel).
+- id: DEC-M-267
+  quem: Marcel
+  datas:
+  - 31/12/2026
+  fonte: 'thread "Redesenhar a tela de vendas do Plus" (projeto Homya), 31/12/2026, 19:46 (São Paulo): "os cards que a mya mostra sugerindo em casa seçao poderia resolver uma dor tambem, no finanças ela mostra que o usuario poderia pedir pra ela pra marcar como paga uma conta de luz, sendo que ele consegue fazer isso no gratis apertando o botao de check"'
+  texto: 'No banner da Mya de cada aba, no Grátis, o exemplo parte de uma dor da casa e mostra algo que só a Mya resolve; nunca o que o Grátis já faz com um toque (muda os exemplos da DEC-M-215). O desenho do cartão não muda.'
+  modulos:
+  - assistente
+  - plus
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o Grátis passar a fazer sozinho o que um dos exemplos promete.

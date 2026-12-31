@@ -135,6 +135,16 @@ describe.each(MODOS)('Caderno no tema %s', modo => {
   });
 });
 
+/* as cenas da tela do Plus (CenasDoPlus, DEC-M-265): iguais nos dois temas. O texto fica em cima, longe do clarão, sobre o degradê */
+test('as cenas do Plus: as duas frases passam de 4,5:1 no degradê, e os balões também', () => {
+  const { CENAS, PECAS_DA_CENA: p } = require('../src/tema/cenas') as typeof import('../src/tema/cenas');
+  for (const c of Object.values(CENAS)) for (const letra of [c.titulo, c.suave]) for (const fundo of [c.de, c.ate]) expect(contraste(letra, fundo)).toBeGreaterThanOrEqual(4.5);
+  expect(contraste(p.balaoTexto, p.balao)).toBeGreaterThanOrEqual(4.5);
+  expect(contraste(p.balaoTexto, p.balaoMeu)).toBeGreaterThanOrEqual(4.5);
+  expect(contraste(p.antesTexto, p.antes)).toBeGreaterThanOrEqual(4.5);
+  expect(contraste(p.depoisTexto, p.depois)).toBeGreaterThanOrEqual(4.5);
+});
+
 /* a cena da entrada (CENA_SEDA): o título, a frase e a pergunta sobre o verde, nos dois temas */
 describe.each(['claro', 'escuro'] as const)('Cena de apresentação no tema %s', modo => {
   const c = CENA_SEDA[modo];

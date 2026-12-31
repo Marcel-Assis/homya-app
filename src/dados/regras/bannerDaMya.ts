@@ -7,14 +7,21 @@ import type { ItemLista } from './compras';
 
 export type AbaDoBanner = 'hoje' | 'casa' | 'compras' | 'financas' | 'pessoal';
 
-/* o exemplo de cada aba: a frase que a pessoa escreveria e o que a Mya faria com ela (a conversa desenhada no banner) */
-export const EXEMPLO_DO_BANNER: Record<AbaDoBanner, { frase: string; feito: string }> = {
-  hoje: { frase: 'dentista quarta 15h', feito: 'Na agenda · quarta, 15h' },
-  casa: { frase: 'banheiro todo sábado, revezando', feito: 'Tarefa da casa · revezando' },
-  compras: { frase: 'acabou o arroz e o café', feito: '2 itens na lista' },
-  financas: { frase: 'paguei a luz 180', feito: 'Luz paga · R$ 180,00' },
-  pessoal: { frase: 'bebi 2 copos de água', feito: 'Água · +500 ml' },
+/* a dor de cada aba, a frase que a pessoa escreveria e o que a Mya entrega (a conversa desenhada no banner). Marcel, 31/12/2026
+   (DEC-M-267): o exemplo resolve uma dor, com algo que o Grátis não faz; nunca o que já se faz com um toque (marcar uma conta como paga,
+   pôr um item na lista). Só promete o que a Mya sabe fazer (blocos do homya-mcp). Quem mora só não vê "entre nós". */
+export type ExemploDoBanner = { dor: string; frase: string; feito: string };
+const EM_CASA: Record<AbaDoBanner, ExemploDoBanner> = {
+  hoje: { dor: 'Tudo atrasou\nde uma vez?', frase: 'reorganiza o que atrasou', feito: 'Espalhado pelos próximos dias' },
+  casa: { dor: 'Sobra tudo\npara uma pessoa só?', frase: 'divide a faxina entre nós', feito: 'Cada um com a sua parte, revezando' },
+  compras: { dor: 'O que vai ter\nde janta hoje?', frase: 'monta o cardápio da semana', feito: 'Jantares e lista do que falta' },
+  financas: { dor: 'O dinheiro acaba\nantes do mês?', frase: 'põe limite em cada gasto', feito: 'Quanto dá no mercado, no lazer…' },
+  pessoal: { dor: 'Tudo atrasou\nde uma vez?', frase: 'reorganiza o que atrasou', feito: 'Espalhado pelos próximos dias' },
 };
+const SOZINHO: Partial<Record<AbaDoBanner, ExemploDoBanner>> = {
+  casa: { dor: 'A faxina\nacumulou?', frase: 'monta a faxina da semana', feito: 'Um pouco por dia, já na agenda' },
+};
+export const exemploDoBanner = (aba: AbaDoBanner, moradores: number): ExemploDoBanner => (moradores > 1 ? EM_CASA[aba] : (SOZINHO[aba] ?? EM_CASA[aba]));
 
 type Base = { gastos: Pick<Gasto, 'user_id' | 'day'>[]; tarefas: Pick<Tarefa, 'created_by' | 'created_at'>[]; compras: Pick<ItemLista, 'added_by' | 'created_at'>[] };
 
