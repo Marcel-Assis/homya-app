@@ -8,6 +8,7 @@ import { AppState } from 'react-native';
 
 import { ler, gravar } from '@/lib/guardado';
 import { diaLocal, hojeStr } from '@/lib/datas';
+import { levarTempo, minutosParaAviso } from './cronometro';
 import { anotarMinutos, chamarFuncao, gravarLinha, novoId, ouvirFila, tirarDaFila, tirarTocadas } from './fila';
 import { useCotacao } from './cotacao';
 import { tarefaFeita } from './avaliar';
@@ -38,7 +39,7 @@ import type { Nota } from './regras/notas';
 import type { Filme, ParteDoFilme } from './regras/filmes';
 import type { Prato, Receita } from './regras/cardapio';
 import type { GastoPet, Pet } from './regras/pets';
-import type { ModeloTarefa } from './regras/tarefas';
+import { fmtMin, type ModeloTarefa } from './regras/tarefas';
 import type { Tela } from './regras/telas';
 import { soDaCasa } from './regras/soCasa';
 import type { NivoItem, OndeVer } from './regras/hojeJunto';
@@ -428,8 +429,11 @@ export function DadosProvider({ children }: { children: ReactNode }) {
 
   /* concluir: some da lista na hora; a função do banco dá os pontos e cria a próxima, se repete (complete_task, como no PWA) */
   const concluir = useCallback(
-    (t: Tarefa, o: ComoConcluir = {}) => {
+    (t: Tarefa, como: ComoConcluir = {}) => {
       if (!eu || !casaId) return () => {};
+      /* o cronômetro da tarefa vai junto, por onde quer que ela seja concluída (DEC-M-259) */
+      const tempo = levarTempo(t.id);
+      const o: ComoConcluir = { ...como, minutos: como.minutos ?? tempo.min ?? undefined };
       depoisDaTarefa(t.title); // a 1ª tarefa feita pede os avisos (retenção, print A)
       const agora = new Date().toISOString();
       const por = o.por?.length ? o.por : [eu];
@@ -478,6 +482,7 @@ export function DadosProvider({ children }: { children: ReactNode }) {
         marcas.forEach(({ id, ...row }) => gravarLinha('goal_entries', { id }, { ins: { ...row, household_id: casaId } }, casaId));
       }
       return () => {
+        tempo.devolver();
         const ids = new Set(cs.map(c => c.id));
         if (marcas.length) {
           const fora = new Set(marcas.map(m => m.id));
@@ -494,7 +499,10 @@ export function DadosProvider({ children }: { children: ReactNode }) {
   );
 
   const feita = useCallback(
-    (t: Tarefa, titulo = t.title) => textoDeFeita(titulo, pontosEsperam(dados.membros.find(m => m.user_id === eu), t), pontosDeCada(t.due_date, hojeStr())),
+    (t: Tarefa, titulo = t.title) => {
+      const min = minutosParaAviso(t.id);
+      return textoDeFeita(min ? `${titulo} · ${fmtMin(min)}` : titulo, pontosEsperam(dados.membros.find(m => m.user_id === eu), t), pontosDeCada(t.due_date, hojeStr()));
+    },
     [dados.membros, eu],
   );
 

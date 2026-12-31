@@ -356,9 +356,11 @@ type LinhaAgendaProps = {
   detalheCurto?: boolean;
   /* de qual aba a linha veio, em cor no começo do detalhe ("Casa · era ontem"): o Hoje junta tudo (DEC-M-240) */
   setor?: { texto: string; cor: CorSeda };
+  /* um controle antes do check (a bolinha do cronômetro da tarefa, DEC-M-259) */
+  controle?: ReactNode;
 };
 
-export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, feito, aoMarcar, aoTocar, rotuloTocar, figura, acao, pilula, semData, grande, atrasado, detalheCurto, setor }: LinhaAgendaProps) {
+export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, feito, aoMarcar, aoTocar, rotuloTocar, figura, acao, pilula, semData, grande, atrasado, detalheCurto, setor, controle }: LinhaAgendaProps) {
   const { cores, modo, caderno } = useSeda();
   const fundoMorador = morador ? cores[morador.n === 1 ? 'morador-1' : 'morador-2'] : undefined;
   const letraMorador = morador ? cores[morador.n === 1 ? 'morador-1-texto' : 'morador-2-texto'] : undefined;
@@ -401,6 +403,7 @@ export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, fe
           ) : null}
         </View>
       </Pressable>
+      {controle}
       {pilula && !acao ? (
         <Pressable
           onPress={pilula.aoTocar}
