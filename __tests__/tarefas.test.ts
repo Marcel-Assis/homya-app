@@ -133,12 +133,12 @@ describe('passo que vai para a lista de Compras', () => {
 
 describe('rodízio', () => {
   const membros = [{ user_id: 'a', display_name: 'Gus' }, { user_id: 'b', display_name: 'Marcel' }, { user_id: 'c', display_name: 'Ana' }] as never[];
-  test('a linha diz "sua vez" ou quem vem depois; quem saiu da casa sai da ordem', () => {
+  test('a linha diz "sua vez" ou de quem é a vez; quem saiu da casa sai da ordem', () => {
     const r = t({ recurrence_days: 7, opts: { w: [3], r: ['a', 'b', 'x'] }, assigned_to: 'b' });
     expect(proximoDaVez(r, membros)).toBe('a');
     expect(detalheDaTarefa(r, 'b', membros, H)).toEqual(['sua vez']);
-    expect(detalheDaTarefa(r, 'c', membros, H)).toEqual(['depois: Gus']);
-    expect(detalheDaTarefa(r, 'a', membros, H)).toEqual(['depois: você']);
+    expect(detalheDaTarefa(r, 'c', membros, H)).toEqual(['vez de Marcel']);
+    expect(detalheDaTarefa(r, 'a', membros, H)).toEqual(['vez de Marcel']);
   });
   test('revezar grava a ordem e começa pela primeira; sem repetir ou só seu não há rodízio', () => {
     const f = { ...formDe(null, H), titulo: 'Lixo', repete: 'd' as const, cada: 2, revezar: ['b', 'a'] };

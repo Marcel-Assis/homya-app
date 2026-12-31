@@ -32,13 +32,13 @@ Estado das regras das 1 funcionalidades: 1 nao-verificado (critérios em [cobert
 |---|---|---|---|
 | `I42` | agenda → plataforma | existente | A função agenda do banco serve um link .ics com os compromissos da casa; a pessoa assina no calendário. |
 
-## Código (3 arquivos, 378 linhas)
+## Código (3 arquivos, 385 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/tarefas/Agenda.tsx` | 173 | A Semana e o Mês de Tarefas (a Agenda do PWA, js/agenda.js; o Dia saiu em 16/11: | VistaMes, VistaSemana |
+| `src/components/tarefas/Agenda.tsx` | 180 | A Semana e o Mês de Tarefas (a Agenda do PWA, js/agenda.js; o Dia saiu em 16/11: | VistaMes, VistaSemana |
 | `src/components/tarefas/JanelaCompromisso.tsx` | 128 | A janela do compromisso (js/compromissos.js do PWA): | JanelaCompromisso |
 | `src/dados/compromissos.ts` | 77 | As gravações dos compromissos (events; js/compromissos.js do PWA): | formDoCompromisso, colunasDoCompromisso, useCompromissos |
 

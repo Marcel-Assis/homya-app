@@ -98,7 +98,7 @@ export function Ajuda() {
       {/* a prévia de cada seção, a mesma que abre na primeira vez: para rever quando quiser */}
       {busca ? null : (
         <Grupo rotulo="Como funciona cada seção">
-          {(Object.keys(PREVIAS) as SecaoDaPrevia[]).map(k => (
+          {(['casa', 'compras', 'dinheiro'] as SecaoDaPrevia[]).map(k => (
             <Linha key={k} icone={IC_PREVIA[k]} titulo={PREVIAS[k].nome} aoTocar={() => setPrevia(k)} />
           ))}
         </Grupo>
@@ -241,7 +241,7 @@ export function JanelaFale({ aberta, aoFechar, problema, onde }: { aberta: boole
         className="min-h-[140px] rounded-lg"
       />
       <Texto estilo="detalhe" tom="suave" className="mb-6 px-2">
-        {`Junto vão o seu apelido e e-mail${sessao?.user.email ? ` (${sessao.user.email})` : ''}, para a gente poder responder, ${problema && onde ? `a tela em que você estava (${onde}), ` : ''}a versão do app (${versaoDoApp()}) e o aparelho. A resposta chega em Ajustes › Mensagens da equipe.`}
+        {`Junto vão o seu apelido e e-mail${sessao?.user.email ? ` (${sessao.user.email})` : ''}, para a gente poder responder, ${problema && onde ? `a tela em que você estava (${onde}), ` : ''}a versão do app (${versaoDoApp()}) e o aparelho. A resposta chega em Ajustes › Novidades.`}
       </Texto>
       <Botao titulo="Enviar" onPress={enviar} />
     </Janela>

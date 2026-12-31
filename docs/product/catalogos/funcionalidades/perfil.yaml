@@ -447,24 +447,22 @@ funcionalidades:
   - id: busca.adicionar
     mcp: {estado: fora, motivo: "É a janela do + na tela; criar tarefa, gasto e item da lista por conversa já está nos blocos de cada módulo."}
     modulo: busca
-    nome: Adicionar a um toque (o +)
+    nome: Adicionar numa tela só (o +)
     aliases: [adicionar, janela rápida, um clique, um toque, mais]
-    descricao: 'Um toque no + abre a janela Adicionar (Gus 21/12/2026, DEC-M-217, prints em project-files/adicionar-um-clique): Tarefa · Gasto · Conta · Compra no alto, um campo com o teclado aberto, pílulas prontas (dia, quem faz, o que costuma acabar) e Salvar, que fecha e mostra o aviso com Desfazer. Antes eram 2 toques (a grade do Criar e o formulário). Desde a DEC-M-256 (Marcel, 31/12/2026) o Gasto e a Conta abrem a página Conta do mês | Gasto.'
+    descricao: 'O + abre a tela Adicionar, inteira (DEC-M-257, Marcel, 31/12/2026): Tarefa · Gasto · Conta · Compra no alto e, embaixo, o formulário do tipo escolhido, com as opções dele. Trocar de tipo não abre outra janela, e o nome e o valor já escritos continuam. Substitui a janela rápida da DEC-M-217 e a página à parte da DEC-M-256.'
     onde: + (embaixo à direita) nas abas e páginas; no computador, o Adicionar do menu da lateral e a tecla N
-    simbolos: [src/components/AdicionarRapido.tsx#AdicionarRapido, src/components/CriarJanela.tsx#CriarProvider, src/dados/regras/adicionar.ts#tipoDaAba, src/dados/regras/adicionar.ts#temPagina, src/components/Criar.tsx#JanelasDoCriar]
-    arquivos: [src/components/AdicionarRapido.tsx, src/components/CriarJanela.tsx, src/dados/regras/adicionar.ts, src/components/Criar.tsx, src/components/MenuBrilho.tsx]
+    simbolos: [src/components/AdicionarRapido.tsx#AdicionarRapido, src/components/CriarJanela.tsx#CriarProvider, src/dados/regras/adicionar.ts#tipoDaAba, src/components/noAdicionar.ts#useNoAdicionar, src/components/Criar.tsx#JanelasDoCriar]
+    arquivos: [src/components/AdicionarRapido.tsx, src/components/CriarJanela.tsx, src/components/noAdicionar.ts, src/dados/regras/adicionar.ts, src/components/Criar.tsx, src/components/MenuBrilho.tsx]
     regras:
-    - regra: 'A janela abre no tipo da aba: em Finanças, direto na página Conta do mês | Gasto, já na Conta (DEC-M-256); Compras na Compra, o resto (Hoje, Casa, Pessoal e as páginas) na Tarefa; sem Finanças ligado, o Gasto e a Conta somem do alto.'
+    - regra: 'A tela abre no tipo da aba: Finanças na Conta, Compras na Compra, o resto na Tarefa; sem Finanças ligado, o Gasto e a Conta somem do alto. Nova conta (Finanças) e Novo gasto (Gastos), no mês de agora, abrem a mesma tela.'
       evidencia: src/dados/regras/adicionar.ts#tipoDaAba
-    - regra: 'O Gasto e a Conta têm página própria: tocar neles no alto da janela leva o nome já escrito para a página, que tem as duas abas (DEC-M-256). Os widgets de gasto abrem a mesma página, na aba Gasto.'
-      evidencia: src/dados/regras/adicionar.ts#temPagina
+    - regra: 'Cada tipo usa o mesmo formulário do módulo dele (a tarefa, o gasto e a conta completos); o que foi escrito passa de um tipo ao outro.'
+      evidencia: src/components/noAdicionar.ts#useNoAdicionar
     - regra: 'Paguei a luz (revisão do produto, ok do Gus 22/12/2026, DEC-M-225): no Novo gasto (pago na hora e sem dividir), o nome de uma conta do mês ainda não paga ("Luz", "paguei a luz", "conta de água") marca essa conta como paga com o valor e o dia escritos, em vez de anotar um gasto que somaria com ela. Compara sem acento e sem "paguei/pago/a conta de"; só quando uma conta só bate; só a conta do mesmo Quem vê do gasto (o gasto Só eu só paga conta Só eu); a dividida e a "só eu" de outra pessoa ficam de fora.'
       evidencia: src/dados/regras/adicionar.ts#contaDoGasto
-    - regra: 'A tarefa lê o que foi escrito ("lavar o carro sexta 18h") como o formulário completo; a pílula de dia vale quando não há dia escrito. Quem vê fica no alto (DEC-M-124) quando há com quem dividir; aberta do Pessoal nasce Só eu.'
+    - regra: 'No limite do Grátis, criar abre a janela do Plus com o motivo.'
       evidencia: src/components/AdicionarRapido.tsx#AdicionarRapido
-    - regra: 'Mais detalhes abre o formulário completo de antes com o nome, o dia e o Quem vê já escolhidos (a compra não tem: o resto fica na lista de Compras); no limite do Grátis, Salvar abre o formulário, que mostra o Plus.'
-      evidencia: src/components/CriarJanela.tsx#CriarProvider
-    - regra: 'Os outros tipos (agenda, anotação, projeto…) ficam numa fileira Mais, na ordem do uso deste aparelho; no Pessoal, o Hábito vem primeiro (DEC-M-201).'
+    - regra: 'Os outros tipos (agenda, anotação, projeto) ficam no fim da tela, em Adicionar outra coisa.'
       evidencia: src/components/CriarJanela.tsx#CriarProvider
     regras_estado: lido-no-codigo
     plano: todos

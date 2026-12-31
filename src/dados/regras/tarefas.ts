@@ -74,9 +74,9 @@ export function detalheDaTarefa(t: Tarefa, eu: string, membros: Membro[], hoje: 
   const quando = venceu(t, hoje) ? textoVenceu(t.due_date, hoje) : t.due_date < hoje && ehFreq(t) ? 'pede atenção' : t.due_time ? hora(t.due_time.slice(0, 5)) : '';
   const quem = t.assigned_to && t.assigned_to !== eu ? membros.find(m => m.user_id === t.assigned_to)?.display_name ?? '' : '';
   const rep = t.recurrence_days === 1 ? 'todo dia' : t.recurrence_days === 7 ? 'toda semana' : '';
-  /* rodízio à vista (rotMetaHtml do PWA): "sua vez" quando é você; senão quem vem depois */
+  /* rodízio à vista: "sua vez" quando é você; senão de quem é a vez agora ("depois: Ana" não dizia com quem estava, DEC-M-258) */
   const nx = t.private ? null : proximoDaVez(t, membros);
-  const vez = !nx ? '' : t.assigned_to === eu ? 'sua vez' : `depois: ${nx === eu ? 'você' : (membros.find(m => m.user_id === nx)?.display_name ?? '')}`;
+  const vez = !nx ? '' : t.assigned_to === eu ? 'sua vez' : quem ? `vez de ${quem}` : '';
   /* os passos que a lista mostra abaixo da tarefa: os seus e os de ninguém, como no Hoje */
   const ps = passosNoHoje(t, eu);
   const passos = ps.length ? `${ps.filter(x => x.done).length} de ${ps.length} passos` : '';

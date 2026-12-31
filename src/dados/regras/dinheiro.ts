@@ -591,7 +591,7 @@ export function avisoPouco(t: string, simbolo = 'R$') {
   const v = lerValor(t);
   if (v == null || Number.isNaN(v) || !(v > 0) || v >= 5) return undefined;
   const s = simbolo ? `${simbolo} ` : '';
-  return `Abaixo de ${s}5: confira a vírgula (180 é ${s}180,00; 1,80 é ${s}1,80).`;
+  return `Abaixo de ${s}5: confira. Para ${s}180,00, digite 18000.`;
 }
 
 /* A sobra do mês aberta (o resumo do Mês do PWA): para onde vai a renda (contas e gastos, mercado, carro, guardou e a sobra),

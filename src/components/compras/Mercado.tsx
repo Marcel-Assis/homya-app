@@ -3,14 +3,14 @@
    ida", que fica neste celular) e a Ordem das seções (a casa põe as seções na ordem do corredor de cada mercado). */
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { ArrowDown, ArrowUp, ListOrdered, Repeat, Wallet } from 'lucide-react-native';
+import { ArrowDown, ArrowUp, Repeat, Wallet } from 'lucide-react-native';
 
-import { Botao, Campo, Escolha, Fichas, Grupo, Icone, Janela, Linha, Texto, useAviso } from '@/components/ui';
+import { Botao, Campo, Escolha, Fichas, Grupo, Icone, Janela, Texto, useAviso } from '@/components/ui';
 import { lerHora } from '@/components/casa/Quando';
 import { useDados } from '@/dados/dados';
 import { mudarLimiteIda, useLimiteIda, useMercado } from '@/dados/mercado';
 import {
-  chaveDoMercado, chaveLoja, DIAS_CURTOS, lerValor, lojasDasCompras, moverSecao, nomeDaOrdem, nomeRepeteMercado, nomeVerba, ordemPropria, PERIODOS_VERBA, previsao, proximoMercado,
+  chaveDoMercado, chaveLoja, DIAS_CURTOS, lerValor, lojasDasCompras, moverSecao, nomeRepeteMercado, nomeVerba, ordemPropria, PERIODOS_VERBA, previsao, proximoMercado,
   SECOES, sequenciaDasSecoes, SUGESTOES_VERBA, quandoMercado, ultimosPrecos,
 } from '@/dados/regras/compras';
 import { brl, curto, deYmd, DIAS_SEMANA, hojeStr, somarDias } from '@/lib/datas';
@@ -28,7 +28,7 @@ export function JanelaMercado({ inicio, aoFechar }: { inicio: PagMercado | null;
   const abrir = (p: PagMercado) => setPilha(x => [...x, p]);
   return (
     <Janela aberta={!!inicio} titulo={pg ? NOMES[pg] : ''} aoFechar={fechar} aoVoltar={pilha.length ? voltar : undefined}>
-      {pg === 'dia' ? <Dia abrir={abrir} pronto={fechar} /> : null}
+      {pg === 'dia' ? <Dia pronto={fechar} /> : null}
       {pg === 'verba' ? <Verba abrir={abrir} pronto={voltar} /> : null}
       {pg === 'ida' ? <Ida pronto={voltar} /> : null}
       {pg === 'ordem' ? <Ordem pronto={voltar} /> : null}
@@ -38,7 +38,7 @@ export function JanelaMercado({ inicio, aoFechar }: { inicio: PagMercado | null;
 
 const nomeDoDia = (d: string, hoje: string) => (d === hoje ? 'Hoje' : d === somarDias(hoje, 1) ? 'Amanhã' : `${DIAS_SEMANA[deYmd(d).getDay()].slice(0, 3)}, ${curto(d)}`);
 
-function Dia({ abrir, pronto }: { abrir: (p: PagMercado) => void; pronto: () => void }) {
+function Dia({ pronto }: { pronto: () => void }) {
   const { dados } = useDados();
   const { mudarDia } = useMercado();
   const aviso = useAviso();
@@ -52,7 +52,6 @@ function Dia({ abrir, pronto }: { abrir: (p: PagMercado) => void; pronto: () => 
   const [loja, setLoja] = useState(M.loja ?? '');
   const [erro, setErro] = useState<{ dia?: string; hora?: string }>({});
   const lojas = lojasDasCompras(dados.idas);
-  const k = chaveDoMercado(loja || null, dados.idas);
   const dias = Array.from({ length: 7 }, (_, i) => somarDias(hoje, i));
   const nMes = parseInt(mes, 10);
   const prox = rep === 'weekly' && sem != null ? proximoMercado('weekly', sem, hoje) : rep === 'monthly' && nMes >= 1 && nMes <= 31 ? proximoMercado('monthly', nMes, hoje) : null;
@@ -114,10 +113,6 @@ function Dia({ abrir, pronto }: { abrir: (p: PagMercado) => void; pronto: () => 
           <Fichas rotulo="Mercado" opcoes={lojas.map(l => [l.nome, l.nome] as [string, string])} valor={lojas.find(l => l.k === chaveLoja(loja))?.nome ?? null} aoTocar={v => setLoja(chaveLoja(v) === chaveLoja(loja) ? '' : v)} className="mb-5" />
         </>
       ) : null}
-      <Grupo nota="O mesmo limite e a mesma ordem da tela de Compras.">
-        <Linha icone={ListOrdered} titulo="Ordem das seções" valor={nomeDaOrdem(M.ordens, k)} aoTocar={() => abrir('ordem')} />
-        <Linha icone={Wallet} titulo="Limite do mercado" valor={nomeVerba(M)} aoTocar={() => abrir('verba')} />
-      </Grupo>
       <Botao titulo="Salvar" onPress={salvar} />
       {M.dia || M.repete ? (
         <Botao

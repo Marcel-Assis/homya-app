@@ -387,7 +387,7 @@ export function PagarDividida({ c, k, total, aoFechar, aoAbrirConta }: { c: Cont
             mascara="decimal"
             placeholder="0,00"
             erro={erros.quanto}
-            aviso={!erros.quanto && (lerValor(quanto) ?? 99) < 5 && lerValor(quanto) !== null ? 'Abaixo de R$ 5: confira a vírgula (180 é R$ 180,00; 1,80 é R$ 1,80).' : undefined}
+            aviso={erros.quanto ? undefined : avisoPouco(quanto)}
           />
           <Texto estilo="detalhe" tom="suave" className="-mt-2 mb-3 px-2">
             Pagou a conta toda ou mais que a parte? Anote aqui: o Homya mostra quem deve a quem.

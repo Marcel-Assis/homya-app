@@ -46,6 +46,10 @@ describe('decimal: da direita para a esquerda, com duas casas', () => {
     expect(digitar('decimal', '<', '12,5')).toBe('12,');
     expect(digitar('decimal', '<', '12,50')).toBe('1,25');
   });
+  test('valor já preenchido com milhar segue a mesma máscara do campo vazio (DEC-M-258)', () => {
+    expect(digitar('decimal', '<', '3200,00')).toBe('320,00');
+    expect(digitar('decimal', '<<<<<<350000', '3200,00')).toBe('3.500,00');
+  });
 });
 
 describe('tempo: minutos, m:ss e h:mm:ss', () => {

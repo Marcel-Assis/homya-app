@@ -345,9 +345,19 @@
   "src/components/ui/Etapas.tsx#Etapas": {
    "justificativa": "Ninguém importa este componente: possível código morto (docs/product/arquitetura/diagnostico.md)"
   },
+  "src/components/dinheiro/Janelas.tsx#FormContaNova": {
+   "funcionalidades": [
+    "dinheiro.contas"
+   ]
+  },
   "src/components/eu/FormDieta.tsx#FormDieta": {
    "funcionalidades": [
     "habitos.dieta"
+   ]
+  },
+  "src/components/dinheiro/Janelas.tsx#FormGastoNovo": {
+   "funcionalidades": [
+    "dinheiro.gastos"
    ]
   },
   "src/components/eu/FormHabito.tsx#FormHabito": {
@@ -363,6 +373,11 @@
   },
   "src/components/tarefas/JanelaTarefa.tsx#FormTarefaDaMeta": {
    "justificativa": "Ninguém importa este componente: possível código morto (docs/product/arquitetura/diagnostico.md)"
+  },
+  "src/components/tarefas/JanelaTarefa.tsx#FormTarefaNova": {
+   "funcionalidades": [
+    "tarefas.criar"
+   ]
   },
   "src/components/ui/Janela.tsx#Janela": {
    "justificativa": "Peça genérica do design system (docs/product/design-system.md)"
@@ -4783,6 +4798,12 @@
     "hoje"
    ]
   },
+  "src/components/noAdicionar.ts": {
+   "modulo": "busca",
+   "funcionalidades": [
+    "busca.adicionar"
+   ]
+  },
   "src/components/previas/Previas.tsx": {
    "modulo": "onboarding",
    "funcionalidades": [
@@ -6819,8 +6840,8 @@
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 102,
-   "ligados": 88,
+   "total": 105,
+   "ligados": 91,
    "justificados": 14,
    "soPeloModulo": 0,
    "semClassificacao": 0
@@ -6840,8 +6861,8 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 762,
-   "ligados": 470,
+   "total": 763,
+   "ligados": 471,
    "justificados": 222,
    "soPeloModulo": 70,
    "semClassificacao": 0

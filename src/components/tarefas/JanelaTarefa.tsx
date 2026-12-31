@@ -72,6 +72,7 @@ import { fraseDoLimite } from '@/dados/regras/planos';
 import { DoHabito } from './DoHabito';
 import { irmasNaAgenda } from '@/dados/regras/habitos/agenda';
 import { AbrirOProjeto } from './Etapa';
+import { useNoAdicionar, type DentroDoAdicionar } from '@/components/noAdicionar';
 import { useConcluirTarefa } from './LinhaBloco';
 import { curto, diaFalado, diaLocal, hojeStr, hora, somarDias } from '@/lib/datas';
 import { cn } from '@/lib/cn';
@@ -79,8 +80,7 @@ import { BotaoLevarParaCasa } from '@/components/casa/LevarParaCasa';
 import { useTema } from '@/tema/TemaProvider';
 
 /* alvo: { t } abre uma tarefa; { t: null } abre uma nova (no dia, se veio do Dia ou do Mês) */
-/* inicial: a tarefa como a janela rápida do + ia gravar, aberta pelo "Mais detalhes" (DEC-M-217) */
-export type AlvoTarefa = { t: Tarefa | null; dia?: string; inicial?: Partial<FormTarefa> } | null;
+export type AlvoTarefa = { t: Tarefa | null; dia?: string } | null;
 
 export function JanelaTarefa({ alvo, aoFechar }: { alvo: AlvoTarefa; aoFechar: () => void }) {
   const { cheio } = usePerfil();
@@ -94,7 +94,7 @@ export function JanelaTarefa({ alvo, aoFechar }: { alvo: AlvoTarefa; aoFechar: (
   }
   /* no Grátis, até 30 tarefas por fazer: a nova abre o Plus; as que já existem abrem como sempre */
   if (!alvo.t && cheio('tasks')) return <JanelaPlanos aberta motivo={fraseDoLimite('tasks')} aoFechar={aoFechar} />;
-  return <Form key={alvo.t?.id ?? `nova-${alvo.dia ?? ''}`} t={alvo.t} dia={alvo.dia} inicial={alvo.inicial} aoFechar={aoFechar} />;
+  return <Form key={alvo.t?.id ?? `nova-${alvo.dia ?? ''}`} t={alvo.t} dia={alvo.dia} aoFechar={aoFechar} />;
 }
 
 /* a hora da tarefa (Gus 14/12/2026, DEC-M-193): só "Sem hora" ou "Escolher hora". Escolher abre ali mesmo o campo de hora, igual ao
@@ -183,7 +183,11 @@ export type RascunhoTarefa = { f?: FormTarefa; inicial?: Partial<FormTarefa>; ao
 export function FormTarefaDaMeta({ rascunho }: { rascunho: RascunhoTarefa }) {
   return <Form t={null} aoFechar={() => {}} rascunho={rascunho} />;
 }
-function Form({ t, dia, inicial, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; inicial?: Partial<FormTarefa>; aoFechar: () => void; rascunho?: RascunhoTarefa }) {
+/* a Tarefa dentro da janela do + (DEC-M-257): o formulário inteiro, sem outra janela por cima */
+export function FormTarefaNova({ titulo, aoFechar, aoEscrever, espera }: { titulo: string; aoFechar: () => void } & DentroDoAdicionar) {
+  return <Form t={null} inicial={{ titulo }} aoFechar={aoFechar} dentro={{ aoEscrever, espera }} />;
+}
+function Form({ t, dia, inicial, aoFechar, rascunho, dentro }: { t: Tarefa | null; dia?: string; inicial?: Partial<FormTarefa>; aoFechar: () => void; rascunho?: RascunhoTarefa; dentro?: DentroDoAdicionar }) {
   const { dados, eu, concluir, feita } = useDados();
   const concluirTarefa = useConcluirTarefa();
   const { criar, salvar, excluir, pular, marcarPasso } = useTarefas();
@@ -202,6 +206,7 @@ function Form({ t, dia, inicial, aoFechar, rascunho }: { t: Tarefa | null; dia?:
       },
   );
   const [erros, setErros] = useState<ReturnType<typeof erroDaTarefa>>({});
+  const campoNome = useNoAdicionar(dentro, { titulo: f.titulo });
   const [revezando, setRevezando] = useState(f.revezar.length >= 2);
   /* a linha aberta (Dia, Hora, Repete, Quem vê, Quem faz, Cômodo): uma por vez */
   const [aberta, setAberta] = useState<string | null>(null);
@@ -247,6 +252,8 @@ function Form({ t, dia, inicial, aoFechar, rascunho }: { t: Tarefa | null; dia?:
     else if (e.ate) abrirNoMais('ate');
     if (Object.keys(e).length) return false;
     if (rascunho && !t) return (rascunho.aoPronto(f), false);
+    /* no Grátis, passado o limite, a janela do + deixa escrever e o Plus abre ao criar (a JanelaTarefa já abre o Plus antes) */
+    if (!t && cheio('tasks')) return (planos.abrir(fraseDoLimite('tasks')), false);
     if (t) {
       const agora = dados.tarefas.find(x => x.id === t.id) ?? t; // a de agora: pôr dentro mexe em opts com a janela aberta
       /* a tarefa da agenda de um hábito tem uma por dia da semana: Quem vê, Quem faz e a hora valem em todas */
@@ -338,7 +345,7 @@ function Form({ t, dia, inicial, aoFechar, rascunho }: { t: Tarefa | null; dia?:
           />
         ) : null}
         <View className="flex-1">
-          <Campo rotulo="O quê" value={f.titulo} onChangeText={v => mudar({ titulo: v })} placeholder="Lavar a louça" maxLength={80} erro={erros.titulo} />
+          <Campo ref={campoNome} rotulo="O quê" value={f.titulo} onChangeText={v => mudar({ titulo: v })} placeholder="Lavar a louça" maxLength={80} erro={erros.titulo} />
           {/* sem o "Entendi… Usar": o que foi escrito acende as pílulas embaixo e vale ao salvar (DEC-M-116) */}
           {!t && !f.titulo.trim() ? (
             <Texto estilo="detalhe" tom="suave" className="mb-4 mt-2 px-2">
@@ -660,7 +667,7 @@ function Form({ t, dia, inicial, aoFechar, rascunho }: { t: Tarefa | null; dia?:
       ) : null}
       </>
     );
-    return rascunho ? <View>{corpo}</View> : (
+    return rascunho || dentro ? <View>{corpo}</View> : (
       <Janela aberta titulo={t ? 'Tarefa' : 'Nova tarefa'} aoFechar={fechar} aoSalvar={t ? fechar : undefined}>
         {corpo}
       </Janela>

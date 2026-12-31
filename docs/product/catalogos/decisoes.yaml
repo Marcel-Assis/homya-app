@@ -3126,3 +3126,31 @@ decisoes:
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Se as pessoas anotarem menos gastos pelo +.
+- id: DEC-M-257
+  quem: Marcel
+  datas:
+  - 31/12/2026
+  fonte: 'thread "Simplificar as telas do Homya" (projeto Homya), 31/12/2026: "deixa todos iguais na mesma página com cada um com sua configuração, deixe preencher a tela toda também"; ok no cartão "Publicar tudo"'
+  texto: 'Tarefa, Gasto, Conta e Compra ficam na mesma tela Adicionar, inteira, cada um com as suas opções: tocar num tipo troca só o que está embaixo, sem abrir outra janela, e o nome e o valor já escritos continuam. O + de Finanças abre na Conta, o de Compras na Compra e o resto na Tarefa. Agenda, Anotação e Projeto ficam no fim, em Adicionar outra coisa. Revê a janela rápida da DEC-M-217 e a página à parte da DEC-M-256.'
+  modulos:
+  - busca
+  - dinheiro
+  - tarefas
+  - compras
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas criarem menos coisas pelo +.
+- id: DEC-M-258
+  quem: Marcel
+  datas:
+  - 31/12/2026
+  fonte: 'thread "Simplificar as telas do Homya" (projeto Homya), 31/12/2026: "O homya precisa ser o mais simples possível" e "Crie uma lista de fluxos de usuário"; ok no cartão "Publicar tudo"'
+  texto: 'Pente fino contra a confusão. Um número, um lugar: quanto ainda dá para gastar aparece só em Finanças (sai de Gastos e de Quanto cada um põe). O texto de um toque diz o que ele faz, não o estado de agora (Tarefas abre com as de todos e oferece Ver só as minhas; Gastos oferece Ver o que entrou). O Hoje diz "para você hoje" e "SEM HORA" no lugar de "TODO DIA"; a tarefa de outra pessoa diz de quem é a vez. O limite por tipo se chama Limite de cada gasto, e o Acerto da casa abre logo abaixo da linha. Saem os repetidos: + Tarefa na Casa, a Divisão de Quem fez o quê, Mudar quanto eu ponho, Abrir o Nivo e Ajuda na Você, e a chave do Hoje junto para quem não ligou. A Ajuda e as Novidades só citam o que existe no app, e as respostas da equipe aparecem em Novidades. Dos fluxos de usuário (docs/product/fluxos-de-usuario.md): o campo de dinheiro já preenchido digita igual ao vazio; o aviso de valor pequeno ensina a digitar; o nome da casa e o seu cartão abrem a edição deles; o + Anotação já abre a anotação; Semana diz de quem é a vez; mês sem nada anotado não diz que sobrou; Dia do mercado não repete a ordem nem o limite; a compra não pergunta o bolso.'
+  modulos:
+  - hoje
+  - tarefas
+  - casa
+  - dinheiro
+  - perfil
+  - design-system
+  estado: aprovada pelo proprietário
+  revisar_quando: A cada leva grande de telas, repetir o uso do app como morador.

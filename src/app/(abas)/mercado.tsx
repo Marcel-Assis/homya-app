@@ -296,10 +296,9 @@ function Finalizar({ lojaInicial, total, estimado, itens, faltam, aoPreco, aoTer
   };
   const [loja, setLoja] = useState(lojaInicial ?? dados.mercado.loja ?? dados.idas[0]?.store ?? '');
   const [quando, setQuando] = useState<'hoje' | 'ontem'>('hoje');
-  const [bolso, setBolso] = useState<string>(BOLSO_CASA);
   const lojas = lojasDasCompras(dados.idas).map(l => l.nome).slice(0, 5);
   const terminar = () => {
-    const ida = finalizar(loja, quando === 'hoje' ? hojeStr() : somarDias(hojeStr(), -1), bolso);
+    const ida = finalizar(loja, quando === 'hoje' ? hojeStr() : somarDias(hojeStr(), -1), BOLSO_CASA);
     if (!ida) return;
     aoTerminar(ida);
   };
@@ -320,7 +319,7 @@ function Finalizar({ lojaInicial, total, estimado, itens, faltam, aoPreco, aoTer
       ) : null}
       {comUltimo.length ? <Botao titulo={comUltimo.length === 1 ? 'Usar o preço da última vez' : 'Usar os preços da última vez'} tipo="texto" className="-mt-3 mb-4" onPress={usarUltimos} /> : null}
       <View className="mb-6">
-        <PilulasDaCompra quando={quando} aoQuando={setQuando} loja={loja} aoLoja={setLoja} lojas={lojas} bolso={bolso} aoBolso={setBolso} />
+        <PilulasDaCompra quando={quando} aoQuando={setQuando} loja={loja} aoLoja={setLoja} lojas={lojas} />
       </View>
       <Botao titulo="Finalizar compra" onPress={terminar} />
       <Botao titulo="Tem a nota fiscal? Ler o QR" tipo="texto" icone={Receipt} className="mt-2" onPress={() => aoNota(loja)} />

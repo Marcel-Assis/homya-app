@@ -21,7 +21,7 @@ import { ehDependente, haQuanto, regraDoParado } from '@/dados/regras/casa';
 import { placarNaTela, quemFezAgora } from '@/dados/regras/pontos';
 import { usePerfil } from '@/dados/perfil';
 import { erroDoAcesso, PERMISSOES, permDe, podeMudarAcesso } from '@/dados/regras/acesso';
-import { bordaDe, escolhaDoAnelDe, nivel, nomeDaBorda, selos, tituloDe } from '@/dados/regras/perfil';
+import { bordaDe, escolhaDoAnelDe, nivel, selos, tituloDe } from '@/dados/regras/perfil';
 
 /* a página de quem mora (/casa/morador/[id]), aberta em "Quem mora" da Casa e em Quem fez o quê */
 export function PaginaMorador() {
@@ -48,7 +48,7 @@ export function PaginaMorador() {
             {jogo ? (
               <>
                 <Texto className="font-semi">{tituloDe(ctx, m.user_id)}</Texto>
-                <Texto estilo="detalhe" tom="suave">{`Nível ${nivel(ctx, m.user_id).n} · borda ${nomeDaBorda(bordaDe(ctx, m.user_id))}`}</Texto>
+                <Texto estilo="detalhe" tom="suave">{`Nível ${nivel(ctx, m.user_id).n}`}</Texto>
               </>
             ) : (
               <Texto estilo="detalhe" tom="suave">{dep ? 'Dependente' : 'Responsável'}</Texto>

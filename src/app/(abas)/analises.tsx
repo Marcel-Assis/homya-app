@@ -281,7 +281,7 @@ export default function Analises() {
                   const dif = ref ? A.total - ref.v : 0;
                   return (
                     <CartaoVidro>
-                      <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>{ref ? `COMPARADO A ${nomeMes(somarMeses(k, -1)).toUpperCase()}` : 'O RITMO DO MÊS'}</Text>
+                      <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>{ref ? `COMPARADO A ${nomeMes(somarMeses(k, -1)).toUpperCase()}` : 'SAIU POR DIA, EM MÉDIA'}</Text>
                       {ref ? (
                         <>
                           <Text style={[s.numero, { color: Math.abs(dif) < 1 ? cores.texto : dif > 0 ? cores.alerta : cores.ok }]} accessibilityLiveRegion="polite">
@@ -290,10 +290,10 @@ export default function Analises() {
                           <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>{`${atual ? 'Saiu até hoje' : 'Saiu'} ${brl(A.total)}, ${ref.txt} saiu ${brl(ref.v)}.`}</Text>
                         </>
                       ) : (
-                        <Text style={[s.numero, { color: cores.texto }]}>{`${brl(X.r.porDia)} por dia`}</Text>
+                        <Text style={[s.numero, { color: cores.texto }]}>{brl(X.r.porDia)}</Text>
                       )}
                       <View style={s.minis}>
-                        {A.T.M.renda > 0 ? numeroPequeno('Da renda', pct((A.total / A.T.M.renda) * 100), A.total > A.T.M.renda ? 'erro' : undefined) : null}
+                        {A.T.M.renda > 0 ? numeroPequeno('Do que entra na casa', pct((A.total / A.T.M.renda) * 100), A.total > A.T.M.renda ? 'erro' : undefined) : null}
                         {ref ? numeroPequeno('Por dia', brl(X.r.porDia)) : null}
                         {A.T.M.guardado > 0 ? numeroPequeno('Guardou', brl(A.T.M.guardado), 'ok') : null}
                       </View>

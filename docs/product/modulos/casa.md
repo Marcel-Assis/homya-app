@@ -65,7 +65,7 @@ Estado das regras das 16 funcionalidades: 1 nos-filhos, 11 nao-verificado, 4 lid
 - Sem fileira de atalhos; o resumo antigo e a liga saem do alto (a liga abre pelo troféu, DEC-M-099). Sem cômodo nenhum e sem poder criar (dependente), o bloco Cômodos some em vez de mostrar um cartão vazio. (`casa.seda`; evidência: `src/app/(abas)/casa.tsx#Casa`)
 - Cômodos mostra só os que pedem limpeza (a linha com cor) e uma linha que abre todos ("4 cômodos em dia, 1 sem tarefas · ver todos"); o que os outros fizeram saiu da Casa e fica no sino (Avisos › Na casa hoje e "Tudo o que aconteceu na casa"); a votação que espera o seu voto segue na Casa, em "Para votar" (DEC-M-079). (`casa.seda`; evidência: `src/app/(abas)/casa.tsx#Casa`)
 - A Casa não é central de contas (DEC-M-099): no cartão principal, só o custo de manter a casa no mês numa linha (DEC-M-120), puxado de Finanças (as contas da casa, os gastos divididos, o mercado e o carro); o toque abre Finanças, onde ficam pagar e o acerto. (`casa.seda`; evidência: `src/dados/regras/casaSeda.ts#custosDaCasa`)
-- O Mural, as Anotações e a Divisão da semana ficam em "Mais da casa"; a Divisão abre numa janela com a parte de cada um. A Liga saiu do cartão do alto e abre pelo troféu ao lado do sino, no alto das 5 abas (só com a liga ligada) (DEC-M-099). (`casa.seda`; evidência: `src/components/ui/TelaSeda.tsx#TelaSeda`)
+- O Mural e as Anotações ficam em "Mais da casa"; a Divisão da semana saiu (DEC-M-258). A Liga saiu do cartão do alto e abre pelo troféu ao lado do sino, no alto das 5 abas (só com a liga ligada) (DEC-M-099). (`casa.seda`; evidência: `src/components/ui/TelaSeda.tsx#TelaSeda`)
 - O pedido da liga (perto de subir nos 3 últimos dias da semana) sai do número do sino e do Hoje assim que a pessoa abre a Liga naquela semana; continua na lista do sino, sem contar (Gus, 25/12/2026: tocava no aviso e o número não saía). (`hoje.pedidos`; evidência: `src/dados/regras/pedidos.ts#numeroDoSino`)
 
 ## Personalizações (2)
@@ -84,7 +84,7 @@ Estado das regras das 16 funcionalidades: 1 nos-filhos, 11 nao-verificado, 4 lid
 | `I27` | casa → transversal | existente | PERMISSOES por morador (dependente) no app e my_perm nas regras de linha (RLS) do banco. |
 | `I36` | casa → tarefas | existente | A tarefa diz o cômodo (comodosDaTarefa); a página do cômodo mostra o que está em dia e o mais esquecido; o Dia da faxina cria os passos por cômodo. |
 
-## Código (41 arquivos, 5092 linhas)
+## Código (41 arquivos, 5043 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -95,11 +95,11 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/pets.ts` | 319 | Os pets da casa (v229, Gus 13/12/2026, prints aprovados em project-files/pets, DEC-M-135 a DEC-M-138), sem te… | TIPOS_PET, nomeDoTipo, TIPOS_CUIDADO, nomeDoCuidado, REPETE_CUIDADO, textoDoRepete, GRUPOS_CUIDADO, cuidadosDeSempre, gruposDoTipo, petDaTarefa, tituloDoCuidad… |
 | `src/app/(abas)/casa.tsx` | 252 | Casa na Homya Seda (DEC-M-020; enxuta pela DEC-M-120, Gus 12/12/2026): | Casa |
 | `src/dados/equipe.ts` | 246 | Ajustes › Ajuda: | versaoDoApp, useEquipe, mandarSugestao, temSenha, alterarSenha, useCompartilharPrecos, sairDaCasa, tirarDaCasa, CATEGORIAS_AVISO, SILENCIOS, HORAS_DA_MANHA, HO… |
-| `src/components/casa/QuemFez.tsx` | 240 | Casa › Quem fez o quê, uma página (Gus, 25/10): | useEmDia, PaginaQuemFez |
 | `src/dados/regras/pedidos.ts` | 224 | Para você responder: | pedidos, numeroDoSino, pedidosDoHoje |
 | `src/dados/casa.ts` | 217 | As gravações da Casa, como no PWA (saveGoal, applyGoalLocal e syncWeekGoal em js/house.js; startVote, castVot… | ctxCasaDe, useCtxCasa, useCasa |
 | `src/app/(abas)/comodo/[id].tsx` | 206 | A página do cômodo (Gus 25/10, "Páginas dedicadas"): |  |
 | `src/components/casa/Morador.tsx` | 191 | A página de quem mora, como SHEETS.member do PWA (js/house.js), agora página (Gus, 25/10): | PaginaMorador |
+| `src/components/casa/QuemFez.tsx` | 191 | Casa › Quem fez o quê, uma página (Gus, 25/10): | useEmDia, PaginaQuemFez |
 | `src/dados/regras/casaSeda.ts` | 191 | A Casa na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022; mockup v19 aprovado): | iniciais, tarefasDaSemana, cartaoDaSemana, semanaDoComodo, textoDaSemana, linhaDoComodo, sugestoesDaCasa, quandoDaTarefa, fraseDoEstado, divisaoDaSemana, tempo… |
 | `src/components/casa/Pedido.tsx` | 158 | Um pedido para você responder, com a resposta na própria linha quando ela cabe (votar, topar a dupla), como o… | LinhaPedido |
 | `src/dados/pets.ts` | 141 | As gravações dos pets da casa (v229): | usePets |

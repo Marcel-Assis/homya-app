@@ -1,11 +1,10 @@
 /* Registrar compra (Gus 01/11): a compra que a pessoa já sabe quanto foi, sem o modo mercado. Uma janela, um passo.
-   Formulários simples (Gus 12/12/2026, DEC-M-116): a pergunta é uma, "Quanto foi"; dia, mercado e bolso vêm prontos em pílulas e
+   Formulários simples (Gus 12/12/2026, DEC-M-116): a pergunta é uma, "Quanto foi"; dia e mercado vêm prontos em pílulas e
    marcar o que comprou da lista é opcional, num toque. "Anotar o preço de cada item" leva ao item por item (o preço vem do último
    daquele mercado, e o toque muda; dá para pôr o que veio fora da lista).
    Grava pela finish_purchase (useCompras().registrar) e avisa com Desfazer. */
-import { GrupoBolso } from '@/components/dinheiro/Bolso';
-import { BOLSO_CASA, nomeDoBolso } from '@/dados/regras/dinheiro';
-import { Calendar, ListChecks, Receipt, Store, Wallet } from 'lucide-react-native';
+import { BOLSO_CASA } from '@/dados/regras/dinheiro';
+import { Calendar, ListChecks, Receipt, Store } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
@@ -43,8 +42,6 @@ export function JanelaRegistrar({ aberta, aoFechar, aoNota }: { aberta: boolean;
 
 function Registrar({ preco, setPreco, aoFechar }: { preco: Marcado | null; setPreco: (m: Marcado | null) => void; aoFechar: () => void }) {
   const { dados } = useDados();
-  // o bolso da compra (v172): Casa, ou o Pessoal quando a pessoa está numa lista só dela
-  const [bolso, setBolso] = useState<string>(BOLSO_CASA);
   const { registrar } = useCompras();
   const aviso = useAviso();
   /* formulários simples (DEC-M-116): começa só pelo total; o preço de cada item é opcional */
@@ -107,7 +104,7 @@ function Registrar({ preco, setPreco, aoFechar }: { preco: Marcado | null; setPr
       const saem = dados.compras.filter(i => tirar.includes(i.id));
       its = [{ title: TOTAL_DA_COMPRA, quantity: null, price: v }, ...saem.map(i => ({ sid: i.id, title: i.title, quantity: i.quantity, price: null }))];
     }
-    const r = registrar(loja, dia, its, bolso);
+    const r = registrar(loja, dia, its, BOLSO_CASA);
     if (!r) return;
     aoFechar();
     aviso(`Compra registrada: ${brl(Number(r.ida.total))}${r.ida.store ? ` · ${r.ida.store}` : ''}`, { desfazer: r.desfazer });
@@ -116,8 +113,8 @@ function Registrar({ preco, setPreco, aoFechar }: { preco: Marcado | null; setPr
   /* a página do preço de um item, dentro da janela */
   if (preco) return <PaginaPreco m={todos.find(x => x.id === preco.id) ?? preco} aoSalvar={salvarPreco} />;
 
-  /* o dia, o mercado e o bolso já vêm escolhidos em pílulas (hoje, o último mercado, Casa); tocar numa abre só aquela escolha */
-  const ondeEQuando = <PilulasDaCompra quando={quando} aoQuando={setQuando} loja={loja} aoLoja={mudarLoja} lojas={lojas} bolso={bolso} aoBolso={setBolso} />;
+  /* o dia e o mercado já vêm escolhidos em pílulas (hoje, o último mercado); tocar numa abre só aquela escolha */
+  const ondeEQuando = <PilulasDaCompra quando={quando} aoQuando={setQuando} loja={loja} aoLoja={mudarLoja} lojas={lojas} />;
 
   return (
     <>
@@ -259,16 +256,14 @@ function PaginaPreco({ m, aoSalvar }: { m: Marcado; aoSalvar: (m: Marcado, v: nu
   );
 }
 
-/* Quando, Mercado e Bolso da compra em pílulas prontas: as mesmas no Registrar compra e no Finalizar do modo mercado
+/* Quando e Mercado da compra em pílulas prontas (toda compra é da casa, DEC-M-258): as mesmas no Registrar compra e no Finalizar do modo mercado
    (pente fino de UX, Gus 13/12/2026: as duas perguntavam o mesmo de dois jeitos) */
-export function PilulasDaCompra({ quando, aoQuando, loja, aoLoja, lojas, bolso, aoBolso }: {
+export function PilulasDaCompra({ quando, aoQuando, loja, aoLoja, lojas }: {
   quando: 'hoje' | 'ontem';
   aoQuando: (v: 'hoje' | 'ontem') => void;
   loja: string;
   aoLoja: (v: string) => void;
   lojas: string[];
-  bolso: string;
-  aoBolso: (b: string) => void;
 }) {
   return (
     <PilulasProntas
@@ -303,13 +298,6 @@ export function PilulasDaCompra({ quando, aoQuando, loja, aoLoja, lojas, bolso, 
               ) : null}
             </View>
           ),
-        },
-        {
-          id: 'bolso',
-          rotulo: 'Bolso',
-          icone: Wallet,
-          valor: nomeDoBolso(bolso),
-          conteudo: fechar => <GrupoBolso valor={bolso} aoMudar={b => (aoBolso(b), fechar())} className="mb-3" />,
         },
       ]}
     />

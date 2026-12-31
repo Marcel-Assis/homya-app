@@ -35,7 +35,7 @@ funcionalidades:
       evidencia: "src/app/(abas)/casa.tsx#Casa"
     - regra: 'A Casa não é central de contas (DEC-M-099): no cartão principal, só o custo de manter a casa no mês numa linha (DEC-M-120), puxado de Finanças (as contas da casa, os gastos divididos, o mercado e o carro); o toque abre Finanças, onde ficam pagar e o acerto.'
       evidencia: src/dados/regras/casaSeda.ts#custosDaCasa
-    - regra: 'O Mural, as Anotações e a Divisão da semana ficam em "Mais da casa"; a Divisão abre numa janela com a parte de cada um. A Liga saiu do cartão do alto e abre pelo troféu ao lado do sino, no alto das 5 abas (só com a liga ligada) (DEC-M-099).'
+    - regra: 'O Mural e as Anotações ficam em "Mais da casa"; a Divisão da semana saiu (DEC-M-258). A Liga saiu do cartão do alto e abre pelo troféu ao lado do sino, no alto das 5 abas (só com a liga ligada) (DEC-M-099).'
       evidencia: src/components/ui/TelaSeda.tsx#TelaSeda
     regras_estado: lido-no-codigo
     estado: implementada

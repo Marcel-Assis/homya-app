@@ -30,6 +30,9 @@ export function PaginaPerfil({ aoEditar }: { aoEditar?: () => void } = {}) {
         <Pressable accessibilityRole="button" accessibilityLabel="Editar perfil: foto e apelido" onPress={aoEditar} disabled={!aoEditar} className="active:opacity-80">
           <Avatar nome={casa.display_name} tamanho={96} borda={jogo ? bordaDe(ctx, ctx.eu) : null} escolha={jogo ? escolhaDoAnelDe(ctx, ctx.eu) : null} foto={fotoDe(ctx)} emoji={emojiDe(ctx)} />
         </Pressable>
+        <Texto estilo="titulo" numberOfLines={1}>
+          {casa.display_name}
+        </Texto>
         <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
           {casa.name}
         </Texto>

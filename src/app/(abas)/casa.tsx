@@ -9,7 +9,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ListChecks, NotebookPen, Sofa } from 'lucide-react-native';
 
-import { useAbrirCriar, useCriarDireto } from '@/components/CriarJanela';
+import { useAbrirCriar } from '@/components/CriarJanela';
 import { JanelaComodo, JanelaFaxina } from '@/components/casa/Janelas';
 import { pedirFalaNoChat, pedirFocoNoChat } from '@/dados/focoDoChat';
 import { CartaoDoResultado, CORES_DA_PREVIA, PreviaDivisao, PreviaNumero } from '@/components/eu/CartaoDoResultado';
@@ -30,6 +30,7 @@ import { resumoDasNotas, resumoDasTarefas, resumoDosComodos } from '@/dados/regr
 import { cartaoDaSemana, iniciais, linhaDoComodo, sugestoesDaCasa, tarefasDaSemana } from '@/dados/regras/casaSeda';
 import { secaoDaAba } from '@/dados/regras/busca';
 import { useSessao } from '@/dados/sessao';
+import { JanelaEditarCasa } from '@/components/casa/EditarCasa';
 import { mesChave } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
@@ -45,10 +46,10 @@ export default function Casa() {
   const { cores } = useSeda();
   const router = useRouter();
   const abrirCriar = useAbrirCriar();
-  const criarDireto = useCriarDireto();
   const comIA = useIALiberada();
   const sino = useSino();
   const [faxina, setFaxina] = useState(false);
+  const [editar, setEditar] = useState(false);
   const comeco = useComecarDaArea('casa');
   const [comodo, setComodo] = useState<string | null>(null);
   const [alvo, setAlvo] = useState<AlvoTarefa>(null);
@@ -115,6 +116,7 @@ export default function Casa() {
       contexto={nome}
       titulo="Casa"
       semTitulo
+      aoTocarTitulo={podeCasa ? { rotulo: 'Editar casa', aoTocar: () => setEditar(true) } : undefined}
       ia={{ sugestoes, aba: 'casa', dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push('/pedir')) : abrirCriar(secaoDaAba('casa'))), aoFalar: comIA ? () => (pedirFalaNoChat(), router.push('/pedir')) : undefined }}
       aoLadoDoTitulo={
         varias ? (
@@ -147,9 +149,6 @@ export default function Casa() {
               frase={resumoT.frase}
               detalhe={resumoT.detalhe}
               barra={resumoT.parte != null ? { parte: resumoT.parte, tom: cartao.atrasadas ? 'alerta' : 'ok', rotulo: `Tarefas da semana: ${cartao.feitas} de ${cartao.total} feitas` } : null}
-              acoes={[
-                { titulo: '+ Tarefa', principal: true, rotulo: 'Nova tarefa da casa', aoTocar: () => criarDireto('tarefa') },
-              ]}
             />
           )}
         </AlvoPasseio>
@@ -188,7 +187,7 @@ export default function Casa() {
             aoAbrir={() => router.push('/notas')}
             frase={resumoN?.frase ?? 'Nenhuma anotação ainda'}
             detalhe={resumoN ? resumoN.detalhe : 'senha do wi-fi, contatos, combinados da casa'}
-            acoes={resumoN ? [] : [{ titulo: '+ Anotação', aoTocar: () => router.push('/notas') }]}
+            acoes={resumoN ? [] : [{ titulo: '+ Anotação', aoTocar: () => router.push({ pathname: '/nota/[id]', params: { id: 'nova', de: 'casa', v: 'house' } }) }]}
           />
 
         {/* A votação que espera a sua resposta; o que os outros fizeram mora no sino */}
@@ -218,6 +217,7 @@ export default function Casa() {
         <MaisDaCasa seda sem={['notas']} moradores={varias ? undefined : { valor: 'Chamar alguém', aoTocar: () => router.push('/casa/moradores') }} />
       </View>
 
+      <JanelaEditarCasa aberta={editar} aoFechar={() => setEditar(false)} />
       <JanelaFaxina aberta={faxina} aoFechar={() => setFaxina(false)} />
       <JanelaComodo id={comodo} aoFechar={() => setComodo(null)} />
       <JanelaTarefa alvo={alvo} aoFechar={() => setAlvo(null)} />

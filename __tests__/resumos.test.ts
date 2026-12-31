@@ -59,8 +59,8 @@ describe('Compras', () => {
 
 describe('Hoje', () => {
   test('o número do dia em palavras', () => {
-    expect(numeroDoSeuDia(4, 9)).toEqual({ valor: '5 coisas', frase: 'ainda faltam hoje na casa · 4 já feitas' });
-    expect(numeroDoSeuDia(0, 1)).toEqual({ valor: '1 coisa', frase: 'ainda falta hoje na casa' });
+    expect(numeroDoSeuDia(4, 9)).toEqual({ valor: '5 coisas', frase: 'ainda faltam para você hoje · 4 já feitas' });
+    expect(numeroDoSeuDia(0, 1)).toEqual({ valor: '1 coisa', frase: 'ainda falta para você hoje' });
     expect(numeroDoSeuDia(3, 3).valor).toBe('Tudo feito');
     expect(numeroDoSeuDia(0, 0)).toEqual({ valor: null, frase: 'Nada para hoje' });
   });

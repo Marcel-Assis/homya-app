@@ -26,6 +26,7 @@ import { JanelaPlanos } from '@/components/eu/Planos';
 import { lerValor } from '@/dados/regras/compras';
 import { avisoDoKm, kmAgora, carroDe, valorDoItem, type Carro, type ItemCarro } from '@/dados/regras/carro';
 import { Abastecer } from './Carro';
+import { useNoAdicionar, type DentroDoAdicionar } from '@/components/noAdicionar';
 import { JanelaNota } from '@/components/compras/NotaFiscal';
 import { ChaveBolso, notaDoBolso, useMeusBolsos } from './Bolso';
 import { iconeDaLinha, iconeDoTipo } from './iconesDosTipos';
@@ -133,6 +134,19 @@ export function JanelaConta({ aberta, conta, mes, aoFechar, aoPagar, inicial }: 
   );
 }
 
+/* a Conta e o Gasto dentro da janela do + (DEC-M-257): os mesmos formulários, sem outra janela por cima nem as abas Conta do mês | Gasto */
+export function FormContaNova({ titulo, valor, aoFechar, ...dentro }: { titulo: string; valor: string; aoFechar: () => void } & DentroDoAdicionar) {
+  const salvar = useRef<() => boolean>(() => true);
+  return <FormDaConta conta={null} mes={mesChave()} aoFechar={aoFechar} salvarAoFechar={salvar} inicial={{ titulo, valor: valorDe(valor) }} dentro={dentro} />;
+}
+export function FormGastoNovo({ titulo, valor, aoFechar, ...dentro }: { titulo: string; valor: string; aoFechar: () => void } & DentroDoAdicionar) {
+  const { dados } = useDados();
+  const carro = carroDe(dados.carros);
+  const [abastecer, setAbastecer] = useState<{ valor: number | null; dia: string; titulo: string } | null>(null);
+  if (abastecer && carro) return <Abastecer l={null} c={carro} aoFechar={aoFechar} inicial={abastecer} />;
+  return <FormGasto g={null} inicial={{ titulo, valor, soEu: false, bolso: BOLSO_CASA }} aoFim={aoFechar} mes={mesChave()} carro={carro} aoAbastecer={setAbastecer} dentro={dentro} />;
+}
+
 function FormDaConta({
   conta,
   mes,
@@ -141,7 +155,9 @@ function FormDaConta({
   salvarAoFechar,
   inicial,
   aoTrocar,
+  dentro,
 }: {
+  dentro?: DentroDoAdicionar;
   conta: Conta | null;
   mes: string;
   aoFechar: () => void;
@@ -166,6 +182,7 @@ function FormDaConta({
   const [titulo, setTitulo] = useState(conta?.title ?? inicial?.titulo ?? '');
   const [valor, setValor] = useState(escrito(conta?.amount ?? inicial?.valor));
   const [varia, setVaria] = useState(!!conta?.variable);
+  const campoNome = useNoAdicionar(dentro, { titulo, valor });
   const [dia, setDia] = useState(conta ? String(conta.due_day) : inicial?.dia ? String(inicial.dia) : '10'); // a nova já vem com o dia 10 numa pílula (DEC-M-116), e um toque muda
   const [repete, setRepete] = useState<Repete>(conta ? repeteDe(conta) : mes < mesChave() || travada ? '0' : '1');
   const [parcelas, setParcelas] = useState(conta?.installments ? String(conta.installments) : '');
@@ -326,6 +343,7 @@ function FormDaConta({
 
   const nome = (
     <Campo
+      ref={campoNome}
       rotulo="Nome"
       value={titulo}
       onChangeText={v => (setTitulo(v), setErros(x => ({ ...x, titulo: undefined })))}
@@ -364,7 +382,7 @@ function FormDaConta({
         placeholder="0,00"
         grande
         erro={erros.valor}
-        aviso={!erros.valor && (lerValor(valor) ?? 99) < 5 && lerValor(valor) !== null ? 'Abaixo de R$ 5: confira a vírgula (180 é R$ 180,00; 1,80 é R$ 1,80).' : undefined}
+        aviso={erros.valor ? undefined : avisoPouco(valor)}
       />
       {/* Formulários simples (Gus 12/12/2026, DEC-M-116): só nome e valor à vista; o dia, o repete, quem paga e o bolso já vêm
           escolhidos em pílulas, e tocar numa abre só aquela escolha */}
@@ -857,20 +875,19 @@ function GastoOuConta({ valor, aoMudar }: { valor: 'g' | 'c'; aoMudar: (v: 'g' |
 /* so: os gastos que a linha de Finanças somou (a visão aberta: Seu, Da casa ou Tudo), para a lista bater com o número da linha;
    nota: uma frase sobre o que ficou de fora (em Seu, os da casa já estão na sua parte) */
 /* bolso: o Novo gasto aberto com um bolso à vista em Finanças (Empresa…) já vem nele */
-/* rascunho: o Novo gasto já com o que foi escrito na janela rápida do + ("Mais detalhes", DEC-M-217) */
-type Recorte = { vista?: Vista; inicio?: VistaExtrato; nota?: string; aoEntrada?: (x: Extra | null) => void; bolso?: string | null; rascunho?: Rascunho };
+type Recorte = { vista?: Vista; inicio?: VistaExtrato; nota?: string; aoEntrada?: (x: Extra | null) => void; bolso?: string | null };
 export function JanelaGastos({ aberta, mes, novo, aoFechar, ...r }: { aberta: boolean; mes: string; novo?: boolean; aoFechar: () => void } & Recorte) {
   return aberta ? <Gastos mes={mes} novo={!!novo} aoFechar={aoFechar} {...r} /> : null;
 }
 
 /* a janela monta aberta: começa na lista do mês ou direto no Novo gasto */
-function Gastos({ mes, novo, aoFechar, vista = 'tudo', inicio = 'saiu', nota, aoEntrada, bolso, rascunho }: { mes: string; novo: boolean; aoFechar: () => void } & Recorte) {
+function Gastos({ mes, novo, aoFechar, vista = 'tudo', inicio = 'saiu', nota, aoEntrada, bolso }: { mes: string; novo: boolean; aoFechar: () => void } & Recorte) {
   const { dados, eu } = useDados();
   const { cheio } = usePerfil();
   /* no limite de gastos do Grátis (60 por mês), o Novo gasto abre o Homya Plus no lugar; vale para toda porta (Finanças, o + e a Busca).
      Conta ao abrir, para o gasto que acabou de entrar não trocar a janela por baixo da pessoa */
   const [limite, setLimite] = useState(() => novo && cheio('gastos'));
-  const [pg, setPg] = useState<Pagina>(novo ? { tipo: 'novo', r: rascunho } : { tipo: 'lista' });
+  const [pg, setPg] = useState<Pagina>(novo ? { tipo: 'novo' } : { tipo: 'lista' });
   const salvarConta = useRef<() => boolean>(() => true);
   const dep = dados.membros.find(m => m.user_id === eu)?.role === 'dependent';
   const carro = dep ? null : carroDe(dados.carros);
@@ -928,7 +945,9 @@ function Gastos({ mes, novo, aoFechar, vista = 'tudo', inicio = 'saiu', nota, ao
 /* Extrato do mês (SHEETS.gastos do PWA): Saiu · Entrou · Tudo, o resumo (entrou, saiu, sobrou até agora), para onde foi e a
    lista por dia, o mais novo em cima. A linha Gastos abre em Saiu; as entradas abrem em Entrou. */
 export type VistaExtrato = 'saiu' | 'entrou' | 'tudo';
-const VISTA_DO_EXTRATO: Record<VistaExtrato, string> = { saiu: 'Só o que saiu', entrou: 'Só o que entrou', tudo: 'Entrou e saiu' };
+const VISTA_DO_EXTRATO: Record<VistaExtrato, string> = { saiu: 'o que saiu', entrou: 'o que entrou', tudo: 'o que entrou e saiu' };
+/* o texto do toque diz o que vem, não o que já está na tela (DEC-M-258) */
+const VER_NO_EXTRATO: Record<VistaExtrato, string> = { saiu: 'Ver só o que saiu', entrou: 'Ver o que entrou', tudo: 'Ver tudo' };
 const PROXIMA_VISTA: Record<VistaExtrato, VistaExtrato> = { saiu: 'entrou', entrou: 'tudo', tudo: 'saiu' };
 /* busca: na página dos gastos, só as linhas com essas letras no nome (sem acento, sem maiúscula) */
 export function Extrato({
@@ -998,15 +1017,15 @@ export function Extrato({
   };
   return (
     <>
-      {/* é um filtro, não uma seção (Homya Seda, sem fileira de pílulas): um texto à direita que troca Só o que saiu › Só o que entrou › Tudo */}
+      {/* é um filtro, não uma seção (Homya Seda, sem fileira de pílulas): um texto à direita que troca o que saiu › o que entrou › tudo */}
       <View className="mb-2 flex-row justify-end">
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`O que mostrar: ${VISTA_DO_EXTRATO[v]}. Toque para trocar`}
+          accessibilityLabel={`Mostrando ${VISTA_DO_EXTRATO[v]}. ${VER_NO_EXTRATO[PROXIMA_VISTA[v]]}`}
           onPress={() => setV(PROXIMA_VISTA[v])}
           className="min-h-toque justify-center px-1">
           <Texto estilo="detalhe" tom="suave">
-            {VISTA_DO_EXTRATO[v]}
+            {VER_NO_EXTRATO[PROXIMA_VISTA[v]]}
           </Texto>
         </Pressable>
       </View>
@@ -1093,7 +1112,9 @@ function FormGasto({
   carro,
   aoAbastecer,
   mes,
+  dentro,
 }: {
+  dentro?: DentroDoAdicionar;
   g: Gasto | null;
   aoFim: () => void;
   inicial?: Rascunho;
@@ -1119,6 +1140,10 @@ function FormGasto({
   const [lerNota, setLerNota] = useState(false);
   const [valor, setValor] = useState(g ? escrito(g.amount) : (inicial?.valor ?? ''));
   const [titulo, setTitulo] = useState(g?.title ?? inicial?.titulo ?? '');
+  const campoValor = useNoAdicionar(dentro, { titulo, valor });
+  /* no Grátis, passado o limite do mês, a janela do + deixa escrever e o Plus abre ao criar */
+  const { cheio } = usePerfil();
+  const planos = useJanelaPlanos();
   const [dia, setDia] = useState(g?.day ?? inicial?.dia ?? diaDoGastoNovo(mes, hoje));
   const [tipo, setTipo] = useState<string | null>(g ? (g.category ?? null) : (inicial?.tipo ?? null)); // no novo, sem escolha, vem do nome
   const [cartao, setCartao] = useState<string>(() => (g ? (g.bill_id ?? '') : ultimoCartao()));
@@ -1207,6 +1232,7 @@ function FormGasto({
         return aviso(`${conta.title} paga: ${brl(v as number)}`, { desfazer: volta });
       }
     }
+    if (cheio('gastos')) return planos.abrir(fraseDoLimite('gastos'));
     if (vs.length >= 2) {
       const desf = anotarParcelado({ title: t.slice(0, 40), category: tipoVale, day: dia, ...bolsoParaGravar(bolso), bill_id }, vs);
       aoFim();
@@ -1241,11 +1267,14 @@ function FormGasto({
       {/* só na Casa: a compra da nota é da casa (finish_purchase grava sem bolso nem "Só eu"); no Pessoal o botão não aparece */}
       {!g && !soEu ? <Botao titulo="Ler a nota fiscal" icone={QrCode} tipo="texto" className="-mt-1 mb-2" onPress={() => setLerNota(true)} /> : null}
       {lerNota ? <JanelaNota aberta aoFechar={() => setLerNota(false)} aoSalvo={() => (setLerNota(false), aoFim())} /> : null}
+      {planos.janela}
       <Campo
+        ref={campoValor}
         rotulo="Quanto (R$)"
         value={valor}
         onChangeText={x => (setValor(x), setErros(e => ({ ...e, valor: undefined })))}
         mascara="decimal"
+        grande
         placeholder="0,00"
         erro={erros.valor}
         aviso={erros.valor ? undefined : avisoPouco(valor)}
@@ -1652,7 +1681,7 @@ function Entrada({ x, mes, aoFechar }: { x: Extra | null; mes: string; soEu0: bo
         mascara="decimal"
         placeholder="0,00"
         erro={erros.valor}
-        aviso={!erros.valor && (lerValor(valor) ?? 99) < 5 && lerValor(valor) !== null ? 'Abaixo de 5: confira a vírgula (180 é 180,00; 1,80 é 1,80).' : undefined}
+        aviso={erros.valor ? undefined : avisoPouco(valor, '')}
       />
       {/* formulários simples (DEC-M-116): repete, bolso e moeda já vêm escolhidos em pílulas */}
       <PilulasProntas

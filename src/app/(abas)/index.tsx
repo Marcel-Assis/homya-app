@@ -297,7 +297,6 @@ export default function Hoje() {
     const col = venceuEm ? colunaDaHora(null, venceuEm) : colunaDaHora(null, hojeStr());
     const minha = (i.tipo === 'tarefa' || i.tipo === 'bloco') && i.t.assigned_to === eu;
     const detalhe = [
-      i.tipo === 'conta' ? (i.estado === 'atrasado' ? 'venceu' : 'vence hoje') : null,
       ...i.detalhe.filter(d => !i.hora || (d !== i.hora && d !== hora(i.hora.slice(0, 5)))),
       minha && comCasa ? 'sua vez' : null,
     ]

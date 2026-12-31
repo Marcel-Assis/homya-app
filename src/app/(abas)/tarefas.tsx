@@ -1,5 +1,5 @@
 /* Tarefas: o que tem para fazer, de hoje em diante (a aba tasks do PWA, js/tasks.js). No alto, as abas Hoje · Todas · Semana · Mês e, morando
-   junto, Seu › Da casa › Tudo à direita delas (abre no Seu, como Finanças). A lista por dia: o que venceu, hoje, amanhã, os próximos dias pelo
+   junto, "Ver só as minhas" à direita delas (abre com as de todos, DEC-M-258). A lista por dia: o que venceu, hoje, amanhã, os próximos dias pelo
    nome e o resto em "Depois", com os compromissos e a ida ao mercado no alto do dia; o círculo conclui com Desfazer e o nome abre a tarefa. As feitas hoje ficam recolhidas no fim. */
 import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
@@ -33,8 +33,8 @@ function comDia(grupo: string, t: Tarefa, partes: string[]) {
   return t.due_time ? [`${d} ${partes[0]}`, ...partes.slice(1)] : [d, ...partes].slice(0, 2);
 }
 
-const DE_QUEM: Record<Filtro, string> = { seu: 'Só as suas', casa: 'As da casa', tudo: 'De todos' };
-const PROXIMO_DE_QUEM: Record<Filtro, Filtro> = { seu: 'casa', casa: 'tudo', tudo: 'seu' };
+/* o texto à direita das abas diz o que o toque faz, não o estado de agora (DEC-M-258) */
+type DeQuem = Exclude<Filtro, 'casa'>;
 
 export default function Tarefas() {
   const { de, abrir: abrirPagina, ver, como, t: toque, pessoal, tarefa } = useLocalSearchParams<{ de?: string; abrir?: string; ver?: string; como?: string; t?: string; pessoal?: string; tarefa?: string }>();
@@ -44,15 +44,12 @@ export default function Tarefas() {
   const criar = useCriarDireto();
   const acoes = useAcoesDaTarefa();
   const [vista, setVista] = useState<'lista' | 'semana' | 'mes'>('lista');
-  const [filtro, setFiltro] = useState<Filtro>('seu');
+  const [filtro, setFiltro] = useState<DeQuem>('tudo');
   /* Quando: Hoje mostra só o que venceu e o de hoje, com as feitas de hoje riscadas (Gus 02/11) */
   const [quando, setQuando] = useState<'hoje' | 'tudo'>('tudo');
   const [alvo, setAlvo] = useState<AlvoTarefa>(null);
   const [comp, setComp] = useState<AlvoCompromisso>(null);
   const [projetos, setProjetos] = useState(false);
-  useEffect(() => {
-    if (de === 'casa') setFiltro('tudo'); // a linha Tarefas da Casa conta as de todos
-  }, [de]);
   /* o cartão Tarefas do Pessoal abre a Lista com as suas, onde o grupo Atrasadas vem no alto (Gus 02/11: a aba guardava o Dia ou
      o Mês e as atrasadas não apareciam); ver muda a cada toque, para valer de novo com a aba já aberta */
   useEffect(() => {
@@ -86,8 +83,8 @@ export default function Tarefas() {
   const nLista = dados.compras.filter(c => !c.checked).length;
   const ida = proximaIda(dados.mercado, hoje);
   const grupos = useMemo(
-    () => comExtras(porDia(juntas.soltas, hoje, juntas.dentro), filtro === 'casa' ? dados.compromissos.filter(e => !e.private) : dados.compromissos, { dia: ida, hora: dados.mercado.hora, n: nLista }, hoje, eu ?? ''),
-    [juntas, hoje, dados.compromissos, ida, dados.mercado.hora, nLista, eu, filtro],
+    () => comExtras(porDia(juntas.soltas, hoje, juntas.dentro), dados.compromissos, { dia: ida, hora: dados.mercado.hora, n: nLista }, hoje, eu ?? ''),
+    [juntas, hoje, dados.compromissos, ida, dados.mercado.hora, nLista, eu],
   );
   const abrir = { tarefa: (t: Tarefa | null, d?: string) => setAlvo({ t, dia: d }), compromisso: (e: Compromisso | null, d?: string) => setComp({ e, dia: d }), filme: (id: string) => router.navigate({ pathname: '/casa/filme/[id]', params: { id } }), habito: (id: string) => router.navigate({ pathname: '/habito/[id]', params: { id } }) };
   /* as de dentro já feitas hoje por qualquer pessoa da casa, riscadas dentro da mãe, como no Hoje */
@@ -112,8 +109,8 @@ export default function Tarefas() {
 
   return (
     <Tela titulo="Tarefas" voltar={de === 'casa' ? ['Casa', '/casa'] : de === 'eu' ? ['Você', '/eu'] : de === 'aba' ? undefined : ['Hoje', '/']} contexto={de === 'aba' ? 'O que tem para fazer' : undefined}>
-      {/* Homya Seda (DEC-M-022): uma fileira de abas sublinhadas, Hoje · Todas · Semana · Mês; morando junto, "de quem" é o texto à
-          direita da fileira, que troca Seu › Da casa › Tudo a cada toque */}
+      {/* Homya Seda (DEC-M-022): uma fileira de abas sublinhadas, Hoje · Todas · Semana · Mês; morando junto, o texto à direita
+          troca entre as de todos e só as suas */}
       <View className="mb-6">
         <AbasSeda
           rotulo="Como ver"
@@ -128,9 +125,9 @@ export default function Tarefas() {
           acao={
             junto
               ? {
-                  titulo: DE_QUEM[filtro],
-                  rotulo: `De quem: ${DE_QUEM[filtro]}. Toque para trocar`,
-                  aoTocar: () => setFiltro(PROXIMO_DE_QUEM[filtro]),
+                  titulo: filtro === 'tudo' ? 'Ver só as minhas' : 'Ver de todos',
+                  rotulo: filtro === 'tudo' ? 'Mostrando as de todos. Ver só as minhas' : 'Mostrando só as suas. Ver de todos',
+                  aoTocar: () => setFiltro(filtro === 'tudo' ? 'seu' : 'tudo'),
                 }
               : undefined
           }

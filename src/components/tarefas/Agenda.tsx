@@ -32,9 +32,16 @@ function Passar({ titulo, rotulo, aoPassar }: { titulo: string; rotulo: [string,
 }
 
 function ListaDoDia({ itens, dia, abrir, rotulo, vazio = true }: { itens: ItemAgenda[]; dia: string; abrir: Abrir; rotulo?: string; vazio?: boolean }) {
-  const { concluir, feita } = useDados();
+  const { concluir, feita, dados, eu } = useDados();
   const aviso = useAviso();
   const hoje = hojeStr();
+  /* de quem é a vez, como na lista de Tarefas (DEC-M-258) */
+  const vez = (t: Tarefa) => {
+    if (!t.assigned_to || dados.membros.length < 2) return '';
+    if (t.assigned_to === eu) return 'sua vez';
+    const nome = dados.membros.find(m => m.user_id === t.assigned_to)?.display_name;
+    return nome ? `vez de ${nome}` : '';
+  };
   return (
     <>
       <Grupo rotulo={rotulo ?? (dia === hoje ? 'Hoje' : diaFalado(dia, hoje))}>
@@ -50,7 +57,7 @@ function ListaDoDia({ itens, dia, abrir, rotulo, vazio = true }: { itens: ItemAg
               <LinhaItem
                 key={i.id}
                 titulo={i.titulo}
-                detalhe={[i.atrasado ? textoVenceu(i.t.due_date, hoje) : i.hora ? hora(i.hora) : ''].filter(Boolean)}
+                detalhe={[i.atrasado ? textoVenceu(i.t.due_date, hoje) : i.hora ? hora(i.hora) : '', vez(i.t)].filter(Boolean)}
                 estado={i.atrasado ? 'atrasado' : 'normal'}
                 rotuloConcluir={`Concluir ${i.titulo}`}
                 aoConcluir={() => aviso(feita(i.t), { desfazer: concluir(i.t) })}

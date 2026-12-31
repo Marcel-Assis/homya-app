@@ -55,7 +55,7 @@ export function useEquipe() {
     if (avisos.length) chamarFuncao('seen_announcements', { p_ids: avisos.map(a => a.id) }, null);
   }, [uid, avisos, vista]);
 
-  /* abriu Mensagens da equipe: as respostas contam como vistas */
+  /* abriu Novidades, onde as respostas aparecem desde que a página Mensagens da equipe saiu (DEC-M-258): as respostas contam como vistas */
   const verRespostas = useCallback(() => {
     const ids = naoVistas(respostas).map(r => r.id);
     if (!ids.length) return;
@@ -68,7 +68,7 @@ export function useEquipe() {
     avisos,
     respostas,
     /* a primeira vez neste aparelho não acende: quem abre o app pela primeira vez não tem "novo" para ver */
-    novidade: !!vista && vista.v != null && temNovidade(vista, versaoDoApp(), avisos),
+    novidade: (!!vista && vista.v != null && temNovidade(vista, versaoDoApp(), avisos)) || naoVistas(respostas).length > 0,
     primeira: !!vista && vista.v == null,
     verNovidades,
     verRespostas,

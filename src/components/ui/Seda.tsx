@@ -326,7 +326,7 @@ export type CategoriaDaAgenda = CategoriaSeda;
 
 
 type LinhaAgendaProps = {
-  /* a coluna da esquerda: na agenda da semana, o dia ('QUA' e '10'); no Hoje, a hora ('' e '19h') ou 'TODO\nDIA' pequeno sem hora (dia vazio) */
+  /* a coluna da esquerda: na agenda da semana, o dia ('QUA' e '10'); no Hoje, a hora ('' e '19h') ou 'SEM\nHORA' pequeno sem hora (dia vazio) */
   semana: string;
   dia: string;
   categoria: CategoriaDaAgenda;

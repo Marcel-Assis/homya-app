@@ -5,7 +5,6 @@
    a renda à casa conta com ela, como antes (regras/dinheiro.ts, mesDinheiro). */
 import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Pencil } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { BotaoSeda, Campo, CartaoVidro, DivisorSeda, JanelaSeda, LinhaSeda, SecaoSeda, useAviso } from '@/components/ui';
@@ -43,7 +42,7 @@ export default function QuantoCadaUmPoe() {
           <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>Entra na casa em {nomeMes(k)}</Text>
           <Text style={[s.numero, { color: cores.texto }]}>{brl(entra)}</Text>
           <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>
-            {entra ? `Contas e gastos da casa no mês: ${brl(sai)} · ${entra - sai >= 0 ? `sobra ${brl(entra - sai)}` : `faltam ${brl(sai - entra)}`}` : 'Diga quanto você põe por mês e peça aos outros o mesmo.'}
+            {entra ? `Contas e gastos da casa no mês: ${brl(sai)}` : 'Diga quanto você põe por mês e peça aos outros o mesmo.'}
           </Text>
         </CartaoVidro>
 
@@ -55,7 +54,7 @@ export default function QuantoCadaUmPoe() {
                 <LinhaSeda
                   marca={<Avatar nome={c.nome} tamanho={28} foto={c.foto} emoji={c.emoji} uid={c.uid} />}
                   titulo={c.uid === eu ? 'Você' : c.nome}
-                  detalhe={c.v == null ? 'ainda não disse' : 'por mês'}
+                  detalhe={c.uid === eu ? (c.v == null ? 'toque para dizer quanto' : 'por mês · toque para mudar') : c.v == null ? 'ainda não disse' : 'por mês'}
                   valor={c.v == null ? '—' : brl(c.v)}
                   tomValor="texto-suave"
                   aoTocar={c.uid === eu ? () => setMudar(true) : undefined}
@@ -65,9 +64,6 @@ export default function QuantoCadaUmPoe() {
           </CartaoVidro>
         </SecaoSeda>
 
-        <CartaoVidro>
-          <LinhaSeda icone={Pencil} titulo="Mudar quanto eu ponho" aoTocar={() => setMudar(true)} />
-        </CartaoVidro>
         <Text style={[s.nota, { color: cores['texto-suave'] }]}>Cada um muda só o seu valor. A casa vê o que cada um põe, nunca o salário.</Text>
       </View>
 

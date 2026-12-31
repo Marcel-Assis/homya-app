@@ -20,8 +20,12 @@ export function decimalDosDigitos(d: string) {
   return `${i.replace(/\B(?=(\d{3})+(?!\d))/g, '.')},${c}`;
 }
 
-/* o valor de fora está no formato da máscara? ("5,20" sim; "5,2", "1500", "R$ 3" não) */
-export const noFormatoDecimal = (v: string) => !v || decimalDosDigitos(v) === v;
+/* o valor de fora está no formato da máscara? ("5,20" e "3200,00", sem o ponto do milhar, sim; "5,2", "1500", "R$ 3" não).
+   Com o "3200,00" de fora, o campo que já abria preenchido virava livre e o mesmo gesto valia outro número (DEC-M-258) */
+export const noFormatoDecimal = (v: string) => {
+  const t = decimalDosDigitos(v);
+  return !v || t === v || t.replace(/\./g, '') === v;
+};
 
 /* com dois-pontos a cada dois algarismos, da direita para a esquerda, a partir de 3 algarismos */
 function comDoisPontos(d: string, max: number) {

@@ -9,7 +9,7 @@ import { Botao, Campo, Fichas, Grupo, Janela, Linha, LinhaChave, Segmentado, Tex
 import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { lerValor } from '@/dados/regras/compras';
-import { centavos, GASTO_TIPOS, mesDinheiro, type Vista } from '@/dados/regras/dinheiro';
+import { avisoPouco, centavos, GASTO_TIPOS, mesDinheiro, type Vista } from '@/dados/regras/dinheiro';
 import {
   comDivisao,
   comLimite,
@@ -252,7 +252,7 @@ function Limite({ tipo, k, vista, aoFechar }: { tipo: string | null; k: string; 
         mascara="decimal"
         placeholder="0,00"
         erro={erros.v}
-        aviso={!erros.v && (lerValor(valor) ?? 99) < 5 && lerValor(valor) !== null ? 'Abaixo de R$ 5: confira a vírgula (180 é R$ 180,00; 1,80 é R$ 1,80).' : undefined}
+        aviso={erros.v ? undefined : avisoPouco(valor)}
       />
       {c && M.tipos[c] > 0 ? <Nota>{`Em ${nomeMes(k)} já foram ${brl(centavos(M.tipos[c]))}.`}</Nota> : null}
       <Botao titulo="Salvar limite" onPress={salvar} />
