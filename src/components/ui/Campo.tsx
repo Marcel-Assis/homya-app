@@ -20,9 +20,12 @@ type Props = TextInputProps & {
   ref?: Ref<CampoRef>;
   /* número com vírgula, tempo, hora ou data: só algarismos, no teclado de números (src/lib/mascaras.ts) */
   mascara?: Mascara;
+  /* o valor em destaque (quanto custa, quanto pagou). Sem espaço em cima e embaixo: no iPhone e no Android a letra que não cabe na
+     altura do campo é cortada (na web ela só passa da borda), e o "0,00" aparecia pela metade (Marcel 31/12/2026, DEC-M-256) */
+  grande?: boolean;
 };
 
-export function Campo({ rotulo, erro, aviso, dica, direita, className, ref, mascara, ...p }: Props) {
+export function Campo({ rotulo, erro, aviso, dica, direita, className, ref, mascara, grande, ...p }: Props) {
   const { cores } = useTema();
   const teclado = useTecladoProps(p.multiline);
   const m = useMascara(mascara, p.value, p.onChangeText);
@@ -46,6 +49,7 @@ export function Campo({ rotulo, erro, aviso, dica, direita, className, ref, masc
             p.multiline ? 'min-h-[120px] rounded-xl' : 'rounded-full',
             erro ? 'border-destructive' : 'border-input focus:border-ring',
             direita ? 'pr-28' : null,
+            grande ? 'h-16 py-0 font-semi text-[28px]' : null,
             className,
           )}
         />

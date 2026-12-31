@@ -22,6 +22,7 @@ export function EscolhaChave<V extends string>({
   aoMudar,
   nota,
   notaIcone,
+  compacta,
 }: {
   rotulo: string;
   opcoes: OpcaoChave<V>[];
@@ -30,12 +31,14 @@ export function EscolhaChave<V extends string>({
   /* o que acontece com a escolha de agora, em palavras simples */
   nota?: string;
   notaIcone?: LucideIcon;
+  /* 4 nomes curtos cabem dividindo a largura, sem ícone: nenhum fica escondido na borda (DEC-M-256) */
+  compacta?: boolean;
 }) {
   const { cores } = useSeda();
-  const rola = opcoes.length > 3;
+  const rola = opcoes.length > 3 && !compacta;
   const botoes = opcoes.map(o => {
     const sel = o.v === valor;
-    const Ic = o.icone;
+    const Ic = compacta ? undefined : o.icone;
     return (
       <Pressable
         key={o.v}
@@ -43,7 +46,7 @@ export function EscolhaChave<V extends string>({
         accessibilityState={{ selected: sel }}
         accessibilityLabel={`${rotulo}: ${o.titulo}`}
         onPress={() => aoMudar(o.v)}
-        style={({ pressed }) => [s.opcao, rola ? s.opcaoRola : s.opcaoDivide, sel && { backgroundColor: cores.acao }, pressed && { opacity: 0.7 }]}>
+        style={({ pressed }) => [s.opcao, rola ? s.opcaoRola : s.opcaoDivide, compacta && s.opcaoCompacta, sel && { backgroundColor: cores.acao }, pressed && { opacity: 0.7 }]}>
         {Ic ? <Icone icone={Ic} tamanho={18} corSeda={sel ? cores['acao-texto'] : cores.texto} /> : null}
         <Text style={[s.texto, { color: sel ? cores['acao-texto'] : cores.texto }, sel && s.textoSel]} numberOfLines={1}>
           {o.titulo}
@@ -123,6 +126,7 @@ const s = StyleSheet.create({
   fileira: { gap: 6 },
   opcao: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 44, borderRadius: RAIO_SEDA.pilula },
   opcaoDivide: { flex: 1, paddingHorizontal: 8 },
+  opcaoCompacta: { paddingHorizontal: 2 },
   opcaoRola: { paddingHorizontal: 16 },
   texto: { fontFamily: FONTE.media, fontSize: tam(16) },
   textoSel: { fontFamily: FONTE.semi },

@@ -1,5 +1,5 @@
 /* As pílulas prontas (formulários simples, Gus 12/12/2026, DEC-M-116): numa janela de criar ou mudar, só 1 ou 2 campos ficam à vista;
-   o resto vem JÁ escolhido em pílulas, todas à vista (quebram de linha; rolando para o lado, a 4ª ficava escondida, DEC-M-255), e cada uma diz o que vai acontecer se a pessoa
+   o resto vem JÁ escolhido em pílulas, todas à vista, em duas colunas da mesma largura (a que sobra ocupa a linha inteira; Marcel 31/12/2026, DEC-M-256), e cada uma diz o que vai acontecer se a pessoa
    só salvar ("Hoje", "Não repete", "Você paga"). Tocar numa abre só aquela escolha, ali embaixo; escolheu, fecha (quem escolhe chama
    `fechar`). Uma pílula "acende" (contorno da cor da casa) quando o que a pessoa escreveu mudou o valor dela. Cores só por token da Seda. */
 import { useState, type ReactNode } from 'react';
@@ -75,8 +75,8 @@ export function PilulasProntas({ itens, nota }: { itens: (PilulaPronta | null | 
 const s = StyleSheet.create({
   bloco: { marginBottom: ESPACO_SEDA[4] },
   fileira: { flexDirection: 'row', flexWrap: 'wrap', gap: ESPACO_SEDA[2] },
-  pilula: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, borderRadius: RAIO_SEDA.pilula, paddingLeft: 14, paddingRight: 12 },
-  texto: { fontFamily: FONTE.media, fontSize: tam(15) },
+  pilula: { flexDirection: 'row', alignItems: 'center', gap: 6, flexGrow: 1, flexBasis: '45%', minWidth: 0, minHeight: 44, borderRadius: RAIO_SEDA.pilula, paddingLeft: 14, paddingRight: 12 },
+  texto: { flex: 1, fontFamily: FONTE.media, fontSize: tam(15) },
   abre: { marginTop: ESPACO_SEDA[2], borderRadius: 20, borderWidth: 1, paddingTop: ESPACO_SEDA[3], paddingHorizontal: ESPACO_SEDA[3] },
   nota: { fontFamily: FONTE.regular, fontSize: tam(13), lineHeight: tam(18), marginTop: ESPACO_SEDA[2], marginLeft: 2 },
 });

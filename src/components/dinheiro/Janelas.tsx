@@ -18,6 +18,7 @@ import { CONTA_MAX, GASTO_MAX, repeteDe, useDadosDinheiro, useDinheiro, type For
 import { useDados } from '@/dados/dados';
 import { usePerfil } from '@/dados/perfil';
 import { fraseDoLimite, limite } from '@/dados/regras/planos';
+import { contaDoGasto } from '@/dados/regras/adicionar';
 import { chaveProduto } from '@/dados/regras/anotar';
 import { router } from 'expo-router';
 import { useJanelaPlanos, useTravas } from '@/components/eu/Plus';
@@ -35,6 +36,7 @@ import {
   BOLSO_CASA,
   cartoesDaFatura,
   contaRepetida,
+  contasDoMes,
   ehDividida,
   extratoDoMes,
   faturaDe,
@@ -360,7 +362,7 @@ function FormDaConta({
         onChangeText={v => (setValor(v), setErros(x => ({ ...x, valor: undefined })))}
         mascara="decimal"
         placeholder="0,00"
-        className="h-16 font-semi text-[32px]"
+        grande
         erro={erros.valor}
         aviso={!erros.valor && (lerValor(valor) ?? 99) < 5 && lerValor(valor) !== null ? 'Abaixo de R$ 5: confira a vírgula (180 é R$ 180,00; 1,80 é R$ 1,80).' : undefined}
       />
@@ -722,7 +724,7 @@ function Pagar({ c, k, aoFechar, aoAbrirConta }: { c: Conta; k: string; aoFechar
         mascara="decimal"
         placeholder={ant ? escrito(Number(ant.amount)) : '0,00'}
         selectTextOnFocus
-        className="h-16 font-semi text-[32px]"
+        grande
         erro={erro}
         aviso={erro ? undefined : avisoPouco(valor)}
         dica={!erro && !p && c.amount != null && valor === escrito(inicial) ? 'Igual ao de costume. Toque para mudar.' : undefined}
@@ -1103,7 +1105,7 @@ function FormGasto({
 }) {
   const lin = useAberta();
   const { dados, eu } = useDados();
-  const { anotarGasto, mudarGasto, excluirGasto } = useDinheiro();
+  const { anotarGasto, mudarGasto, excluirGasto, pagarMes } = useDinheiro();
   const { anotarParcelado } = useParcelas();
   const aviso = useAviso();
   const hoje = hojeStr();
@@ -1194,6 +1196,17 @@ function FormGasto({
       return aoFim();
     }
     const vs = valoresDe(v);
+    /* "paguei a luz" com a Luz do mês ainda por pagar: marca a conta como paga, sem um gasto que somaria com ela (DEC-M-225). Vale para
+       o pago na hora e sem dividir; só a conta do mesmo Quem vê */
+    if (vs.length < 2 && !bill_id && !div.modo) {
+      const abertas = contasDoMes(dados.contas, kDia, dados.pagamentos).filter(c => !ehDividida(c) && !!c.private === soEu && !paga(pagamentoDe(c, kDia, dados.pagamentos)));
+      const conta = contaDoGasto(t, abertas, eu ?? '');
+      if (conta) {
+        const volta = pagarMes(conta, kDia, v as number, true, { dia });
+        aoFim();
+        return aviso(`${conta.title} paga: ${brl(v as number)}`, { desfazer: volta });
+      }
+    }
     if (vs.length >= 2) {
       const desf = anotarParcelado({ title: t.slice(0, 40), category: tipoVale, day: dia, ...bolsoParaGravar(bolso), bill_id }, vs);
       aoFim();

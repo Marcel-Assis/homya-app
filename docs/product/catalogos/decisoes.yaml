@@ -3113,3 +3113,16 @@ decisoes:
   - assistente
   estado: aprovada pelo proprietário
   revisar_quando: Se alguém sentir falta do tempo gasto ou das páginas de números.
+- id: DEC-M-256
+  quem: Marcel
+  datas:
+  - 31/12/2026
+  fonte: 'thread "Simplificar as telas do Homya" (projeto Homya): "eu aperto + e ele cria gasto, maior rolê pra criar uma conta" (05:57Z), "Quando aperto em detalhes vai pra uma página melhor, de conta e gasto" (05:59Z), "Essas três pílulas não estão alinhadas" (06:00Z) e "Publicar, abrindo em Conta" no cartão, com os prints (06:13Z)'
+  texto: 'O + de Finanças abre direto a página Conta do mês | Gasto, já na aba Conta do mês. Nas outras abas, a janela do + tem Tarefa · Gasto · Conta · Compra no alto, e tocar em Gasto ou Conta leva à mesma página, com o nome já escrito: a janela curta de gasto sai (revê a DEC-M-217), e o "paguei a luz" (DEC-M-225) passa para o Novo gasto. As pílulas prontas dos formulários ficam em duas colunas iguais, e a que sobra ocupa a linha inteira. O valor em destaque usa sempre o campo grande, que cabe a letra no iPhone.'
+  modulos:
+  - busca
+  - dinheiro
+  - tarefas
+  - design-system
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas anotarem menos gastos pelo +.
