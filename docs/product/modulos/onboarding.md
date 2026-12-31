@@ -49,7 +49,7 @@ Estado das regras das 7 funcionalidades: 5 nao-verificado, 1 nos-filhos, 1 lido-
 - Recomeçar leva a tarefa que repete para a próxima vez a partir de hoje, sem contar atraso; a de uma vez vem para hoje. (`onboarding.por-em-dia`; evidência: `src/dados/regras/comecar.ts#dataAoRecomecar`)
 - O pedido à Mya tem no máximo 1.900 letras e leva o que o Homya achou de velho. (`onboarding.por-em-dia`; evidência: `src/dados/regras/comecar.ts#pedidoDeVolta`)
 
-## Código (21 arquivos, 3053 linhas)
+## Código (20 arquivos, 2989 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -68,7 +68,6 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/comecar/DeVolta.tsx` | 121 | "Que bom te ver de volta!" no alto do Hoje (Gus 25/12/2026, prints 5-voltar-por-area e 6-mya-reformula, aprov… | useDeVolta, DeVolta |
 | `src/dados/regras/passo.ts` | 70 | O Próximo passo (G16 do PWA: | STEP_BORDER, TRILHA_FEITA, trilha, ROTA_DO_PASSO, PP_FECHADO, PP_FIM, progressoDaTrilha, paraMarcar, novaEtapa |
 | `src/components/comecar/Comecar.tsx` | 68 | O começo de cada área num lugar só (Gus 25/12/2026, prints 4-por-area-v2 e 5-voltar-por-area, aprovados 04:48… | useComecarDaArea, ComecarDaArea |
-| `src/components/entrada/BotaoGoogleWeb.tsx` | 64 | O botão do Google no site (homya.app): | BotaoGoogleWeb |
 | `src/dados/dicas.ts` | 58 | As dicas de uma vez e as prévias "Como funciona": | useDicas |
 | `src/dados/voltou.ts` | 57 | Quem volta depois de um tempo (Gus 25/12/2026, "parei de usar por um tempo, agora preciso atualizar o app com… | useVoltou |
 | `src/components/entrada/CartoesDaEntrada.tsx` | 50 | O alto da 1ª tela da entrada: | PERGUNTAS_DA_ENTRADA, CartoesDaEntrada |
