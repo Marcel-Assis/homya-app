@@ -429,7 +429,8 @@ funcionalidades:
       evidencia: src/dados/entrarWeb.ts#entrarComAppleNaWeb
     - regra: A sessão de recuperação abre formulário de nova senha em vez das áreas autenticadas; valida confirmação e identidade antes de atualizar.
       evidencia: src/dados/entrar.ts#salvarSenhaRecuperada
-    - Google e Apple no app instalado dependem de clientes e build novos (memória do projeto; não verificado no aparelho).
+    - regra: 'No app instalado, o Google abre a janela do próprio Google a partir do build 2.0.1 (DEC-M-261), com os IDs da web e do iPhone no EAS e no Supabase e um cliente Android por chave de assinatura da Play; sem os IDs ou com a assinatura desconhecida, entra pelo navegador. Não verificado no aparelho.'
+      evidencia: src/dados/entrar.ts#entrarComGoogle
     regras_estado: parcial
     estado: parcial
     validacao: Recuperação implementada em candidato; e-mail, allowlist, PKCE e aparelhos reais pendentes. Google no TestFlight pendente.

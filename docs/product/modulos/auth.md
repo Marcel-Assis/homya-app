@@ -27,7 +27,7 @@ Estado das regras das 1 funcionalidades: 1 parcial (critérios em [cobertura-sem
 - Sair é só deste aparelho (signOut local). (`auth`; evidência: `src/dados/sessao.tsx#SessaoProvider`)
 - No site (homya.app), Google e Apple abrem a janela deles a partir do próprio homya.app e o token vai ao Supabase por signInWithIdToken, com nonce; o Google mostra "continuar para homya.app" e não o endereço do Supabase (Gus 12/12/2026). O Google usa o botão oficial dele; sem o script do Google ou da Apple, ou fora de homya.app, a entrada segue pelo redirecionamento antigo. Depende de homya.app nas origens JavaScript do cliente web do Google e nas Return URLs do Services ID da Apple. (`auth`; evidência: `src/dados/entrarWeb.ts#entrarComAppleNaWeb`)
 - A sessão de recuperação abre formulário de nova senha em vez das áreas autenticadas; valida confirmação e identidade antes de atualizar. (`auth`; evidência: `src/dados/entrar.ts#salvarSenhaRecuperada`)
-- Google e Apple no app instalado dependem de clientes e build novos (memória do projeto; não verificado no aparelho). (`auth`; sem evidência)
+- No app instalado, o Google abre a janela do próprio Google a partir do build 2.0.1 (DEC-M-261), com os IDs da web e do iPhone no EAS e no Supabase e um cliente Android por chave de assinatura da Play; sem os IDs ou com a assinatura desconhecida, entra pelo navegador. Não verificado no aparelho. (`auth`; evidência: `src/dados/entrar.ts#entrarComGoogle`)
 
 ## Código (9 arquivos, 1144 linhas)
 
@@ -87,3 +87,9 @@ Estados: em análise 12, planejada 1. Nada aqui está aprovado só por estar lis
 - `EVO-IA-002` [em análise; P0] Resolver IA-002: src/dados/entrar.ts: resetPasswordForEmail aponta à raiz; src/dados/sessao.tsx não distingue PASSWORD_RECOVERY;…
 - `EVO-IA-005` [em análise; P0] Resolver IA-005: src/dados/entrar.ts usa identityToken; src/dados/conta.ts invoca account; implementação localizada em…
 - … +1 (veja o arquivo)
+
+## Decisões do proprietário (1)
+
+Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
+
+- `DEC-M-261` Marcel, 31/12/2026: O app instalado entra com Google pela janela do próprio Google, no Android e no iPhone, em vez do navegador que mostrava o endereço do Supabase. Sai na versão 2.0.1: o Android passa pelo teste fechado antes da loja, e o iPhone vai à revisã… (thread "Mostrar Homya no login com Google" (projeto Homya): "o conectar com sso mostrando um punhado de letras e supabase no final nao é ruim?" (17:19Z), "Cadastrar no Google Cloud" (17:22Z) e "Sim, Android e iPhone" (17:29Z), nos cartões de decisão)

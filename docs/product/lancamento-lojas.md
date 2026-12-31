@@ -6,19 +6,18 @@ e o presente de 14 dias (DEC-M-064, DEC-M-253; resumo em [monetizacao.md](moneti
 
 ## Onde estamos (31/12/2026, conferido no Play Console e na App Store Connect)
 
-- **Google Play**: a 1.0.2 (15) está no teste fechado; a ficha nova, os prints, a declaração sem saúde e a Segurança dos dados estão publicados. O pedido de
-  acesso à produção foi enviado em 30/12 e está em análise (até 7 dias, às vezes mais). As assinaturas `plus_mes` (plano básico `mensal`) e `plus_ano`
-  (`anual`) estão em rascunho, só para o Brasil: ativar na hora da compra de teste.
-- **App Store**: a 1.0.2 (26) está no TestFlight e a página da versão está preenchida, sem envio para revisão. Os contratos e os formulários fiscais estão ativos.
-- **Build 2.0.0** (Marcel, 31/12/2026): leva o enxugamento, a tela única do +, o cronômetro de tarefas e as abas sem o cartão do alto.
-- **Ordem que falta**: teste da 2.0.0 no aparelho › prints das telas que mudaram › compra de teste ([testar-compras.md](testar-compras.md)) › revisão da
-  Apple e, com o acesso liberado, produção no Google.
+- **Google Play**: a 2.0.0 (16) está publicada na loja desde 31/12, só no Brasil, com `plus_mes` e `plus_ano` ativos. Publicação gerenciada desligada:
+  versão enviada à produção e aprovada entra na loja sozinha.
+- **App Store**: a 2.0.0 (27) está em revisão desde 31/12, com publicação automática. Os contratos e os formulários fiscais estão ativos.
+- **Build 2.0.1** (Marcel, 31/12/2026, DEC-M-261): leva a janela do próprio Google para entrar, no Android e no iPhone. O Android passa pelo teste fechado e só
+  vai à loja depois do teste do login; o iPhone só vai à revisão depois que a Apple responder a 2.0.0.
+- **Ordem que falta**: login com Google na 2.0.1 no aparelho › compra de teste no Android ([testar-compras.md](testar-compras.md)) › resposta da Apple.
 
 ## Já pronto (04/12/2026)
 
 - O app compila para iPhone, Android e web com o código da `main` (`npx expo export` das três plataformas) e o `expo-doctor` passa nas 20 verificações.
 - Pacotes do Expo na versão que o SDK 58 pede; o número do build sobe sozinho no EAS (`appVersionSource: remote`).
-- **Versão** (Marcel, 30/12/2026): cada build novo sobe o número do app (depois da 2.0.0, 2.0.1, 2.0.2…), igual nas duas lojas; na Apple, a versão da página tem de ser a mesma do build.
+- **Versão** (Marcel, 30/12/2026): cada build novo sobe o número do app (depois da 2.0.1, 2.0.2, 2.0.3…), igual nas duas lojas; na Apple, a versão da página tem de ser a mesma do build.
 - Sem SDK de propaganda.
 - Janela de consentimento da IA (Antes de começar) antes do primeiro pedido, com a chave IA do Homya em Seu perfil (regra 5.1.2(i) da Apple).
 - Política (https://homya.app/privacidade), termos e excluir cadastro (https://homya.app/excluir-conta) no ar; a política já fala da IA.
@@ -26,11 +25,12 @@ e o presente de 14 dias (DEC-M-064, DEC-M-253; resumo em [monetizacao.md](moneti
 
 ## Depende do Gus ou do Marcel
 
-1. **Login com Google no Android**: o cliente OAuth Android no Google Cloud precisa da SHA-1 da chave de assinatura da Play
-   (8C:18:BD:5F:AF:B0:9C:C5:B6:5D:FF:79:E2:2A:58:42:C1:4F:BA:09, Gus 07/12/2026). A SHA-256 já está em `/.well-known/assetlinks.json`
-   e o `intentFilters` do Android está ligado: o convite abre o app no Android a partir do build seguinte.
-2. **Login com Google no app instalado**: `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` (e o cliente Android com o mesmo SHA-1) no ambiente `production`
-   do EAS. Sem eles, o Google entra pelo navegador, o que funciona mas é pior.
+1. **Login com Google no Android** (feito em 31/12/2026): a Play trocou a chave em 07/12 e assina com três (a de antes, a clássica atual e a pós-quântica). O Google
+   Cloud tem um cliente Android de `app.homya` para cada SHA-1, e o `/.well-known/assetlinks.json` tem as três SHA-256, para o convite abrir o app.
+   Trocou a chave na Play? Atualize os dois. As impressões ficam em Play Console › Assinatura de apps.
+2. **Login com Google no app instalado** (feito em 31/12/2026, vale do build 2.0.1 em diante): `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` e
+   `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` no ambiente `production` do EAS, e os IDs da web e do iPhone no provedor Google do Supabase. Sem eles, o Google entra pelo
+   navegador e mostra o endereço do Supabase, como na 2.0.0. Falta conferir no aparelho.
 3. **Conta de teste para a revisão** no banco de produção (só com ok): e-mail e senha, sem verificação em duas etapas, numa casa de exemplo com dois
    moradores, contas divididas, tarefas que se revezam e a lista de compras. O e-mail e a senha só no campo da loja.
 4. **E-mail de suporte** para a ficha.
