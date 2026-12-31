@@ -416,7 +416,7 @@ funcionalidades:
     nome: Entrar (e-mail e senha, Google, Apple, captcha)
     aliases: [login, cadastro, esqueci a senha, sign in]
     arquivos: ["src/app/entrar.tsx"]
-    simbolos: ["src/app/entrar.tsx#Entrar", src/components/entrada/CartoesDaEntrada.tsx#CartoesDaEntrada, src/components/entrada/Abertura.tsx#Abertura, src/dados/entrar.ts#entrarComSenha, src/dados/entrar.ts#entrarComGoogle, src/dados/entrar.ts#entrarComApple, src/dados/entrarWeb.ts#entrarComAppleNaWeb, src/components/entrada/BotaoGoogleWeb.tsx#BotaoGoogleWeb, src/dados/entrar.ts#esqueciSenha, src/dados/entrar.ts#salvarSenhaRecuperada, src/components/RecuperarSenha.tsx#RecuperarSenha, src/components/Captcha.tsx#Captcha, src/dados/sessao.tsx#SessaoProvider]
+    simbolos: ["src/app/entrar.tsx#Entrar", src/components/entrada/CartoesDaEntrada.tsx#CartoesDaEntrada, src/components/entrada/Abertura.tsx#Abertura, src/dados/entrar.ts#entrarComSenha, src/dados/entrar.ts#entrarComGoogle, src/dados/entrar.ts#entrarComApple, src/dados/entrarWeb.ts#entrarComAppleNaWeb, src/dados/entrarWeb.ts#irAoGoogle, src/dados/voltaDoGoogle.ts#pegarVoltaDoGoogle, src/dados/entrar.ts#esqueciSenha, src/dados/entrar.ts#salvarSenhaRecuperada, src/components/RecuperarSenha.tsx#RecuperarSenha, src/components/Captcha.tsx#Captcha, src/dados/sessao.tsx#SessaoProvider]
     problemas: [F-002, IA-002]
     regras:
     - regra: Erro de login vira frase da pessoa (sem internet, muitas tentativas) e sugere criar conta ou entrar conforme o erro.
@@ -425,7 +425,9 @@ funcionalidades:
       evidencia: src/dados/entrar.ts#entrarComSenha
     - regra: Sair é só deste aparelho (signOut local).
       evidencia: src/dados/sessao.tsx#SessaoProvider
-    - regra: 'No site (homya.app), Google e Apple abrem a janela deles a partir do próprio homya.app e o token vai ao Supabase por signInWithIdToken, com nonce; o Google mostra "continuar para homya.app" e não o endereço do Supabase (Gus 12/12/2026). O Google usa o botão oficial dele; sem o script do Google ou da Apple, ou fora de homya.app, a entrada segue pelo redirecionamento antigo. Depende de homya.app nas origens JavaScript do cliente web do Google e nas Return URLs do Services ID da Apple.'
+    - regra: 'No site e no PWA (homya.app), o Google abre na mesma aba a partir do próprio homya.app e devolve o token no endereço (response_type=id_token, com state e nonce, DEC-M-264); o token vai ao Supabase por signInWithIdToken, e a tela do Google nunca cita o endereço do Supabase. O endereço de volta https://homya.app/ tem de estar nas URIs de redirecionamento do cliente web do Google. Fora do homya.app, segue o redirecionamento antigo.'
+      evidencia: src/dados/entrarWeb.ts#irAoGoogle
+    - regra: 'No site, a Apple abre numa janelinha a partir do próprio homya.app e o token vai ao Supabase por signInWithIdToken, com nonce; sem o script da Apple, ou fora de homya.app, segue o redirecionamento antigo. Depende das Return URLs do Services ID da Apple.'
       evidencia: src/dados/entrarWeb.ts#entrarComAppleNaWeb
     - regra: A sessão de recuperação abre formulário de nova senha em vez das áreas autenticadas; valida confirmação e identidade antes de atualizar.
       evidencia: src/dados/entrar.ts#salvarSenhaRecuperada

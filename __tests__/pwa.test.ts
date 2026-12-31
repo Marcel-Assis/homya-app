@@ -38,7 +38,7 @@ describe('web instalável', () => {
     expect(sw).toContain("includes('text/html')"); // o arquivo que sumiu vira 404 e não fica guardado
   });
   it('as páginas que as lojas pedem ficam no site', () => {
-    for (const f of ['privacidade.html', 'termos.html', 'excluir-conta.html', 'conectar-ia.html']) expect(pub(f)).toContain('<title>');
+    for (const f of ['privacidade.html', 'termos.html', 'excluir-conta.html', 'conectar-ia.html', 'sobre.html']) expect(pub(f)).toContain('<title>');
     // as do Nivo (app pessoal), que abre em homya.app/nivo (Marcel 31/12/2026); a apresentação virou /nivo/sobre
     for (const f of ['privacidade', 'termos', 'excluir-conta', 'suporte', 'sobre']) expect(pub(`nivo/${f}.html`)).toContain('<title>');
   });
@@ -46,7 +46,7 @@ describe('web instalável', () => {
     expect(pub('sw.js')).toContain("!k.startsWith('nivo-')"); // as cópias guardadas do Nivo ficam
     const linha = pub('sw.js').match(/const PAGINA_SOLTA = (\/.+\/);/)?.[1] ?? '';
     const solta = new RegExp(linha.slice(1, -1));
-    for (const c of ['/conectar-ia.html', '/conectar-ia', '/privacidade.html', '/admin', '/excluir-conta', '/nivo/privacidade', '/nivo/excluir-conta.html', '/nivo', '/nivo/', '/nivo/homya/volta']) expect(solta.test(c)).toBe(true);
+    for (const c of ['/conectar-ia.html', '/conectar-ia', '/sobre', '/privacidade.html', '/admin', '/excluir-conta', '/nivo/privacidade', '/nivo/excluir-conta.html', '/nivo', '/nivo/', '/nivo/homya/volta']) expect(solta.test(c)).toBe(true);
     for (const c of ['/', '/hoje', '/eu/homya2', '/nivos']) expect(solta.test(c)).toBe(false);
   });
 });

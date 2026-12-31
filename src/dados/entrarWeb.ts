@@ -1,9 +1,10 @@
 /* Entrar com Google e Apple no site (homya.app) sem passar pela página do Supabase (Gus 12/12/2026: o login mostrava
-   "btxhdniugpyfmhtspiqj.supabase.co"). O Google e a Apple abrem a janela deles a partir do próprio homya.app e devolvem
+   "btxhdniugpyfmhtspiqj.supabase.co"). O Google (na mesma aba) e a Apple (numa janelinha) abrem a partir do próprio homya.app e devolvem
    o token direto para cá; o Supabase confere o token (signInWithIdToken), como o app instalado já faz.
    Os IDs abaixo são públicos (aparecem na página de login de qualquer site). Precisam, no Google Cloud, de homya.app em
-   "Origens JavaScript autorizadas" do cliente da web e, na Apple, de homya.app em "Return URLs" do Services ID. */
+   "URIs de redirecionamento autorizados" do cliente da web e, na Apple, de homya.app em "Return URLs" do Services ID. */
 import { supabase } from './supabase';
+import { CHAVE_IDA, type Ida, type Volta } from './voltaDoGoogle';
 
 export const GOOGLE_ID_WEB = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || '1072230822135-hjif62md5hmi063rbtk5nck9iq0pipdd.apps.googleusercontent.com';
 export const APPLE_ID_WEB = process.env.EXPO_PUBLIC_APPLE_SERVICES_ID || 'app.homya.entrar';
@@ -42,9 +43,50 @@ export async function novoNonce() {
 type Resultado = { erro?: string };
 const errou = (q: 'Google' | 'Apple') => ({ erro: `Não deu para entrar com ${q === 'Apple' ? 'a Apple' : 'o Google'} agora. Tente de novo em instantes.` });
 
-export async function entrarComTokenDoGoogle(token: string, nonce: string): Promise<Resultado> {
-  const r = await supabase.auth.signInWithIdToken({ provider: 'google', token, nonce });
-  return r.error ? errou('Google') : {};
+/* Google: a página do Google aberta na mesma aba e devolvida ao homya.app com o token no endereço (OpenID, response_type=id_token).
+   Não carrega script nem abre janelinha: o botão oficial de antes demorava, e quem tocava antes de ele carregar caía no caminho
+   antigo e via o endereço do Supabase (PWA do iPhone, Marcel 31/12/2026). O endereço de volta tem de estar, igualzinho, em
+   "URIs de redirecionamento autorizados" do cliente web no Google Cloud; nos outros endereços, o caminho antigo. */
+const VOLTA_DO_GOOGLE = 'https://homya.app/';
+
+export function enderecoDoGoogle(volta: string, state: string, resumo: string) {
+  const p = new URLSearchParams({
+    client_id: GOOGLE_ID_WEB,
+    redirect_uri: volta,
+    response_type: 'id_token',
+    scope: 'openid email profile',
+    nonce: resumo,
+    state,
+    prompt: 'select_account',
+    hl: 'pt-BR',
+  });
+  return `https://accounts.google.com/o/oauth2/v2/auth?${p.toString()}`;
+}
+
+/* devolve false quando este endereço não pode ir direto: quem chamou segue pelo caminho antigo */
+export async function irAoGoogle(): Promise<boolean> {
+  if (typeof window === 'undefined') return false;
+  if (`${window.location.origin}/` !== VOLTA_DO_GOOGLE) return false;
+  try {
+    const n = await novoNonce();
+    const { cru: state } = await novoNonce();
+    const ida: Ida = { state, cru: n.cru, quando: Date.now() };
+    window.localStorage.setItem(CHAVE_IDA, JSON.stringify(ida));
+    window.location.assign(enderecoDoGoogle(VOLTA_DO_GOOGLE, state, n.resumo));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function entrarComVoltaDoGoogle(v: Volta): Promise<Resultado> {
+  if ('erro' in v) return v.erro === 'cancelou' ? {} : errou('Google');
+  try {
+    const r = await supabase.auth.signInWithIdToken({ provider: 'google', token: v.token, nonce: v.cru });
+    return r.error ? errou('Google') : {};
+  } catch {
+    return errou('Google');
+  }
 }
 
 type AppleJS = {

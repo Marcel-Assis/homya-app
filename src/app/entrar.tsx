@@ -36,8 +36,8 @@ import { AbasSeda, Botao, Campo, FundoLuz, MarcaApple, MarcaGoogle, Texto, type 
 import { MarcaHomya } from '@/components/entrada/Abertura';
 import { CartoesDaEntrada } from '@/components/entrada/CartoesDaEntrada';
 import { guardarConvite } from '@/dados/conviteLink';
-import { BotaoGoogleWeb } from '@/components/entrada/BotaoGoogleWeb';
-import { loginDiretoNaWeb, prepararAppleNaWeb } from '@/dados/entrarWeb';
+import { entrarComVoltaDoGoogle, loginDiretoNaWeb, prepararAppleNaWeb } from '@/dados/entrarWeb';
+import { pegarVoltaDoGoogle } from '@/dados/voltaDoGoogle';
 import { appleNoAparelho, entrarComApple, entrarComGoogle, entrarComSenha, esqueciSenha, JA_ENTROU, type Desvio } from '@/dados/entrar';
 import { ler } from '@/lib/guardado';
 import { configurado } from '@/dados/supabase';
@@ -159,6 +159,17 @@ export default function Entrar() {
     if (Platform.OS === 'web' && loginDiretoNaWeb()) prepararAppleNaWeb().catch(() => {});
   }, []);
 
+  // no site, a volta da página do Google: o token que veio no endereço vira a sessão
+  useEffect(() => {
+    const v = Platform.OS === 'web' ? pegarVoltaDoGoogle() : null;
+    if (!v) return;
+    setEnviando('google');
+    void entrarComVoltaDoGoogle(v).then(r => {
+      setEnviando('');
+      if (r.erro) setErro({ social: r.erro });
+    });
+  }, []);
+
   const umToque = async (qual: 'apple' | 'google') => {
     setErro({});
     setAviso('');
@@ -273,23 +284,7 @@ export default function Entrar() {
                 className="mb-3"
               />
             )}
-            {Platform.OS === 'web' && loginDiretoNaWeb() ? (
-              /* no site, o botão oficial do Google, que entra sem passar pelo endereço do Supabase (Gus 12/12/2026) */
-              <BotaoGoogleWeb
-                escuro={tema === 'escuro'}
-                aoComecar={() => {
-                  setErro({});
-                  setEnviando('google');
-                }}
-                aoTerminar={r => {
-                  setEnviando('');
-                  if (r.erro) setErro({ social: r.erro });
-                }}
-                reserva={<Botao titulo="Continuar com Google" tipo="suave" marca={<MarcaGoogle />} onPress={() => umToque('google')} enviando={enviando === 'google'} />}
-              />
-            ) : (
-              <Botao titulo="Continuar com Google" tipo="suave" marca={<MarcaGoogle />} onPress={() => umToque('google')} enviando={enviando === 'google'} />
-            )}
+            <Botao titulo="Continuar com Google" tipo="suave" marca={<MarcaGoogle />} onPress={() => umToque('google')} enviando={enviando === 'google'} />
             {erro.social ? (
               <Texto estilo="detalhe" tom="atrasado" className="mt-3" accessibilityLiveRegion="polite">
                 {erro.social}

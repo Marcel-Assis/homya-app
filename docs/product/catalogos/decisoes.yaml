@@ -3210,6 +3210,16 @@ decisoes:
   - onboarding
   estado: aprovada pelo proprietário
   revisar_quando: Se quase ninguém assinar sem experimentar antes.
+- id: DEC-M-264
+  quem: Marcel
+  datas:
+  - 31/12/2026
+  fonte: 'projeto Homya, 31/12/2026: "No pwa continua mostrando o endereço do supabase" (22:07Z), "se é assim no site é assim na build, favor arrumar" (22:08Z) e "a questao nao é abrir a janela do proprio google, é o endereço que aparece, djsfhuiewsf.supabase invés de Homya" (22:08Z)'
+  texto: 'A tela do Google tem de dizer Homya, e nunca o endereço do Supabase, no site, no PWA e nos apps. No site, o botão do Google é o nosso e vai direto à página do Google pelo homya.app, sem o script nem o botão oficial dele (quem tocava antes de o script carregar caía no caminho antigo). Para o nome e o logo aparecerem no lugar de homya.app, a marca precisa ser verificada pelo Google: a página https://homya.app/sobre explica o app sem pedir login e é a página inicial informada no Google Cloud.'
+  modulos:
+  - auth
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o Google recusar a marca de novo ou o login falhar no PWA do iPhone.
 - id: DEC-M-265
   quem: Marcel
   datas:
