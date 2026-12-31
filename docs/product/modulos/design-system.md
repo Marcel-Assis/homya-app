@@ -41,9 +41,9 @@ Estado das regras das 3 funcionalidades: 3 lido-no-codigo (critérios em [cobert
 - Atalhos: N abre o Criar e / abre a conversa com a Mya; não valem dentro de um campo de texto nem com Ctrl, Cmd ou Alt (o Ctrl+N do navegador continua dele). (`design-system.computador`; evidência: `src/tema/largura.ts#teclaDeAtalho`)
 - As abas, as páginas, o chat e o modo mercado ficam numa coluna de 720 px no meio; o + flutuante não aparece (o Criar fica no menu da lateral), e a Mya e o campo dela ficam no alto da coluna, como no celular. (`design-system.computador`; evidência: `src/components/ui/TelaSeda.tsx#TelaSeda`)
 - As janelas (JanelaSeda, Janela, a folha curta e o Criar) abrem no meio da tela, numa caixa de até 600 px, e fecham no X, no Esc ou clicando fora. (`design-system.computador`; evidência: `src/components/ui/NoMeio.tsx#JanelaNoMeio`)
-- BlocoResumo (DEC-M-240): o bloco das abas que organizam: ícone, nome da parte e link no alto; a frase do estado e um detalhe; a barra quando há; os botões de organizar em pílulas numa linha só que rola para o lado. BotaoCriarOutra é a linha tracejada do fim da aba. O setor na linha do Hoje (LinhaAgenda setor) usa cores que passam 4,5:1. (`design-system.seda`; evidência: `src/components/ui/BlocoResumo.tsx#BlocoResumo`)
+- BlocoResumo (DEC-M-240): o bloco das abas que organizam: ícone, nome da parte e link no alto; a frase do estado e um detalhe; a barra quando há; os botões de organizar em pílulas numa linha só que rola para o lado. O setor na linha do Hoje (LinhaAgenda setor) usa cores que passam 4,5:1. (`design-system.seda`; evidência: `src/components/ui/BlocoResumo.tsx#BlocoResumo`)
 - Texto e texto suave passam 4,5:1 sobre o fundo, o cartão sólido e o vidro, nos dois temas e nas quatro cores da casa; pílula 4,5:1 sobre o fundo dela; faixa, check e barra 3:1. (`design-system.seda`; evidência: `__tests__/seda.test.ts`)
-- Formulários simples (DEC-M-116): à vista só 1 ou 2 campos; o resto vem pronto em PilulasProntas (cada pílula abre só a sua escolha e fecha ao escolher; a que o texto mudou acende) e o raro fica em Mais detalhes (MaisOpcoes), fechado também ao mudar um item. (`design-system.seda`; evidência: `src/components/ui/PilulasProntas.tsx#PilulasProntas`)
+- Formulários simples (DEC-M-116): à vista só 1 ou 2 campos; o resto vem pronto em PilulasProntas (todas à vista, quebrando de linha, DEC-M-255; cada pílula abre só a sua escolha e fecha ao escolher; a que o texto mudou acende) e o raro fica em Mais detalhes (MaisOpcoes), fechado também ao mudar um item. (`design-system.seda`; evidência: `src/components/ui/PilulasProntas.tsx#PilulasProntas`)
 - Quem vê no alto de todo formulário de criar, antes do nome (DEC-M-124): a chave ChaveQuemVe ("A casa \| Só eu") com a frase do que acontece embaixo, nunca numa pílula nem em Mais detalhes; o botão de criar repete a escolha ("Criar só para mim"). Conta, gasto e entrada usam a ChaveBolso ("De quem é": Casa, Pessoal, os bolsos criados), também morando sozinho; nas outras, morando sozinho, a chave some. (`design-system.seda`; evidência: `src/components/ui/ChaveQuemVe.tsx#ChaveQuemVe`)
 - A luz do fundo não usa filtro de desfoque: brilho e sombra são traços empilhados, e uma vela do fundo esconde a luz antes da lista. (`design-system.seda`; evidência: `src/components/ui/FundoLuz.tsx#FundoLuz`)
 - No Android o vidro vira cartão sólido (superficie), porque o desfoque é caro e falha em aparelhos antigos. (`design-system.seda`; evidência: `src/components/ui/Seda.tsx#CartaoVidro`)
@@ -68,7 +68,7 @@ Estado das regras das 3 funcionalidades: 3 lido-no-codigo (critérios em [cobert
 - A liga das casas abre pelo troféu ao lado do sino, no alto das 5 abas (DEC-M-099; antes ficava em destaque na Casa, DEC-M-029): liga do mês, lugar, quanto falta para subir e o ranking do grupo. (`design-system.seda`; evidência: `src/components/casa/Liga.tsx#PaginaDaLiga`)
 - O anel de luz tem dez cores para escolher desde o começo e Cobre, Prata e Ouro pelo nível; sem escolha, segue o tom do nível (DEC-M-029). (`design-system.seda`; evidência: `src/components/bordas/anel.ts#anelDe`)
 
-## Código (67 arquivos, 8390 linhas)
+## Código (67 arquivos, 8351 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -79,8 +79,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/Graficos.tsx` | 426 | Gráficos de Finanças, como no PWA (js/charts.js): | corDaFatia, Rosca, Barras, PrecoNoTempo, Barra, ArcoQueEnche, Anel, BarraDividida |
 | `src/components/ui/SedaLista.tsx` | 361 | Peças de lista da Homya Seda (Gus, 04/12/2026, DEC-M-020), nascidas com Finanças e para as próximas telas: | SecaoSeda, DivisorSeda, LinhaSeda, BotaoPilula, LinhaAtencao, LinhaRecolhida, BarraSeda, FichasSeda, AbasSeda, ChaveSeda |
 | `src/components/ui/TelaSeda.tsx` | 335 | A tela de aba na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): | CampoDaTela, useBalaoDaMya, TelaSeda |
-| `src/components/ui/Tela.tsx` | 324 | Tela de seção: | Tela |
 | `src/components/ui/Lista.tsx` | 304 | Lista agrupada, como nos Ajustes do iPhone: | Grupo, SecaoDoGrupo, Divisoria, AcaoNoPe, CaixaDoIcone, IconeTile, Linha, LinhaChave, Escolha, useAberta, QuemVe |
+| `src/components/ui/Tela.tsx` | 295 | Tela de seção: | Tela |
 | `src/tema/tokens.ts` | 282 | Tokens do design system do Homya: | PALETA_PADRAO, PALETAS, CORES, DEGRADE, COR_DO_ASSUNTO, CORES_DO_HABITO, corDoHabito, degradeDe, BRILHO_DO_BOTAO, NOMES_DO_HABITO, DALTONISMO, coresDe, FONTE, … |
 | `src/components/ui/LinhaItem.tsx` | 271 | A linha de um item (itemRowHtml do PWA): | LinhaItem, CirculoDoItem |
 | `src/tema/seda.ts` | 233 | Homya Seda: | COR_DA_CASA_PADRAO, FUNDO_SEDA_PADRAO, FUNDOS_SEDA, VERSAO_DO_FUNDO, MODO_SEDA_PADRAO, CORES_SEDA, ESTILO_PADRAO, ESTILOS, LIMA, CADERNO, CORES_DA_CASA, paleta… |
@@ -88,11 +88,11 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/Comemorar.tsx` | 206 | O retorno de concluir (Gus 02/11: | vibrar, Estouro, ComemorarProvider, useComemorar |
 | `src/components/ui/Previa.tsx` | 202 | A prévia da seção (Gus, 31/10): | Previa, usePrevia, BotaoComoFunciona |
 | `src/components/ui/PortasSeda.tsx` | 185 | Peças da Finanças completa (Gus, 12/12/2026), na Homya Seda: | LinhaPorta, EtapasSeda, DeslizarSeda, VezesSeda |
-| `src/components/ui/BlocoResumo.tsx` | 166 | O bloco de resumo das abas que organizam (Gus, 24/12/2026, DEC-M-240, print 2-telas de project-files/resumo-n… | BlocoResumo, BotaoCriarOutra |
+| `src/components/ui/Fichas.tsx` | 168 | Fichas de um toque, em pílula (as sugestões, os dias da semana, o que pesou): | Fichas, FiltroFichas, Atalhos |
 | `src/components/ui/mya/pose.ts` | 165 | A Mya (Gus, 10/12/2026): | MOMENTOS_MYA, NOME_DO_MOMENTO, MISTURA_S, DURACAO_DO_PRONTO_S, suave, piscar, misturar, pose, PULINHO_S, comJeito, comHumor |
-| `src/components/ui/Fichas.tsx` | 161 | Fichas de um toque, em pílula (as sugestões, os dias da semana, o que pesou): | Fichas, FiltroFichas, Atalhos |
 | `src/components/ui/Cartao.tsx` | 157 | O cartão de número: | CORES_DO_CARTAO, corDoCartao, Cartao, CartaoNovo, Cartoes |
 | `src/tema/TemaProvider.tsx` | 151 | Tema e paleta do app: | TemaProvider, corDaBarraDoSistema, estiloDe, TemaEscuro, useTemaOpcional, useTema, useSeda |
+| `src/components/ui/BlocoResumo.tsx` | 149 | O bloco de resumo das abas que organizam (Gus, 24/12/2026, DEC-M-240, print 2-telas de project-files/resumo-n… | BlocoResumo |
 | `src/components/ui/Aviso.tsx` | 143 | Aviso curto no alto da tela, logo abaixo da barra de status, como os avisos do iPhone: | AvisoProvider, useAviso |
 | `src/components/ui/ChaveQuemVe.tsx` | 132 | A chave do Quem vê no alto do formulário de criar (Gus, 12/12/2026, DEC-M-124): | EscolhaChave, ChaveQuemVe, ChaveQuemVeAntiga |
 | `src/components/ui/JanelaSeda.tsx` | 131 | A janela da Homya Seda (Gus, 04/12/2026, DEC-M-020): | JanelaSeda, FolhaSeda |

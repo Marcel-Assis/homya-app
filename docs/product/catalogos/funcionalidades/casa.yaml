@@ -16,10 +16,10 @@ funcionalidades:
     mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     nome: Casa na Homya Seda (a semana da casa)
     aliases: [esta semana, casa na semana, casa seda, agenda da semana]
-    descricao: 'A aba na identidade Seda (DEC-M-020). Desde a DEC-M-240 (Gus, 24/12/2026: as abas organizam, o Hoje executa) a tela inteira é uma pilha de blocos de resumo (BlocoResumo), um por parte que a casa usa: Tarefas, Cômodos, Pets, Mural, Custo da casa e Anotações, cada um com o estado em uma frase e os botões de organizar (+ Tarefa, Quem fez o quê, Dia da faxina, + Cômodo, Pôr ração na lista, Escrever no mural); depois Para votar, "Criar outra coisa na casa" e Mais da casa sem as linhas que já têm bloco.'
+    descricao: 'A aba na identidade Seda (DEC-M-020). Desde a DEC-M-240 (Gus, 24/12/2026: as abas organizam, o Hoje executa) a tela inteira é uma pilha de blocos de resumo (BlocoResumo), um por parte que a casa usa: Tarefas, Cômodos, Pets, Mural e Anotações, cada um com o estado em uma frase e os botões de organizar (+ Tarefa, Quem fez o quê, Dia da faxina, + Cômodo, Pôr ração na lista, Escrever no mural); depois Para votar e Mais da casa sem as linhas que já têm bloco. O Custo da casa (repetia Finanças) e o "Criar outra coisa na casa" (repetia o +) saíram na DEC-M-255.'
     onde: aba Casa (/casa)
-    arquivos: [src/components/casa/CustosDaCasa.tsx, src/dados/regras/atalhosDaCasa.ts, src/dados/regras/atalhos.ts, src/dados/regras/linhasDaCasa.ts, src/dados/regras/telas.ts]
-    simbolos: ["src/app/(abas)/casa.tsx#Casa", src/components/casa/CustosDaCasa.tsx#useCustoDaCasa, src/dados/regras/resumos.ts#resumoDasTarefas, src/dados/regras/resumos.ts#resumoDosComodos, src/dados/regras/resumos.ts#resumoDoMural, src/dados/regras/resumos.ts#resumoDasNotas, src/components/casa/CustosDaCasa.tsx#CustoNaLinha, src/dados/regras/casaSeda.ts#cartaoDaSemana, src/dados/regras/casaSeda.ts#tarefasDaSemana, src/dados/regras/casaSeda.ts#linhaDoComodo, src/dados/regras/casaSeda.ts#sugestoesDaCasa, src/components/casa/Pedido.tsx#LinhaPedido]
+    arquivos: [src/dados/regras/atalhosDaCasa.ts, src/dados/regras/atalhos.ts, src/dados/regras/linhasDaCasa.ts, src/dados/regras/telas.ts]
+    simbolos: ["src/app/(abas)/casa.tsx#Casa", src/dados/regras/resumos.ts#resumoDasTarefas, src/dados/regras/resumos.ts#resumoDosComodos, src/dados/regras/resumos.ts#resumoDoMural, src/dados/regras/resumos.ts#resumoDasNotas, src/dados/regras/casaSeda.ts#cartaoDaSemana, src/dados/regras/casaSeda.ts#tarefasDaSemana, src/dados/regras/casaSeda.ts#linhaDoComodo, src/dados/regras/casaSeda.ts#sugestoesDaCasa, src/components/casa/Pedido.tsx#LinhaPedido]
     regras:
     - regra: 'Blocos de resumo (DEC-M-240): Tarefas diz quanto falta até domingo ("Faltam 4 até domingo", "8 de 12 feitas · 1 atrasada: <nome>", barra âmbar com atrasada); Cômodos põe na frase o que mais pede limpeza e conta os outros; Pets, a ração acabando primeiro; Mural, o último recado e há quanto tempo; Anotações, quantas e a mais nova (sem nenhuma, ensina para que servem). Cada bloco some quando a parte não tem nada; marcar como feita fica no Hoje.'
       evidencia: src/dados/regras/resumos.ts#resumoDasTarefas
@@ -96,7 +96,7 @@ funcionalidades:
   - id: casa.comodos
     mcp: {estado: coberto, blocos: [ver_moradores, ver_combinados, mudar_comodos]}
     nome: Cômodos
-    descricao: Os cômodos da casa, o que está em dia em cada um e o mais esquecido.
+    descricao: 'Os cômodos da casa, o que está em dia em cada um e as 3 últimas coisas feitas ali (Quem cuida e Mais esquecido saíram da página, DEC-M-255).'
     arquivos: ["src/app/(abas)/comodo/[id].tsx"]
     simbolos: ["src/app/(abas)/comodo/[id].tsx#PaginaComodo", src/components/casa/Janelas.tsx#JanelaComodo, src/dados/regras/comodo.ts#maisEsquecido, src/dados/regras/casa.ts#resumoDoComodo, src/dados/casa.ts#useCasa.salvarComodos]
     integracoes: [I36]
@@ -117,7 +117,7 @@ funcionalidades:
     mcp: {estado: parcial, blocos: [ver_detalhe, ver_tarefas], motivo: "Lê quem fez cada tarefa (ver_detalhe); o placar não."}
     nome: Quem fez o quê
     aliases: [na casa, atividade, o que aconteceu]
-    descricao: 'A semana ou o mês de cada um, o tempo gasto, o bloco "Na casa" (o que aconteceu, do mais novo ao mais antigo, com a votação aberta; era a página /casa/atividade, que se juntou a esta: DEC-M-185) e o acompanhamento do Plus. "Tudo o que aconteceu na casa" do sino abre aqui.'
+    descricao: 'A semana ou o mês de cada um, o bloco "Na casa" (o que aconteceu, do mais novo ao mais antigo, 5 à vista e o resto em Ver mais, com a votação aberta; era a página /casa/atividade, que se juntou a esta: DEC-M-185) e, no Plus, as tarefas por dia e a divisão (o tempo gasto, os quadros de número, as mais feitas e as semanas da casa saíram, DEC-M-255). "Tudo o que aconteceu na casa" do sino abre aqui.'
     arquivos: ["src/app/(abas)/casa/quem-fez.tsx"]
     simbolos: [src/components/casa/QuemFez.tsx#PaginaQuemFez, src/components/casa/NaCasa.tsx#useEventosDaCasa, src/components/casa/NaCasa.tsx#LinhaEvento, src/dados/regras/pontos.ts#quemFez, src/dados/regras/casa.ts#equilibrio]
     regras_estado: nao-verificado

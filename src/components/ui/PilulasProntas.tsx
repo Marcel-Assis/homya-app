@@ -1,9 +1,9 @@
 /* As pílulas prontas (formulários simples, Gus 12/12/2026, DEC-M-116): numa janela de criar ou mudar, só 1 ou 2 campos ficam à vista;
-   o resto vem JÁ escolhido numa fileira de pílulas (numa linha só, rolando para o lado), e cada uma diz o que vai acontecer se a pessoa
+   o resto vem JÁ escolhido em pílulas, todas à vista (quebram de linha; rolando para o lado, a 4ª ficava escondida, DEC-M-255), e cada uma diz o que vai acontecer se a pessoa
    só salvar ("Hoje", "Não repete", "Você paga"). Tocar numa abre só aquela escolha, ali embaixo; escolheu, fecha (quem escolhe chama
    `fechar`). Uma pílula "acende" (contorno da cor da casa) quando o que a pessoa escreveu mudou o valor dela. Cores só por token da Seda. */
 import { useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ChevronDown, ChevronUp, type LucideIcon } from 'lucide-react-native';
 
 import { useSeda } from '@/tema/TemaProvider';
@@ -32,7 +32,7 @@ export function PilulasProntas({ itens, nota }: { itens: (PilulaPronta | null | 
   const atual = lista.find(x => x.id === aberta) ?? null;
   return (
     <View style={s.bloco}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.fileira} keyboardShouldPersistTaps="handled">
+      <View style={s.fileira}>
         {lista.map(p => {
           const sel = p.id === aberta;
           const cor = sel ? cores['acao-texto'] : cores.texto;
@@ -60,7 +60,7 @@ export function PilulasProntas({ itens, nota }: { itens: (PilulaPronta | null | 
             </Pressable>
           );
         })}
-      </ScrollView>
+      </View>
       {atual ? (
         <Abre>
           <View style={[s.abre, { backgroundColor: cores.superficie, borderColor: cores.borda }]}>{atual.conteudo(() => setAberta(null))}</View>
@@ -74,7 +74,7 @@ export function PilulasProntas({ itens, nota }: { itens: (PilulaPronta | null | 
 
 const s = StyleSheet.create({
   bloco: { marginBottom: ESPACO_SEDA[4] },
-  fileira: { gap: ESPACO_SEDA[2], paddingRight: ESPACO_SEDA[4] },
+  fileira: { flexDirection: 'row', flexWrap: 'wrap', gap: ESPACO_SEDA[2] },
   pilula: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, borderRadius: RAIO_SEDA.pilula, paddingLeft: 14, paddingRight: 12 },
   texto: { fontFamily: FONTE.media, fontSize: tam(15) },
   abre: { marginTop: ESPACO_SEDA[2], borderRadius: 20, borderWidth: 1, paddingTop: ESPACO_SEDA[3], paddingHorizontal: ESPACO_SEDA[3] },

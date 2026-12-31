@@ -4,10 +4,10 @@
    a renda, a sobra e os limites ficam lá; Gus 06/12). Mês, de cima para baixo:
    1. a comparação com o mês passado, quanto da renda e por dia; 2. as sugestões da IA (1 pedido; ficam guardadas no aparelho);
    3. para onde foi: a barra por tipo e cada tipo abre os itens dele (os itens somam o tipo, os tipos somam o total);
-   4. fixas e dia a dia; 5. as maiores saídas; 6. as contas que vieram diferentes da média; 7. o mercado; 8. os últimos 6 meses;
-   9. por pessoa.
+   4. as contas que vieram diferentes da média; 5. os últimos 6 meses; 6. por pessoa.
    Ano: o total, a média, o que sobrou e quanto da renda; as sugestões da IA; o mês a mês; para onde foi (com o que entrou em cada
-   tipo, o mesmo nome junto); o que mais subiu; fixas e dia a dia; onde mais foi dinheiro; o mercado; cada mês.
+   tipo, o mesmo nome junto); o que mais subiu; cada mês. Fixas e dia a dia, as maiores saídas e os quadros do mercado saíram da tela
+   (DEC-M-255): repetiam "Para onde foi" em outro corte. Os números deles seguem no resumo que a Mya lê.
    Regras em src/dados/regras/analises.ts e analisesMais.ts. */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -26,7 +26,7 @@ import { useBolsos } from '@/dados/bolsos';
 import { usePerfil } from '@/dados/perfil';
 import { avaliacaoGuardada, avaliarMes, type Avaliacao } from '@/dados/avaliarFinancas';
 import { analiseDoMes, anoDinheiro, porPessoa, type Fatia } from '@/dados/regras/analises';
-import { agrupar, anoEmDetalhe, contasQueMudaram, contasQueSubiramNoAno, fixasEDiaADia, itensDaFatia, itensQueSairam, mercadoDoMes, tipoNaLinha, resumoDoAnoParaIA, resumoParaIA, ritmo, type ItemSaiu } from '@/dados/regras/analisesMais';
+import { agrupar, anoEmDetalhe, contasQueMudaram, contasQueSubiramNoAno, fixasEDiaADia, itensDaFatia, itensQueSairam, mercadoDoMes, resumoDoAnoParaIA, resumoParaIA, ritmo, type ItemSaiu } from '@/dados/regras/analisesMais';
 import { totalDoMes, type Vista } from '@/dados/regras/dinheiro';
 import { planoDoMes } from '@/dados/regras/plano';
 import { corDoTipo } from '@/dados/regras/dinheiroSeda';
@@ -234,7 +234,7 @@ export default function Analises() {
               {curtinho(x.v)}
             </Text>
             <View style={[s.colunaTrilho, { backgroundColor: cores.barra }]}>
-              <View style={{ height: `${Math.max(2, (x.v / max) * 100)}%`, backgroundColor: x.k === destaque ? cores.marca : cores['texto-suave'], borderRadius: RAIO_SEDA.pilula, opacity: x.k === destaque ? 1 : 0.55 }} />
+              <View style={{ height: `${Math.max(2, (x.v / max) * 100)}%`, backgroundColor: x.k === destaque ? cores.marca : cores['texto-suave'], borderRadius: tam(8), opacity: x.k === destaque ? 1 : 0.55 }} />
             </View>
             <Text style={[s.pequeno, { color: x.k === destaque ? cores.texto : cores['texto-suave'] }]}>{curtoMes(x.k)}</Text>
           </View>
@@ -316,33 +316,7 @@ export default function Analises() {
                   </CartaoVidro>
                 </SecaoSeda>
 
-                {/* 4. de todo mês × do dia a dia */}
-                {X.fd.fixas > 0 && X.fd.dia > 0 ? (
-                  <SecaoSeda titulo="Contas fixas e dia a dia" nota="Fixas: as contas de todo mês. Dia a dia: gastos, mercado e carro, onde dá para mexer mais rápido.">
-                    <CartaoVidro>
-                      <PreviaDivisao
-                        linhas={[
-                          { nome: 'Contas fixas', parte: X.fd.fixas / X.fd.total, cor: 'cat-casa', detalhe: brl(X.fd.fixas) },
-                          { nome: 'Dia a dia', parte: X.fd.dia / X.fd.total, cor: 'cat-servicos', detalhe: brl(X.fd.dia) },
-                        ]}
-                      />
-                    </CartaoVidro>
-                  </SecaoSeda>
-                ) : null}
-
-                {/* 5. as maiores saídas */}
-                <SecaoSeda titulo="As maiores saídas">
-                  <CartaoVidro>
-                    {X.itens.slice(0, 5).map((x, i) => (
-                      <View key={`${x.t}-${i}`}>
-                        {i ? <DivisorSeda /> : null}
-                        <LinhaSeda titulo={x.t} detalhe={[tipoNaLinha(x, nomeDoTipo), x.d ? curto(x.d) : ''].filter(Boolean).join(' · ')} valor={brl(x.v)} />
-                      </View>
-                    ))}
-                  </CartaoVidro>
-                </SecaoSeda>
-
-                {/* 6. as contas que vieram diferentes */}
+                {/* 4. as contas que vieram diferentes */}
                 {X.mudaram.length ? (
                   <SecaoSeda titulo="Contas que mudaram" nota="Comparadas com a média do que você pagou nos meses antes.">
                     <CartaoVidro>
@@ -361,25 +335,7 @@ export default function Analises() {
                   </SecaoSeda>
                 ) : null}
 
-                {/* 8. o mercado */}
-                {X.mk.n ? (
-                  <SecaoSeda titulo="Mercado">
-                    <CartaoVidro>
-                      <View style={s.minis}>
-                        {numeroPequeno('Idas', String(X.mk.n))}
-                        {numeroPequeno('Por ida', brl(X.mk.porIda))}
-                        {numeroPequeno('No mês', brl(X.mk.total))}
-                      </View>
-                      {X.mk.antes ? (
-                        <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>
-                          {`${Maiuscula(nomeMes(somarMeses(k, -1)))} inteiro: ${brl(X.mk.antes)} em ${X.mk.nAntes} ${X.mk.nAntes === 1 ? 'ida' : 'idas'}.`}
-                        </Text>
-                      ) : null}
-                    </CartaoVidro>
-                  </SecaoSeda>
-                ) : null}
-
-                {/* 9. os últimos 6 meses */}
+                {/* 5. os últimos 6 meses */}
                 <SecaoSeda titulo="Saiu mês a mês" nota="Contas, gastos, mercado e carro. O que foi guardado não entra.">
                   <CartaoVidro>
                     {colunas(
@@ -389,7 +345,7 @@ export default function Analises() {
                   </CartaoVidro>
                 </SecaoSeda>
 
-                {/* 9. por pessoa */}
+                {/* 6. por pessoa */}
                 {P.filter(x => x.v > 0).length > 1 ? (
                   <SecaoSeda titulo="Quem pagou quanto">
                     <CartaoVidro>
@@ -470,46 +426,7 @@ export default function Analises() {
                   </SecaoSeda>
                 ) : null}
 
-                {/* 6. fixas × dia a dia no ano */}
-                {Z.det.fd.fixas > 0 && Z.det.fd.dia > 0 ? (
-                  <SecaoSeda titulo="Contas fixas e dia a dia">
-                    <CartaoVidro>
-                      <PreviaDivisao
-                        linhas={[
-                          { nome: 'Contas fixas', parte: Z.det.fd.fixas / Z.det.fd.total, cor: 'cat-casa', detalhe: `${brl(Z.det.fd.fixas)} · ${brl(Z.det.fd.fixas / ANO.feitos.length)}/mês` },
-                          { nome: 'Dia a dia', parte: Z.det.fd.dia / Z.det.fd.total, cor: 'cat-servicos', detalhe: `${brl(Z.det.fd.dia)} · ${brl(Z.det.fd.dia / ANO.feitos.length)}/mês` },
-                        ]}
-                      />
-                    </CartaoVidro>
-                  </SecaoSeda>
-                ) : null}
-
-                {/* 7. onde mais foi dinheiro no ano (o mesmo nome junto) */}
-                <SecaoSeda titulo="Onde mais foi dinheiro" nota="O mesmo nome somado no ano.">
-                  <CartaoVidro>
-                    {Z.det.grupos.slice(0, 6).map((g, i) => (
-                      <View key={`${g.tipo}-${g.t}`}>
-                        {i ? <DivisorSeda /> : null}
-                        <LinhaSeda titulo={g.t} detalhe={[nomeDoTipo(g.tipo), g.n > 1 ? `${g.n} vezes` : ''].filter(Boolean).join(' · ')} valor={brl(g.v)} />
-                      </View>
-                    ))}
-                  </CartaoVidro>
-                </SecaoSeda>
-
-                {/* 8. o mercado no ano */}
-                {Z.det.mercado.idas ? (
-                  <SecaoSeda titulo="Mercado no ano">
-                    <CartaoVidro>
-                      <View style={s.minis}>
-                        {numeroPequeno('Idas', String(Z.det.mercado.idas))}
-                        {numeroPequeno('Por ida', brl(Z.det.mercado.porIda))}
-                        {numeroPequeno('Por mês', brl(Z.det.mercado.total / ANO.feitos.length))}
-                      </View>
-                    </CartaoVidro>
-                  </SecaoSeda>
-                ) : null}
-
-                {/* 9. cada mês (o toque abre a análise dele) */}
+                {/* 6. cada mês (o toque abre a análise dele) */}
                 <SecaoSeda titulo={ANO.comRenda ? 'Sobrou em cada mês' : 'Cada mês'} nota="Toque num mês para ver a análise dele.">
                   <CartaoVidro>
                     {ANO.feitos
@@ -576,6 +493,6 @@ const s = StyleSheet.create({
   colunas: { flexDirection: 'row', alignItems: 'flex-end', gap: ESPACO_SEDA[2], height: tam(150), paddingTop: ESPACO_SEDA[2] },
   coluna: { flex: 1, alignItems: 'center', gap: ESPACO_SEDA[1], height: '100%' },
   colunaValor: { fontSize: tam(11), fontFamily: FONTE.regular },
-  colunaTrilho: { flex: 1, width: '70%', borderRadius: RAIO_SEDA.pilula, justifyContent: 'flex-end', overflow: 'hidden' },
+  colunaTrilho: { flex: 1, width: '70%', maxWidth: tam(44), borderRadius: tam(8), justifyContent: 'flex-end', overflow: 'hidden' },
   media: { position: 'absolute', right: 0, top: -ESPACO_SEDA[2], fontSize: tam(11), fontFamily: FONTE.regular },
 });

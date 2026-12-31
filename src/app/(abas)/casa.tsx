@@ -7,7 +7,7 @@ import { ComecarDaArea, useComecarDaArea } from '@/components/comecar/Comecar';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ListChecks, NotebookPen, Sofa, Wallet } from 'lucide-react-native';
+import { ListChecks, NotebookPen, Sofa } from 'lucide-react-native';
 
 import { useAbrirCriar, useCriarDireto } from '@/components/CriarJanela';
 import { JanelaComodo, JanelaFaxina } from '@/components/casa/Janelas';
@@ -15,11 +15,10 @@ import { pedirFalaNoChat, pedirFocoNoChat } from '@/dados/focoDoChat';
 import { CartaoDoResultado, CORES_DA_PREVIA, PreviaDivisao, PreviaNumero } from '@/components/eu/CartaoDoResultado';
 import { semanaDaCasa } from '@/dados/regras/resultadoPlus';
 import { MaisDaCasa } from '@/components/casa/Mais';
-import { useCustoDaCasa } from '@/components/casa/CustosDaCasa';
 import { LinhaPedido } from '@/components/casa/Pedido';
 import { useSino } from '@/components/Sino';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
-import { AlvoPasseio, BlocoResumo, BotaoCriarOutra, CartaoVidro, DivisorSeda, SecaoSeda } from '@/components/ui';
+import { AlvoPasseio, BlocoResumo, CartaoVidro, DivisorSeda, SecaoSeda } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
 import { CampoDaTela, TelaSeda } from '@/components/ui/TelaSeda';
 import { useCasa } from '@/dados/casa';
@@ -49,7 +48,6 @@ export default function Casa() {
   const criarDireto = useCriarDireto();
   const comIA = useIALiberada();
   const sino = useSino();
-  const custo = useCustoDaCasa(eu ?? '', dados.membros.length > 1);
   const [faxina, setFaxina] = useState(false);
   const comeco = useComecarDaArea('casa');
   const [comodo, setComodo] = useState<string | null>(null);
@@ -181,13 +179,7 @@ export default function Casa() {
           />
         ) : null}
 
-        {/* Custo da casa: o mesmo número de Finanças, que abre lá (a Casa não é central de contas, DEC-M-099) */}
-        {custo ? (
-          <AlvoPasseio nome="casa.custos">
-            <BlocoResumo icone={Wallet} titulo="Custo da casa" link="Finanças" aoAbrir={() => router.navigate('/financas')} frase={custo.frase} detalhe={custo.detalhe} />
-          </AlvoPasseio>
-        ) : null}
-
+        {/* o Custo da casa saiu (DEC-M-255): é o mesmo número de Finanças, a um toque no menu */}
         {/* Anotações: ficam sempre (sem nenhuma, o bloco ensina para que servem) */}
         {/* Anotações: ficam sempre (o Personalizar saiu no enxugamento, DEC-M-249) */}
         <BlocoResumo
@@ -213,9 +205,7 @@ export default function Casa() {
           </SecaoSeda>
         ) : null}
 
-        {/* criar outra parte da casa: a janela rápida da Casa (tarefa, pet, anotação, projeto…) */}
-        <BotaoCriarOutra titulo="Criar outra coisa na casa" aoTocar={() => abrirCriar(secaoDaAba('casa'))} />
-
+        {/* criar é no + de baixo; o "Criar outra coisa na casa" repetia (DEC-M-255) */}
         {/* no Grátis, o cartão do resultado da casa (estratégia do Plus, Gus 05/12/2026), só com mais de um morador */}
         {semanaPlus ? (
           <CartaoDoResultado aba="casa" mes={mesChave()} moradores={dados.membros.length}>

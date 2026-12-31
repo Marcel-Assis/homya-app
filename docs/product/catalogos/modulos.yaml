@@ -33,7 +33,7 @@ modulos:
     nome: Estudo e pomodoro
     doc: docs/product/modulos/habitos-estudo.md
     termos: [estudo, estudar, matéria, matérias, pomodoro, foco, study]
-    padroes: [src/dados/regras/habitos/estudo.ts, src/components/eu/PaginaEstudo.tsx, src/dados/pomodoro.ts, src/dados/cronometro.ts, "src/app/(abas)/habito/[id]/materia/**"]
+    padroes: [src/dados/regras/habitos/estudo.ts, src/components/eu/PaginaEstudo.tsx, src/dados/pomodoro.ts, "src/app/(abas)/habito/[id]/materia/**"]
   - id: habitos.saude
     nome: Saúde (sono, água, ciclo, jejum, parar de, respirar, peso)
     doc: docs/product/modulos/habitos-saude.md

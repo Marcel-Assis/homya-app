@@ -176,15 +176,9 @@ O teste saiu com o humor (DEC-M-200, 14/12/2026): o app não tem mais a página 
 
 **Limites:** Não testa limite exato 240, background, recuperação, persistência, dupla gravação ou alertas (IA-034).
 
-## 19. cronometro.test.ts — 2 caso(s)
+## 19. cronometro.test.ts (removido)
 
-[Fonte](../../../__tests__/cronometro.test.ts) · blob `751b913010e3ad61df01d6551abe08849f4ec2cc`.
-
-**Quando usar:** Temporizador de tarefa e duração média.
-
-**Asserções por caso:** 1. 125 s→2:05/2min, alvo10 resta7:55, encerra em9 adicionais, nunca negativo, vazio registra mínimo1. 2. Louça normalizada média15, sem histórico null.
-
-**Limites:** Mocks de avisos/armazenamento; mínimo1 não prova tempo efetivo; sem background/retomada/deduplicação.
+O cronômetro da tarefa saiu do app (DEC-M-255), e o teste saiu junto.
 
 ## 20. revisao.test.ts — 2 caso(s)
 

@@ -28,21 +28,20 @@ Estado das regras das 1 funcionalidades: 1 nao-verificado (critérios em [cobert
 |---|---|---|---|
 | `I21` | notas → habitos.estudo | proposta | referência estável; exportação; sem duplicar sessões |
 
-## Código (5 arquivos, 552 linhas)
+## Código (4 arquivos, 435 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/dados/regras/habitos/estudo.ts` | 138 | Estudo e pomodoro (js/estudo.js): | ESTUDO, CICLO, REVISOES, HORAS_ESTUDO, POMO_MAX, hm, doEstudo, minutos, porDia, alvoTexto, diasTexto, ehCiclo, peso, deHoje, daVez, revisarTitulo, estadoPomodo… |
-| `src/dados/cronometro.ts` | 117 | O cronômetro da tarefa (js/timer.js do PWA): | minutosDe, segundosNaTarefa, acabou, textoDoTempo, iniciar, pausar, continuar, parar, useCronometro, tempoMedio |
 | `src/dados/pomodoro.ts` | 114 | O pomodoro do estudo (js/estudo.js do PWA): | começar, pausarOuContinuar, pularPausa, parar, usePomodoro |
 | `src/components/eu/PaginaEstudo.tsx` | 97 | O estudo na página do hábito (os apps de concurso, como o Estudei, e o Forest): | provaTexto, Materias, EvolucaoEstudo |
 | `src/app/(abas)/habito/[id]/materia/[sid].tsx` | 86 | A página de uma matéria (os apps de concurso, como o Estudei): |  |
 
 ## Testes
 
-`__tests__/cronometro.test.ts`, `__tests__/estudo-pagina.test.ts`, `__tests__/pomodoro.test.ts`. Rodar: `npx jest __tests__/cronometro.test.ts __tests__/estudo-pagina.test.ts __tests__/pomodoro.test.ts`.
+`__tests__/estudo-pagina.test.ts`, `__tests__/pomodoro.test.ts`. Rodar: `npx jest __tests__/estudo-pagina.test.ts __tests__/pomodoro.test.ts`.
 
 ## Problemas conhecidos (1, das auditorias de 24/11)
 

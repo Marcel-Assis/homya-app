@@ -3098,3 +3098,18 @@ decisoes:
   - dinheiro
   estado: aprovada pelo proprietário
   revisar_quando: Se quem mora junto pedir para ver só a sua parte dentro de Finanças.
+- id: DEC-M-255
+  quem: Marcel
+  datas:
+  - 31/12/2026
+  fonte: 'thread "Simplificar as telas do Homya" (projeto Homya): "o homya tem um excesso de funcionalidades desnecessarias ... arrume tudo por favor" (01:18Z) e "Aprovar tudo" no cartão "Aprovar as telas mais simples e publicar no homya.app?", com os prints de antes e depois (01:41Z)'
+  texto: 'Cada informação e cada botão num lugar só. Na tarefa, à vista ficam o nome com o círculo de concluir, as pílulas (dia, hora, repete e quem faz, sem corte na borda), Marcar quem fez e quando, Pular esta vez e Excluir; o resto fica em Mais detalhes. Saem do app o cronômetro, o temporizador e o quanto tempo levou; tarefa dentro de tarefa, segundo aviso, atenção aos poucos e projetos só aparecem para quem já usa. Saem o custo da casa e o criar outra coisa (Casa); as outras listas, o criar outra lista e o montar a semana (Compras); os quadros de número, o tempo gasto e o acompanhamento (Tarefas e Quem fez o quê); quem cuida e o mais esquecido (cômodo); fixas e dia a dia, as maiores saídas e o mercado (Análises); e a aba Evolução (Gastos). As contas pagas ficam recolhidas e o campo da Mya fica só nas 5 abas (revê a DEC-M-171). Nenhum dado é apagado, e as regras puras dessas contas continuam no código, com os testes.'
+  modulos:
+  - tarefas
+  - casa
+  - compras
+  - dinheiro
+  - design-system
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se alguém sentir falta do tempo gasto ou das páginas de números.

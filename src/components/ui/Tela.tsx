@@ -25,7 +25,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { aoPedirTopo, aoRolar, mostrarMais } from "./rolagem";
-import { useNavigation, usePathname, useRoute, useRouter, type Href } from "expo-router";
+import { useNavigation, useRoute, useRouter, type Href } from "expo-router";
 import { ChevronLeft } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LARGURA_DO_CONTEUDO, useComputador } from "@/tema/largura";
@@ -44,10 +44,6 @@ import { FundoLuz } from "./FundoLuz";
 import { useTema } from "@/tema/TemaProvider";
 import { Texto } from "./Texto";
 import { SobeComTeclado } from "./Teclado";
-import { CampoMya } from "./CampoMya";
-import { exemplosDaPagina } from "@/dados/regras/myaDasPaginas";
-import { pedirFalaNoChat, pedirFocoNoChat } from "@/dados/focoDoChat";
-import { useIALiberada } from "@/dados/homya2";
 
 /* as abas do menu de baixo (os nomes das rotas) */
 export type AbaDoMenu = "index" | "eu" | "compras" | "casa" | "financas";
@@ -66,8 +62,6 @@ type Props = {
   aba?: AbaDoMenu;
   children: ReactNode;
   rolagem?: Ref<ComponentRef<typeof ScrollView>>;
-  /* os exemplos do campo da Mya quando a página sabe mais que o caminho (o tipo do hábito, o nome do tipo de dia): DEC-M-180 */
-  mya?: string[];
 };
 
 /* o título de cada página aberta (pela chave da rota), para o voltar dizer de onde a pessoa veio; e o caminho da última vez */
@@ -87,7 +81,6 @@ export function Tela({
   aba,
   children,
   rolagem,
-  mya,
 }: Props) {
   const insets = useSafeAreaInsets();
   const { cores, modo, corDaCasa } = useTema();
@@ -223,7 +216,6 @@ export function Tela({
           )}
         </View>
         <SeloRede />
-        <CampoDaPagina proprios={mya} />
         {/* o anúncio do Grátis no alto de toda seção e página, logo abaixo do título (Gus, 01/11): sempre à vista, numa altura fixa */}
         {children}
         </View>
@@ -300,24 +292,3 @@ export function Tela({
 }
 
 const coluna = { width: "100%", maxWidth: LARGURA_DO_CONTEUDO, alignSelf: "center" } as const;
-
-/* O campo da Mya nas páginas de dentro (Gus 13/12/2026, DEC-M-171): o mesmo das abas, logo abaixo do título, com os exemplos da página
-   (regras/myaDasPaginas.ts). Página fora da lista fica sem campo. O toque abre o chat pronto para escrever (no Grátis o chat mostra o
-   convite do Plus); o microfone, só com a Mya liberada, abre o chat já ouvindo. */
-function CampoDaPagina({ proprios }: { proprios?: string[] }) {
-  const caminho = usePathname();
-  const router = useRouter();
-  const comIA = useIALiberada();
-  const daPagina = exemplosDaPagina(caminho);
-  if (!daPagina) return null;
-  const exemplos = proprios?.length ? proprios : daPagina;
-  return (
-    <View className="mb-4">
-      <CampoMya
-        sugestoes={exemplos}
-        aoTocar={() => (pedirFocoNoChat(), router.push("/pedir"))}
-        aoFalar={comIA ? () => (pedirFalaNoChat(), router.push("/pedir")) : undefined}
-      />
-    </View>
-  );
-}

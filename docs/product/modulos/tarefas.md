@@ -25,15 +25,17 @@ Catálogo: [tarefas.yaml](../catalogos/funcionalidades/tarefas.yaml). Estado = o
 | · `tarefas.ideias` | Ideias de tarefas para a casa | — | removida | todos |
 | · `tarefas.passos` | Passos e tarefas dentro de tarefas | — | implementada | todos |
 | · `tarefas.repetir` | Tarefa que se repete | — | implementada | todos |
-| · `tarefas.tempo` | Tempo gasto e cronômetro | — | implementada | todos |
+| · `tarefas.tempo` | Tempo gasto na tarefa | — | implementada | todos |
 
 ### O que cada uma faz
 
 - **Tarefas** (`tarefas`): As tarefas da pessoa e da casa nas abas Hoje · Todas · Semana · Mês (Homya Seda); morando junto, "de quem" à direita troca Só as suas › As da casa › De todos. Abre pela ficha Tarefas do Hoje. _Também: afazeres, to-do, todo, lista de tarefas._
+- **Acompanhamento das tarefas** (`tarefas.acompanhamento`): O bloco e o gráfico por semana saíram da página Tarefas (DEC-M-255); quem fez o quê fica na página própria, e a última vez de cada tarefa, na janela dela.
 - **Concluir tarefa** (`tarefas.concluir`): O círculo conclui com retorno (estouro e vibração), dá pontos e pode registrar o hábito ligado; Desfazer volta. _Também: marcar feito, feito._
-- **Nova tarefa** (`tarefas.criar`): O quê, dia (nasce em Hoje; calendário) e hora (pílula Sem hora \| Escolher hora, que abre ali o campo 00:00, DEC-M-193), quem vê (chave A casa \| Só eu no alto, antes do nome, DEC-M-124; nasce Só eu quando criada a partir do Pessoal), quem faz (a vez entre moradores), repetição, aviso, cômodo, passos e pontos; dois níveis (Mais opções). Dia, hora, repetição e pessoa escritos no nome acendem as pílulas e valem ao salvar; o que a pessoa escolhe (nas pílulas ou no Mais) vale por cima (comEscolha).
-- **Passos e tarefas dentro de tarefas** (`tarefas.passos`): Subtarefas marcáveis; a tarefa mãe com horário e as de dentro nos dias delas.
+- **Nova tarefa** (`tarefas.criar`): O quê, dia (nasce em Hoje; calendário) e hora (pílula Sem hora \| Escolher hora, que abre ali o campo 00:00, DEC-M-193), quem vê (chave A casa \| Só eu no alto, antes do nome, DEC-M-124; nasce Só eu quando criada a partir do Pessoal), quem faz (a vez entre moradores), repetição, aviso, cômodo, passos e pontos; dois níveis (Mais detalhes). Desde a DEC-M-255 a janela só tem o essencial à vista (o nome com o círculo de concluir, as pílulas (com o calendário, os dias da semana e a ordem do revezamento dentro delas), Marcar quem fez e quando, Pular esta vez e Excluir); cômodo, aviso, até quando e passos ficam em Mais detalhes. Dia, hora, repetição e pessoa escritos no nome acendem as pílulas e valem ao salvar; o que a pessoa escolhe (nas pílulas ou no Mais) vale por cima (comEscolha).
+- **Passos e tarefas dentro de tarefas** (`tarefas.passos`): Subtarefas marcáveis; a tarefa mãe com horário e as de dentro nos dias delas. Pôr uma tarefa dentro de outra só aparece em quem já usa (DEC-M-255).
 - **Tarefa que se repete** (`tarefas.repetir`): Diária, semanal (dias), a cada N dias, mensal; a vez gira entre moradores; o próximo dia sai da regra.
+- **Tempo gasto na tarefa** (`tarefas.tempo`): O cronômetro, o temporizador e o "quanto tempo levou" saíram do app (Marcel, 31/12/2026, DEC-M-255). O tempo já gravado fica no banco e o conector ainda lê e grava.
 
 ### Regras
 
@@ -56,16 +58,16 @@ Estado das regras das 10 funcionalidades: 1 nos-filhos, 8 nao-verificado, 1 lido
 | `I36` | casa → tarefas | existente | A tarefa diz o cômodo (comodosDaTarefa); a página do cômodo mostra o que está em dia e o mais esquecido; o Dia da faxina cria os passos por cômodo. |
 | `I43` | tarefas → perfil | existente | tarefaFeita conta as conclusões e, pelas regras de avaliar.ts, pede a janela de estrelas do sistema. |
 
-## Código (8 arquivos, 2558 linhas)
+## Código (8 arquivos, 2302 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/tarefas/JanelaTarefa.tsx` | 1212 | A janela da tarefa (SHEETS.task do PWA, js/tasks.js): | JanelaTarefa, FormTarefaDaMeta |
+| `src/components/tarefas/JanelaTarefa.tsx` | 994 | A janela da tarefa (SHEETS.task do PWA, js/tasks.js): | JanelaTarefa, FormTarefaDaMeta |
 | `src/dados/regras/tarefas.ts` | 621 | Tarefas (a aba tasks do PWA, js/tasks.js): | filtrar, porDia, diaCurto, comExtras, detalheDaTarefa, proximoDaVez, ateDomingo, optsAoAdiar, regraDe, proximaData, quandoVolta, caiNoDia, rotuloRepetir, formD… |
-| `src/app/(abas)/tarefas.tsx` | 320 | Tarefas: | Tarefas |
-| `src/dados/tarefas.ts` | 212 | As gravações de Tarefas, como saveTask, taskEditSave, deleteTask e o "pular esta vez" do PWA (js/tasks.js): | useTarefas |
+| `src/app/(abas)/tarefas.tsx` | 283 | Tarefas: | Tarefas |
+| `src/dados/tarefas.ts` | 211 | As gravações de Tarefas, como saveTask, taskEditSave, deleteTask e o "pular esta vez" do PWA (js/tasks.js): | useTarefas |
 | `src/dados/regras/amanha.ts` | 75 | Amanhã, depois das 20h (hojeAmanhaHtml e amanhaOf em js/home.js do PWA), sem tela e sem rede (testado em __te… | AMANHA_H, caiNoDia, montarAmanha, mostraAmanha |
 | `src/components/tarefas/acoes.ts` | 59 | As ações de deslizar uma tarefa (Hoje e Tarefas), como no Todoist, no Things e no Lembretes: | useAcoesDaTarefa |
 | `src/components/tarefas/LinhaAtrasadas.tsx` | 34 | "Mover para Hoje · Amanhã": | LinhaAtrasadas |
@@ -109,7 +111,7 @@ Estados: em análise 12. Nada aqui está aprovado só por estar listado. Arquivo
 - `EVO-IA-030` [em análise; P2] Resolver IA-030: **IA-030 P2 (semântica de previsão)**: regras/tarefas.ts 103–146 calcula próxima data a partir da conclusão quando ad,…
 - `EVO-INT-I20` [em análise] Integração I20: Nota → tarefa
 
-## Decisões do proprietário (6)
+## Decisões do proprietário (7)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -119,3 +121,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-045` Gus, 06/12/2026: O que se cria a partir do Pessoal (a aba e as páginas dela: Rotina, hábitos, Minhas listas) nasce "Só eu": tarefa, compromisso, hábito, projeto, e o gasto e a conta do + vão para o bolso Pessoal. O chat da IA aberto pelo Pessoal propõe tud… (thread "Deixar o Pessoal realmente privado" (projeto Homya), mensagem do Gus às 13:38Z ("quero que a parte pessoal seja totalmente pessoal ... tive que achar o menu de quem vê, em mais opcoes, precisamos melhorar isso geral"))
 - `DEC-M-046` Gus, 06/12/2026: Dia e Hora aceitam qualquer valor: o Dia abre o calendário do mês (‹ › troca o mês) e a Hora abre um campo 00:00 (a grade de horas foi recusada nos prints), no lugar dos próximos 7 dias e dos 4 horários; peça CalendarioDia. Vale para taref… (thread "Deixar o Pessoal realmente privado" (projeto Homya), mensagens do Gus às 13:52Z ("quando abro o Dia aparece apenas opções limitadas de data, deveria aparecer qualquer data", "na hora também", "o comportamento do repetir está estranho ... deixar simplificado"))
 - `DEC-M-193` Gus, 14/12/2026: Na nova tarefa (e ao mudar uma), a pílula Hora abre só duas escolhas: Sem hora e Escolher hora. Escolher hora abre ali mesmo o campo "Que horas?", no formato 00:00 como todo campo de hora do app (digita 1830 e vira 18:30; só "18" vira 18:0… (thread "Simplificar o horário ao criar tarefa" (projeto Homya): o Gus pediu às 10:43Z ("o horario que nao gostei que ficou sem horario / manha / tarde / noite / outro horario, deveria ser sem horario / escolher horas") e aprovou o print às 10:55Z ("ok"); print em project-files/hora-tarefa)
+- `DEC-M-255` Marcel, 31/12/2026: Cada informação e cada botão num lugar só. Na tarefa, à vista ficam o nome com o círculo de concluir, as pílulas (dia, hora, repete e quem faz, sem corte na borda), Marcar quem fez e quando, Pular esta vez e Excluir; o resto fica em Mais d… (thread "Simplificar as telas do Homya" (projeto Homya): "o homya tem um excesso de funcionalidades desnecessarias ... arrume tudo por favor" (01:18Z) e "Aprovar tudo" no cartão "Aprovar as telas mais simples e publicar no homya.app?", com os prints de antes e depois (01:41Z))

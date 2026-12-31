@@ -2837,10 +2837,6 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
-  "__tests__/cronometro.test.ts": {
-   "modulo": "testes",
-   "justificativa": "Teste"
-  },
   "__tests__/curadoria-hoje.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -4018,12 +4014,6 @@
    "modulo": "casa",
    "funcionalidades": [
     "casa.convidar"
-   ]
-  },
-  "src/components/casa/CustosDaCasa.tsx": {
-   "modulo": "casa",
-   "funcionalidades": [
-    "casa.seda"
    ]
   },
   "src/components/casa/EditarCasa.tsx": {
@@ -5438,12 +5428,6 @@
     "dinheiro.contas"
    ]
   },
-  "src/dados/cronometro.ts": {
-   "modulo": "habitos.estudo",
-   "funcionalidades": [
-    "tarefas.tempo"
-   ]
-  },
   "src/dados/dados.tsx": {
    "modulo": "sync",
    "funcionalidades": [
@@ -6856,9 +6840,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 765,
-   "ligados": 472,
-   "justificados": 223,
+   "total": 762,
+   "ligados": 470,
+   "justificados": 222,
    "soPeloModulo": 70,
    "semClassificacao": 0
   }

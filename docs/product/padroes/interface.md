@@ -60,7 +60,8 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
   alto (Compras, o Anotar item) tira o da Mya (`ia.semCampo`); as tarefas da casa moram em Casa › Tarefas (eram "Próximas").
 - **Sem internet** (`SeloRede`, DEC-M-221): o aviso fica sempre logo abaixo do título, nas abas e nas páginas, com o canto e o contorno dos cartões e numa
   linha só ("Sem internet · 3 mudanças esperam a conexão"). Toda mensagem de erro diz o que fazer em seguida (heurística 9).
-- **Valor e status na mesma linha** (a pílula ao lado do número, alinhada pela base); pílulas nunca em duas linhas.
+- **Valor e status na mesma linha** (a pílula ao lado do número, alinhada pela base); a pílula de status nunca quebra em duas linhas. As pílulas de escolha dos formulários (`PilulasProntas`, `PilulasEscolha`, `Fichas` com `sobreCartao`) quebram de linha,
+  para nenhuma opção ficar escondida na borda (DEC-M-255).
 - **Agenda** (`LinhaAgenda`): data à esquerda, faixa de 3 px da categoria, nome e detalhe, e o check à direita, onde o polegar alcança.
 - **Menu** (`MenuVidro`): Casa · Compras · Hoje · Finanças · Pessoal (DEC-M-179, 14/12/2026; Finanças era Dinheiro até 06/12/2026), ícones poltrona, cesta, linha do tempo, carteira e a pessoa sem círculo (`UserRound`, DEC-M-221), flutuante, de vidro, com o Hoje no meio num botão redondo que sobe.
   Ícones Lucide de contorno, traço 2 (os ícones cheios do Suave saem); aba ligada em `texto`, as outras em `texto-suave`.
@@ -85,11 +86,12 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
   barras com `BarraSeda`. Janela que sobe: `JanelaSeda`. Liga/desliga: `ChaveSeda` (nunca o Switch do sistema, que destoa).
 - **Telas enxutas para o uso diário** (Gus 12/12/2026 18:56Z, DEC-M-120: menos informação e carga mental, sem perder o importante):
   1. O **cartão principal fica** e reúne o que importa da aba, com **1 ou 2 números** e as **barras alternadas** (`segmentos`, uma por tarefa/conta): Hoje = Seu dia
-     (o atrasado entra no cartão); Casa = Tarefas da semana (custo da casa numa linha, `CustoNaLinha`); Finanças = Falta pagar (uma barra por conta) com
+     (o atrasado entra no cartão); Casa = Tarefas da semana; Finanças = Falta pagar (uma barra por conta) com
      "Contas a pagar" logo abaixo; Compras e Pessoal no mesmo jeito.
   2. Linha sem frase de baixo quando o título já diz; o feito e o pago recolhem (`LinhaRecolhida`); o que é raro vai para "Mais de <aba>" ou para dentro da
      tela onde se usa (Nota fiscal em Registrar compra, check-up/imprevisto/calendário em Mais de Finanças, os acertos dos outros em "Ver todos os acertos").
-  3. Nada de frase repetindo o número, filtro de pessoa na Casa ou "Personalizar esta tela" no corpo da aba.
+  3. **Cada informação e cada botão num lugar só** (Marcel, 31/12/2026, DEC-M-255): o que já aparece em outra aba, no alto da tela ou no + não ganha outro bloco. O campo da Mya fica só nas 5 abas.
+  4. Nada de frase repetindo o número, filtro de pessoa na Casa ou "Personalizar esta tela" no corpo da aba.
 - **A ordem comum das abas** (redesenho etapa 1, Gus 10/12/2026 03:37Z, DEC-M-066): título (contexto em letra normal, sem maiúsculas), o cartão
   principal que responde uma pergunta, a ideia da Mya numa linha (`CartaoSugestaoIA` jeito `linha`: marca, frase, um botão e o X), "Precisa da sua
   atenção" só quando há (`LinhaAtencao`, com a ação na linha), a lista e "Mais de <aba>". O feito recolhe numa `LinhaRecolhida`; as contas pagas de Finanças recolhem em "N pagas" no fim de "Contas a pagar" (DEC-M-120). A ação da

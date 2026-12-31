@@ -2,7 +2,7 @@
    botão principal e diz "selecionado" ao leitor de tela. Sempre numa linha só, rolando para o lado de borda a borda (Gus 02/11:
    quebrando linha, a pílula que sobrava ficava sozinha embaixo e parecia quebrada); o segmentado fica para 2 a 4 opções fixas. */
 import { useState } from 'react';
-import { Pressable, ScrollView } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { Ellipsis, Plus, SlidersHorizontal, type LucideIcon } from 'lucide-react-native';
 
 import { cn } from '@/lib/cn';
@@ -17,7 +17,8 @@ type Props<T extends string | number> = {
   aoTocar: (v: T) => void;
   rotulo: string;
   className?: string;
-  /* dentro de uma pílula do Grupo (o fundo já é o do cartão): a ficha solta fica no fundo da tela, para se ver */
+  /* dentro de uma pílula do Grupo (o fundo já é o do cartão): a ficha solta fica no fundo da tela, para se ver,
+     e quebra de linha, porque ali rolar para o lado cortava a última opção na borda do cartão (DEC-M-255) */
   sobreCartao?: boolean;
 };
 export function Fichas<T extends string | number>({ opcoes, valor, valores, aoTocar, rotulo, className, sobreCartao }: Props<T>) {
@@ -37,7 +38,13 @@ export function Fichas<T extends string | number>({ opcoes, valor, valores, aoTo
           </Pressable>
         );
       });
-  /* de borda a borda da tela (a margem de 16 px vai para dentro da rolagem); dentro de uma pílula do Grupo, fica no cartão */
+  /* de borda a borda da tela (a margem de 16 px vai para dentro da rolagem); dentro de uma pílula do Grupo, fica no cartão e quebra de linha */
+  if (sobreCartao)
+    return (
+      <View accessibilityRole={varias ? undefined : 'radiogroup'} accessibilityLabel={rotulo} className={cn('flex-row flex-wrap gap-2', className)}>
+        {fichas}
+      </View>
+    );
   return (
     <ScrollView
       horizontal
@@ -45,8 +52,8 @@ export function Fichas<T extends string | number>({ opcoes, valor, valores, aoTo
       keyboardShouldPersistTaps="handled"
       accessibilityRole={varias ? undefined : 'radiogroup'}
       accessibilityLabel={rotulo}
-      className={cn('grow-0', !sobreCartao && '-mx-4', className)}
-      contentContainerClassName={cn('gap-2', !sobreCartao && 'px-4')}>
+      className={cn('-mx-4 grow-0', className)}
+      contentContainerClassName="gap-2 px-4">
       {fichas}
     </ScrollView>
   );

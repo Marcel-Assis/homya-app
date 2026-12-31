@@ -16,7 +16,7 @@ funcionalidades:
   - id: tarefas.criar
     mcp: {estado: coberto, blocos: [ver_tarefas, criar_tarefa, editar_tarefa, concluir_tarefa]}
     nome: Nova tarefa
-    descricao: O quê, dia (nasce em Hoje; calendário) e hora (pílula Sem hora | Escolher hora, que abre ali o campo 00:00, DEC-M-193), quem vê (chave A casa | Só eu no alto, antes do nome, DEC-M-124; nasce Só eu quando criada a partir do Pessoal), quem faz (a vez entre moradores), repetição, aviso, cômodo, passos e pontos; dois níveis (Mais opções). Dia, hora, repetição e pessoa escritos no nome acendem as pílulas e valem ao salvar; o que a pessoa escolhe (nas pílulas ou no Mais) vale por cima (comEscolha).
+    descricao: O quê, dia (nasce em Hoje; calendário) e hora (pílula Sem hora | Escolher hora, que abre ali o campo 00:00, DEC-M-193), quem vê (chave A casa | Só eu no alto, antes do nome, DEC-M-124; nasce Só eu quando criada a partir do Pessoal), quem faz (a vez entre moradores), repetição, aviso, cômodo, passos e pontos; dois níveis (Mais detalhes). Desde a DEC-M-255 a janela só tem o essencial à vista (o nome com o círculo de concluir, as pílulas (com o calendário, os dias da semana e a ordem do revezamento dentro delas), Marcar quem fez e quando, Pular esta vez e Excluir); cômodo, aviso, até quando e passos ficam em Mais detalhes. Dia, hora, repetição e pessoa escritos no nome acendem as pílulas e valem ao salvar; o que a pessoa escolhe (nas pílulas ou no Mais) vale por cima (comEscolha).
     onde: + › Tarefa
     simbolos: [src/components/tarefas/JanelaTarefa.tsx#JanelaTarefa, src/dados/regras/pilulasRapidas.ts#diasPerto, src/components/eu/LinhaMais.tsx#LinhaMais, src/dados/origem.ts#useNasceSoMeu, src/dados/regras/visibilidade.ts#ehDoPessoal, src/components/ui/Seletores.tsx#CalendarioDia, src/components/casa/Quando.tsx#LinhasDiaHora, src/dados/tarefas.ts#useTarefas.criar, src/dados/tarefas.ts#useTarefas.salvar, src/dados/regras/tarefas.ts#formDe, src/dados/regras/tarefas.ts#erroDaTarefa, src/dados/regras/tarefas.ts#lerTarefaEscrita, src/dados/regras/tarefas.ts#comEscrita, src/dados/regras/tarefas.ts#comEscolha]
     regras_estado: nao-verificado
@@ -52,14 +52,15 @@ funcionalidades:
   - id: tarefas.passos
     mcp: {estado: coberto, blocos: [marcar_passo, editar_tarefa]}
     nome: Passos e tarefas dentro de tarefas
-    descricao: Subtarefas marcáveis; a tarefa mãe com horário e as de dentro nos dias delas.
+    descricao: 'Subtarefas marcáveis; a tarefa mãe com horário e as de dentro nos dias delas. Pôr uma tarefa dentro de outra só aparece em quem já usa (DEC-M-255).'
     simbolos: [src/dados/tarefas.ts#useTarefas.marcarPasso, src/dados/tarefas.ts#useTarefas.porDentro, src/dados/tarefas.ts#useTarefas.tirarDeDentro, src/components/tarefas/LinhaBloco.tsx#PassosDaTarefa, src/dados/regras/hoje.ts#maesComDentro]
     regras_estado: nao-verificado
     estado: implementada
   - id: tarefas.tempo
     mcp: {estado: coberto, blocos: [tempo_da_tarefa]}
-    nome: Tempo gasto e cronômetro
-    simbolos: [src/dados/cronometro.ts#useCronometro, src/dados/regras/tarefas.ts#tempoGasto, src/dados/regras/tarefas.ts#marcarComTempo]
+    nome: Tempo gasto na tarefa
+    descricao: 'O cronômetro, o temporizador e o "quanto tempo levou" saíram do app (Marcel, 31/12/2026, DEC-M-255). O tempo já gravado fica no banco e o conector ainda lê e grava.'
+    simbolos: [src/dados/regras/tarefas.ts#tempoGasto, src/dados/regras/tarefas.ts#marcarComTempo]
     regras_estado: nao-verificado
     estado: implementada
   - id: tarefas.ideias
@@ -76,6 +77,7 @@ funcionalidades:
   - id: tarefas.acompanhamento
     mcp: {estado: coberto, blocos: [aprovar_tarefa, ver_detalhe]}
     nome: Acompanhamento das tarefas
+    descricao: 'O bloco e o gráfico por semana saíram da página Tarefas (DEC-M-255); quem fez o quê fica na página própria, e a última vez de cada tarefa, na janela dela.'
     simbolos: [src/dados/regras/tarefas.ts#acompanhamentoDeTarefas, src/dados/regras/tarefas.ts#historicoDaTarefa]
     regras_estado: nao-verificado
     estado: implementada

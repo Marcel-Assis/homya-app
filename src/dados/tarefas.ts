@@ -6,7 +6,6 @@ import { hojeStr, somarDias } from '@/lib/datas';
 import { useDados } from './dados';
 import { gravarLinha, novoId } from './fila';
 import type { Tarefa } from './regras/hoje';
-import { segundosNaTarefa } from './cronometro';
 import { CAMPOS_DA_AGENDA } from './regras/habitos/agenda';
 import { colunasDe, marcarComTempo, optsAoAdiar, proximaData, regraDe, type FormTarefa, type tarefaDaIdeia } from './regras/tarefas';
 
@@ -152,7 +151,7 @@ export function useTarefas() {
   const marcarPasso = useCallback(
     (t: Tarefa, passoId: string) => {
       const antes = t.subtasks ?? [];
-      const depois = marcarComTempo(antes, passoId, segundosNaTarefa(t.id));
+      const depois = marcarComTempo(antes, passoId, null);
       patch(t.id, { subtasks: depois });
       /* vários cômodos (r: true): o último cômodo marcado conclui a tarefa, como no PWA */
       const fecha = t.status === 'open' && depois.length > 1 && depois.every(p => p.r && p.done) ? concluir({ ...t, subtasks: depois }) : null;

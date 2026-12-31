@@ -102,7 +102,7 @@ Estado das regras das 15 funcionalidades: 1 nos-filhos, 7 nao-verificado, 6 lido
 | `I16` | plataforma → habitos | proposta | autorização por tipo, origem, sem duplicar, revogável |
 | `I24` | habitos → transversal | proposta | métricas separadas, sem porcentagem arbitrária |
 
-## Código (41 arquivos, 8457 linhas)
+## Código (41 arquivos, 8456 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -110,7 +110,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 |---|---|---|---|
 | `src/components/eu/Registrar.tsx` | 1498 | O toque do dia de cada hábito, dentro da janela dele (o detail de cada pronto no PWA): | Registrar, SeriesDoExercicio, ForaDoPlano |
 | `src/components/eu/FormHabito.tsx` | 952 | O formulário do hábito (objSheet e o form de cada pronto no PWA): | FormHabito |
-| `src/app/(abas)/habito/[id]/index.tsx` | 427 | A página do hábito (no lugar da janela longa, Gus 25/10; o padrão no documento "Páginas dedicadas"): |  |
+| `src/app/(abas)/habito/[id]/index.tsx` | 426 | A página do hábito (no lugar da janela longa, Gus 25/10; o padrão no documento "Páginas dedicadas"): |  |
 | `src/components/eu/Dupla.tsx` | 421 | Fazer um hábito junto com alguém da casa (Gus 12/12/2026, prints aprovados em project-files/habitos-juntos, D… | Rosto, RostosDaDupla, CartaoDupla, DiaADia, ComoVocesEstao, SairDaDupla, LinhaFazerJunto, ConvitesDaDupla |
 | `src/components/eu/JanelaHabito.tsx` | 377 | A janela do hábito (objDetailHtml e o objSheet do PWA). | JanelaHabito, VerHabito |
 | `src/dados/habitos.ts` | 372 | As gravações dos Hábitos, como no PWA (addGoalEntry, kitSetDay, saveGoal_, goalPauseSet e objAct em js/goals.… | ctxDe, useCtxHabitos, useHabitos |
