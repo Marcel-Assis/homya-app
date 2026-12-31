@@ -104,7 +104,7 @@ export function BoasVindas() {
       escolherCasa(r.id);
       return void recarregar();
     }
-    /* o presente de 14 dias (v202) abre aqui quando está ligado (DEC-M-262: desligado); ele aparece depois, no Hoje e no Plus */
+    /* o presente de 14 dias (v202) abre aqui quando está ligado (DEC-M-263: desligado); ele aparece depois, no Hoje e no Plus */
     void abrirPresente(Platform.OS === 'web');
     if (sozinho) {
       escolherCasa(r.id);

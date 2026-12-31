@@ -113,7 +113,7 @@ export function quemPagouNoMes(
     .sort((a, b) => b.v - a.v);
 }
 
-/* o que tira o medo de assinar: com o presente ligado, os 14 dias; desligado (DEC-M-262), cancelar quando quiser */
+/* o que tira o medo de assinar: com o presente ligado, os 14 dias; desligado (DEC-M-263), cancelar quando quiser */
 export const RISCO_ZERO = PRESENTE_LIGADO ? `${PRESENTE_DIAS} dias de presente, sem cartão. No fim, volta ao Grátis sem cobrar.` : 'Cancele quando quiser, na loja.';
 
 /* ---------- os dados de cada prévia ---------- */

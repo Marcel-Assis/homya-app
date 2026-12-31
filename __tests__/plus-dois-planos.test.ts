@@ -85,7 +85,7 @@ describe('tabela e venda do Só Eu (revisão do PR #392)', () => {
     const soPlus = TABELA_PLANOS.filter(([, g]: [string, string]) => g === '');
     expect(soPlus[0][0]).toBe('Quanto dá para gastar em cada área');
   });
-  it('o presente: desligado, nunca livre (DEC-M-262); ligado, livre até alguém da casa usar; o convite muda junto; "a partir de" é fixo no Plus Casa anual (P2, 12/12/2026)', () => {
+  it('o presente: desligado, nunca livre (DEC-M-263); ligado, livre até alguém da casa usar; o convite muda junto; "a partir de" é fixo no Plus Casa anual (P2, 12/12/2026)', () => {
     const { presenteLivre, textoDoConvite, aPartirDe, A_PARTIR_DE, PLAN_FAQ, PLAN_MONEY, SO_EU_A_VENDA } = jest.requireActual('@/dados/regras/planos');
     expect(presenteLivre(null)).toBe(false);
     expect(textoDoConvite(presenteLivre(null))).toBe('Ver o Homya Plus');

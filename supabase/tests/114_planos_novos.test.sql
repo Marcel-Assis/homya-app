@@ -54,7 +54,7 @@ select ok(pg_temp.pedir('00000000-0000-4000-a000-0000000000d3') ->> 'id' is not 
 select is(pg_temp.pedir('00000000-0000-4000-a000-0000000000d3') ->> 'motivo', 'pessoa', 'grátis: o quarto não passa, nem no mês seguinte');
 
 -- 5. Presente de 14 dias: uma vez por pessoa e por casa; quem tem Plus não precisa
--- desligado por padrão (v244, DEC-M-262): sem a chave flags.presente, ninguém abre
+-- desligado por padrão (v244, DEC-M-263): sem a chave flags.presente, ninguém abre
 update public.app_config set value = value - 'presente' where key = 'flags';
 select pg_temp.entrar('00000000-0000-4000-a000-0000000000d4');
 select is(public.abrir_presente() ->> 'motivo', 'desligado', 'presente: desligado, não abre');

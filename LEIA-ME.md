@@ -239,7 +239,7 @@ No celular, a tela dos planos (Seu perfil › Homya Plus) compra pela loja: a Ap
 ok do Gus ou do Marcel) grava o plano em `user_plans` (`tier` `plus`, fonte `apple` ou `play`) e cada evento em `store_events` (o Funil e a
 receita do painel). Um plano só à venda (DEC-M-253): o **Plus** da casa, R$ 24,90 por mês ou R$ 219,90 por ano, 300 pedidos à Mya por mês para a casa,
 direitos `plus` e `plus_casa`, libera todos que moram com quem assinou (`private.plus_de`). O **Plus Só Eu** saiu da venda;
-quem já tem continua com ele (100 pedidos, só o direito `plus`). Sem período grátis na loja: o presente de 14 dias do app está desligado (DEC-M-262). O plano fica no
+quem já tem continua com ele (100 pedidos, só o direito `plus`). Sem período grátis na loja: o presente de 14 dias do app está desligado (DEC-M-263). O plano fica no
 cadastro, então vale no site (pelo login, desde 12/12/2026) e no outro celular. O que o admin deu não é apagado pela loja enquanto vale
 (vencido, a loja volta a mandar). Restaurar compras em outro login chega como `TRANSFER` e o plano passa para a conta nova. Os preços na
 tela vêm da loja; embaixo ficam Restaurar compras, Gerenciar assinatura, a frase da renovação, Termos e Privacidade, como a Apple e a

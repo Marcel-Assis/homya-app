@@ -3193,6 +3193,16 @@ decisoes:
   quem: Marcel
   datas:
   - 31/12/2026
+  fonte: 'chat do projeto Homya: "O homya está abrindo o nivo pelo navegador o endereço do worker, eu tinha pedido que usasse o domínio do homya.app/nivo" (20:36Z)'
+  texto: 'O Nivo na web abre em https://homya.app/nivo. O Worker do site entrega o Worker do Nivo nesse caminho; as páginas das lojas do Nivo continuam arquivos deste site e a apresentação virou /nivo/sobre. O endereço antigo (nivo.marcel-hrzn.workers.dev) continua funcionando para quem já usava.'
+  modulos:
+  - perfil
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o Nivo ganhar domínio próprio ou sair nas lojas.
+- id: DEC-M-263
+  quem: Marcel
+  datas:
+  - 31/12/2026
   fonte: 'thread "Dar o Plus pelo painel de administração" (projeto Homya), 31/12/2026: "Quero tirar o plus de todos os usuários e dar através o meu painel de adm" e "Desligar o presente", no cartão de decisão'
   texto: 'O presente automático de 14 dias do Plus fica desligado (suspende a parte do presente das DEC-M-052, DEC-M-064, DEC-M-082 e DEC-M-163). O Plus vem só da loja ou do painel do admin. O app, os termos e a ficha das lojas deixam de oferecer os 14 dias, e os convites dizem "Ver o Homya Plus". No banco, abrir_presente só abre com app_config.flags.presente ligada (v244); no app, a chave é PRESENTE_LIGADO. Quem já tinha o presente aberto e não foi retirado continua até a data.'
   modulos:

@@ -1,4 +1,4 @@
--- v244: o presente de 14 dias do Plus fica desligado (Marcel 31/12/2026, thread "Dar o Plus pelo painel de administração", DEC-M-262).
+-- v244: o presente de 14 dias do Plus fica desligado (Marcel 31/12/2026, thread "Dar o Plus pelo painel de administração", DEC-M-263).
 -- O Plus passa a vir só da loja ou do painel do admin. abrir_presente só abre com app_config.flags.presente = true; sem a chave, responde
 -- 'desligado'. Quem já tem o presente aberto continua até a data. O resto da função é igual à v202.
 -- Desfazer: ligar flags.presente em app_config (e PRESENTE_LIGADO em src/dados/regras/planos.ts), ou voltar abrir_presente à v202.

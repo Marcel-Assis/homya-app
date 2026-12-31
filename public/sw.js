@@ -10,8 +10,8 @@ const CACHE = 'homya-web-2'; // 2: a cópia de antes pode ter guardado a página
 const PAGINA = '/';
 /* as páginas soltas de public/ (não são o app). O site responde /admin.html com um redirecionamento para /admin, e o navegador
    pede /admin de novo por aqui: sem o endereço sem o .html nesta lista, ele abria o app (o Hoje) no lugar do painel (12/11).
-   /nivo/*: as páginas das lojas do Nivo, o app pessoal, que moram aqui enquanto ele não tem domínio (Gus 24/12/2026). */
-const PAGINA_SOLTA = /^\/(admin|privacidade|termos|excluir-conta|conectar-ia|nivo\/(privacidade|termos|excluir-conta|suporte))(\.html)?\/?$/;
+   /nivo e tudo dentro: o app Nivo, com o service worker dele, e as páginas das lojas (Marcel 31/12/2026). */
+const PAGINA_SOLTA = /^\/(admin|privacidade|termos|excluir-conta|conectar-ia|nivo(\/.*)?)(\.html)?\/?$/;
 
 self.addEventListener('install', e => {
   e.waitUntil(
@@ -23,12 +23,13 @@ self.addEventListener('install', e => {
   );
 });
 
-/* apaga tudo o que não é deste service worker (as cópias do PWA antigo e a lista de avisos dele) */
+/* apaga tudo o que não é deste service worker (as cópias do PWA antigo e a lista de avisos dele), menos as cópias do Nivo, que mora
+   no mesmo endereço (/nivo) e tem o service worker dele */
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches
       .keys()
-      .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(ks => Promise.all(ks.filter(k => k !== CACHE && !k.startsWith('nivo-')).map(k => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });

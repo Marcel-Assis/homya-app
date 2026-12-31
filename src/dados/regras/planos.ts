@@ -21,7 +21,7 @@ export const PLAN_PITCH = 'Para todos que moram na casa';
 /* o presente de 14 dias, sem cartão (DEC-M-052, v202): o único "teste" que o app oferece (Gus 10/12/2026, DEC-M-064: sai o "7 dias
    grátis"). Uma vez por pessoa e por casa; o banco decide (abrir_presente) */
 export const PRESENTE_DIAS = 14;
-/* o presente está desligado (Marcel, 31/12/2026, DEC-M-262): o Plus vem da loja ou do painel do admin, e nenhuma tela oferece os 14 dias.
+/* o presente está desligado (Marcel, 31/12/2026, DEC-M-263): o Plus vem da loja ou do painel do admin, e nenhuma tela oferece os 14 dias.
    Quem já tinha aberto continua até a data. No banco, a chave é app_config.flags.presente (abrir_presente, v244): para voltar, ligue as duas */
 export const PRESENTE_LIGADO: boolean = false;
 /* o Grátis vê só o mês atual (histórico de compras, semanas da Casa); os de antes ficam no Plus, e o dado continua guardado. Os meses de Finanças são da básica, abertos (DEC-M-216) */

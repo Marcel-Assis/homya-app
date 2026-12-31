@@ -29,7 +29,7 @@ describe('ficha das lojas igual ao app', () => {
     expect(textos).not.toMatch(/Só Eu|hábito|saúde|código de barras|mural|aba Pessoal/i);
     expect(ficha).not.toMatch(/R\$ 14,90|R\$ 129,90|aba Pessoal/);
   });
-  it('sem dias grátis: o presente do app está desligado (DEC-M-262) e a loja não tem teste', () => {
+  it('sem dias grátis: o presente do app está desligado (DEC-M-263) e a loja não tem teste', () => {
     const textos = ficha.slice(ficha.indexOf('## Google Play'), ficha.indexOf('## Privacidade'));
     expect(PRESENTE_LIGADO).toBe(false);
     expect(textos).not.toMatch(/dias de presente/);

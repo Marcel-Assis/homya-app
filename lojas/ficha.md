@@ -115,7 +115,7 @@ O que o Homya guarda está em https://homya.app/privacidade (`public/privacidade
   `LEIA-ME.md`, "Assinatura pelas lojas"). Produtos (os mesmos números de `PLAN_MONEY` em `src/dados/regras/planos.ts`;
   mudou lá, muda aqui): Plus da casa mensal R$ 24,90 (pacote `plus_mes`) e anual R$ 219,90 (`plus_ano`), com os direitos `plus` e `plus_casa`;
   e o pacote avulso +50 pedidos à Mya,
-  R$ 4,90 (`pedidos_50`, consumível). Sem período grátis na loja (DEC-M-064), e o presente de 14 dias do app está desligado (DEC-M-262). As duas
+  R$ 4,90 (`pedidos_50`, consumível). Sem período grátis na loja (DEC-M-064), e o presente de 14 dias do app está desligado (DEC-M-263). As duas
   assinaturas num grupo de assinatura só. O Plus Só Eu saiu da venda (DEC-M-253): não cadastrar `eu_mes` nem `eu_ano`. Na Apple as assinaturas sobem junto com o primeiro build, cada uma com um print da tela do Plus. Antes do envio:
   publicar a função `revenuecat` no Supabase (já publicada em 11/12/2026; publicar de novo em Actions › Publicar função)
   e ligar `flags.planos` no painel (Ajustes › Planos). Testes da cobrança: [docs/product/testar-compras.md](../docs/product/testar-compras.md).
