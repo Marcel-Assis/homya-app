@@ -16,7 +16,8 @@ e o presente de 14 dias (DEC-M-064, DEC-M-253; resumo em [monetizacao.md](moneti
 ## Já pronto (04/12/2026)
 
 - O app compila para iPhone, Android e web com o código da `main` (`npx expo export` das três plataformas) e o `expo-doctor` passa nas 20 verificações.
-- Pacotes do Expo na versão que o SDK 58 pede; versão do app 1.0.0 (o número do build sobe sozinho no EAS, `appVersionSource: remote`).
+- Pacotes do Expo na versão que o SDK 58 pede; o número do build sobe sozinho no EAS (`appVersionSource: remote`).
+- **Versão** (Marcel, 30/12/2026): cada build novo sobe o número do app (1.0.3, 1.0.4…), igual nas duas lojas; na Apple, a versão da página tem de ser a mesma do build.
 - Sem SDK de propaganda.
 - Janela de consentimento da IA (Antes de começar) antes do primeiro pedido, com a chave IA do Homya em Seu perfil (regra 5.1.2(i) da Apple).
 - Política (https://homya.app/privacidade), termos e excluir cadastro (https://homya.app/excluir-conta) no ar; a política já fala da IA.

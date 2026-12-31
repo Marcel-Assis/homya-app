@@ -39,7 +39,7 @@ function linhasDaCasa(telas: Parameters<typeof telaDe>[0], o: { jogo: boolean; m
 /* seda: no jeito da Homya Seda (a Casa nova, Gus 04/12/2026), um bloco "Mais da casa" com as linhas no cartão de vidro */
 /* semMuralENotas: quando a tela mostra o Mural e as Anotações num bloco próprio (MuralNaCasa). Desde 12/12/2026 (DEC-M-099) a Casa
    Seda leva o Mural e as Anotações para cá, e as contas do mês sobem no lugar deles */
-/* extras: linhas que a tela da Casa monta (a Divisão da semana, que abre numa janela), antes de Quem mora */
+/* extras: linhas que a tela da Casa monta (Tarefas, DEC-M-260), antes das outras */
 type LinhaExtra = { k: string; icone: LucideIcon; titulo: string; valor?: string; aoTocar: () => void };
 /* sem: as linhas que a Casa já mostra num bloco de resumo próprio (DEC-M-240), para não repetir */
 export function MaisDaCasa({ soEditar, moradores, seda, semMuralENotas, sem = [], extras = [] }: { soEditar?: boolean; moradores?: { valor: string; aoTocar: () => void }; seda?: boolean; semMuralENotas?: boolean; sem?: ChaveDaCasa[]; extras?: LinhaExtra[] } = {}) {
@@ -66,7 +66,7 @@ export function MaisDaCasa({ soEditar, moradores, seda, semMuralENotas, sem = []
      DEC-M-228, VOLTA: o Gus decidiu no enxugamento que ele é da casa e do engajamento */
   const linhas = todas.filter(l => !FORA.has(l.k) && tela.ligado(l.k, true) && !(semMuralENotas && (l.k === 'mural' || l.k === 'notas')) && !sem.includes(l.k));
   if (seda && !soEditar) {
-    const todasAsLinhas = [...linhas.map(l => ({ ...l, aoTocar: () => router.push(l.rota) })), ...extras, ...(moradores ? [{ k: 'moradores', icone: Users, titulo: 'Quem mora', valor: moradores.valor, aoTocar: moradores.aoTocar }] : [])];
+    const todasAsLinhas = [...extras, ...linhas.map(l => ({ ...l, aoTocar: () => router.push(l.rota) })), ...(moradores ? [{ k: 'moradores', icone: Users, titulo: 'Quem mora', valor: moradores.valor, aoTocar: moradores.aoTocar }] : [])];
     return todasAsLinhas.length ? (
       <SecaoSeda titulo="Mais da Casa">
         <CartaoVidro>
