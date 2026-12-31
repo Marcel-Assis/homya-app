@@ -4,20 +4,21 @@ Roteiro do primeiro envio à App Store e ao Google Play. Textos e questionários
 Decisão (DEC-M-028, mudada pelo Gus em 05/12/2026): a 1.0 sai com o Homya Plus e a IA depois da janela de consentimento. Um plano só, o da casa,
 e o presente de 14 dias (DEC-M-064, DEC-M-253; resumo em [monetizacao.md](monetizacao.md)).
 
-## Onde estamos (30/12/2026, conferido no Play Console)
+## Onde estamos (31/12/2026, conferido no Play Console e na App Store Connect)
 
-- **Google Play**: a rejeição de 07/12 foi resolvida; o teste fechado está ativo com a 1.0.2 (21/12) e o pedido de acesso à produção foi enviado em 30/12
-  (o Google responde em até 7 dias, às vezes mais). A conta de comerciante foi criada em 30/12. As assinaturas
-  `plus_mes` (plano básico `mensal`) e `plus_ano` (`anual`) estão em rascunho, só para o Brasil: ativar na hora da compra de teste.
-- **App Store**: 1.0.2 (25) no TestFlight desde 21/12. O contrato de apps pagos segue parado no formulário de impostos.
-- **Ordem que falta**: build novo só da casa › teste no aparelho › declaração de saúde e ficha nas duas lojas ([ficha.md](../../lojas/ficha.md)) › prints novos ›
-  compra de teste ([testar-compras.md](testar-compras.md)) › revisão.
+- **Google Play**: a 1.0.2 (15) está no teste fechado; a ficha nova, os prints, a declaração sem saúde e a Segurança dos dados estão publicados. O pedido de
+  acesso à produção foi enviado em 30/12 e está em análise (até 7 dias, às vezes mais). As assinaturas `plus_mes` (plano básico `mensal`) e `plus_ano`
+  (`anual`) estão em rascunho, só para o Brasil: ativar na hora da compra de teste.
+- **App Store**: a 1.0.2 (26) está no TestFlight e a página da versão está preenchida, sem envio para revisão. Os contratos e os formulários fiscais estão ativos.
+- **Build 2.0.0** (Marcel, 31/12/2026): leva o enxugamento, a tela única do +, o cronômetro de tarefas e as abas sem o cartão do alto.
+- **Ordem que falta**: teste da 2.0.0 no aparelho › prints das telas que mudaram › compra de teste ([testar-compras.md](testar-compras.md)) › revisão da
+  Apple e, com o acesso liberado, produção no Google.
 
 ## Já pronto (04/12/2026)
 
 - O app compila para iPhone, Android e web com o código da `main` (`npx expo export` das três plataformas) e o `expo-doctor` passa nas 20 verificações.
 - Pacotes do Expo na versão que o SDK 58 pede; o número do build sobe sozinho no EAS (`appVersionSource: remote`).
-- **Versão** (Marcel, 30/12/2026): cada build novo sobe o número do app (1.0.3, 1.0.4…), igual nas duas lojas; na Apple, a versão da página tem de ser a mesma do build.
+- **Versão** (Marcel, 30/12/2026): cada build novo sobe o número do app (depois da 2.0.0, 2.0.1, 2.0.2…), igual nas duas lojas; na Apple, a versão da página tem de ser a mesma do build.
 - Sem SDK de propaganda.
 - Janela de consentimento da IA (Antes de começar) antes do primeiro pedido, com a chave IA do Homya em Seu perfil (regra 5.1.2(i) da Apple).
 - Política (https://homya.app/privacidade), termos e excluir cadastro (https://homya.app/excluir-conta) no ar; a política já fala da IA.
