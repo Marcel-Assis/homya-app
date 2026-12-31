@@ -72,7 +72,7 @@ export function SobreOHomya({ largo }: { largo: boolean }) {
             Os dados do seu login
           </Text>
           <Text style={corpo}>
-            Ao entrar com o Google ou a Apple, o Homya recebe o seu nome, o seu e-mail e os dados básicos do perfil. Eles servem para criar a sua conta e
+            Ao entrar com o Google ou a Apple, o Homya recebe o seu nome, o seu e-mail e a sua foto de perfil, se houver. Eles servem para criar a sua conta e
             reconhecer você quando voltar.
           </Text>
         </View>

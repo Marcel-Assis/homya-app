@@ -21,7 +21,7 @@
    Vender o Homya pelo que se conecta (Gus 13/12/2026, DEC-M-142, print v3 entrada-a-primeira-tela): no alto, quatro perguntas do dia a
    dia com a resposta (CartoesDaEntrada: a luz paga, a vez da louça, quanto sobra no mês, o jantar que vira a lista); o título volta a ser
    a linha da marca, "A casa em ordem. A cabeça mais leve.", e a frase diz o que o app faz para quem nunca o viu.
-   A cena e a folha (Marcel, 31/12/2026, DEC-M-264): o alto é a cena verde dos prints das lojas (FundoCena, CenaDaEntrada: a pergunta do
+   A cena e a folha (Marcel, 31/12/2026, DEC-M-266): o alto é a cena verde dos prints das lojas (FundoCena, CenaDaEntrada: a pergunta do
    grupo da casa e o Homya respondendo) e os botões ficam numa folha que sobe de baixo, sempre à vista. O e-mail e o código viram dois
    links lado a lado. No site, embaixo da folha, SobreOHomya explica o app para quem chega sem conhecer (o Google confere isso para
    mostrar "Homya" na janela de login); no computador, a cena fica à esquerda e a folha à direita. */
@@ -41,8 +41,8 @@ import { MarcaHomya } from '@/components/entrada/Abertura';
 import { CenaDaEntrada } from '@/components/entrada/CenaDaEntrada';
 import { SobreOHomya } from '@/components/entrada/SobreOHomya';
 import { guardarConvite } from '@/dados/conviteLink';
-import { BotaoGoogleWeb } from '@/components/entrada/BotaoGoogleWeb';
-import { loginDiretoNaWeb, prepararAppleNaWeb } from '@/dados/entrarWeb';
+import { entrarComVoltaDoGoogle, loginDiretoNaWeb, prepararAppleNaWeb } from '@/dados/entrarWeb';
+import { pegarVoltaDoGoogle } from '@/dados/voltaDoGoogle';
 import { appleNoAparelho, entrarComApple, entrarComGoogle, entrarComSenha, esqueciSenha, JA_ENTROU, type Desvio } from '@/dados/entrar';
 import { ler } from '@/lib/guardado';
 import { configurado } from '@/dados/supabase';
@@ -169,6 +169,17 @@ export default function Entrar() {
   // a janelinha da Apple só abre no mesmo toque: o script e o nonce ficam prontos assim que a tela abre
   useEffect(() => {
     if (Platform.OS === 'web' && loginDiretoNaWeb()) prepararAppleNaWeb().catch(() => {});
+  }, []);
+
+  // no site, a volta da página do Google: o token que veio no endereço vira a sessão
+  useEffect(() => {
+    const v = Platform.OS === 'web' ? pegarVoltaDoGoogle() : null;
+    if (!v) return;
+    setEnviando('google');
+    void entrarComVoltaDoGoogle(v).then(r => {
+      setEnviando('');
+      if (r.erro) setErro({ social: r.erro });
+    });
   }, []);
 
   const umToque = async (qual: 'apple' | 'google') => {
@@ -315,23 +326,7 @@ export default function Entrar() {
                 className="mb-3"
               />
             )}
-            {Platform.OS === 'web' && loginDiretoNaWeb() ? (
-              /* no site, o botão oficial do Google, que entra sem passar pelo endereço do Supabase (Gus 12/12/2026) */
-              <BotaoGoogleWeb
-                escuro={tema === 'escuro'}
-                aoComecar={() => {
-                  setErro({});
-                  setEnviando('google');
-                }}
-                aoTerminar={r => {
-                  setEnviando('');
-                  if (r.erro) setErro({ social: r.erro });
-                }}
-                reserva={<Botao titulo="Continuar com Google" tipo="suave" className="border border-border" marca={<MarcaGoogle />} onPress={() => umToque('google')} enviando={enviando === 'google'} />}
-              />
-            ) : (
-              <Botao titulo="Continuar com Google" tipo="suave" className="border border-border" marca={<MarcaGoogle />} onPress={() => umToque('google')} enviando={enviando === 'google'} />
-            )}
+            <Botao titulo="Continuar com Google" tipo="suave" className="border border-border" marca={<MarcaGoogle />} onPress={() => umToque('google')} enviando={enviando === 'google'} />
             {erro.social ? (
               <Texto estilo="detalhe" tom="atrasado" className="mt-3" accessibilityLiveRegion="polite">
                 {erro.social}
