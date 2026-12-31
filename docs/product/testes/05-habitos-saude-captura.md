@@ -176,11 +176,7 @@ O teste saiu com o humor (DEC-M-200, 14/12/2026): o app não tem mais a página 
 
 **Limites:** Não testa limite exato 240, background, recuperação, persistência, dupla gravação ou alertas (IA-034).
 
-## 19. cronometro.test.ts (removido)
-
-O cronômetro da tarefa saiu do app (DEC-M-255), e o teste saiu junto.
-
-## 20. revisao.test.ts — 2 caso(s)
+## 19. revisao.test.ts — 2 caso(s)
 
 [Fonte](../../../__tests__/revisao.test.ts) · blob `ecd041b350e141cdf2450356f74d50d8dea146bf`.
 
@@ -190,7 +186,7 @@ O cronômetro da tarefa saiu do app (DEC-M-255), e o teste saiu junto.
 
 **Limites:** Não executa money_review, autorização, privacidade de servidor, notificação ou modificação do gasto.
 
-## 21. anotar-habitos.test.ts — 14 caso(s)
+## 20. anotar-habitos.test.ts — 14 caso(s)
 
 [Fonte](../../../__tests__/anotar-habitos.test.ts) · blob `5a04c0c34adad76f988bea75f91468606ff13572`.
 
@@ -200,7 +196,7 @@ O cronômetro da tarefa saiu do app (DEC-M-255), e o teste saiu junto.
 
 **Limites:** Candidato de gravação, não escrita/consentimento/segurança do fluxo. Não prova 16 destinos, confiança geral, dedupe real, identidade, reversão ou proteção de dado sensível. Min0 não é duração medida. Cruzar anotar, módulos de destino, fila e privacidade.
 
-## 22. anotar.test.ts — 12 caso(s)
+## 21. anotar.test.ts — 12 caso(s)
 
 [Fonte](../../../__tests__/anotar.test.ts) · blob `e1ff087b6e60c5000e144aef0e4f2f762005c987`.
 
@@ -210,7 +206,7 @@ O cronômetro da tarefa saiu do app (DEC-M-255), e o teste saiu junto.
 
 **Limites:** Não executa escrita, limites de servidor, confirmação, revisão em lote ou undo. Conversão de recorrência excedente é regra existente, não licença para alteração silenciosa. Não incluir dados reais nas fixtures.
 
-## 23. metricas-do-assunto.test.ts — 5 caso(s)
+## 22. metricas-do-assunto.test.ts — 5 caso(s)
 
 [Fonte](../../../__tests__/metricas-do-assunto.test.ts) · blob `7c0a0f7fb0f14b923b62d81dd8c8d4828ea5027f`.
 
@@ -220,7 +216,7 @@ O cronômetro da tarefa saiu do app (DEC-M-255), e o teste saiu junto.
 
 **Limites:** Previsões não são orientação clínica nem garantia; não testa mutação de histórico, privacidade ou todas as unidades.
 
-## 24. passo-tempo.test.ts — 2 caso(s)
+## 23. passo-tempo.test.ts — 2 caso(s)
 
 [Fonte](../../../__tests__/passo-tempo.test.ts) · blob `499d11e5ac6ca42f251e4d18427104bc22b717e8`.
 
@@ -230,7 +226,7 @@ O cronômetro da tarefa saiu do app (DEC-M-255), e o teste saiu junto.
 
 **Limites:** Não testa concorrência, pausas, edição de ordem, persistência ou efeito da conclusão.
 
-## 25. passo.test.ts — 7 caso(s)
+## 24. passo.test.ts — 7 caso(s)
 
 [Fonte](../../../__tests__/passo.test.ts) · blob `be33b17a408d09d9e95124be5b791c48a1c70aea`.
 
@@ -240,7 +236,7 @@ O cronômetro da tarefa saiu do app (DEC-M-255), e o teste saiu junto.
 
 **Limites:** Não executa onboarding, persistência de conta, prêmio no servidor, conclusão por uso efetivo ou navegação real.
 
-## 26. cor-do-habito.test.ts — 4 caso(s)
+## 25. cor-do-habito.test.ts — 4 caso(s)
 
 [Fonte](../../../__tests__/cor-do-habito.test.ts) · blob `d5f5926afdb890551ae2c1ae78fdcd4a1cfc028d`.
 
@@ -250,7 +246,7 @@ O cronômetro da tarefa saiu do app (DEC-M-255), e o teste saiu junto.
 
 **Limites:** Não é certificação WCAG; mede tokens/combinações específicas, não texto, tamanho, renderização ou todos os temas.
 
-## 27. linhaDoTempo.test.ts — 9 caso(s)
+## 26. linhaDoTempo.test.ts — 9 caso(s)
 
 [Fonte](../../../__tests__/linhaDoTempo.test.ts) · blob `5999ad6da2c4bff21e36fd26a8eb19bff2b261ca`.
 
@@ -262,4 +258,4 @@ O cronômetro da tarefa saiu do app (DEC-M-255), e o teste saiu junto.
 
 ## Síntese
 
-27 suítes, 154 casos expandidos por leitura; nenhuma mudança de produto ou teste executado neste lote. Atenção a nomes enganosos: leitura é sincronização; estante é livro; revisao é revisão financeira; pausa é pausa doméstica; passo é onboarding. habitos-pwa expande 22 casos, cor-do-habito 4. Dependências candidatas: captura → destino + fila + limites/privacidade; treino → tarefas/agenda/Hoje/energia; dieta → compras/energia/Hoje; medicação → tarefas/Hoje/avisos/planos; sincronização → fila/privacidade/RPC/banco; cronômetro → passos/tarefas/rotina; cor → tokens/acessibilidade. Não reduzir regressão por este mapa sem validar os contratos.
+26 suítes, 152 casos expandidos por leitura (o cronômetro da tarefa saiu na DEC-M-255); nenhuma mudança de produto ou teste executado neste lote. Atenção a nomes enganosos: leitura é sincronização; estante é livro; revisao é revisão financeira; pausa é pausa doméstica; passo é onboarding. habitos-pwa expande 22 casos, cor-do-habito 4. Dependências candidatas: captura → destino + fila + limites/privacidade; treino → tarefas/agenda/Hoje/energia; dieta → compras/energia/Hoje; medicação → tarefas/Hoje/avisos/planos; sincronização → fila/privacidade/RPC/banco; cor → tokens/acessibilidade. Não reduzir regressão por este mapa sem validar os contratos.
