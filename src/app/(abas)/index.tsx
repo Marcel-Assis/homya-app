@@ -38,7 +38,7 @@ import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/Ja
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
 import { BolinhaDoTempo } from '@/components/tarefas/BolinhaDoTempo';
 import { concluirBloco } from '@/components/tarefas/LinhaBloco';
-import { AlvoPasseio, CarregandoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaRecolhida, NumeroDoCartao, SecaoSeda, VazioSeda, useAviso, useComemorar } from '@/components/ui';
+import { AlvoPasseio, CarregandoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaRecolhida, SecaoSeda, VazioSeda, useAviso, useComemorar } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
 import { CampoDaTela, TelaSeda } from '@/components/ui/TelaSeda';
 import { AvisoInstalar } from '@/components/hoje/Instalar';
@@ -60,12 +60,12 @@ import { linhaDoMercado } from '@/dados/regras/hoje-mais';
 import { montarAmanha } from '@/dados/regras/amanha';
 import type { ItemCarro } from '@/dados/regras/carro';
 import { feitosDoHoje } from '@/dados/regras/linhaDoTempo';
-import { cartaoSeuDia, categoriaDoItem, colunaDaHora, corDoTipo, nomesJuntos, ordemDaAgenda, rotuloDasFeitas, segmentos, separarDoDia, sugestoesDoHoje } from '@/dados/regras/hojeSeda';
+import { cartaoSeuDia, categoriaDoItem, colunaDaHora, corDoTipo, nomesJuntos, ordemDaAgenda, rotuloDasFeitas, separarDoDia, sugestoesDoHoje } from '@/dados/regras/hojeSeda';
 import { useSessao } from '@/dados/sessao';
 import { useTela } from '@/dados/telas';
 import { previsao, sobraDaVerba, totalCarrinho, ultimosPrecos } from '@/dados/regras/compras';
 import { petDaTarefa } from '@/dados/regras/pets';
-import { numeroDoSeuDia, SETORES, setorDoItem } from '@/dados/regras/resumos';
+import { SETORES, setorDoItem } from '@/dados/regras/resumos';
 import { brl, diaLocal, diaPorExtenso, hojeStr, hora } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
@@ -367,21 +367,7 @@ export default function Hoje() {
         </View>
       ) : (
       <View style={s.pilha}>
-      {/* o cartão Seu dia (prévia 4c-hoje-sem-titulo, Gus 28/12/2026): o número em palavras, a frase e a barra; a data saiu (a barra de
-          dias já marca hoje), e o Fechar o dia saiu no enxugamento (DEC-M-249) */}
-      <CartaoVidro>
-        {/* em palavras, quanto falta (DEC-M-240, print 2-telas): "5 coisas" e "ainda faltam hoje na casa · 4 já feitas" */}
-        <NumeroDoCartao valor={carregando && !cartao.total ? null : numeroDoSeuDia(cartao.feitas, cartao.total).valor} frase={carregando ? 'Abrindo…' : numeroDoSeuDia(cartao.feitas, cartao.total).frase} />
-        {cartao.total ? <Text style={[s.fraseDoDia, { color: cores['texto-suave'] }]}>{numeroDoSeuDia(cartao.feitas, cartao.total).frase}</Text> : null}
-        {cartao.total ? (
-          <View style={s.barra} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: cartao.total, now: cartao.feitas }}>
-            {segmentos(cartao.feitas, cartao.total).map((cheio, k) => (
-              <View key={k} style={[s.segmento, { backgroundColor: cheio ? cores.ok : cores.barra }]} />
-            ))}
-          </View>
-        ) : null}
-      </CartaoVidro>
-      {/* o campo da Mya logo abaixo do cartão (Gus 28/12/2026, print 4d-campo-ordem) */}
+      {/* sem cartão no alto (Marcel, 31/12/2026, DEC-M-260): o "1 coisa" repetia a lista; a lista do dia já é o resumo */}
       <CampoDaTela />
       {/* Para hoje: a lista num cartão só, com a hora ou o dia à esquerda e só a bolinha à direita (Gus 28/12/2026: os botões na linha
           "quebram o padrão"); tocar no resto da linha abre o que ela tem */}
@@ -528,8 +514,6 @@ const s = StyleSheet.create({
   pilha: { gap: ESPACO_SEDA[4] },
   linhaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   rotulo: ROTULO_DO_CARTAO,
-  barra: { flexDirection: 'row', gap: tam(3), marginTop: ESPACO_SEDA[4] },
-  segmento: { flex: 1, height: tam(6), borderRadius: tam(3) },
   cabecalho: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: ESPACO_SEDA.toque },
   secao: { fontSize: tam(18), fontFamily: FONTE.media },
   link: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center' },
@@ -539,6 +523,5 @@ const s = StyleSheet.create({
   rotuloPe: { ...ROTULO_DO_CARTAO, marginTop: ESPACO_SEDA[3], marginBottom: ESPACO_SEDA[1] },
   vazio: { fontSize: tam(15), fontFamily: FONTE.regular, paddingVertical: ESPACO_SEDA[3] },
   frase: { fontSize: tam(15), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[3] },
-  fraseDoDia: { fontSize: tam(13), lineHeight: tam(18), fontFamily: FONTE.regular, marginTop: tam(2) },
   fechar: { marginTop: ESPACO_SEDA[3], alignItems: 'flex-start' },
 });

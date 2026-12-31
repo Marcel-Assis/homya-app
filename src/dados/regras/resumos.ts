@@ -11,16 +11,6 @@ export function resumoDasTarefas(c: { feitas: number; total: number; atrasadas: 
   return { frase, detalhe: [`${c.feitas} de ${c.total} ${c.total === 1 ? 'feita' : 'feitas'}`, atrasada].filter(Boolean).join(' · '), parte: c.feitas / c.total };
 }
 
-/* Cômodos: o que mais pede limpeza vira a frase; os outros contam no detalhe */
-export function resumoDosComodos(pedem: { nome: string; texto: string }[], emDia: number, semTarefas: number): { frase: string; detalhe: string | null } | null {
-  if (!pedem.length && !emDia && !semTarefas) return null;
-  const outros = [emDia ? `${emDia} em dia` : '', semTarefas ? `${semTarefas} sem tarefas` : ''].filter(Boolean).join(' · ');
-  if (!pedem.length) return { frase: emDia ? 'Todos os cômodos em dia' : 'Nenhum cômodo com tarefas', detalhe: outros || null };
-  const [p, ...resto] = pedem;
-  const mais = resto.length ? `mais ${resto.length} ${resto.length === 1 ? 'pede' : 'pedem'} limpeza` : '';
-  return { frase: `${p!.nome}: ${p!.texto}`, detalhe: [mais, outros].filter(Boolean).join(' · ') || null };
-}
-
 /* Mural: o último recado com quem escreveu e há quanto tempo */
 export function haQuanto(iso: string, agora: Date): string {
   const min = Math.max(0, Math.round((agora.getTime() - new Date(iso).getTime()) / 60000));
@@ -91,13 +81,4 @@ export function setorDoItem(tipo: string, doPet = false): Setor | null {
     default:
       return null;
   }
-}
-
-/* o número do Seu dia em palavras (DEC-M-240): "5 coisas" e "ainda faltam para você hoje · 4 já feitas" (só as suas: "na casa" fazia parecer o total de todos, DEC-M-258) no lugar de "4 de 9 feitas" */
-export function numeroDoSeuDia(feitas: number, total: number): { valor: string | null; frase: string } {
-  if (!total) return { valor: null, frase: 'Nada para hoje' };
-  const faltam = Math.max(0, total - feitas);
-  if (!faltam) return { valor: 'Tudo feito', frase: `${feitas} ${feitas === 1 ? 'coisa feita' : 'coisas feitas'} hoje` };
-  const ja = feitas ? ` · ${feitas} já ${feitas === 1 ? 'feita' : 'feitas'}` : '';
-  return { valor: `${faltam} ${faltam === 1 ? 'coisa' : 'coisas'}`, frase: `ainda ${faltam === 1 ? 'falta' : 'faltam'} para você hoje${ja}` };
 }

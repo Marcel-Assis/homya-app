@@ -3,14 +3,14 @@
 > Lista pedida pelo Marcel em 31/12/2026 (DEC-M-258). Cada linha é uma ação de quem mora na casa, o comportamento esperado do app e o resultado esperado.
 > Rodada na versão web, em tamanho de celular, com uma casa de exemplo (três moradores). A cada leva grande de telas, rodar de novo.
 
-**Resultado da última rodada: 68 de 68 fluxos saíram como o esperado.** Na primeira, 15 mostraram algo confuso; 14 foram corrigidos e 1 ficou como está, explicado na linha dele.
+**Resultado da última rodada: 68 de 68 fluxos saíram como o esperado.** Na primeira, 15 mostraram algo confuso; todos foram corrigidos, e a linha de cada um diz como.
 
 ## Hoje
 
 | Nº | Ação | Comportamento esperado | Resultado esperado | O que aconteceu |
 |---|---|---|---|---|
-| H01 | Marcar a minha tarefa como feita | O círculo marca na hora e aparece um aviso com Desfazer | O número do dia diminui e a tarefa fica como feita | O número do alto diz 2 coisas, mas há 3 bolinhas: o Jantar é da casa e não entra na sua conta. **Ficou como está.** |
-| H02 | Desfazer uma tarefa marcada sem querer | Toco em Desfazer no aviso | A tarefa e o número voltam como estavam | Como o esperado |
+| H01 | Marcar a minha tarefa como feita | O círculo marca na hora e aparece um aviso com Desfazer | A tarefa sai da lista e fica como feita | O número do alto diz 2 coisas, mas há 3 bolinhas: o Jantar é da casa e não entrava na conta. O número saiu com o cartão do alto (DEC-M-260). |
+| H02 | Desfazer uma tarefa marcada sem querer | Toco em Desfazer no aviso | A tarefa volta como estava | Como o esperado |
 | H03 | Abrir uma tarefa para ver ou mudar | Toco no nome e abre a tarefa | Vejo nome, dia, quem faz e Excluir | Como o esperado |
 | H04 | Pagar a conta que vence hoje | Toco no círculo da conta | A conta fica paga, com Desfazer | A linha dizia "vence hoje" duas vezes. Agora diz uma. |
 | H05 | Ver outro dia | Toco num dia na fileira do alto | A lista passa para aquele dia e há um jeito de voltar para hoje | Um dia que passou, sem nada, mostrava duas frases sobre a mesma coisa. Agora mostra uma. |
@@ -39,7 +39,7 @@
 
 | Nº | Ação | Comportamento esperado | Resultado esperado | O que aconteceu |
 |---|---|---|---|---|
-| T01 | Ver as tarefas de todos | Na Casa, toco em Ver todas | Vejo as de todos, com de quem é a vez | Como o esperado |
+| T01 | Ver as tarefas de todos | Na Casa, toco em Tarefas | Vejo as de todos, com de quem é a vez | Como o esperado |
 | T02 | Ver só as minhas | Toco em Ver só as minhas | Só as minhas ficam, e o texto vira Ver de todos | Como o esperado |
 | T03 | Marcar a tarefa que outra pessoa ia fazer | Toco no círculo da tarefa da vez do Rafa | Fica feita por mim, com Desfazer | Como o esperado |
 | T04 | Mudar o nome de uma tarefa | Abro, mudo e salvo | A lista mostra o nome novo | Como o esperado |
@@ -55,7 +55,7 @@
 | C01 | Abrir um cômodo | Toco no cômodo | Vejo as tarefas dele | Como o esperado |
 | C02 | Planejar a faxina | Toco em Faxina | Abre a faxina com os cômodos para dividir | Como o esperado |
 | C03 | Chamar alguém para morar na casa | Vou na foto, Ajustes, Chamar alguém | Aparece a mensagem pronta para mandar | Como o esperado |
-| C04 | Guardar uma anotação da casa (senha do wi-fi) | Toco em + Anotação e escrevo | A anotação fica guardada na Casa | O + Anotação abria a lista e pedia outro toque. Agora abre direto a anotação nova. |
+| C04 | Guardar uma anotação da casa (senha do wi-fi) | Toco em Anotações, na nova, e escrevo | A anotação fica guardada em Anotações | O + Anotação abria a lista e pedia outro toque. Hoje, Anotações é uma linha de Mais da Casa (DEC-M-260). |
 | C05 | Ver quem mora na casa | Toco nos rostos no alto | Vejo cada morador | Como o esperado |
 | C06 | Ver o que uma pessoa fez | Abro o morador | Vejo o nível e as tarefas dela | Como o esperado |
 | C07 | Mudar o nome da casa | Toco no nome da casa e mudo | O nome novo aparece na Casa | Tocar no nome da casa não fazia nada, e a Ajuda dizia que fazia. Agora abre o Editar casa. |
@@ -65,7 +65,7 @@
 
 | Nº | Ação | Comportamento esperado | Resultado esperado | O que aconteceu |
 |---|---|---|---|---|
-| M01 | Pôr um item pela aba Compras | Toco em + Item e escrevo | O item entra na lista | Como o esperado |
+| M01 | Pôr um item pela aba Compras | Abro a lista inteira e escrevo | O item entra na lista | Como o esperado |
 | M02 | Marcar um item como pego | Na lista, toco no círculo | O item vai para o carrinho | Como o esperado |
 | M03 | Fazer e finalizar a compra | No mercado, toco em Finalizar | Escrevo o total e a compra fica guardada | Como o esperado |
 | M04 | Registrar uma compra já feita | Toco em Registrar compra e ponho o total | A compra conta em Finanças | Havia uma pílula "Casa" sem outra escolha útil. Saiu. |
@@ -73,7 +73,7 @@
 | M06 | Escolher o jantar da semana | Toco no Cardápio da semana | Vejo os dias e escolho o prato | Como o esperado |
 | M07 | Ver quanto paguei no leite | Abro Preços e histórico e busco | Vejo o preço de cada vez | A linha "Preços e histórico" abria uma página chamada "Histórico". Agora o nome é o mesmo. |
 | M08 | Marcar o dia do mercado | Toco em Dia do mercado | Escolho o dia e ele aparece na linha | A janela repetia a ordem das seções e o limite, que já estão em Compras. Saíram. |
-| M09 | Mandar a lista para alguém | Toco em Enviar a lista | Escolho mandar ou copiar | Como o esperado |
+| M09 | Mandar a lista para alguém | Toco em Enviar | Escolho mandar ou copiar | Como o esperado |
 
 ## Finanças
 

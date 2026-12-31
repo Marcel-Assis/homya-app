@@ -27,7 +27,7 @@ import { CartaoDoResultado, PreviaBarras, PreviaNumero, PreviaVariacoes } from '
 import { pedirFalaNoChat, pedirFocoNoChat } from '@/dados/focoDoChat';
 import { mercadoDoMes, precoPorMercado } from '@/dados/regras/resultadoPlus';
 import { usePerfil } from '@/dados/perfil';
-import { AbasSeda, AlvoPasseio, BlocoResumo, BotaoPilula, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaSeda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
+import { AbasSeda, AlvoPasseio, BlocoResumo, BotaoPilula, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaRecolhida, LinhaSeda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
 import { JanelaSeda } from '@/components/ui/JanelaSeda';
 import { CampoDaTela, TelaSeda } from '@/components/ui/TelaSeda';
@@ -51,6 +51,8 @@ import { FONTE, NUMERO_DO_CARTAO, ROTULO_DO_CARTAO } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 
 /* a lista vazia mostra itens comuns para pôr num toque (varredura de UX, Gus 11/12/2026) */
+/* quantos itens da lista aparecem na aba antes do "Mais N itens", que nunca esconde um item só (DEC-M-260) */
+const NA_ABA = 6;
 const ITENS_COMUNS = ['Leite', 'Pão', 'Ovos', 'Café', 'Arroz', 'Feijão', 'Banana', 'Papel higiênico'];
 
 export default function Compras() {
@@ -122,7 +124,7 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
   const { anotarItem, anotarColada, mudarItem, repetirNaLista, naoSugerirRepetir } = useCompras();
   const aviso = useAviso();
   const cardapio = usePratoDeHoje();
-  /* a lista do mercado aberta na própria aba ("Ver lista" no bloco); fechada, a aba fica só nos resumos (DEC-M-240) */
+  /* a lista inteira, com o campo de anotar vários; fechada, a aba mostra os primeiros itens (DEC-M-260) */
   const [verLista, setVerLista] = useState(false);
   const router = useRouter();
   const [aberto, setAberto] = useState<ItemLista | null>(null);
@@ -262,48 +264,54 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
     sobra: verba ? verba.sobra : null,
     abrindo: carregando && !dados.compras.length,
   });
-  const frase = [
-    /* com a previsão, a linha diz de onde vem o "passa"/"cabe" da pílula: o que já foi e o total com a lista (DEC-M-180) */
-    verba && lista.length && prev.conhecidos ? fraseDoLimite({ usado: verba.usado, total: prev.total, verba: verba.verba }) : (fraseVerba(verba) ?? ''),
-    ida ? `mercado ${quandoMercado(ida, dados.mercado.hora, hojeStr()).toLowerCase()}` : '',
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  /* passou do limite: a linha diz de onde vem o "passa" da pílula, o que já foi e o total com a lista (DEC-M-180) */
+  const naAba = lista.length === NA_ABA + 1 ? lista : lista.slice(0, NA_ABA);
+  const escondidos = lista.length - naAba.length;
+  const alerta = cm.pilula && cm.pilula.tom !== 'ok' ? cm.pilula : null;
+  const porQue = alerta && verba ? (lista.length && prev.conhecidos ? fraseDoLimite({ usado: verba.usado, total: prev.total, verba: verba.verba }) : fraseVerba(verba)) : null;
 
   return (
     <View style={s.blocos}>
-      {/* Compras organiza, o Hoje executa (Gus, 24/12/2026, DEC-M-240, print 2-telas de project-files/resumo-nas-abas): a aba é uma
-          pilha de blocos (a lista do mercado, o que está acabando, o cardápio, os mercados), cada um com o estado em
-          uma frase e os botões de organizar. A ida ao mercado ("Começar compra") aparece no Hoje quando a lista tem itens; uma compra
-          já começada continua aqui também, para não se perder. */}
-      <AlvoPasseio nome="compras.lista">
-      <BlocoResumo
-        icone={ShoppingBasket}
-        titulo="Lista do mercado"
-        link={verLista ? 'Fechar lista' : 'Ver lista'}
-        aoAbrir={() => setVerLista(v => !v)}
-        frase={carregando && !dados.compras.length ? 'Abrindo…' : !lista.length ? 'Lista vazia' : cm.previsto ? `${lista.length} ${lista.length === 1 ? 'item' : 'itens'}, deve dar uns ${brl(Math.round(prev.total)).replace(/,00$/, '')}` : `${lista.length} ${lista.length === 1 ? 'item' : 'itens'} para comprar`}
-        detalhe={frase || (lista.length && !cm.previsto ? 'O total aparece quando vocês puserem os preços' : null)}
-        barra={verba && cm.previsto ? { parte: (verba.usado + prev.total) / verba.verba, tom: verba.sobra - prev.total < 0 ? 'erro' : (verba.usado + prev.total) / verba.verba > 0.85 ? 'alerta' : 'ok', rotulo: 'Previsto e já gasto, perto do limite' } : null}
-        acoes={[
-          ...(noCarrinho ? [{ titulo: `Voltar à compra · ${noCarrinho}`, principal: true, rotulo: `Voltar à compra: ${noCarrinho} no carrinho`, aoTocar: () => router.navigate(lojaSel ? { pathname: '/mercado', params: { loja: lojaSel.nome } } : '/mercado') }] : []),
-          { titulo: '+ Item', principal: !noCarrinho, rotulo: 'Anotar item na lista', aoTocar: () => setVerLista(true) },
-          ...(lista.length ? [{ titulo: 'Enviar a lista', aoTocar: enviar }] : []),
-        ]}>
-        {cm.pilula && cm.pilula.tom !== 'ok' ? (
-          <View style={s.pilulaLinha}>
-            <Pilula tom={cm.pilula.tom}>{cm.pilula.texto}</Pilula>
-          </View>
-        ) : null}
-      </BlocoResumo>
-      </AlvoPasseio>
-
-      {/* o campo da Mya logo abaixo do cartão principal, como nas outras abas (Gus 28/12/2026, opção C); com a lista aberta, o campo
+      {/* o campo da Mya no alto, como nas outras abas; com a lista aberta, o campo
           é o Anotar item, para não ter dois campos de escrever juntos (DEC-M-222) */}
       {verLista ? null : <CampoDaTela />}
 
       {/* a ideia da Mya logo abaixo do primeiro bloco (Gus 10/12/2026, EST-31) */}
       {comIA ? <CartaoSugestaoIA tela="compras" jeito="pergunta" todos /> : null}
+
+      {/* sem cartão no alto (Marcel, 31/12/2026, DEC-M-260): a aba já abre na lista, pronta para marcar. O resto da lista e o campo de
+          anotar vários abrem na última linha */}
+      {verLista ? null : (
+        <AlvoPasseio nome="compras.lista">
+          <SecaoSeda titulo={lista.length ? `Para comprar · ${lista.length}` : 'Para comprar'} acao={lista.length ? { titulo: 'Enviar', rotulo: 'Enviar a lista', aoTocar: enviar } : undefined}>
+            <CartaoVidro>
+              {alerta ? (
+                <View style={s.pilulaLinha}>
+                  <Pilula tom={alerta.tom}>{alerta.texto}</Pilula>
+                  {porQue ? <Text style={[s.porQue, { color: cores['texto-suave'] }]}>{porQue}</Text> : null}
+                </View>
+              ) : null}
+              {noCarrinho ? (
+                <>
+                  <LinhaSeda icone={ShoppingBasket} titulo="Voltar à compra" valor={`${noCarrinho} no carrinho`} tomValor="texto-suave" aoTocar={() => router.navigate(lojaSel ? { pathname: '/mercado', params: { loja: lojaSel.nome } } : '/mercado')} />
+                  <DivisorSeda />
+                </>
+              ) : null}
+              {naAba.map(i => (
+                <View key={i.id}>
+                  {linha(i)}
+                  <DivisorSeda />
+                </View>
+              ))}
+              <LinhaRecolhida
+                titulo={escondidos ? `Mais ${escondidos} itens` : carregando && !dados.compras.length ? 'Abrindo…' : lista.length ? 'Anotar mais itens' : 'Lista vazia: anotar itens'}
+                aberta={false}
+                aoTocar={() => setVerLista(true)}
+              />
+            </CartaoVidro>
+          </SecaoSeda>
+        </AlvoPasseio>
+      )}
 
       {verLista ? (
         <>
@@ -382,7 +390,7 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
           ) : null}
         </View>
       </SecaoSeda>
-
+      <LinhaRecolhida titulo="Mostrar menos" aberta aoTocar={() => setVerLista(false)} />
         </>
       ) : null}
 
@@ -528,7 +536,8 @@ const s = StyleSheet.create({
   linhaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ESPACO_SEDA[3] },
   rotulo: { ...ROTULO_DO_CARTAO, flexShrink: 1 },
   previsto: { fontSize: tam(18), fontFamily: FONTE.regular, fontVariant: ['tabular-nums'] },
-  pilulaLinha: { flexDirection: 'row', marginTop: ESPACO_SEDA[2] },
+  pilulaLinha: { alignItems: 'flex-start', gap: ESPACO_SEDA[1], marginVertical: ESPACO_SEDA[2] },
+  porQue: { fontSize: tam(14), lineHeight: tam(20), fontFamily: FONTE.regular },
   comecar: { flexDirection: 'row', marginTop: ESPACO_SEDA[4] },
   notaFichas: { fontSize: tam(13), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[2] },
   vazia: { fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular },

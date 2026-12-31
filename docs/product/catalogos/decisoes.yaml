@@ -3167,3 +3167,15 @@ decisoes:
   - plus
   estado: aprovada pelo proprietário
   revisar_quando: Se quase ninguém do Plus usar a bolinha ou se ela atrapalhar o toque em concluir.
+- id: DEC-M-260
+  quem: Marcel
+  datas:
+  - 31/12/2026
+  fonte: 'thread "Simplificar as telas do Homya" (projeto Homya): "Esse 1 coisa me incomoda", "E sem cartão?" e "Quero ver como fica sem cartão a casa e compras também"; ok aos prints em "Tirar das três", no cartão de decisão (13:15Z)'
+  texto: 'Hoje, Casa e Compras ficam sem o cartão do alto (revê as DEC-M-066, DEC-M-240 e DEC-M-252 nessas três abas; Finanças mantém o dela). Depois da Mya vem a própria lista: no Hoje, o dia; na Casa, os cômodos, um por linha, os que pedem limpeza primeiro, com Tarefas e Anotações em Mais da Casa; em Compras, a lista pronta para marcar, com a linha Voltar à compra no alto quando há uma compra começada. Resumo que repete a lista logo abaixo não entra.'
+  modulos:
+  - hoje
+  - casa
+  - compras
+  estado: aprovada pelo proprietário
+  revisar_quando: Se alguém sentir falta de quanto falta no dia, da semana de tarefas ou da previsão do mercado.
