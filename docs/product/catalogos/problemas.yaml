@@ -2795,7 +2795,7 @@ problemas:
   modulos:
   - auth
   estado_na_main: corrigido
-  nota: 'A Play assina o app com outra chave (Play App Signing): sem o SHA-1 dela no Google Cloud, a janela do Google dá DEVELOPER_ERROR (10). Agora a entrada cai para o Google pelo navegador, que não depende da assinatura. O certo continua sendo cadastrar os SHA-1 (EAS e Play) no cliente Android do Google Cloud.'
+  nota: 'A Play assina o app com outra chave (Play App Signing): sem o SHA-1 dela no Google Cloud, a janela do Google dá DEVELOPER_ERROR (10). Agora a entrada cai para o Google pelo navegador, que não depende da assinatura. Os três SHA-1 da Play foram cadastrados no Google Cloud em 31/12/2026.'
 - id: PRB-006
   origem: Gus (prints do Android, 08/12/2026)
   prioridade_original: P0

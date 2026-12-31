@@ -4,7 +4,11 @@
     "target": {
       "namespace": "android_app",
       "package_name": "app.homya",
-      "sha256_cert_fingerprints": ["B0:3A:96:B6:E5:44:8A:A4:A6:6A:5F:1D:91:29:18:6C:DC:66:7E:8D:E3:B8:5A:96:CD:B1:A9:0A:F8:D2:BC:9B"]
+      "sha256_cert_fingerprints": [
+        "B0:3A:96:B6:E5:44:8A:A4:A6:6A:5F:1D:91:29:18:6C:DC:66:7E:8D:E3:B8:5A:96:CD:B1:A9:0A:F8:D2:BC:9B",
+        "D2:85:3C:EC:E5:37:02:D5:FC:DA:46:1C:79:F0:15:56:0A:5E:75:94:C9:D4:CF:0E:E9:7B:B5:2A:6A:B4:D5:4E",
+        "DC:C9:3E:D1:57:E0:33:18:A3:47:D8:0A:AD:89:58:53:52:02:37:89:00:05:A0:09:FF:1A:D3:AC:74:66:D3:F8"
+      ]
     }
   }
 ]

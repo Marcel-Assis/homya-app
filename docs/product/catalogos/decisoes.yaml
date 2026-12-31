@@ -3179,3 +3179,13 @@ decisoes:
   - compras
   estado: aprovada pelo proprietário
   revisar_quando: Se alguém sentir falta de quanto falta no dia, da semana de tarefas ou da previsão do mercado.
+- id: DEC-M-261
+  quem: Marcel
+  datas:
+  - 31/12/2026
+  fonte: 'thread "Mostrar Homya no login com Google" (projeto Homya): "o conectar com sso mostrando um punhado de letras e supabase no final nao é ruim?" (17:19Z), "Cadastrar no Google Cloud" (17:22Z) e "Sim, Android e iPhone" (17:29Z), nos cartões de decisão'
+  texto: 'O app instalado entra com Google pela janela do próprio Google, no Android e no iPhone, em vez do navegador que mostrava o endereço do Supabase. Sai na versão 2.0.1: o Android passa pelo teste fechado antes da loja, e o iPhone vai à revisão depois da resposta da Apple sobre a 2.0.0. O domínio próprio pago no Supabase não foi contratado.'
+  modulos:
+  - auth
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o login com Google falhar em algum aparelho ou se a Apple no Android, que segue pelo navegador, incomodar.
