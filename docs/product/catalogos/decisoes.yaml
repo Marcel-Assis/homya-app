@@ -3253,3 +3253,15 @@ decisoes:
   - plus
   estado: aprovada pelo proprietário
   revisar_quando: Se o Grátis passar a fazer sozinho o que um dos exemplos promete.
+- id: DEC-M-268
+  quem: Marcel
+  datas:
+  - 01/01/2027
+  fonte: 'thread "Atrair e manter usuários no Homya" (projeto Homya), 01/01/2027, 00:05 (São Paulo): "Aprovar e publicar" no cartão de decisão, depois dos prints em project-files/homya-convite-e-avisos'
+  texto: 'O convite e os avisos aparecem na hora em que servem. Quem disse que mora com alguém e ainda está sozinho(a) na casa vê a oferta de chamar a outra pessoa ao criar uma conta ("Quem divide com você?") ou uma tarefa que se repete ("Vamos revezar?"): no máximo 3 vezes, com 7 dias entre elas, e nunca depois que alguém entrou. Quando alguém entra na casa de quem estava sozinho(a), o app oferece ligar os avisos com um exemplo do que vai chegar.'
+  modulos:
+  - casa
+  - notificacoes
+  - onboarding
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as casas com duas pessoas na primeira semana não aumentarem, ou se alguém reclamar das janelas.

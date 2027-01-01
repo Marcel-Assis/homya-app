@@ -12,6 +12,7 @@ import { gravar, ler } from '@/lib/guardado';
 import { useDados } from './dados';
 import { useSessao } from './sessao';
 import { mensagemDoConvite } from './regras/boasvindas';
+import { casaEsperaAlguem, NUNCA_OFERECIDO, podeOferecerDeNovo, type JaOferecido, type OfertaDoConvite } from './regras/convite';
 import { medir } from './uso';
 
 const PEDIR = 'homya-convidar';
@@ -26,6 +27,19 @@ export function pedirConvite(casaId: string) {
 /* a pessoa pediu para convidar: a janela abre por cima da tela onde ela está (fica só na memória) */
 export function abrirConvite(motivo?: string) {
   ouvirPedido?.(motivo || true);
+}
+
+/* ao criar uma conta ou uma tarefa que se repete: oferece o convite a quem ainda está sozinho(a) na casa (regras/convite.ts) */
+const OFERECIDO = 'homya-convite-oferecido';
+let ouvirOferta: ((o: OfertaDoConvite) => boolean) | null = null;
+export function oferecerConvite(o: OfertaDoConvite) {
+  void ler<JaOferecido>(OFERECIDO, NUNCA_OFERECIDO).then(x => {
+    if (!podeOferecerDeNovo(x, Date.now())) return;
+    /* depois de a janela do + fechar, para uma não abrir por cima da outra */
+    setTimeout(() => {
+      if (ouvirOferta?.(o)) void gravar(OFERECIDO, { n: x.n + 1, em: Date.now() });
+    }, 1200);
+  });
 }
 
 export function useConvite() {
@@ -68,7 +82,8 @@ export function useConvite() {
    ou "Convidar para a casa", quando a pessoa pediu (abrirConvite) */
 export function useConvidarAgora() {
   const { casa } = useSessao();
-  const { dados } = useDados();
+  const { dados, eu } = useDados();
+  const [oferta, setOferta] = useState<OfertaDoConvite | null>(null);
   const [pedida, setPedida] = useState<string | null>(null);
   const [pedido, setPedido] = useState<string | boolean>(false);
   useEffect(() => {
@@ -77,11 +92,21 @@ export function useConvidarAgora() {
     ouvirPedido = setPedido;
     return () => void ((ouvir = null), (ouvirPedido = null));
   }, []);
+  const espera = !!casa && casaEsperaAlguem(dados.membros, dados.casa.sozinho, eu);
+  useEffect(() => {
+    ouvirOferta = o => {
+      if (espera) setOferta(o);
+      return espera;
+    };
+    return () => void (ouvirOferta = null);
+  }, [espera]);
   const fechar = useCallback(() => {
     setPedida(null);
     setPedido(false);
+    setOferta(null);
     gravar(PEDIR, null);
   }, []);
   const criada = !!casa && pedida === casa.id && dados.membros.length < 2;
-  return { aberta: criada || (!!casa && !!pedido), criada, fechar, motivo: typeof pedido === 'string' ? pedido : null };
+  const aOferta = espera ? oferta : null;
+  return { aberta: criada || (!!casa && !!pedido) || !!aOferta, oferta: aOferta, criada, fechar, motivo: typeof pedido === 'string' ? pedido : null };
 }

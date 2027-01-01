@@ -115,7 +115,7 @@ describe('bolsos (pockets)', () => {
   test('o plano e o limite são os do app (Grátis: nenhum bolso além de Pessoal e Casa)', () => {
     const planos = [
       [],
-      [{ user_id: EU, until: '2027-01-01T00:00:00Z', lifetime: false }],
+      [{ user_id: EU, until: '2099-01-01T00:00:00Z', lifetime: false }],
       [{ user_id: ANA, until: null, lifetime: true }],
       [{ user_id: ANA, until: null, lifetime: true, casa: false }], // o Só Eu de outra pessoa não vale
       [{ user_id: EU, until: '2026-01-01T00:00:00Z', lifetime: false }], // vencido
