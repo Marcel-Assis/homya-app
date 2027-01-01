@@ -37,6 +37,7 @@ import {
 import { useCasa } from '@/dados/casa';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
+import { oferecerConvite } from '@/dados/convite';
 import { useNasceSoMeu } from '@/dados/origem';
 import { novoId } from '@/dados/fila';
 import { comodosDe, podeProporTirar, votoDaTarefa } from '@/dados/regras/casa';
@@ -268,6 +269,7 @@ function Form({ t, dia, inicial, aoFechar, rascunho, dentro }: { t: Tarefa | nul
     aviso(`${c.title}: para ${diaFalado(c.due_date, hoje)}${c.due_time ? ` às ${c.due_time}` : ''}${f.soEu ? ' · só você vê' : com ? ` · com ${com}` : ''}`, {
       desfazer: r.desfazer,
     });
+    if (f.repete && !f.soEu) oferecerConvite({ tipo: 'tarefa', titulo: c.title });
     return true;
   };
   const fechar = () => (pode && t ? gravar() && aoFechar() : aoFechar());

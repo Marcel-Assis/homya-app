@@ -95,7 +95,7 @@ Estado das regras das 10 funcionalidades: 4 lido-no-codigo, 6 nao-verificado (cr
 | `I19` | filmes → hoje | existente | A sessão marcada (quando, quem vai) aparece no Hoje (filmesNoHoje). |
 | `I34` | hoje → transversal | existente | montarHoje e linhaDoHoje juntam tarefas, contas, hábitos, refeições, remédios, compromissos, carro, filmes, etapas de projeto e a rotina numa linha do tempo; só o que é seu (forMe). |
 
-## Código (20 arquivos, 3236 linhas)
+## Código (20 arquivos, 3265 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -113,9 +113,9 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/hoje/VoltarTodoDia.tsx` | 126 | Dar vontade de voltar ao app todo dia, no Hoje (Gus aprovou os prints em 12/12/2026, project-files/voltar-tod… | LinhaDaCasa |
 | `src/components/hoje/BarraDeDias.tsx` | 123 | A barra de sete dias no alto do Hoje (Gus 21/12/2026, print 1-hoje aprovado). | BarraDeDias |
 | `src/components/hoje/Instalar.tsx` | 116 | O aviso de instalar, no alto do Hoje, só na web do celular (as regras em src/dados/regras/instalar.ts): | AvisoInstalar, JanelaInstalar |
+| `src/components/hoje/PedirAvisos.tsx` | 113 | Avisos depois da 1ª coisa feita (Gus 12/12/2026, P0 da avaliação, print a1, na Homya Seda; retenção 21/12, pr… | JanelaPedirAvisos |
 | `src/components/hoje/Resumo.tsx` | 100 | O resumo da semana (domingo e segunda) e do mês (dia 1 ao 3), montado por regra fixa, sem IA (P2 da avaliação… | useResumo, useResumoDo, useLinhaDoResumo, previaDoGratis |
 | `src/components/hoje/PassosSeda.tsx` | 89 | Os passos da tarefa embaixo dela no Hoje, na Seda (Gus 21/12/2026: | PassosSeda |
-| `src/components/hoje/PedirAvisos.tsx` | 84 | Avisos depois da 1ª coisa feita (Gus 12/12/2026, P0 da avaliação, print a1, na Homya Seda; retenção 21/12, pr… | JanelaPedirAvisos |
 | `src/components/hoje/DoNivo.tsx` | 80 | "Do Nivo" no Hoje (Gus 24/12/2026, print hoje-junto/1-hoje-do-homya aprovado 25/12 01:24Z; DEC-M-241). | DoNivo |
 | `src/components/hoje/DiaEscolhido.tsx` | 79 | Outro dia escolhido na barra do alto do Hoje (Gus 21/12/2026, print 1-hoje aprovado): | DiaEscolhido |
 | `src/components/hoje/useHojeDoDia.ts` | 69 | O seu dia, montado uma vez só para o Hoje e para o widget Hoje da tela inicial do celular (os dois mostram o … | minAgora, useDia, useHojeDoDia |

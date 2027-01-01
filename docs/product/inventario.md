@@ -77,37 +77,37 @@
 | `EscolherCasa` | `src/components/casa/Mais.tsx:108` | sem uso (possível código morto) |
 | `EscolherRotina` | `src/components/rotina/PersonalizarRotina.tsx:28` | `P-ROTINA`, `rotina.personalizar` |
 | `Etapas` | `src/components/ui/Etapas.tsx:35` | sem uso (possível código morto) |
-| `FormContaNova` | `src/components/dinheiro/Janelas.tsx:138` | `dinheiro.contas` |
+| `FormContaNova` | `src/components/dinheiro/Janelas.tsx:139` | `dinheiro.contas` |
 | `FormDieta` | `src/components/eu/FormDieta.tsx:66` | `habitos.dieta` |
-| `FormGastoNovo` | `src/components/dinheiro/Janelas.tsx:142` | `dinheiro.gastos` |
+| `FormGastoNovo` | `src/components/dinheiro/Janelas.tsx:143` | `dinheiro.gastos` |
 | `FormHabito` | `src/components/eu/FormHabito.tsx:64` | `P-HABITO-COR`, `habitos.criar` |
 | `FormObjetivo` | `src/components/dinheiro/Guardar.tsx:324` | `dinheiro.guardar` |
-| `FormTarefaDaMeta` | `src/components/tarefas/JanelaTarefa.tsx:183` | sem uso (possível código morto) |
-| `FormTarefaNova` | `src/components/tarefas/JanelaTarefa.tsx:187` | `tarefas.criar` |
+| `FormTarefaDaMeta` | `src/components/tarefas/JanelaTarefa.tsx:184` | sem uso (possível código morto) |
+| `FormTarefaNova` | `src/components/tarefas/JanelaTarefa.tsx:188` | `tarefas.criar` |
 | `Janela` | `src/components/ui/Janela.tsx:29` | peça do design system |
 | `JanelaAbastecer` | `src/components/dinheiro/Carro.tsx:158` | `carro.abastecer` |
 | `JanelaAceiteSaude` | `src/components/eu/AceiteSaude.tsx:20` | `perfil.conta` |
 | `JanelaBemVindoPlus` | `src/components/eu/BemVindoPlus.tsx:28` | `plus` |
 | `JanelaBloco` | `src/components/rotina/JanelaBloco.tsx:25` | `rotina.blocos` |
 | `JanelaCadastro` | `src/components/dinheiro/Carro.tsx:91` | `carro.cadastrar` |
-| `JanelaCarroFeito` | `src/components/dinheiro/Janelas.tsx:1785` | `carro.gastos` |
+| `JanelaCarroFeito` | `src/components/dinheiro/Janelas.tsx:1787` | `carro.gastos` |
 | `JanelaComida` | `src/components/eu/EspacoSeda.tsx:168` | `habitos.seda` |
 | `JanelaComodo` | `src/components/casa/Janelas.tsx:214` | `casa.comodos` |
 | `JanelaCompromisso` | `src/components/tarefas/JanelaCompromisso.tsx:19` | `agenda` |
-| `JanelaConta` | `src/components/dinheiro/Janelas.tsx:105` | `dinheiro.contas` |
-| `JanelaConvidarAgora` | `src/components/casa/ConvidarAgora.tsx:12` | `casa.convidar` |
+| `JanelaConta` | `src/components/dinheiro/Janelas.tsx:106` | `dinheiro.contas` |
+| `JanelaConvidarAgora` | `src/components/casa/ConvidarAgora.tsx:14` | `casa.convidar` |
 | `JanelaDivisao` | `src/components/dinheiro/Plano.tsx:65` | sem uso (possível código morto) |
 | `JanelaEditarCasa` | `src/components/casa/EditarCasa.tsx:16` | `P-CASA-VISUAL`, `casa.editar` |
 | `JanelaEditarObjetivo` | `src/components/dinheiro/Guardar.tsx:250` | `dinheiro.guardar` |
 | `JanelaEditarPerfil` | `src/components/eu/Perfil.tsx:51` | `perfil` |
-| `JanelaEntrada` | `src/components/dinheiro/Janelas.tsx:1628` | `dinheiro.renda` |
+| `JanelaEntrada` | `src/components/dinheiro/Janelas.tsx:1630` | `dinheiro.renda` |
 | `JanelaEtapa` | `src/components/tarefas/Etapa.tsx:15` | `projetos` |
 | `JanelaExcluir` | `src/components/eu/Conta.tsx:50` | `perfil.conta` |
 | `JanelaExcluir` | `src/components/ui/Excluir.tsx:49` | sem uso (possível código morto) |
 | `JanelaFale` | `src/components/eu/Ajuda.tsx:207` | `perfil.ajuda` |
 | `JanelaFaxina` | `src/components/casa/Janelas.tsx:313` | `casa.faxina` |
-| `JanelaGasto` | `src/components/dinheiro/Janelas.tsx:1094` | `dinheiro.gastos` |
-| `JanelaGastos` | `src/components/dinheiro/Janelas.tsx:879` | `dinheiro.gastos` |
+| `JanelaGasto` | `src/components/dinheiro/Janelas.tsx:1096` | `dinheiro.gastos` |
+| `JanelaGastos` | `src/components/dinheiro/Janelas.tsx:881` | `dinheiro.gastos` |
 | `JanelaHabito` | `src/components/eu/JanelaHabito.tsx:38` | `habitos.criar` |
 | `JanelaInstalar` | `src/components/hoje/Instalar.tsx:69` | `hoje.instalar` |
 | `JanelaItem` | `src/components/compras/Item.tsx:19` | `compras.lista.item` |
@@ -124,10 +124,10 @@
 | `JanelaNovaLista` | `src/components/compras/Outras.tsx:275` | `compras.outras` |
 | `JanelaNovoBolso` | `src/components/dinheiro/Bolso.tsx:169` | `dinheiro.bolsos` |
 | `JanelaObjetivo` | `src/components/dinheiro/Guardar.tsx:72` | `dinheiro.guardar` |
-| `JanelaPagar` | `src/components/dinheiro/Janelas.tsx:685` | `dinheiro.contas.pagar` |
+| `JanelaPagar` | `src/components/dinheiro/Janelas.tsx:687` | `dinheiro.contas.pagar` |
 | `JanelaParte` | `src/components/dinheiro/Plano.tsx:167` | sem uso (possível código morto) |
-| `JanelaPedirAvisos` | `src/components/hoje/PedirAvisos.tsx:18` | `notificacoes` |
-| `JanelaPix` | `src/components/dinheiro/Janelas.tsx:1734` | `dinheiro.contas.dividir` |
+| `JanelaPedirAvisos` | `src/components/hoje/PedirAvisos.tsx:19` | `notificacoes` |
+| `JanelaPix` | `src/components/dinheiro/Janelas.tsx:1736` | `dinheiro.contas.dividir` |
 | `JanelaPlanos` | `src/components/eu/Planos.tsx:57` | `plus` |
 | `JanelaPreco` | `src/components/compras/Preco.tsx:24` | `compras.mercado.preco` |
 | `JanelaPrevisao` | `src/components/dinheiro/PrevisaoPessoal.tsx:418` | `dinheiro.mes-flexivel` |
@@ -135,14 +135,14 @@
 | `JanelaReceita` | `src/components/compras/Cardapio.tsx:341` | `compras.cardapio.receita` |
 | `JanelaRegistrar` | `src/components/compras/Registrar.tsx:27` | `compras.registrar` |
 | `JanelaRemedio` | `src/components/tarefas/JanelaRemedio.tsx:42` | `remedios` |
-| `JanelaRenda` | `src/components/dinheiro/Janelas.tsx:1479` | `dinheiro.renda` |
+| `JanelaRenda` | `src/components/dinheiro/Janelas.tsx:1481` | `dinheiro.renda` |
 | `JanelaRendaDoBolso` | `src/components/dinheiro/Bolso.tsx:206` | `dinheiro.bolsos` |
 | `JanelasDoCriar` | `src/components/Criar.tsx:66` | `busca`, `busca.adicionar` |
 | `JanelaSeda` | `src/components/ui/JanelaSeda.tsx:19` | `design-system.seda` |
 | `JanelaSenha` | `src/components/eu/Conta.tsx:98` | `perfil.conta` |
 | `JanelaSobra` | `src/components/dinheiro/Sobra.tsx:33` | `dinheiro.resumo` |
 | `JanelaSuporte` | `src/components/eu/Suporte.tsx:13` | `perfil.ajuda` |
-| `JanelaTarefa` | `src/components/tarefas/JanelaTarefa.tsx:85` | `tarefas.criar` |
+| `JanelaTarefa` | `src/components/tarefas/JanelaTarefa.tsx:86` | `tarefas.criar` |
 | `JanelaVerba` | `src/components/dinheiro/Carro.tsx:357` | `carro.verba` |
 | `JanelaVoto` | `src/components/casa/Janelas.tsx:144` | `casa.votos` |
 | `MontarArea` | `src/components/comecar/MontarArea.tsx:77` | `casa.montar`, `dinheiro.montarmes` |

@@ -37,7 +37,7 @@ Catálogo: [casa.yaml](../catalogos/funcionalidades/casa.yaml), [hoje.yaml](../c
 
 - **Casa** (`casa`): A semana da casa (cartão A casa na semana, agenda até domingo), cômodos e as páginas da Casa; até 6 pessoas; morando sozinho(a) continua com liga. _Também: lar, família, moradores, república._
 - **Cômodos** (`casa.comodos`): Os cômodos da casa, o que está em dia em cada um e as 3 últimas coisas feitas ali (Quem cuida e Mais esquecido saíram da página, DEC-M-255).
-- **Convidar para a casa** (`casa.convidar`): Convite com motivo (Gus 12/12/2026, print c1, DEC-M-104): a conta sem dono no Hoje, numa casa que ainda só tem você, oferece "Chamar alguém" ("para dividir a luz"); a mensagem nunca leva nada das contas, só quem chama, o código e o link (mensagemDoConvite), e sai pelo WhatsApp ou copiada. O link https://homya.app/?convite= abre o app instalado (iPhone pelo apple-app-site-association; Android pelo assetlinks.json com a SHA-256 da chave de assinatura da Play e o intentFilters do app.json, desde 07/12/2026). _Também: convite, link de convite._
+- **Convidar para a casa** (`casa.convidar`): Convite na hora certa (Marcel 01/01/2027, DEC-M-268): quem disse que mora com alguém e ainda está sozinho(a) na casa vê a oferta ao criar uma conta ("Quem divide com você?") ou uma tarefa que se repete ("Vamos revezar?"), no máximo 3 vezes, com 7 dias entre elas. Convite com motivo (Gus 12/12/2026, print c1, DEC-M-104): a conta sem dono no Hoje, numa casa que ainda só tem você, oferece "Chamar alguém" ("para dividir a luz"); a mensagem nunca leva nada das contas, só quem chama, o código e o link (mensagemDoConvite), e sai pelo WhatsApp ou copiada. O link https://homya.app/?convite= abre o app instalado (iPhone pelo apple-app-site-association; Android pelo assetlinks.json com a SHA-256 da chave de assinatura da Play e o intentFilters do app.json, desde 07/12/2026). _Também: convite, link de convite._
 - **Levar para outra casa e tirar da casa** (`casa.levar-e-tirar`): Pedido do teste da Mya (Gus 10/12/2026, v209): tarefa, conta, hábito e lista vão para outra casa onde a pessoa também mora (Mover leva o histórico; Copiar começa do zero), e um responsável tira outra pessoa da casa. _Também: mover de casa, copiar para outra casa, transferir, remover morador, expulsar, tirar morador._
 - **Montar a Casa (folha pulável da 1ª visita)** (`casa.montar`): Gus 25/12/2026 (DEC-M-246, print 4-por-area-v2): na 1ª visita com a Casa vazia, abre sozinha uma folha com as tarefas de costume já marcadas (com os dias em pílulas), a pergunta do bicho (nenhum, cachorro, gato), "+ Outra tarefa", "Mais tarefas comuns" e Pular. Quem pulou acha "Montar a casa" no bloco de Tarefas. Substitui o Montar a casa em etapas.
 - **Quem mora e acesso do morador** (`casa.moradores`): Moradores, responsáveis e dependentes com permissões (PERMISSOES); quem está parado há 2 dias sai do revezamento.
@@ -84,7 +84,7 @@ Estado das regras das 16 funcionalidades: 1 nos-filhos, 11 nao-verificado, 4 lid
 | `I27` | casa → transversal | existente | PERMISSOES por morador (dependente) no app e my_perm nas regras de linha (RLS) do banco. |
 | `I36` | casa → tarefas | existente | A tarefa diz o cômodo (comodosDaTarefa); a página do cômodo mostra o que está em dia e o mais esquecido; o Dia da faxina cria os passos por cômodo. |
 
-## Código (42 arquivos, 5083 linhas)
+## Código (43 arquivos, 5147 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -107,9 +107,9 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/casa/EditarCasa.tsx` | 121 | Editar casa, como houseRankSheetHtml do PWA (js/ranking.js) e no mesmo jeito do Editar perfil: | JanelaEditarCasa |
 | `src/components/casa/LevarParaCasa.tsx` | 121 | Levar para outra casa (Gus 10/12/2026, retornos do teste da Mya; print 5-6-listas-e-mudar-de-casa): | BotaoLevarParaCasa |
 | `src/components/casa/CapaDaSemana.tsx` | 119 | A capa da semana, na Casa e em Pontos e prêmios: | CapaDaSemana |
+| `src/dados/convite.ts` | 113 | O convite para a casa: | pedirConvite, abrirConvite, oferecerConvite, useConvite, useConvidarAgora |
 | `src/dados/regras/editarCasa.ts` | 110 | Editar casa, sem tela e sem rede (testado em __tests__/editar-casa.test.ts), como houseRankSheetHtml, FRAMES … | NOME_CASA_MAX, ETAPAS, TITULOS, nomeDoTitulo, MOLDURAS, nomeDaMoldura, tituloLiberado, titulosDaLista, molduraLiberada, EMOJIS_CASA, emojiDaCasa, primeiroEmoji… |
 | `src/components/casa/IconeComodo.tsx` | 90 | O ícone de traço de um cômodo (no lugar do emoji do PWA): | ICONES_COMODO, iconeDoComodo, chaveDoIcone, IconeComodo, EscolhaDoIcone |
-| `src/dados/convite.ts` | 88 | O convite para a casa: | pedirConvite, abrirConvite, useConvite, useConvidarAgora |
 | `src/dados/regras/resumos.ts` | 85 | As abas organizam, o Hoje executa (Gus, 24/12/2026, DEC-M-240, print 2-telas de project-files/resumo-nas-abas… | resumoDasTarefas, haQuanto, resumoDoMural, resumoDasNotas, fraseAcabando, outrasComItens, SETORES, setorDoItem |
 | `src/components/casa/Quando.tsx` | 79 | Escolher o dia e a hora sem a roda do iPhone: | lerHora, LinhasDiaHora |
 | `src/components/casa/TempoNasTarefas.tsx` | 75 | Quem fez o quê › Tempo nas tarefas (DEC-M-259, Homya Plus): | TempoNasTarefas |
@@ -120,17 +120,17 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/editarCasa.ts` | 56 | Editar casa: | useLiberados, useSalvarCasa |
 | `src/components/casa/NaCasa.tsx` | 55 | O "Na casa": | useEventosDaCasa, LinhaEvento |
 | `src/dados/parado.ts` | 54 | Quem não abre o app há 2 dias (house_parados, v153): | useParados, useDeixadas |
+| `src/components/casa/ConvidarAgora.tsx` | 46 | Chamar quem mora com você (Gus 12/12/2026, P0 da avaliação, print c1, na Homya Seda): | JanelaConvidarAgora |
 | `src/dados/regras/acesso.ts` | 38 | O nível de acesso de cada morador, sem tela e sem rede (testado em __tests__/morador.test.ts), como PERMS, pe… | PERMISSOES, PADRAO, ehResponsavel, permDe, podeMudarAcesso, erroDoAcesso, pontosEsperam, pontosDeCada, textoDeFeita |
 | `src/dados/regras/comodo.ts` | 37 | A página do cômodo (Gus 25/10, "Páginas dedicadas"): | feitasDoComodo, ultimaDaTarefa, divisaoDoComodo, maisEsquecido |
-| `src/components/casa/ConvidarAgora.tsx` | 31 | Chamar quem mora com você (Gus 12/12/2026, P0 da avaliação, print c1, na Homya Seda): | JanelaConvidarAgora |
 | `src/dados/conviteLink.ts` | 24 | O convite que chegou por link (homya.app/?convite=CÓDIGO ou homya://?convite=): | conviteGuardado, esquecerConvite, guardarConvite, useConviteDoLink |
+| `src/dados/regras/convite.ts` | 24 | O convite na hora certa (Marcel 01/01/2027, DEC-M-268): | NUNCA_OFERECIDO, MAX_OFERTAS, ENTRE_OFERTAS_MS, podeOferecerDeNovo, casaEsperaAlguem, textoDaOferta, chegada |
 | `src/dados/regras/levarParaCasa.ts` | 24 | Os textos de Levar para outra casa (v209, Gus 10/12/2026), sem tela, testados em __tests__/levar-para-casa.te… | textoDoLevar, fraseDeTirar |
 | `src/dados/aprovar.ts` | 23 | Os pontos que esperam o ok (approveDone do PWA, js/tasks.js): | useAprovarPontos |
 | `src/dados/morador.ts` | 19 | O perfil de outro morador (SHEETS.member do PWA): | useMudarAcesso |
 | `src/components/casa/AvatarCasa.tsx` | 18 | A casa: | AvatarCasa |
 | `src/dados/regras/linhasDaCasa.ts` | 18 | As linhas da Casa que a pessoa liga e desliga (CASA_LINHAS e casaLinesAll do PWA), sem tela e sem rede (testa… | CHAVES_DA_CASA, chavesDaCasa, ordemNa |
-| `src/app/(abas)/casa/morador/[id].tsx` | 6 | Casa › Quem mora › a pessoa (a página está em src/components/casa/Morador.tsx) |  |
-| … | | +2 arquivos | |
+| … | | +3 arquivos | |
 
 ## Banco (o que o código deste módulo lê e grava)
 
@@ -142,7 +142,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/atalhos-casa.test.ts`, `__tests__/bolinhas.test.ts`, `__tests__/casa-pwa.test.ts`, `__tests__/casa-seda.test.ts`, `__tests__/casa.test.ts`, `__tests__/comodo.test.ts`, `__tests__/dicas.test.ts`, `__tests__/editar-casa.test.ts`, `__tests__/levar-para-casa.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/linhas-casa.test.ts`, `__tests__/mcp-casa.test.ts`, `__tests__/morador.test.ts`, `__tests__/paginas-casa.test.ts`, `__tests__/pedidos.test.ts`, `__tests__/pets.test.ts`, `__tests__/pontos-pwa.test.ts`, `__tests__/premios.test.ts`, `__tests__/redesenho-etapa1.test.ts`, `__tests__/resumos.test.ts`. Rodar: `npx jest __tests__/atalhos-casa.test.ts __tests__/bolinhas.test.ts __tests__/casa-pwa.test.ts __tests__/casa-seda.test.ts __tests__/casa.test.ts __tests__/comodo.test.ts __tests__/dicas.test.ts __tests__/editar-casa.test.ts __tests__/levar-para-casa.test.ts __tests__/ligacoes.test.tsx __tests__/linhas-casa.test.ts __tests__/mcp-casa.test.ts __tests__/morador.test.ts __tests__/paginas-casa.test.ts __tests__/pedidos.test.ts __tests__/pets.test.ts __tests__/pontos-pwa.test.ts __tests__/premios.test.ts __tests__/redesenho-etapa1.test.ts __tests__/resumos.test.ts`.
+`__tests__/atalhos-casa.test.ts`, `__tests__/bolinhas.test.ts`, `__tests__/casa-pwa.test.ts`, `__tests__/casa-seda.test.ts`, `__tests__/casa.test.ts`, `__tests__/comodo.test.ts`, `__tests__/convite-na-hora.test.ts`, `__tests__/dicas.test.ts`, `__tests__/editar-casa.test.ts`, `__tests__/levar-para-casa.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/linhas-casa.test.ts`, `__tests__/mcp-casa.test.ts`, `__tests__/morador.test.ts`, `__tests__/paginas-casa.test.ts`, `__tests__/pedidos.test.ts`, `__tests__/pets.test.ts`, `__tests__/pontos-pwa.test.ts`, `__tests__/premios.test.ts`, `__tests__/redesenho-etapa1.test.ts`, `__tests__/resumos.test.ts`. Rodar: `npx jest __tests__/atalhos-casa.test.ts __tests__/bolinhas.test.ts __tests__/casa-pwa.test.ts __tests__/casa-seda.test.ts __tests__/casa.test.ts __tests__/comodo.test.ts __tests__/convite-na-hora.test.ts __tests__/dicas.test.ts __tests__/editar-casa.test.ts __tests__/levar-para-casa.test.ts __tests__/ligacoes.test.tsx __tests__/linhas-casa.test.ts __tests__/mcp-casa.test.ts __tests__/morador.test.ts __tests__/paginas-casa.test.ts __tests__/pedidos.test.ts __tests__/pets.test.ts __tests__/pontos-pwa.test.ts __tests__/premios.test.ts __tests__/redesenho-etapa1.test.ts __tests__/resumos.test.ts`.
 
 ## Problemas conhecidos (9, das auditorias de 24/11)
 
@@ -178,7 +178,7 @@ Estados: em análise 21. Nada aqui está aprovado só por estar listado. Arquivo
 - `EVO-F-009` [em análise; P1] Resolver F-009: Um responsável rebaixa outro adulto a dependente num toque, sem aviso nem desfazer
 - … +9 (veja o arquivo)
 
-## Decisões do proprietário (11)
+## Decisões do proprietário (12)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -193,3 +193,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-185` Gus, 14/12/2026: Quem fez o quê mora num lugar só: a página "Na casa" juntou-se a Casa › Quem fez o quê, que ganhou o bloco "Na casa" (o que aconteceu, do mais novo ao mais antigo, com a votação aberta), e "Tudo o que aconteceu na casa" do sino leva para l… (thread "Melhorar a coerência do app inteiro" (projeto Homya), mensagem do Gus às 10:18Z ("começe pelo A, mas ja faça as threads pro B, C e D"), aprovando o grupo B ("Coisas repetidas") da avaliação de coerência)
 - `DEC-M-240` Gus, 24/12/2026: As abas organizam e o Hoje executa. A Casa e as Compras viram uma pilha de blocos de resumo, um por parte que a casa usa (Tarefas, Cômodos, Pets, Mural, Custo da casa, Anotações; Lista do mercado, Acabando, Cardápio, Outras listas, Mercado… (thread "Levar a visão de resumo às outras abas" (projeto Homya): "a tela inteira das seções", "outras seções = organizadores, hoje = executor" (21:56Z); "Agora sim, perfeito" ao print 2-telas de project-files/resumo-nas-abas (22:04Z))
 - `DEC-M-249` Gus, 27/12/2026, 28/12/2026: O Homya fica só com o essencial da casa: quanto a casa gasta e quem paga, o que fazer e quem faz, o que falta comprar e quem mora. Saem das telas, da Mya e do conector (o código sai; os dados ficam no banco): na Casa, os Pets, o Mural e o … (thread "Enxugar o Homya para o essencial da casa" (projeto Homya): "podemos enxugar o Homya ... deixar o mais centrado as funçoes para qual ele está sendo criado" (23:41Z), "até mesmo configuraçoes e preferencias" (23:42Z); "Liga, pontos da liga, louros, comodos, votacao, para assistir, cardapio da semana ficam ... de resto ok" (23:51Z); prévia do Hoje "OK PERFEITO" (00:08Z); proposta em https://claude.ai/artifact/JiRsKwufwtQxw1f2X3BHhT e prints em project-files/homya-enxuto)
+- `DEC-M-268` Marcel, 01/01/2027: O convite e os avisos aparecem na hora em que servem. Quem disse que mora com alguém e ainda está sozinho(a) na casa vê a oferta de chamar a outra pessoa ao criar uma conta ("Quem divide com você?") ou uma tarefa que se repete ("Vamos reve… (thread "Atrair e manter usuários no Homya" (projeto Homya), 01/01/2027, 00:05 (São Paulo): "Aprovar e publicar" no cartão de decisão, depois dos prints em project-files/homya-convite-e-avisos)

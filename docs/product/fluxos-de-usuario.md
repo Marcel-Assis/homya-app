@@ -3,7 +3,7 @@
 > Lista pedida pelo Marcel em 31/12/2026 (DEC-M-258). Cada linha é uma ação de quem mora na casa, o comportamento esperado do app e o resultado esperado.
 > Rodada na versão web, em tamanho de celular, com uma casa de exemplo (três moradores). A cada leva grande de telas, rodar de novo.
 
-**Resultado da última rodada: 68 de 68 fluxos saíram como o esperado.** Na primeira, 15 mostraram algo confuso; todos foram corrigidos, e a linha de cada um diz como.
+**Resultado da última rodada: 70 de 70 fluxos saíram como o esperado.** Na primeira, 15 mostraram algo confuso; todos foram corrigidos, e a linha de cada um diz como.
 
 ## Hoje
 
@@ -60,6 +60,8 @@
 | C06 | Ver o que uma pessoa fez | Abro o morador | Vejo o nível e as tarefas dela | Como o esperado |
 | C07 | Mudar o nome da casa | Toco no nome da casa e mudo | O nome novo aparece na Casa | Tocar no nome da casa não fazia nada, e a Ajuda dizia que fazia. Agora abre o Editar casa. |
 | C08 | Achar um filme para ver | Toco em Para assistir | Abre a lista de filmes | Como o esperado |
+| C09 | Chamar quem mora comigo depois de criar uma conta ou tarefa | Sozinho(a) na casa, crio a conta ou a tarefa que se repete | A janela oferece mandar o convite pelo WhatsApp | Como o esperado |
+| C10 | Ligar os avisos quando alguém entra | A outra pessoa entra na casa | A janela diz quem entrou e oferece ligar os avisos | Como o esperado |
 
 ## Compras
 

@@ -16,6 +16,7 @@ import { diasDeVencer } from '@/dados/regras/pilulasRapidas';
 import { BarraDividida, Botao, Campo, CirculoDoItem, Escolha, Grupo, Icone, Janela, LinhaChave, LinhaItem, MaisOpcoes, PilulasProntas, Texto, Vazio, useAberta, useAviso, EntradaDeTexto } from '@/components/ui';
 import { CONTA_MAX, GASTO_MAX, repeteDe, useDadosDinheiro, useDinheiro, type FormConta, type Repete } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
+import { oferecerConvite } from '@/dados/convite';
 import { usePerfil } from '@/dados/perfil';
 import { fraseDoLimite, limite } from '@/dados/regras/planos';
 import { contaDoGasto } from '@/dados/regras/adicionar';
@@ -328,6 +329,7 @@ function FormDaConta({
     aviso(f.mes !== mes ? `Conta criada: a primeira vence em ${curto(`${f.mes.slice(0, 8)}${String(Math.min(d, diasNoMes(f.mes))).padStart(2, '0')}`)}` : 'Conta criada', {
       desfazer: r.desfazer,
     });
+    if (!f.soEu) oferecerConvite({ tipo: 'conta', titulo: t });
     return true;
   };
 

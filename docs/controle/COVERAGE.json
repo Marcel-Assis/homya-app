@@ -2840,6 +2840,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/convite-na-hora.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/cor-do-habito.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -5976,6 +5980,13 @@
     "compras.seda"
    ]
   },
+  "src/dados/regras/convite.ts": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.convidar",
+    "notificacoes"
+   ]
+  },
   "src/dados/regras/cronometro.ts": {
    "modulo": "tarefas",
    "funcionalidades": [
@@ -6915,9 +6926,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 773,
-   "ligados": 478,
-   "justificados": 225,
+   "total": 775,
+   "ligados": 479,
+   "justificados": 226,
    "soPeloModulo": 70,
    "semClassificacao": 0
   }

@@ -1,7 +1,8 @@
 /* Avisos depois da 1ª coisa feita (Gus 12/12/2026, P0 da avaliação, print a1, na Homya Seda; retenção 21/12, print A): a primeira
    conta marcada como paga abre esta janela, com o aviso que a casa recebe ("Gus pagou a luz"); a primeira tarefa feita abre a versão
    do lembrete da manhã, com as tarefas de verdade da pessoa. "Ligar os avisos" pede a permissão do celular ou do navegador;
-   "Agora não" fecha. Uma vez por aparelho (dados/pedirAvisos.ts). Com os avisos já ligados, ou sem como avisar aqui, não abre. */
+   "Agora não" fecha. Uma vez por aparelho (dados/pedirAvisos.ts). Com os avisos já ligados, ou sem como avisar aqui, não abre.
+   Quando alguém entra na casa de quem estava sozinho(a), abre com o aviso que essa pessoa vai gerar (DEC-M-268). */
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
@@ -10,7 +11,7 @@ import { BotaoSeda, CartaoVidro } from '@/components/ui/Seda';
 import { JanelaSeda } from '@/components/ui/JanelaSeda';
 import { useAvisos } from '@/dados/avisos';
 import { useDados } from '@/dados/dados';
-import { marcarAvisosPedidos, usePedirAvisos } from '@/dados/pedirAvisos';
+import { marcarAvisosPedidos, useAlguemChegou, usePedirAvisos } from '@/dados/pedirAvisos';
 import { comArtigo } from '@/dados/regras/boasvindas';
 import { exemploDaManha } from '@/dados/regras/avisos';
 import { brl } from '@/lib/datas';
@@ -18,8 +19,14 @@ import { brl } from '@/lib/datas';
 export function JanelaPedirAvisos() {
   const { pedido, fechar } = usePedirAvisos();
   const avisos = useAvisos();
-  const { dados, eu } = useDados();
+  const { dados, eu, casaId } = useDados();
   const [ligando, setLigando] = useState(false);
+  const daCasa = dados.contas.find(c => c.active && !c.private);
+  useAlguemChegou(
+    dados.membros.length ? casaId : null,
+    dados.membros.filter(m => m.user_id !== eu).length,
+    daCasa ? { titulo: daCasa.title, valor: daCasa.amount == null ? null : Number(daCasa.amount) } : null,
+  );
   const podePedir = avisos.estado === 'desligado' && !avisos.escolheuDesligar;
   /* já ligados (ou sem como ligar aqui): não pergunta e não pergunta mais */
   useEffect(() => {
@@ -51,6 +58,28 @@ export function JanelaPedirAvisos() {
           <BotaoSeda titulo="Ligar os lembretes" onPress={() => void ligar()} enviando={ligando} />
           <BotaoSeda titulo="Agora não" contorno onPress={fechar} />
         </View>
+      </JanelaSeda>
+    );
+  }
+  if (pedido.tipo === 'chegou') {
+    const quem = dados.membros.find(m => m.user_id !== eu)?.display_name?.split(' ')[0] ?? 'Alguém';
+    return (
+      <JanelaSeda aberta titulo={`${quem} entrou na casa`} aoFechar={fechar}>
+        <Texto tom="suave">{`Agora vocês veem as mesmas contas, tarefas e compras. Quer saber na hora quando ${quem} pagar uma conta ou fizer uma tarefa?`}</Texto>
+        <Texto estilo="detalhe" tom="suave">
+          O aviso chega assim, por exemplo:
+        </Texto>
+        <CartaoVidro solido>
+          <Texto className="font-semi">Homya</Texto>
+          <Texto>{pedido.titulo ? `${quem} pagou ${comArtigo(pedido.titulo)}${pedido.valor != null ? ` (${brl(pedido.valor)})` : ''}` : `${quem} fez uma tarefa da casa`}</Texto>
+        </CartaoVidro>
+        <View className="gap-3">
+          <BotaoSeda titulo="Ligar os avisos" onPress={() => void ligar()} enviando={ligando} />
+          <BotaoSeda titulo="Agora não" contorno onPress={fechar} />
+        </View>
+        <Texto estilo="detalhe" tom="suave" className="text-center">
+          Dá para mudar quando quiser em Ajustes › Avisos.
+        </Texto>
       </JanelaSeda>
     );
   }
