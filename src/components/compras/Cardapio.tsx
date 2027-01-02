@@ -150,7 +150,6 @@ export function PaginaCardapio() {
   const porId = useMemo(() => new Map(dados.receitas.map(r => [r.id, r])), [dados.receitas]);
   const falta = useMemo(() => faltaDaSemana(dados.pratos, dados.receitas, hoje, casa), [dados.pratos, dados.receitas, hoje, casa]);
   const vazios = dias.filter((_, i) => !pratos[i]);
-  const cheios = pratos.filter(Boolean).length;
   const nomeRef = NOME_REFEICAO[meal].toLowerCase();
   /* filtros só quando ajudam: as favoritas da pessoa e as categorias que as receitas têm (numa linha só, rolando) */
   const [filtro, setFiltro] = useState('todas');
@@ -175,22 +174,15 @@ export function PaginaCardapio() {
     <Tela titulo="Cardápio da semana" voltar={['Compras', '/compras']} aba="compras">
       <View style={s.pilha}>
         <Text style={[s.sub, { color: cores['texto-suave'] }]}>{textoDaSemana(hoje)}</Text>
-        <CartaoVidro>
-          <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>{`${NOME_REFEICAO[meal]} da semana`}</Text>
-          <View style={s.linhaBase}>
-            <Text style={[s.grande, { color: cores.texto }]}>{`${cheios} de 7`}</Text>
-            <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>já escolhidos</Text>
-          </View>
-          <BarraDaSemana cheios={pratos.map(Boolean)} hoje={0} />
-          <Text style={[s.frase, { color: cores.texto }]}>
-            {falta.length ? `Faltam ${n(falta.length, 'item', 'itens')} em casa para a semana` : cheios ? 'Tem tudo em casa para a semana' : 'Escolha o que vão comer em cada dia'}
-          </Text>
-          {falta.length ? (
+        {/* só quando falta algo: o que a semana pede vai para a lista num toque (sem a contagem de dias, que a lista já mostra, DEC-M-269) */}
+        {falta.length ? (
+          <CartaoVidro>
+            <Text style={[s.frase, { color: cores.texto }]}>{`${falta.length === 1 ? 'Falta' : 'Faltam'} ${n(falta.length, 'item', 'itens')} para as receitas da semana`}</Text>
             <View style={s.altoBotao}>
               <BotaoSeda titulo={falta.length === 1 ? 'Pôr na lista' : `Pôr os ${falta.length} na lista`} onPress={por} rotulo={`Pôr na lista: ${falta.map(f => f.titulo).join(', ')}`} />
             </View>
-          ) : null}
-        </CartaoVidro>
+          </CartaoVidro>
+        ) : null}
 
         <LinhaMya texto={textoMya} aoTocar={() => mya.pedir(pedidoMya)} />
 
@@ -879,8 +871,6 @@ const s = StyleSheet.create({
   ligacao: { fontSize: tam(14), lineHeight: tam(19), fontFamily: FONTE.media, textDecorationLine: 'underline' },
   sub: { fontSize: tam(15), fontFamily: FONTE.regular, marginTop: -ESPACO_SEDA[3] },
   rotulo: ROTULO_DO_CARTAO,
-  linhaBase: { flexDirection: 'row', alignItems: 'baseline', gap: ESPACO_SEDA[2], marginTop: ESPACO_SEDA[1] },
-  grande: { fontSize: tam(34), lineHeight: tam(40), fontFamily: FONTE.media, letterSpacing: -0.6 },
   frase: { fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[3] },
   altoBotao: { marginTop: ESPACO_SEDA[4] },
   segmentos: { flexDirection: 'row', gap: 4, marginTop: ESPACO_SEDA[3] },
@@ -896,9 +886,6 @@ const s = StyleSheet.create({
   nome: { fontSize: tam(16), fontFamily: FONTE.media },
   detalhe: { fontSize: tam(14), lineHeight: tam(19), fontFamily: FONTE.regular },
   nota: { fontSize: tam(14), lineHeight: tam(19), fontFamily: FONTE.regular },
-  linhaEntre: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: ESPACO_SEDA[3] },
-  macros: { flexDirection: 'row', gap: ESPACO_SEDA[4], marginTop: ESPACO_SEDA[3] },
-  macro: { flex: 1 },
   passo: { fontSize: tam(24), lineHeight: tam(32), fontFamily: FONTE.regular },
   duplo: { flexDirection: 'row', gap: ESPACO_SEDA[3] },
   metade: { flex: 1 },

@@ -3,7 +3,7 @@
 > Lista pedida pelo Marcel em 31/12/2026 (DEC-M-258). Cada linha é uma ação de quem mora na casa, o comportamento esperado do app e o resultado esperado.
 > Rodada na versão web, em tamanho de celular, com uma casa de exemplo (três moradores). A cada leva grande de telas, rodar de novo.
 
-**Resultado da última rodada: 70 de 70 fluxos saíram como o esperado.** Na primeira, 15 mostraram algo confuso; todos foram corrigidos, e a linha de cada um diz como.
+**Resultado da última rodada: 68 de 68 fluxos rodados em 02/01/2027 saíram como o esperado.** O C09 e o C10 não entraram nessa rodada; vale neles o resultado de 01/01/2027. Na primeira, 15 mostraram algo confuso; todos foram corrigidos, e a linha de cada um diz como.
 
 ## Hoje
 
@@ -67,7 +67,7 @@
 
 | Nº | Ação | Comportamento esperado | Resultado esperado | O que aconteceu |
 |---|---|---|---|---|
-| M01 | Pôr um item pela aba Compras | Abro a lista inteira e escrevo | O item entra na lista | Como o esperado |
+| M01 | Pôr um item pela aba Compras | Escrevo no campo Anotar item | O item entra na lista | Como o esperado |
 | M02 | Marcar um item como pego | Na lista, toco no círculo | O item vai para o carrinho | Como o esperado |
 | M03 | Fazer e finalizar a compra | No mercado, toco em Finalizar | Escrevo o total e a compra fica guardada | Como o esperado |
 | M04 | Registrar uma compra já feita | Toco em Registrar compra e ponho o total | A compra conta em Finanças | Havia uma pílula "Casa" sem outra escolha útil. Saiu. |

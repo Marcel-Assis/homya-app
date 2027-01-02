@@ -110,18 +110,18 @@
 | `JanelaGastos` | `src/components/dinheiro/Janelas.tsx:881` | `dinheiro.gastos` |
 | `JanelaHabito` | `src/components/eu/JanelaHabito.tsx:38` | `habitos.criar` |
 | `JanelaInstalar` | `src/components/hoje/Instalar.tsx:69` | `hoje.instalar` |
-| `JanelaItem` | `src/components/compras/Item.tsx:19` | `compras.lista.item` |
+| `JanelaItem` | `src/components/compras/Item.tsx:20` | `compras.lista.item` |
 | `JanelaItem` | `src/components/dinheiro/Carro.tsx:500` | `carro.gastos` |
 | `JanelaKm` | `src/components/dinheiro/Carro.tsx:451` | `carro.km` |
 | `JanelaLancar` | `src/components/dinheiro/Guardar.tsx:242` | `dinheiro.guardar` |
 | `JanelaLeitura` | `src/components/eu/EspacoSeda.tsx:200` | `habitos.seda` |
 | `JanelaLimite` | `src/components/dinheiro/Plano.tsx:196` | `dinheiro.plano` |
-| `JanelaMercado` | `src/components/compras/Mercado.tsx:23` | `compras.mercado.escolher` |
+| `JanelaMercado` | `src/components/compras/Mercado.tsx:22` | `compras.mercado.escolher` |
 | `JanelaMeta` | `src/components/casa/Janelas.tsx:50` | `P-CASA-META`, `gamificacao` |
 | `JanelaMudarDia` | `src/components/rotina/JanelaMudarDia.tsx:25` | `rotina.mudardia` |
 | `JanelaNoMeio` | `src/components/ui/NoMeio.tsx:11` | `design-system.computador` |
 | `JanelaNota` | `src/components/compras/NotaFiscal.tsx:27` | `compras.notafiscal` |
-| `JanelaNovaLista` | `src/components/compras/Outras.tsx:275` | `compras.outras` |
+| `JanelaNovaLista` | `src/components/compras/Outras.tsx:255` | `compras.outras` |
 | `JanelaNovoBolso` | `src/components/dinheiro/Bolso.tsx:169` | `dinheiro.bolsos` |
 | `JanelaObjetivo` | `src/components/dinheiro/Guardar.tsx:72` | `dinheiro.guardar` |
 | `JanelaPagar` | `src/components/dinheiro/Janelas.tsx:687` | `dinheiro.contas.pagar` |
@@ -129,11 +129,11 @@
 | `JanelaPedirAvisos` | `src/components/hoje/PedirAvisos.tsx:19` | `notificacoes` |
 | `JanelaPix` | `src/components/dinheiro/Janelas.tsx:1736` | `dinheiro.contas.dividir` |
 | `JanelaPlanos` | `src/components/eu/Planos.tsx:57` | `plus` |
-| `JanelaPreco` | `src/components/compras/Preco.tsx:24` | `compras.mercado.preco` |
+| `JanelaPreco` | `src/components/compras/Preco.tsx:21` | `compras.mercado.preco` |
 | `JanelaPrevisao` | `src/components/dinheiro/PrevisaoPessoal.tsx:418` | `dinheiro.mes-flexivel` |
 | `JanelaProjetos` | `src/components/tarefas/Projetos.tsx:21` | `projetos` |
-| `JanelaReceita` | `src/components/compras/Cardapio.tsx:341` | `compras.cardapio.receita` |
-| `JanelaRegistrar` | `src/components/compras/Registrar.tsx:27` | `compras.registrar` |
+| `JanelaReceita` | `src/components/compras/Cardapio.tsx:333` | `compras.cardapio.receita` |
+| `JanelaRegistrar` | `src/components/compras/Registrar.tsx:19` | `compras.registrar` |
 | `JanelaRemedio` | `src/components/tarefas/JanelaRemedio.tsx:42` | `remedios` |
 | `JanelaRenda` | `src/components/dinheiro/Janelas.tsx:1481` | `dinheiro.renda` |
 | `JanelaRendaDoBolso` | `src/components/dinheiro/Bolso.tsx:206` | `dinheiro.bolsos` |
@@ -170,12 +170,12 @@
 | `PaginaMorador` | `src/components/casa/Morador.tsx:27` | `casa.moradores` |
 | `PaginaMoradores` | `src/components/casa/Moradores.tsx:15` | `casa.moradores` |
 | `PaginaNotas` | `src/components/casa/Notas.tsx:90` | `notas` |
-| `PaginaPassos` | `src/components/compras/Cardapio.tsx:718` | `compras.cardapio.detalhes`, `compras.cardapio.passos` |
+| `PaginaPassos` | `src/components/compras/Cardapio.tsx:710` | `compras.cardapio.detalhes`, `compras.cardapio.passos` |
 | `PaginaPerfil` | `src/components/eu/Perfil.tsx:21` | `perfil` |
 | `PaginaPontos` | `src/components/casa/Pontos.tsx:54` | `gamificacao` |
 | `PaginaProduto` | `src/components/compras/Produto.tsx:13` | `compras.precos` |
 | `PaginaQuemFez` | `src/components/casa/QuemFez.tsx:33` | `casa.quemfez` |
-| `PaginaReceita` | `src/components/compras/Cardapio.tsx:532` | `compras.cardapio.detalhes`, `compras.cardapio.receita` |
+| `PaginaReceita` | `src/components/compras/Cardapio.tsx:524` | `compras.cardapio.detalhes`, `compras.cardapio.receita` |
 | `PaginaResumo` | `src/app/(abas)/resumo.tsx:41` | `hoje.resumodasemana` |
 | `PaginaRotina` | `src/app/(abas)/rotina.tsx:40` | `rotina` |
 | `PaginaSemana` | `src/app/(abas)/eu/semana.tsx:5` | `habitos.semana` |

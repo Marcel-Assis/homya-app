@@ -3265,3 +3265,13 @@ decisoes:
   - onboarding
   estado: aprovada pelo proprietário
   revisar_quando: Se as casas com duas pessoas na primeira semana não aumentarem, ou se alguém reclamar das janelas.
+- id: DEC-M-269
+  quem: Marcel
+  datas:
+  - 02/01/2027
+  fonte: 'thread "Simplificar as telas do Homya" (projeto Homya), 02/01/2027, 06:35 (São Paulo): "Conseguimos simplificar a seção de compras? Tirar coisas desnecessárias e deixar só o que for coerente"; antes e depois das 8 telas mostrado e "Publicar tudo" escolhido às 06:58'
+  texto: 'Compras mostra a lista de um jeito só. O campo do alto é o Anotar item, no lugar do campo da Mya, com o que costuma acabar logo abaixo; a lista mostra até 12 itens e abre o resto ali mesmo. Marcar na aba é um toque, sem perguntar o preço, que só é pedido no modo mercado (revê o pedido de 06/12/2026 e, em Compras, as DEC-M-222 e DEC-M-252). Mais de Compras tem quatro linhas: Cardápio da semana, Registrar compra, Preços e histórico e Dia do mercado. Saem o limite só desta ida, o preço visto sem comprar, o preço item por item no Registrar compra, o gráfico Para onde foi, a comparação da lista por mercado e a sugestão de repetir. Os dados ficam no banco.'
+  modulos:
+  - compras
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a casa deixar de anotar preços porque a aba não pergunta mais, ou se pedirem de volta a comparação da lista por mercado.

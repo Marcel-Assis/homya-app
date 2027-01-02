@@ -42,12 +42,12 @@ integracoes:
     origem: compras
     destino: compras
     estado: existente
-    como: Cada item comprado guarda o preço por mercado (store_prices) e a última vez; Em casa marca estoque.
+    como: 'Cada item comprado guarda o preço por mercado (store_prices) e a última vez; o preço só visto, sem comprar, saiu da tela (DEC-M-269), e os já anotados seguem na comparação; Em casa marca estoque.'
     falha: recusa do banco sai da fila com aviso; a releitura devolve o que o banco tem (I29)
     offline: 'pela fila de gravação (I29): a tela muda na hora e o envio espera a internet'
-    desfazer: anotar preço e marcar Em casa têm Desfazer (devolve o que estava)
+    desfazer: registrar a compra e marcar Em casa têm Desfazer (devolve o que estava)
     verificacao: {como: lido, gatilho: nao-verificado, falha: lido, offline: lido, desfazer: lido}
-    simbolos: [src/dados/compras.ts#useCompras.anotarPreco, src/dados/regras/compras.ts#ultimosPrecos, src/dados/compras.ts#useCompras.marcarEstoque]
+    simbolos: [src/dados/compras.ts#useCompras.finalizar, src/dados/regras/compras.ts#ultimosPrecos, src/dados/compras.ts#useCompras.marcarEstoque]
     invariante: preço com unidade e data; conciliar nota e lista
     problemas: [IA-014, IA-016, IA-018]
   - id: I04

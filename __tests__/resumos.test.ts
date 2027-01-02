@@ -1,5 +1,5 @@
 /* As abas organizam, o Hoje executa (DEC-M-240): as frases dos blocos de resumo da Casa e de Compras e o setor das linhas do Hoje */
-import { fraseAcabando, haQuanto, outrasComItens, resumoDasNotas, resumoDasTarefas, resumoDoMural, setorDoItem } from '../src/dados/regras/resumos';
+import { haQuanto, outrasComItens, resumoDasNotas, resumoDasTarefas, resumoDoMural, setorDoItem } from '../src/dados/regras/resumos';
 
 describe('Tarefas', () => {
   test('quanto falta até domingo, com a atrasada pelo nome', () => {
@@ -35,12 +35,6 @@ describe('Mural e Anotações', () => {
 });
 
 describe('Compras', () => {
-  test('o que está acabando, em uma frase', () => {
-    expect(fraseAcabando(['Café'])).toBe('Café pode estar acabando');
-    expect(fraseAcabando(['Café', 'Ovos'])).toBe('Café e ovos podem estar acabando');
-    expect(fraseAcabando(['Café', 'Ovos', 'Leite', 'Pão'])).toBe('Café, ovos e mais 2 podem estar acabando');
-    expect(fraseAcabando([])).toBe('');
-  });
   test('as outras listas com o que falta (as vazias saem)', () => {
     const o = [{ list: 'Farmácia', done: false }, { list: 'Farmácia', done: true }, { list: 'Pet', done: false }];
     expect(outrasComItens(o, ['Farmácia', 'Pet', 'Presentes'])).toEqual([{ l: 'Farmácia', n: 1 }, { l: 'Pet', n: 1 }]);

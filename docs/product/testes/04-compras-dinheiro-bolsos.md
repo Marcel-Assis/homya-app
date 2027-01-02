@@ -221,14 +221,13 @@ Limites: valores históricos e previsão não garantem dados completos, atualida
 
 [Fonte](../../../__tests__/item-compras.test.tsx) · blob `e96fd7e92d6439397d7112e134c40197f9e3a266`. Render React Native com dados e componentes simulados.
 
-Quando usar: JanelaItem, preço visto, histórico, comparação entre lojas e renderização V07/IA-001/F-001.
+Quando usar: JanelaItem, histórico, linha Preços e renderização V07/IA-001/F-001.
 
 | Caso | Asserções reais |
 |---|---|
-| 1 | Sem loja/histórico abre campo Nome do item; não mostra Anotar um preço que você viu. |
-| 2 | Uma compra histórica em Mercado A, mesmo sem preço de item, mantém abertura e mostra ação de anotar preço. |
-| 3 | Um preço em uma loja mostra Último preço e ação de anotar. |
-| 4 | Duas lojas mostram ambas e ação de anotar, sem rótulo Último preço. |
+| 1 | Sem loja/histórico abre campo Nome do item; não mostra a linha Preços. |
+| 2 | Uma compra histórica em Mercado A, sem preço do item, mantém a abertura e não mostra Preços. |
+| 3 | Com preço de outra compra, uma linha Preços só, sem a comparação por mercado (DEC-M-269). |
 
 Limites: mocks de UI e de useCompras não comprovam salvamento, foco, acessibilidade plena, abertura no dispositivo, permissão ou navegação. Testar comportamento visual real e operações de escrita separadamente. Não considerar auditoria encerrada só com render.
 

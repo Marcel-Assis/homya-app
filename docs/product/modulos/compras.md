@@ -39,7 +39,7 @@ Catálogo: [compras.yaml](../catalogos/funcionalidades/compras.yaml). Estado = o
 | · `compras.outras` | Outras listas | Compras › outra lista (/compras/lista/[k]); Pessoal › Minhas listas (/eu/listas) | implementada | Grátis: 1 lista extra (PLAN_LIMITS); Plus: sem limite |
 | · `compras.precos` | Preços por produto e por mercado | /compras/produto/[k]; Compras › Preços e histórico | implementada | todos |
 | · · `compras.precos.compartilhar` | Compartilhar preços com outras casas | — | removida | todos |
-| · · `compras.precos.desde-a-ultima` | Preços desde a última vez | Compras (Preços desde a última vez); Compras › cartão O mercado, no Plus | implementada | Plus; no Grátis, só a prévia no cartão do resultado |
+| · · `compras.precos.desde-a-ultima` | Preços desde a última vez | Compras › Mais de Compras › Preços e histórico; Compras › cartão do resultado, no Grátis | implementada | Plus; no Grátis, só a prévia no cartão do resultado |
 | · `compras.registrar` | Registrar compra feita | Compras › Registrar compra | implementada | todos |
 | · `compras.ritmo` | De quanto em quanto tempo | — | removida | todos |
 | · `compras.seda` | Compras na Homya Seda (Mercado) | aba Compras (/compras) | implementada (__tests__/compras-seda.test.ts; prints v22-compras (layout aprovado pelo Gus em 04/12/202…) | todos |
@@ -55,24 +55,24 @@ Catálogo: [compras.yaml](../catalogos/funcionalidades/compras.yaml). Estado = o
 - **Finalizar compra** (`compras.finalizar`): Grava a ida (purchases e purchase_items), tira os itens do carrinho, mostra o resumo (o que subiu, a economia e os pontos) e permite ler a nota fiscal. _Também: fechar compra, terminar compra, erro ao finalizar compra._
 - **Histórico de compras** (`compras.historico`): As idas ao mercado, com total, itens e quem foi; abre a compra para corrigir.
 - **Lista do mercado** (`compras.lista`): A lista da casa por seção do mercado, com o que costuma acabar, a previsão do gasto e a verba.
-- **Anotar item** (`compras.lista.anotar`): Campo no alto da lista; separa vários itens por vírgula ou linha, lê quantidade e medida e não repete o que já está na lista. Fino como o campo do alto (DEC-M-189): a pílula de 48 px, o + à esquerda, o botão de pôr só com texto e, dentro, o botão de ler a nota fiscal (a leitura por código de barras saiu). _Também: adicionar item, colar lista._
+- **Anotar item** (`compras.lista.anotar`): Campo no alto da lista; separa vários itens por vírgula ou linha, lê quantidade e medida e não repete o que já está na lista. Fino como o campo do alto (DEC-M-189): a pílula de 48 px, o + à esquerda, o botão de pôr só com texto (ler a nota fiscal fica em Registrar compra, DEC-M-269; a leitura por código de barras saiu). _Também: adicionar item, colar lista._
 - **Em casa (estoque)** (`compras.lista.emcasa`): Saiu no enxugamento (Gus 27/12/2026, DEC-M-249): o Homya ficou só com o essencial da casa. O código saiu; os dados ficam no banco.
 - **Costuma acabar** (`compras.lista.frequentes`): Sugere o que a casa compra com frequência e ainda não está na lista; dá para não sugerir mais.
-- **Janela do item** (`compras.lista.item`): Nome, quantidade, medida, seção, quem vê e os preços por mercado do produto.
+- **Janela do item** (`compras.lista.item`): Nome, quantidade, medida, seção do mercado, repetir e a linha Preços, que abre a página do produto.
 - **Juntar nomes parecidos** (`compras.lista.juntar`): Junta itens com nomes diferentes que são o mesmo produto, para o histórico e os preços.
 - **Previsão e verba do mercado** (`compras.lista.previsao`): Soma os últimos preços dos itens da lista e compara com a verba do período. _Também: verba do mercado, quanto vou gastar._
 - **Item que volta sozinho** (`compras.lista.repetir`): Item que se repete a cada N dias volta para a lista (cron casa-compras-repetir no banco).
-- **No mercado (carrinho)** (`compras.mercado`): Página de quem está no mercado; o círculo põe no carrinho, tocar no nome abre o preço; total, verba e Finalizar sempre à vista.
+- **No mercado (carrinho)** (`compras.mercado`): Página de quem está no mercado; o círculo põe no carrinho e pergunta o preço, tocar no nome também abre o preço; no alto, quantos itens já estão no carrinho; embaixo, o total, o limite e Finalizar (DEC-M-269).
 - **Escolher o mercado** (`compras.mercado.escolher`): O mercado da ida; os preços da última vez e o total seguem esse mercado.
 - **Preço no carrinho** (`compras.mercado.preco`): Escreve o preço (por unidade, kg ou pacote) e compara com a última vez.
 - **Nota fiscal (NFC-e)** (`compras.notafiscal`): Lê o QR da nota; no celular busca os itens direto da Sefaz (função nfce no banco como apoio); na web registra só o total. _Também: qr code da nota, sefaz, cupom fiscal._
 - **Outras listas** (`compras.outras`): Listas fora do mercado (farmácia, presentes…), da casa ou só suas; no Grátis, 1 lista além da do mercado. _Também: lista de farmácia, lista pessoal, minhas listas._
 - **Preços por produto e por mercado** (`compras.precos`): Página do produto com os preços por mercado e a evolução; Mercado da casa compara os mercados. _Também: comparar preços, store_prices._
 - **Compartilhar preços com outras casas** (`compras.precos.compartilhar`): Saiu no enxugamento (Gus 27/12/2026, DEC-M-249): o Homya ficou só com o essencial da casa. O código saiu; os dados ficam no banco.
-- **Preços desde a última vez** (`compras.precos.desde-a-ultima`): No Plus, a tela de Compras mostra, abaixo da lista, quanto o preço de cada item mudou desde a compra anterior (antes › agora e a pílula +8% ou −5%); o toque abre o gráfico do produto e Ver todos abre Histórico › Preços. No Grátis, o cartão do mercado mostra os 3 primeiros como prévia (Gus 05/12/2026, DEC-M-036). _Também: variação de preço, histórico de preços, subiu, baixou._
-- **Registrar compra feita** (`compras.registrar`): Anota uma compra feita sem usar o carrinho (total ou itens), no bolso escolhido.
+- **Preços desde a última vez** (`compras.precos.desde-a-ultima`): No Plus, a linha Preços e histórico, em Mais de Compras, diz quantos preços mudaram desde a compra anterior e abre a parte Preços. No Grátis, o cartão do resultado mostra os 3 primeiros como prévia (Gus 05/12/2026, DEC-M-036). _Também: variação de preço, histórico de preços, subiu, baixou._
+- **Registrar compra feita** (`compras.registrar`): Anota uma compra feita sem usar o carrinho, pelo total, com o dia, o mercado e, se quiser, o que da lista foi comprado, ou pela nota fiscal; o preço item por item saiu daqui (DEC-M-269).
 - **De quanto em quanto tempo** (`compras.ritmo`): Saiu no enxugamento (Gus 27/12/2026, DEC-M-249): o Homya ficou só com o essencial da casa. O código saiu; os dados ficam no banco. _Também: frequência de compra, ritmo de compra, quanto dura cada coisa._
-- **Compras na Homya Seda (Mercado)** (`compras.seda`): Desde a DEC-M-240 (Gus, 24/12/2026: as abas organizam, o Hoje executa) o Mercado organiza. Desde a DEC-M-260 (Marcel, 31/12/2026) não há cartão no alto: a aba abre na lista Para comprar, pronta para marcar, com até 7 itens e "Mais N itens" (ou "Anotar mais itens"), que abre a lista inteira com o Anotar item; Enviar fica ao lado do título e, quando a lista passa do limite, a pílula e a conta aparecem no alto dela. Depois vêm Acabando (Pôr os N na lista, com um Desfazer só), Cardápio da semana e Mercados (onde a lista sai mais barata, no Plus). O limite fica em Mais de Compras; as outras listas e o criar ficam só nas abas do alto (DEC-M-255). O Começar compra mudou para o Hoje (linha "Ir ao mercado"); uma compra já começada continua com a linha "Voltar à compra" no alto da lista. Antes: a aba na identidade Seda (DEC-M-020 e DEC-M-022): as listas em abas sublinhadas, o campo da IA, o cartão Para comprar (previsão, mercado, verba com barra e pílula e, embaixo, o carrinho, a última compra e o mês, sem botão), o carrinho no botão flutuante, a lista com o campo Anotar item no alto e o check à direita por seção do corredor, Pode estar acabando numa linha só e Mais do mercado no lugar da fileira de atalhos. _Também: para comprar, compras seda, mais do mercado._
+- **Compras na Homya Seda (Mercado)** (`compras.seda`): Uma lista só (Marcel, 02/01/2027, DEC-M-269): o campo Anotar item fica sempre no alto, no lugar do campo da Mya, com o que costuma acabar logo abaixo; depois a ideia da Mya numa linha e a lista Para comprar, pronta para marcar, com até 12 itens e "Mais N itens", que mostra o resto ali mesmo. Marcar é um toque e leva ao carrinho, com Desfazer. Mais de Compras tem quatro linhas: Cardápio da semana, Registrar compra, Preços e histórico e Dia do mercado. A linha Voltar à compra aparece quando há compra começada. _Também: para comprar, compras seda, mais do mercado._
 
 ### Regras
 
@@ -110,17 +110,15 @@ Estado das regras das 27 funcionalidades: 1 nos-filhos, 18 lido-no-codigo, 6 nao
 - No mercado, "Adicionar item" põe direto no carrinho, com 1 un quando não há quantidade. (`compras.lista.anotar`; evidência: `src/dados/compras.ts#useCompras.anotarItem`)
 - Costuma acabar mostra até 6 frequentes que não estão na lista nem no carrinho, dos mais usados para os menos. (`compras.lista.frequentes`; evidência: `src/dados/regras/compras.ts#costumaAcabar`)
 - O frequente que só guarda o "Agora não" da sugestão de repetir (nunca anotado) não aparece como produto da casa. (`compras.lista.frequentes`; evidência: `src/dados/regras/compras.ts#soResposta`)
-- O "Agora não" vale para a casa toda (repeat_ask falso no frequente) e tem Desfazer. (`compras.lista.frequentes`; evidência: `src/dados/compras.ts#useCompras.naoSugerirRepetir`)
 - Excluir tira da lista na hora; o Desfazer devolve a mesma linha, com o mesmo id. (`compras.lista.item`; evidência: `src/dados/compras.ts#useCompras.excluir`)
 - Mudar nome ou quantidade grava na fila e tem Desfazer com os valores de antes. (`compras.lista.item`; evidência: `src/dados/compras.ts#useCompras.mudarItem`)
-- O grupo Preço por mercado aparece quando a casa já fez alguma compra, mesmo sem preço do item; com preço em 2 mercados ou mais compara, com menos mostra o Último preço, e sempre oferece Anotar um preço que você viu. (`compras.lista.item`; evidência: `src/components/compras/Item.tsx#JanelaItem`)
+- A linha Preços só aparece com preço de alguma compra, mostra o último e o dia, e abre a página do produto, que compara os mercados (DEC-M-269). (`compras.lista.item`; evidência: `src/components/compras/Item.tsx#JanelaItem`)
 - Juntar troca o nome antigo pelo que fica no histórico, na lista e nos frequentes pela função merge_item_titles do banco. (`compras.lista.juntar`; evidência: `src/dados/compras.ts#useCompras.juntarNomes`)
 - Os códigos de barras e os alimentos das suas dietas que apontavam para o nome antigo passam para o que fica (a dieta de outra pessoa não muda: só quem criou pode). (`compras.lista.juntar`; evidência: `src/dados/compras.ts#useCompras.juntarNomes`)
 - A previsão soma o último preço pago de cada item da lista que tem preço conhecido e diz quantos de quantos têm preço. (`compras.lista.previsao`; evidência: `src/dados/regras/compras.ts#previsao`)
-- O último preço vai para a quantidade da lista quando as medidas se comparam (1 kg por R$ 10 e a lista pede 2 kg: R$ 20; kg com g, litro com ml, unidade com unidade). Sem quantidade, ou com medidas que não se comparam, fica o preço da última vez. O Registrar compra sugere o preço do mesmo jeito (IA-018, P1 da avaliação, 12/12/2026). (`compras.lista.previsao`; evidência: `src/dados/regras/compras.ts#precoNaQtd`)
+- O último preço vai para a quantidade da lista quando as medidas se comparam (1 kg por R$ 10 e a lista pede 2 kg: R$ 20; kg com g, litro com ml, unidade com unidade). Sem quantidade, ou com medidas que não se comparam, fica o preço da última vez. (IA-018, P1 da avaliação, 12/12/2026). (`compras.lista.previsao`; evidência: `src/dados/regras/compras.ts#precoNaQtd`)
 - O último preço é o da compra mais recente do produto (pelo nome normalizado). (`compras.lista.previsao`; evidência: `src/dados/regras/compras.ts#ultimosPrecos`)
 - A verba vale por ida (padrão), semana (segunda a domingo), quinzena (1 a 15 e 16 ao fim) ou mês; no período, as compras já feitas nele mais o carrinho contam como usado. (`compras.lista.previsao`; evidência: `src/dados/regras/compras.ts#sobraDaVerba`)
-- O limite só desta ida soma à verba no período em que foi dado e acaba ao finalizar a compra. (`compras.lista.previsao`; evidência: `src/dados/compras.ts#useCompras.finalizar`)
 - A frase é "Sobram R$ X da verba até ..." ou "Passou R$ X da verba ...", na capa de Compras e no mercado. (`compras.lista.previsao`; evidência: `src/dados/regras/compras.ts#fraseVerba`)
 - A verba do mercado também aparece em Dinheiro (previsão do mercado no mês). (`compras.lista.previsao`; evidência: `src/dados/dinheiro.ts#useDinheiro.usarComoVerba`)
 - O prazo sugerido é o ritmo da casa (média dos intervalos com 2 compras ou mais); sem ritmo, a tabela do quanto dura para 1 pessoa dividida pelos moradores, nunca menos de 3 dias. (`compras.lista.repetir`; evidência: `src/dados/regras/compras.ts#sugestaoRepetir`)
@@ -142,15 +140,15 @@ Estado das regras das 27 funcionalidades: 1 nos-filhos, 18 lido-no-codigo, 6 nao
 - Listas prontas (Gus 10/12/2026, v209): a lista existe mesmo vazia (shop_lists). Quem entra numa casa ganha Farmácia (a casa vê, uma só por casa) e a sua Pessoal (só a pessoa vê); quem já usava ganhou as duas. O item anotado na Pessoal nasce só da pessoa. Sem a tabela no banco, a leitura fica vazia em vez de falhar. (`compras.outras`; evidência: `src/dados/regras/compras.ts#listasOutras`)
 - Levar a lista para outra casa onde a pessoa também mora (v209, mudar_de_casa): Mover leva os itens e tira o nome daqui (só quando todos os itens são de quem move); Copiar leva os que faltam comprar. (`compras.outras`; evidência: `src/components/casa/LevarParaCasa.tsx#BotaoLevarParaCasa`)
 - A busca de produtos acha pelo começo de qualquer palavra, sem acento; cada produto mostra o menor preço e a média das vezes. (`compras.precos`; evidência: `src/dados/regras/compras.ts#produtos`)
-- Anotar preço visto guarda uma linha por produto e mercado (anotar de novo troca); não é gasto; o Desfazer devolve o que estava. (`compras.precos`; evidência: `src/dados/compras.ts#useCompras.anotarPreco`)
+- Anotar um preço só visto, sem comprar, saiu da tela (DEC-M-269); os que a casa já anotou seguem na comparação por mercado. (`compras.precos`; evidência: `src/dados/regras/compras.ts#precosPorLoja`)
 - Compara o último preço com o anterior na mesma medida; comprado no mesmo tamanho, compara o pacote como foi pago; mudança menor que 1% não aparece; a compra mais nova vem primeiro, até 5 itens. (`compras.precos.desde-a-ultima`; evidência: `src/dados/regras/compras.ts#variacoesDePreco`)
 - Registrar usa a mesma finish_purchase; o item que veio da lista sai dela, e o Desfazer apaga a compra e devolve os itens à lista. (`compras.registrar`; evidência: `src/dados/compras.ts#useCompras.registrar`)
 - O cartão Para comprar não tem botão (Gus 06/12/2026); embaixo, três números: o carrinho (itens e o total com preço), a última compra (quanto, há quanto tempo e onde) e o mercado do mês (só com compra no mês). (`compras.seda`; evidência: `src/dados/regras/comprasSeda.ts#numerosDoMercado`)
 - Em Compras, o botão flutuante é o carrinho (no lugar do +), sempre lá com o número de itens no balão, no mesmo lugar do + das outras abas (acima do campo da IA, DEC-M-058); abre o No mercado. (`compras.seda`; evidência: `src/components/MenuBrilho.tsx#MenuBrilho`)
-- O check do item abre Pôr no carrinho com o preço, a quantidade, a marca e as embalagens iguais à vista; Pular põe no carrinho como está, com Desfazer. (`compras.seda`; evidência: `src/components/compras/Preco.tsx#JanelaPreco`)
+- Marcar o item na aba é um toque só e põe no carrinho, com Desfazer; o preço só é perguntado no modo mercado (DEC-M-269). (`compras.seda`; evidência: `src/dados/compras.ts#useCompras.alternar`)
 - Com o foco no Anotar item, o botão flutuante e o campo da IA somem até o campo perder o foco, para não cobrirem o campo nem as sugestões. (`compras.seda`; evidência: `src/components/ui/rolagem.ts#aoDigitar`)
 - A pílula no alto da lista só aparece quando a previsão passa da verba (DEC-M-260); sem verba não há pílula. (`compras.seda`; evidência: `src/dados/regras/comprasSeda.ts#cartaoDoMercado`)
-- Sem fileira de atalhos; Registrar compra, Histórico e preços, Nota fiscal, Enviar a lista e Mercado da casa ficam em Mais do mercado; Excluir o item fica na janela do item. (`compras.seda`; evidência: `src/app/(abas)/compras.tsx#Compras`)
+- Sem fileira de atalhos; Cardápio da semana, Registrar compra, Preços e histórico e Dia do mercado ficam em Mais de Compras; Enviar fica ao lado do título da lista; Excluir o item e a ordem das seções ficam na janela do item (DEC-M-269). (`compras.seda`; evidência: `src/app/(abas)/compras.tsx#Compras`)
 - Com a lista vazia, o "Começar compra" some (não há o que comprar) e a lista diz o que fazer: escrever no campo ou tocar num item comum (Leite, Pão, Ovos…), ou, quando há, num de "Pode estar acabando" (DEC-M-079). (`compras.seda`; evidência: `src/app/(abas)/compras.tsx#Compras`)
 
 ## Integrações (8)
@@ -159,44 +157,44 @@ Estado das regras das 27 funcionalidades: 1 nos-filhos, 18 lido-no-codigo, 6 nao
 |---|---|---|---|
 | `I01` | habitos.dieta → compras | existente | A lista do período da dieta (listaDaDieta) soma cada alimento por dia × dias × pessoas e o botão põe na lista do mercado pelo anotarItem. |
 | `I02` | compras → dinheiro | existente | finish_purchase grava a ida (purchases); Dinheiro lê as idas do mês no bolso delas (idasDaVista) como o que saiu no mercado. |
-| `I03` | compras → compras | existente | Cada item comprado guarda o preço por mercado (store_prices) e a última vez; Em casa marca estoque. |
+| `I03` | compras → compras | existente | Cada item comprado guarda o preço por mercado (store_prices) e a última vez; o preço só visto, sem comprar, saiu da tela (DEC-M-269), e os já anotados seguem na comparação; Em casa marca estoque. |
 | `I04` | compras → habitos.dieta | existente | O preço de cada alimento sai da última compra do mesmo produto (precoDoAlimento) e o gasto real só conta a parte que a dieta come (gastoReal). |
 | `I05` | compras → dinheiro | existente | Comprar numa outra lista grava o valor como gasto (comprarOutro). |
 | `I13` | remedios → compras | proposta | reposição só se a pessoa quiser; despesa só com compra real; nome privado |
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; recorteDaCasa fixa Finanças e Análises na casa (DEC-M-254); a soma dos bolsos dá o Tudo. |
 | `I41` | compras → operacao | existente | No celular, a página da nota é lida direto (notaPeloCelular); a função nfce do banco é o apoio. Na web, só o total. |
 
-## Código (36 arquivos, 7840 linhas)
+## Código (36 arquivos, 7077 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/dados/regras/compras.ts` | 1262 | Compras, sem tela e sem rede (testado em __tests__/compras.test.ts). | SECOES, secaoDe, emojiDe, porSecao, posicaoDaSecao, ultimosPrecos, precoNaQtd, previsao, totalCarrinho, periodo, sobraDaVerba, fraseVerba, jaNaLista, nomeDoFre… |
-| `src/components/compras/Cardapio.tsx` | 907 | Compras › Cardápio da semana (Gus 13/12/2026, prints aprovados em project-files/cardapio-semana, DEC-M-130 a … | PaginaCardapio, JanelaReceita, PaginaReceita, PaginaPassos, usePratoDeHoje, useResumoDoCardapio, useCardapioDeHoje |
-| `src/app/(abas)/compras.tsx` | 568 | Compras na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022). | Compras |
-| `src/dados/compras.ts` | 513 | As gravações de Compras, como no PWA (addShop, toggleShop, savePrice, deleteShop e finalizePurchase em js/sho… | useCompras |
-| `src/app/(abas)/mercado.tsx` | 416 | Modo mercado: | Mercado |
+| `src/dados/regras/compras.ts` | 1163 | Compras, sem tela e sem rede (testado em __tests__/compras.test.ts). | SECOES, secaoDe, emojiDe, porSecao, posicaoDaSecao, ultimosPrecos, precoNaQtd, previsao, totalCarrinho, periodo, sobraDaVerba, fraseVerba, jaNaLista, nomeDoFre… |
+| `src/components/compras/Cardapio.tsx` | 894 | Compras › Cardápio da semana (Gus 13/12/2026, prints aprovados em project-files/cardapio-semana, DEC-M-130 a … | PaginaCardapio, JanelaReceita, PaginaReceita, PaginaPassos, usePratoDeHoje, useResumoDoCardapio, useCardapioDeHoje |
+| `src/dados/compras.ts` | 463 | As gravações de Compras, como no PWA (addShop, toggleShop, savePrice, deleteShop e finalizePurchase em js/sho… | useCompras |
+| `src/app/(abas)/mercado.tsx` | 407 | Modo mercado: | Mercado |
+| `src/app/(abas)/compras.tsx` | 376 | Compras na Homya Seda. | Compras |
 | `src/dados/regras/cardapio.ts` | 351 | O cardápio da semana com receitas (Gus 13/12/2026, prints aprovados em project-files/cardapio-semana, DEC-M-1… | REFEICOES, NOME_REFEICAO, ITENS_MAX, DIAS_SEMANA, refeicaoDaHora, HORA_DA_REFEICAO, lugarNaLista, diasDaSemana, siglaDoDia, textoDaSemana, pratoDe, pratosDeHoj… |
-| `src/components/compras/Outras.tsx` | 331 | Outras listas, fora do mercado (como no PWA, shop-outras.js): | ListaOutra, JanelaNovaLista |
-| `src/components/compras/Registrar.tsx` | 306 | Registrar compra (Gus 01/11): | JanelaRegistrar, PilulasDaCompra |
-| `src/components/compras/Mercado.tsx` | 290 | O mercado da casa (SHEETS.market, budget, tripbud e aisleord do PWA), numa janela com páginas: | JanelaMercado |
+| `src/components/compras/Outras.tsx` | 311 | Outras listas, fora do mercado (como no PWA, shop-outras.js): | ListaOutra, JanelaNovaLista |
 | `src/components/compras/NotaFiscal.tsx` | 278 | Nota fiscal pelo QR (SHEETS.nfce do PWA): | JanelaNota |
-| `src/app/(abas)/historico.tsx` | 276 | Histórico (Compras › Histórico e preços): | Historico |
-| `src/components/compras/Item.tsx` | 232 | O item da lista (SHEETS.shopedit do PWA): | JanelaItem |
+| `src/components/compras/Mercado.tsx` | 244 | O mercado da casa (SHEETS.market, budget, tripbud e aisleord do PWA), numa janela com páginas: | JanelaMercado |
+| `src/app/(abas)/historico.tsx` | 229 | Histórico (Compras › Histórico e preços): | Historico |
 | `src/components/compras/UmaCompra.tsx` | 229 | Uma compra do Histórico (SHEETS.purchase do PWA): | PaginaCompra |
-| `src/components/compras/Preco.tsx` | 216 | O preço no mercado (SHEETS.price do PWA): | JanelaPreco |
 | `src/dados/cardapio.ts` | 197 | As gravações do cardápio da semana (v228): | useSabeDaCasa, useCardapio |
 | `src/components/compras/CampoAnotar.tsx` | 191 | O campo "Anotar item" de Compras: | CampoAnotar |
-| `src/dados/idas.ts` | 169 | Corrigir uma compra do Histórico e registrar pela nota fiscal, como no PWA (js/shop-history.js e js/shop-comp… | useIdas |
+| `src/components/compras/Item.tsx` | 191 | O item da lista (SHEETS.shopedit do PWA): | JanelaItem |
+| `src/components/compras/Preco.tsx` | 186 | O preço no modo mercado: | JanelaPreco |
+| `src/dados/idas.ts` | 167 | Corrigir uma compra do Histórico e registrar pela nota fiscal, como no PWA (js/shop-history.js e js/shop-comp… | useIdas |
 | `src/components/compras/CameraLeitora.web.tsx` | 137 | A câmera que lê o QR da nota e o código de barras, na web (como o leitor do PWA, que lia bem no iPhone). | CameraLeitora |
 | `src/components/compras/pecas.tsx` | 134 | Peças das janelas de Compras: | Rotulo, Erro, Quantidade, CampoDinheiro, valorEscrito, Pacotes |
+| `src/components/compras/Registrar.tsx` | 129 | Registrar compra (Gus 01/11): | JanelaRegistrar, PilulasDaCompra |
 | `src/dados/regras/medidas.ts` | 113 | Medidas das compras (js/precos.js e js/shop.js do PWA), sem tela: | DIM_NOME, lerMedida, paraComparar, fmtQ, comEmbalagens, juntarQtd |
 | `src/components/compras/Produto.tsx` | 109 | A página de um produto (priceDetail do PWA; Gus, 25/10: | PaginaProduto |
-| `src/dados/mercado.ts` | 107 | As gravações do mercado da casa, como no PWA (saveBudget, saveMarketDay, saveMarketRepeat e aisleOrdSave em j… | useMercado, mudarLimiteIda, useLimiteIda, escolherLojaDaCapa, lojaEscolhidaNaCapa |
 | `src/components/IconeProduto.tsx` | 104 | O ícone de um item de compra (no lugar do emoji, Gus 21/10): | iconeDoProduto, iconeDaSecao, IconeProduto |
 | `src/dados/regras/receitaCompleta.ts` | 90 | A receita completa (v234, Gus 14/12/2026, DEC-M-203): | DIFICULDADE, FOGO, CATEGORIAS_MAX, idCurto, casarLinhas, infoCasada, resumoDosDetalhes, detalheDoPasso, ehFavorita, comFavorita |
 | `src/dados/regras/comprasSeda.ts` | 76 | Compras na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022): | cartaoDoMercado, fraseDoLimite, numerosDoMercado, sugestoesDasCompras |
+| `src/dados/mercado.ts` | 70 | As gravações do mercado da casa, como no PWA (saveBudget, saveMarketDay, saveMarketRepeat e aisleOrdSave em j… | useMercado |
 | `src/components/compras/NotaNaPagina.tsx` | 65 | A página da nota aberta no app, escondida, como no Safari (Gus 12/11: | NotaNaPagina |
 | `src/app/(abas)/compras/lista/[k].tsx` | 38 | A página de uma outra lista (Farmácia, Pet, Decoração…), pelo nome dela: |  |
 | `src/app/(abas)/compras/compra/[id].tsx` | 32 | A página de uma compra do Histórico (Gus, 25/10: |  |
@@ -211,7 +209,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 
 ## Banco (o que o código deste módulo lê e grava)
 
-Tabelas: `expenses` (exclui, insere), `goals` (altera), `households` (altera), `meals` (altera, exclui, insere), `purchases` (altera, exclui), `recipes` (altera, exclui, insere), `shop_aisles` (insere), `shop_eans` (insere), `shop_lists` (altera), `shop_others` (altera, exclui, insere), `shopping_items` (altera, exclui, insere), `shopping_templates` (altera, exclui, insere), `store_prices` (exclui, insere).
+Tabelas: `expenses` (exclui, insere), `goals` (altera), `households` (altera), `meals` (altera, exclui, insere), `purchases` (altera, exclui), `recipes` (altera, exclui, insere), `shop_aisles` (insere), `shop_eans` (insere), `shop_lists` (altera), `shop_others` (altera, exclui, insere), `shopping_items` (altera, exclui, insere), `shopping_templates` (altera, exclui, insere).
 
 Funções do banco: `delete_purchase_item`, `ean_nome`, `finish_purchase`, `merge_item_titles`, `save_purchase_item`, `set_purchase_discount`.
 
@@ -258,7 +256,7 @@ Estados: em análise 44, em implementação 2, planejada 3. Nada aqui está apro
 - `EVO-01COMPRASD-014` [em análise] - Ativação: oferecer importar planilha/lista, primeira compra conciliada, primeiro plano→lista, primeiro…
 - … +37 (veja o arquivo)
 
-## Decisões do proprietário (15)
+## Decisões do proprietário (16)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -277,3 +275,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-180` Gus, 14/12/2026: Número e palavra batem em todo lugar. Compras: com limite e previsão, a linha do cartão diz o que já foi no período e o total com a lista ("Já foi R$ 700 · com a lista, R$ 845 de R$ 800"), e a sugestão da Mya usa a mesma palavra do cartão … (thread "Melhorar a coerência do app inteiro" (projeto Homya), pedido do Gus às 10:03Z ("pense fora da caixinha pra tudo no app e me traga sugestoes de melhoria e coerencia") e ok às 10:18Z ("começe pelo A"), sobre o print 1-numeros da avaliação (project-files/coerencia-app))
 - `DEC-M-203` Gus, 14/12/2026: A receita guarda o resto em recipes.info (v234): categorias, dificuldade, tempos de preparo e de fogo, utensílios, dicas, erros comuns, notas, até 5 links e a foto só por link https; a favorita é de cada pessoa (info.fav); cada ingrediente… (thread "Igualar o MCP do Homya ao app": a mesma escolha de 14:34Z ("Seguir os 4 lotes", com a foto da receita só por link e a tela da receita em prints antes); prints em project-files/mcp-paridade)
 - `DEC-M-226` Gus, 22/12/2026: Enviar a lista de compras não leva mais o convite da casa sem a pessoa escolher: Só a lista (sem convite) ou Chamar para morar na casa (com o convite, que abre a casa inteira). O link que deixa só marcar os itens da lista, sem entrar na ca… (thread "Revisar o produto e a experiência mobile" (projeto Homya): "ok" do Gus em 22/12/2026 às 00:48Z ao resto do lote de confiança da revisão (prévias p3 e p4 em project-files/revisao-produto/simulacoes))
+- `DEC-M-269` Marcel, 02/01/2027: Compras mostra a lista de um jeito só. O campo do alto é o Anotar item, no lugar do campo da Mya, com o que costuma acabar logo abaixo; a lista mostra até 12 itens e abre o resto ali mesmo. Marcar na aba é um toque, sem perguntar o preço, … (thread "Simplificar as telas do Homya" (projeto Homya), 02/01/2027, 06:35 (São Paulo): "Conseguimos simplificar a seção de compras? Tirar coisas desnecessárias e deixar só o que for coerente"; antes e depois das 8 telas mostrado e "Publicar tudo" escolhido às 06:58)

@@ -1013,14 +1013,12 @@
    "funcionalidades": [
     "compras.finalizar",
     "compras.lista.anotar",
-    "compras.lista.frequentes",
     "compras.lista.item",
     "compras.lista.juntar",
     "compras.lista.repetir",
     "compras.mercado",
     "compras.mercado.preco",
     "compras.outras",
-    "compras.precos",
     "compras.registrar",
     "dinheiro",
     "dinheiro.bolsos",
@@ -1089,14 +1087,12 @@
    "funcionalidades": [
     "compras.finalizar",
     "compras.lista.anotar",
-    "compras.lista.frequentes",
     "compras.lista.item",
     "compras.lista.juntar",
     "compras.lista.repetir",
     "compras.mercado",
     "compras.mercado.preco",
     "compras.outras",
-    "compras.precos",
     "compras.registrar",
     "dinheiro",
     "dinheiro.bolsos",
@@ -1203,6 +1199,7 @@
     "casa.editar",
     "casa.faxina",
     "casa.votos",
+    "compras.lista.previsao",
     "dinheiro",
     "dinheiro.bolsos",
     "dinheiro.contas",
@@ -1417,14 +1414,12 @@
    "funcionalidades": [
     "compras.finalizar",
     "compras.lista.anotar",
-    "compras.lista.frequentes",
     "compras.lista.item",
     "compras.lista.juntar",
     "compras.lista.repetir",
     "compras.mercado",
     "compras.mercado.preco",
     "compras.outras",
-    "compras.precos",
     "compras.registrar",
     "dinheiro",
     "dinheiro.bolsos",
@@ -1487,14 +1482,12 @@
    "funcionalidades": [
     "compras.finalizar",
     "compras.lista.anotar",
-    "compras.lista.frequentes",
     "compras.lista.item",
     "compras.lista.juntar",
     "compras.lista.repetir",
     "compras.mercado",
     "compras.mercado.preco",
     "compras.outras",
-    "compras.precos",
     "compras.registrar"
    ]
   },
@@ -1502,14 +1495,12 @@
    "funcionalidades": [
     "compras.finalizar",
     "compras.lista.anotar",
-    "compras.lista.frequentes",
     "compras.lista.item",
     "compras.lista.juntar",
     "compras.lista.repetir",
     "compras.mercado",
     "compras.mercado.preco",
     "compras.outras",
-    "compras.precos",
     "compras.registrar"
    ]
   },
@@ -1517,14 +1508,12 @@
    "funcionalidades": [
     "compras.finalizar",
     "compras.lista.anotar",
-    "compras.lista.frequentes",
     "compras.lista.item",
     "compras.lista.juntar",
     "compras.lista.repetir",
     "compras.mercado",
     "compras.mercado.preco",
     "compras.outras",
-    "compras.precos",
     "compras.registrar"
    ]
   },
@@ -1532,14 +1521,12 @@
    "funcionalidades": [
     "compras.finalizar",
     "compras.lista.anotar",
-    "compras.lista.frequentes",
     "compras.lista.item",
     "compras.lista.juntar",
     "compras.lista.repetir",
     "compras.mercado",
     "compras.mercado.preco",
     "compras.outras",
-    "compras.precos",
     "compras.registrar"
    ]
   },
@@ -1547,14 +1534,12 @@
    "funcionalidades": [
     "compras.finalizar",
     "compras.lista.anotar",
-    "compras.lista.frequentes",
     "compras.lista.item",
     "compras.lista.juntar",
     "compras.lista.repetir",
     "compras.mercado",
     "compras.mercado.preco",
     "compras.outras",
-    "compras.precos",
     "compras.registrar",
     "sync",
     "sync.copia-por-pessoa",
@@ -1565,14 +1550,12 @@
    "funcionalidades": [
     "compras.finalizar",
     "compras.lista.anotar",
-    "compras.lista.frequentes",
     "compras.lista.item",
     "compras.lista.juntar",
     "compras.lista.repetir",
     "compras.mercado",
     "compras.mercado.preco",
     "compras.outras",
-    "compras.precos",
     "compras.registrar"
    ]
   },
@@ -1580,19 +1563,10 @@
    "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
   },
   "store_prices": {
-   "funcionalidades": [
-    "compras.finalizar",
-    "compras.lista.anotar",
-    "compras.lista.frequentes",
-    "compras.lista.item",
-    "compras.lista.juntar",
-    "compras.lista.repetir",
-    "compras.mercado",
-    "compras.mercado.preco",
-    "compras.outras",
-    "compras.precos",
-    "compras.registrar"
-   ]
+   "usadoPor": [
+    "src/dados/partes.ts#PARTES"
+   ],
+   "soPeloModulo": true
   },
   "support_codes": {
    "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
@@ -1971,14 +1945,12 @@
    "funcionalidades": [
     "compras.finalizar",
     "compras.lista.anotar",
-    "compras.lista.frequentes",
     "compras.lista.item",
     "compras.lista.juntar",
     "compras.lista.repetir",
     "compras.mercado",
     "compras.mercado.preco",
     "compras.outras",
-    "compras.precos",
     "compras.registrar"
    ]
   },
@@ -2005,14 +1977,12 @@
    "funcionalidades": [
     "compras.finalizar",
     "compras.lista.anotar",
-    "compras.lista.frequentes",
     "compras.lista.item",
     "compras.lista.juntar",
     "compras.lista.repetir",
     "compras.mercado",
     "compras.mercado.preco",
     "compras.outras",
-    "compras.precos",
     "compras.registrar"
    ]
   },
@@ -2175,14 +2145,12 @@
    "funcionalidades": [
     "compras.finalizar",
     "compras.lista.anotar",
-    "compras.lista.frequentes",
     "compras.lista.item",
     "compras.lista.juntar",
     "compras.lista.repetir",
     "compras.mercado",
     "compras.mercado.preco",
     "compras.outras",
-    "compras.precos",
     "compras.registrar"
    ]
   },
@@ -5429,14 +5397,12 @@
    "funcionalidades": [
     "compras.finalizar",
     "compras.lista.anotar",
-    "compras.lista.frequentes",
     "compras.lista.item",
     "compras.lista.juntar",
     "compras.lista.repetir",
     "compras.mercado",
     "compras.mercado.preco",
     "compras.outras",
-    "compras.precos",
     "compras.registrar"
    ]
   },
@@ -5687,7 +5653,7 @@
   "src/dados/mercado.ts": {
    "modulo": "compras",
    "funcionalidades": [
-    "compras.mercado"
+    "compras.lista.previsao"
    ]
   },
   "src/dados/morador.ts": {
@@ -6913,9 +6879,9 @@
   },
   "tabelas": {
    "total": 96,
-   "ligados": 44,
+   "ligados": 43,
    "justificados": 34,
-   "soPeloModulo": 18,
+   "soPeloModulo": 19,
    "semClassificacao": 0
   },
   "funcoesDoBanco": {

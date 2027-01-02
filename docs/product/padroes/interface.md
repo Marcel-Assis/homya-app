@@ -14,6 +14,7 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
 > - Menu de baixo: Casa · Compras · Hoje · Finanças · Mya, todos iguais; cada ícone sempre na cor da área (Casa `cat-casa`, Compras `cat-compras`,
 >   Finanças `alerta`, Hoje `texto`, Mya `anel-rosa`); a aba aberta tem uma pílula suave da cor atrás do ícone e o nome em negrito na cor.
 > - **Hoje, Casa e Compras não têm cartão no alto** (Marcel, 31/12/2026, DEC-M-260): depois da Mya vem a própria lista (o dia, os cômodos, o que comprar). O cartão principal é só de Finanças; onde este guia fala dele nas outras abas, vale esta regra.
+> - **Compras tem um campo só no alto, o Anotar item** (Marcel, 02/01/2027, DEC-M-269), no lugar do campo da Mya. A lista aparece de um jeito só, marcar é um toque e o preço só é perguntado no modo mercado.
 > - O campo da Mya fica no alto (em Finanças, logo abaixo do cartão principal), com a borda translúcida que gira (`BordaQueGira`, sem comer os cantos: raio interno = externo − borda).
 > - Listas: só a bolinha de marcar em cada linha (a conta marcada é o Paguei, com Desfazer) e, na tarefa de hoje ou atrasada, no Plus, a do cronômetro antes dela (`BolinhaDoTempo`, DEC-M-259); tocar na linha abre o resto. Título 18, linha de baixo 14, mais espaço.
 > - A ideia da Mya é uma linha simples, sem neon nem caixa. O fundo é liso, com um brilho leve no canto de baixo.
@@ -193,7 +194,7 @@ Regra do Gus: "tudo precisa estar conciso, nada pode estar diferente de outra co
      escolher fecha. A pílula que o texto escrito mudou ("lavar o carro sexta 18h") acende com o contorno da cor da casa.
   3. O raro mora em **Mais detalhes** (`MaisOpcoes`), **fechado também ao abrir um item para mudar**; abre sozinho só quando o erro é de um campo dali.
   4. Fluxo longo **um passo por vez**, com o valor pronto: o hábito escolhe o tipo e depois mostra só o essencial dele; Registrar compra pergunta só
-     "Quanto foi" (o preço de cada item é opcional).
+     "Quanto foi" (o preço item por item saiu daqui, DEC-M-269).
   5. **Quem vê no alto, antes do nome** (Gus 12/12/2026, DEC-M-124): a chave `ChaveQuemVe` ("A casa | Só eu", `ui/ChaveQuemVe.tsx`) com a
      frase do que acontece embaixo; nunca numa pílula nem em Mais detalhes. O botão de criar repete a escolha (`paraQuem`: "Criar só para mim").
      Conta, gasto e entrada usam `ChaveBolso` ("De quem é": Casa · Pessoal · bolsos criados, `dinheiro/Bolso.tsx`, botão com `paraOBolso`),
