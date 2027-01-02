@@ -14,7 +14,7 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (205 arquivos, 20116 linhas)
+## Código (205 arquivos, 20040 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -24,8 +24,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/mcp-casa.test.ts` | 508 | Homya 2 — os blocos da Casa do conector (supabase/functions/homya-mcp/modulos-casa.ts, lote 2B): |  |
 | `__tests__/mcp-nucleo.test.ts` | 506 | Homya — a camada comum do conector (supabase/functions/homya-mcp/nucleo.ts, lote 1 do MCP ampliado): |  |
 | `__tests__/mcp-pessoal.test.ts` | 501 | Homya 2 — os blocos do lado pessoal do conector (supabase/functions/homya-mcp/modulos-pessoal.ts): |  |
-| `__tests__/compras.test.ts` | 477 | Compras: |  |
 | `__tests__/planos-pessoais.test.ts` | 469 |  |  |
+| `__tests__/compras.test.ts` | 459 | Compras: |  |
 | `__tests__/h2-chat.test.ts` | 388 | Homya 2 — o chat dentro do app (supabase/functions/homya-mcp/chat.ts): |  |
 | `__tests__/fila.test.ts` | 381 | Regras da fila de gravação: |  |
 | `__tests__/widgets.test.ts` | 362 | Os widgets da tela inicial: |  |

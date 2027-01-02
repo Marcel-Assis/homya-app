@@ -6,7 +6,6 @@ import { useCallback } from 'react';
 import { hojeStr } from '@/lib/datas';
 import { useDados, type TudoDaCasa } from './dados';
 import { chamarFuncao, gravarLinha, novoId, tirarDaFila } from './fila';
-import { mudarLimiteIda } from './mercado';
 import { ehTotal, idDaNota, lojaDaNota, nomeConhecido, nomeDaNota, qtdDaNota, type Compra, type ItemCompra, type LidaNota, type Nota, totalQueSobra } from './regras/compras';
 
 /* o total = itens com valor menos o desconto (purchase_recount no banco) */
@@ -146,7 +145,6 @@ export function useIdas() {
       );
       if (desc > 0) chamarFuncao('set_purchase_discount', { p_purchase_id: pid, p_discount: desc }, casaId);
       carrinho.forEach(i => gravarLinha('shopping_items', { id: i.id }, { del: true }, casaId));
-      mudarLimiteIda(null);
       return {
         ida, repetida: false, carrinho: carrinho.length,
         /* o carrinho volta (a compra fica: a nota é o registro) */

@@ -19,21 +19,21 @@ funcionalidades:
     mcp: {estado: fora, motivo: "É tela, aparência, guia ou funcionamento interno do app: não há o que pedir por conversa (DEC-M-202)."}
     nome: Compras na Homya Seda (Mercado)
     aliases: [para comprar, compras seda, mais do mercado]
-    descricao: 'Desde a DEC-M-240 (Gus, 24/12/2026: as abas organizam, o Hoje executa) o Mercado organiza. Desde a DEC-M-260 (Marcel, 31/12/2026) não há cartão no alto: a aba abre na lista Para comprar, pronta para marcar, com até 7 itens e "Mais N itens" (ou "Anotar mais itens"), que abre a lista inteira com o Anotar item; Enviar fica ao lado do título e, quando a lista passa do limite, a pílula e a conta aparecem no alto dela. Depois vêm Acabando (Pôr os N na lista, com um Desfazer só), Cardápio da semana e Mercados (onde a lista sai mais barata, no Plus). O limite fica em Mais de Compras; as outras listas e o criar ficam só nas abas do alto (DEC-M-255). O Começar compra mudou para o Hoje (linha "Ir ao mercado"); uma compra já começada continua com a linha "Voltar à compra" no alto da lista. Antes: a aba na identidade Seda (DEC-M-020 e DEC-M-022): as listas em abas sublinhadas, o campo da IA, o cartão Para comprar (previsão, mercado, verba com barra e pílula e, embaixo, o carrinho, a última compra e o mês, sem botão), o carrinho no botão flutuante, a lista com o campo Anotar item no alto e o check à direita por seção do corredor, Pode estar acabando numa linha só e Mais do mercado no lugar da fileira de atalhos.'
+    descricao: 'Uma lista só (Marcel, 02/01/2027, DEC-M-269): o campo Anotar item fica sempre no alto, no lugar do campo da Mya, com o que costuma acabar logo abaixo; depois a ideia da Mya numa linha e a lista Para comprar, pronta para marcar, com até 12 itens e "Mais N itens", que mostra o resto ali mesmo. Marcar é um toque e leva ao carrinho, com Desfazer. Mais de Compras tem quatro linhas: Cardápio da semana, Registrar compra, Preços e histórico e Dia do mercado. A linha Voltar à compra aparece quando há compra começada.'
     onde: aba Compras (/compras)
-    simbolos: ["src/app/(abas)/compras.tsx#Compras", src/dados/regras/resumos.ts#fraseAcabando, src/dados/regras/resumos.ts#outrasComItens, src/components/compras/Cardapio.tsx#usePratoDeHoje, src/dados/regras/comprasSeda.ts#cartaoDoMercado, src/dados/regras/comprasSeda.ts#sugestoesDasCompras, src/dados/regras/comprasSeda.ts#numerosDoMercado, src/components/compras/CampoAnotar.tsx#CampoAnotar, src/components/MenuBrilho.tsx#MenuBrilho]
+    simbolos: ["src/app/(abas)/compras.tsx#Compras", src/dados/regras/resumos.ts#outrasComItens, src/components/compras/Cardapio.tsx#usePratoDeHoje, src/dados/regras/comprasSeda.ts#cartaoDoMercado, src/dados/regras/comprasSeda.ts#sugestoesDasCompras, src/dados/regras/comprasSeda.ts#numerosDoMercado, src/components/compras/CampoAnotar.tsx#CampoAnotar, src/components/MenuBrilho.tsx#MenuBrilho]
     regras:
     - regra: 'O cartão Para comprar não tem botão (Gus 06/12/2026); embaixo, três números: o carrinho (itens e o total com preço), a última compra (quanto, há quanto tempo e onde) e o mercado do mês (só com compra no mês).'
       evidencia: src/dados/regras/comprasSeda.ts#numerosDoMercado
     - regra: Em Compras, o botão flutuante é o carrinho (no lugar do +), sempre lá com o número de itens no balão, no mesmo lugar do + das outras abas (acima do campo da IA, DEC-M-058); abre o No mercado.
       evidencia: src/components/MenuBrilho.tsx#MenuBrilho
-    - regra: O check do item abre Pôr no carrinho com o preço, a quantidade, a marca e as embalagens iguais à vista; Pular põe no carrinho como está, com Desfazer.
-      evidencia: src/components/compras/Preco.tsx#JanelaPreco
+    - regra: Marcar o item na aba é um toque só e põe no carrinho, com Desfazer; o preço só é perguntado no modo mercado (DEC-M-269).
+      evidencia: src/dados/compras.ts#useCompras.alternar
     - regra: Com o foco no Anotar item, o botão flutuante e o campo da IA somem até o campo perder o foco, para não cobrirem o campo nem as sugestões.
       evidencia: src/components/ui/rolagem.ts#aoDigitar
     - regra: A pílula no alto da lista só aparece quando a previsão passa da verba (DEC-M-260); sem verba não há pílula.
       evidencia: src/dados/regras/comprasSeda.ts#cartaoDoMercado
-    - regra: Sem fileira de atalhos; Registrar compra, Histórico e preços, Nota fiscal, Enviar a lista e Mercado da casa ficam em Mais do mercado; Excluir o item fica na janela do item.
+    - regra: Sem fileira de atalhos; Cardápio da semana, Registrar compra, Preços e histórico e Dia do mercado ficam em Mais de Compras; Enviar fica ao lado do título da lista; Excluir o item e a ordem das seções ficam na janela do item (DEC-M-269).
       evidencia: "src/app/(abas)/compras.tsx#Compras"
     - regra: 'Com a lista vazia, o "Começar compra" some (não há o que comprar) e a lista diz o que fazer: escrever no campo ou tocar num item comum (Leite, Pão, Ovos…), ou, quando há, num de "Pode estar acabando" (DEC-M-079).'
       evidencia: "src/app/(abas)/compras.tsx#Compras"
@@ -62,7 +62,7 @@ funcionalidades:
     mcp: {estado: coberto, blocos: [adicionar_compras, mudar_item_compra, tirar_da_lista]}
     nome: Anotar item
     aliases: [adicionar item, colar lista]
-    descricao: 'Campo no alto da lista; separa vários itens por vírgula ou linha, lê quantidade e medida e não repete o que já está na lista. Fino como o campo do alto (DEC-M-189): a pílula de 48 px, o + à esquerda, o botão de pôr só com texto e, dentro, o botão de ler a nota fiscal (a leitura por código de barras saiu).'
+    descricao: 'Campo no alto da lista; separa vários itens por vírgula ou linha, lê quantidade e medida e não repete o que já está na lista. Fino como o campo do alto (DEC-M-189): a pílula de 48 px, o + à esquerda, o botão de pôr só com texto (ler a nota fiscal fica em Registrar compra, DEC-M-269; a leitura por código de barras saiu).'
     onde: Compras › campo "Anotar item"
     simbolos: [src/components/compras/CampoAnotar.tsx#CampoAnotar, src/dados/compras.ts#useCompras.anotarItem, src/dados/compras.ts#useCompras.anotarColada, src/dados/regras/compras.ts#jaNaLista, src/dados/regras/medidas.ts#lerMedida]
     regras:
@@ -81,7 +81,7 @@ funcionalidades:
   - id: compras.lista.item
     mcp: {estado: coberto, blocos: [adicionar_compras, mudar_item_compra, tirar_da_lista]}
     nome: Janela do item
-    descricao: Nome, quantidade, medida, seção, quem vê e os preços por mercado do produto.
+    descricao: Nome, quantidade, medida, seção do mercado, repetir e a linha Preços, que abre a página do produto.
     onde: Compras › tocar no nome do item
     simbolos: [src/components/compras/Item.tsx#JanelaItem, src/dados/compras.ts#useCompras.mudarItem, src/dados/compras.ts#useCompras.excluir]
     problemas: [F-001, IA-001]
@@ -90,7 +90,7 @@ funcionalidades:
       evidencia: src/dados/compras.ts#useCompras.excluir
     - regra: Mudar nome ou quantidade grava na fila e tem Desfazer com os valores de antes.
       evidencia: src/dados/compras.ts#useCompras.mudarItem
-    - regra: O grupo Preço por mercado aparece quando a casa já fez alguma compra, mesmo sem preço do item; com preço em 2 mercados ou mais compara, com menos mostra o Último preço, e sempre oferece Anotar um preço que você viu.
+    - regra: A linha Preços só aparece com preço de alguma compra, mostra o último e o dia, e abre a página do produto, que compara os mercados (DEC-M-269).
       evidencia: src/components/compras/Item.tsx#JanelaItem
     regras_estado: lido-no-codigo
     estado: implementada
@@ -99,14 +99,12 @@ funcionalidades:
     mcp: {estado: parcial, blocos: [adicionar_compras, mudar_item_compra, tirar_da_lista], motivo: "Repete itens da lista; a lista dos que mais compram não tem bloco próprio."}
     nome: Costuma acabar
     descricao: Sugere o que a casa compra com frequência e ainda não está na lista; dá para não sugerir mais.
-    simbolos: [src/dados/regras/compras.ts#costumaAcabar, src/dados/regras/compras.ts#nomeDoFrequente, src/dados/compras.ts#useCompras.naoSugerirRepetir]
+    simbolos: [src/dados/regras/compras.ts#costumaAcabar, src/dados/regras/compras.ts#nomeDoFrequente]
     regras:
     - regra: Costuma acabar mostra até 6 frequentes que não estão na lista nem no carrinho, dos mais usados para os menos.
       evidencia: src/dados/regras/compras.ts#costumaAcabar
     - regra: O frequente que só guarda o "Agora não" da sugestão de repetir (nunca anotado) não aparece como produto da casa.
       evidencia: src/dados/regras/compras.ts#soResposta
-    - regra: O "Agora não" vale para a casa toda (repeat_ask falso no frequente) e tem Desfazer.
-      evidencia: src/dados/compras.ts#useCompras.naoSugerirRepetir
     regras_estado: lido-no-codigo
     estado: implementada
   - id: compras.lista.repetir
@@ -135,18 +133,16 @@ funcionalidades:
     nome: Previsão e verba do mercado
     aliases: [verba do mercado, quanto vou gastar]
     descricao: Soma os últimos preços dos itens da lista e compara com a verba do período.
-    simbolos: [src/dados/regras/compras.ts#previsao, src/dados/regras/compras.ts#precoNaQtd, src/dados/regras/compras.ts#sobraDaVerba, src/dados/regras/compras.ts#fraseVerba, src/dados/regras/compras.ts#ultimosPrecos]
+    simbolos: [src/dados/mercado.ts#useMercado, src/dados/regras/compras.ts#previsao, src/dados/regras/compras.ts#precoNaQtd, src/dados/regras/compras.ts#sobraDaVerba, src/dados/regras/compras.ts#fraseVerba, src/dados/regras/compras.ts#ultimosPrecos]
     regras:
     - regra: A previsão soma o último preço pago de cada item da lista que tem preço conhecido e diz quantos de quantos têm preço.
       evidencia: src/dados/regras/compras.ts#previsao
-    - regra: 'O último preço vai para a quantidade da lista quando as medidas se comparam (1 kg por R$ 10 e a lista pede 2 kg: R$ 20; kg com g, litro com ml, unidade com unidade). Sem quantidade, ou com medidas que não se comparam, fica o preço da última vez. O Registrar compra sugere o preço do mesmo jeito (IA-018, P1 da avaliação, 12/12/2026).'
+    - regra: 'O último preço vai para a quantidade da lista quando as medidas se comparam (1 kg por R$ 10 e a lista pede 2 kg: R$ 20; kg com g, litro com ml, unidade com unidade). Sem quantidade, ou com medidas que não se comparam, fica o preço da última vez. (IA-018, P1 da avaliação, 12/12/2026).'
       evidencia: src/dados/regras/compras.ts#precoNaQtd
     - regra: O último preço é o da compra mais recente do produto (pelo nome normalizado).
       evidencia: src/dados/regras/compras.ts#ultimosPrecos
     - regra: A verba vale por ida (padrão), semana (segunda a domingo), quinzena (1 a 15 e 16 ao fim) ou mês; no período, as compras já feitas nele mais o carrinho contam como usado.
       evidencia: src/dados/regras/compras.ts#sobraDaVerba
-    - regra: O limite só desta ida soma à verba no período em que foi dado e acaba ao finalizar a compra.
-      evidencia: src/dados/compras.ts#useCompras.finalizar
     - regra: A frase é "Sobram R$ X da verba até ..." ou "Passou R$ X da verba ...", na capa de Compras e no mercado.
       evidencia: src/dados/regras/compras.ts#fraseVerba
     - regra: A verba do mercado também aparece em Dinheiro (previsão do mercado no mês).
@@ -201,9 +197,9 @@ funcionalidades:
   - id: compras.mercado
     mcp: {estado: fora, motivo: "O carrinho no mercado é uso na mão, na hora da compra; registrar_compra cobre o fim."}
     nome: No mercado (carrinho)
-    descricao: Página de quem está no mercado; o círculo põe no carrinho, tocar no nome abre o preço; total, verba e Finalizar sempre à vista.
+    descricao: Página de quem está no mercado; o círculo põe no carrinho e pergunta o preço, tocar no nome também abre o preço; no alto, quantos itens já estão no carrinho; embaixo, o total, o limite e Finalizar (DEC-M-269).
     onde: Compras › carrinho (botão flutuante, /mercado)
-    simbolos: ["src/app/(abas)/mercado.tsx#Mercado", src/dados/compras.ts#useCompras.alternar, src/dados/regras/compras.ts#totalCarrinho, src/dados/mercado.ts#useLimiteIda]
+    simbolos: ["src/app/(abas)/mercado.tsx#Mercado", src/dados/compras.ts#useCompras.alternar, src/dados/regras/compras.ts#totalCarrinho]
     regras:
     - regra: O círculo põe no carrinho (sem quantidade, vale 1 un); de novo, volta para a lista; os dois com Desfazer.
       evidencia: src/dados/compras.ts#useCompras.alternar
@@ -252,7 +248,7 @@ funcionalidades:
   - id: compras.registrar
     mcp: {estado: coberto, blocos: [registrar_compra]}
     nome: Registrar compra feita
-    descricao: Anota uma compra feita sem usar o carrinho (total ou itens), no bolso escolhido.
+    descricao: Anota uma compra feita sem usar o carrinho, pelo total, com o dia, o mercado e, se quiser, o que da lista foi comprado, ou pela nota fiscal; o preço item por item saiu daqui (DEC-M-269).
     onde: Compras › Registrar compra
     simbolos: [src/components/compras/Registrar.tsx#JanelaRegistrar, src/dados/compras.ts#useCompras.registrar]
     regras:
@@ -297,20 +293,20 @@ funcionalidades:
     descricao: Página do produto com os preços por mercado e a evolução; Mercado da casa compara os mercados.
     onde: /compras/produto/[k]; Compras › Preços e histórico
     arquivos: ["src/app/(abas)/compras/produto/[k].tsx"]
-    simbolos: [src/components/compras/Produto.tsx#PaginaProduto, src/dados/compras.ts#useCompras.anotarPreco, src/dados/regras/compras.ts#produtos]
+    simbolos: [src/components/compras/Produto.tsx#PaginaProduto, src/dados/regras/compras.ts#produtos]
     regras:
     - regra: A busca de produtos acha pelo começo de qualquer palavra, sem acento; cada produto mostra o menor preço e a média das vezes.
       evidencia: src/dados/regras/compras.ts#produtos
-    - regra: Anotar preço visto guarda uma linha por produto e mercado (anotar de novo troca); não é gasto; o Desfazer devolve o que estava.
-      evidencia: src/dados/compras.ts#useCompras.anotarPreco
+    - regra: Anotar um preço só visto, sem comprar, saiu da tela (DEC-M-269); os que a casa já anotou seguem na comparação por mercado.
+      evidencia: src/dados/regras/compras.ts#precosPorLoja
     regras_estado: lido-no-codigo
     estado: implementada
   - id: compras.precos.desde-a-ultima
     mcp: {estado: parcial, blocos: [ver_precos], motivo: "A comparação com a última compra não tem bloco próprio."}
     nome: Preços desde a última vez
     aliases: [variação de preço, histórico de preços, subiu, baixou]
-    descricao: "No Plus, a tela de Compras mostra, abaixo da lista, quanto o preço de cada item mudou desde a compra anterior (antes › agora e a pílula +8% ou −5%); o toque abre o gráfico do produto e Ver todos abre Histórico › Preços. No Grátis, o cartão do mercado mostra os 3 primeiros como prévia (Gus 05/12/2026, DEC-M-036)."
-    onde: Compras (Preços desde a última vez); Compras › cartão O mercado, no Plus
+    descricao: 'No Plus, a linha Preços e histórico, em Mais de Compras, diz quantos preços mudaram desde a compra anterior e abre a parte Preços. No Grátis, o cartão do resultado mostra os 3 primeiros como prévia (Gus 05/12/2026, DEC-M-036).'
+    onde: Compras › Mais de Compras › Preços e histórico; Compras › cartão do resultado, no Grátis
     simbolos: [src/dados/regras/compras.ts#variacoesDePreco, src/components/eu/Previas.tsx#PreviaVariacoes]
     plano: "Plus; no Grátis, só a prévia no cartão do resultado"
     regras:

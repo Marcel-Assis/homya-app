@@ -39,16 +39,6 @@ export function resumoDasNotas(notas: { body: string; archived: boolean; updated
   return { frase: `${vivas.length} ${vivas.length === 1 ? 'anotação' : 'anotações'}`, detalhe: curta ? `a última: ${curta}` : null };
 }
 
-/* Acabando: os dois primeiros pelo nome e o resto contado */
-export function fraseAcabando(titulos: string[]): string {
-  const t = titulos.map(x => x.toLowerCase());
-  if (!t.length) return '';
-  const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
-  if (t.length === 1) return `${cap(t[0]!)} pode estar acabando`;
-  if (t.length === 2) return `${cap(t[0]!)} e ${t[1]} podem estar acabando`;
-  return `${cap(t[0]!)}, ${t[1]} e mais ${t.length - 2} podem estar acabando`;
-}
-
 /* Outras listas: o nome de cada uma e quantos itens faltam (as vazias ficam fora do resumo) */
 export function outrasComItens(outros: { list: string; done: boolean }[], listas: string[]): { l: string; n: number }[] {
   return listas.map(l => ({ l, n: outros.filter(o => o.list === l && !o.done).length })).filter(o => o.n > 0);

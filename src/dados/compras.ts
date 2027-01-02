@@ -7,11 +7,10 @@ import { hojeStr } from '@/lib/datas';
 import { useDados } from './dados';
 import { useFinancas } from './perfil';
 import { chamarFuncao, gravarLinha, novoId } from './fila';
-import { mudarLimiteIda } from './mercado';
 import { chaveProduto, lerQtd } from './regras/anotar';
 import { comodosDe } from './regras/casa';
 import { tipoDoGasto } from './regras/dinheiro';
-import { comodoNoTexto, diasDeCompra, dietasJuntadas, gastoDaCompra, gastoDaCompraFeita, jaNaLista, linhasColadas, nomeDaLista, nomeDaNota, nomeDoFrequente, voltaDaLista, type Compra, type Frequente, type ItemCompra, type ItemLista, type OutroItem, chavesDoVisto, deProduto, type PrecoVisto } from './regras/compras';
+import { comodoNoTexto, diasDeCompra, dietasJuntadas, gastoDaCompra, gastoDaCompraFeita, jaNaLista, linhasColadas, nomeDaLista, nomeDaNota, nomeDoFrequente, voltaDaLista, type Compra, type Frequente, type ItemCompra, type ItemLista, type OutroItem, deProduto } from './regras/compras';
 import { supabase } from './supabase';
 
 export function useCompras() {
@@ -154,7 +153,6 @@ export function useCompras() {
       );
       // o bolso (v172): a compra de outro bolso que não a Casa sai do mercado da casa; vai depois da compra, na mesma fila
       if (bolso !== BOLSO_CASA) gravarLinha('purchases', { id: pid }, { patch: bolsoParaGravar(bolso) }, casaId);
-      mudarLimiteIda(null); // o limite só desta ida acaba com a compra
       return ida;
     },
     [eu, casaId, dados.compras, mudar],
@@ -198,29 +196,6 @@ export function useCompras() {
       };
     },
     [eu, casaId, dados.compras, mudar],
-  );
-
-  /* Anotar preço visto (v168, Gus 01/11): o preço de um produto num mercado sem ter comprado ali. Uma linha por produto e
-     mercado: anotar de novo troca. Não é gasto. O Desfazer devolve o que estava (ou apaga) */
-  const anotarPreco = useCallback(
-    (titulo: string, loja: string, preco: number, quantity: string | null) => {
-      if (!eu || !casaId) return () => {};
-      const store = loja.trim().slice(0, 40), title = titulo.trim().slice(0, 80);
-      const { pkey, skey } = chavesDoVisto(title, store);
-      const antes = dados.precosVistos.find(v => v.pkey === pkey && v.skey === skey) ?? null;
-      const novo: PrecoVisto = { pkey, skey, title, store, price: preco, quantity, seen_on: hojeStr() };
-      const por = (v: PrecoVisto | null) => mudar(d => ({ ...d, precosVistos: [...(v ? [v] : []), ...d.precosVistos.filter(x => !(x.pkey === pkey && x.skey === skey))] }));
-      const gravar = (v: PrecoVisto) =>
-        gravarLinha('store_prices', { household_id: casaId, pkey, skey }, { ins: { title: v.title, store: v.store, price: v.price, quantity: v.quantity, seen_on: v.seen_on, created_by: eu, updated_at: new Date().toISOString() }, up: 'household_id,pkey,skey' }, casaId);
-      por(novo);
-      gravar(novo);
-      return () => {
-        por(antes);
-        if (antes) gravar(antes);
-        else gravarLinha('store_prices', { household_id: casaId, pkey, skey }, { del: true }, casaId);
-      };
-    },
-    [eu, casaId, dados.precosVistos, mudar],
   );
 
   /* repetir uma compra: o que dela não está na lista volta para a lista */
@@ -404,31 +379,6 @@ export function useCompras() {
     [eu, casaId, dados.frequentes, dados.itensIdas, dados.idas, dados.compras, mudar],
   );
 
-  /* "Agora não" na sugestão de repetir: não sugere de novo este produto (para a casa toda, repeat_ask no frequente) */
-  const naoSugerirRepetir = useCallback(
-    (titulo: string) => {
-      if (!eu || !casaId) return () => {};
-      const f = dados.frequentes.find(x => chaveProduto(x.title) === chaveProduto(titulo));
-      if (f) {
-        const antes = { repeat_ask: f.repeat_ask ?? null };
-        mudar(d => ({ ...d, frequentes: d.frequentes.map(x => (x.id === f.id ? { ...x, repeat_ask: false } : x)) }));
-        gravarLinha('shopping_templates', { id: f.id }, { patch: { repeat_ask: false } }, casaId);
-        return () => {
-          mudar(d => ({ ...d, frequentes: d.frequentes.map(x => (x.id === f.id ? { ...x, ...antes } : x)) }));
-          gravarLinha('shopping_templates', { id: f.id }, { patch: antes }, casaId);
-        };
-      }
-      const id = novoId(), row = { household_id: casaId, title: titulo, created_by: eu, repeat_ask: false };
-      mudar(d => ({ ...d, frequentes: [...d.frequentes, { id, title: titulo, quantity: null, uses: 0, repeat_ask: false }] }));
-      gravarLinha('shopping_templates', { id }, { ins: row }, casaId);
-      return () => {
-        mudar(d => ({ ...d, frequentes: d.frequentes.filter(x => x.id !== id) }));
-        gravarLinha('shopping_templates', { id }, { del: true }, casaId);
-      };
-    },
-    [eu, casaId, dados.frequentes, mudar],
-  );
-
   /* juntar dois nomes do mesmo produto (mergeTitles do PWA): o nome menos usado vira o outro no histórico, na lista e nos
      frequentes, pela mesma função do banco (merge_item_titles); os preços passam a se comparar */
   const juntarNomes = useCallback(
@@ -506,7 +456,7 @@ export function useCompras() {
   );
 
   return {
-    anotarItem, anotarColada, alternar, precificar, mudarItem, excluir, finalizar, registrar, anotarPreco, repetir, anotarOutro, comprarOutro, mudarOutro, excluirOutro, lembrarEan, buscarEan,
-    repetirNaLista, naoSugerirRepetir, juntarNomes, escolherSecao, marcarEstoque, tirarDeEmCasa,
+    anotarItem, anotarColada, alternar, precificar, mudarItem, excluir, finalizar, registrar, repetir, anotarOutro, comprarOutro, mudarOutro, excluirOutro, lembrarEan, buscarEan,
+    repetirNaLista, juntarNomes, escolherSecao, marcarEstoque, tirarDeEmCasa,
   };
 }

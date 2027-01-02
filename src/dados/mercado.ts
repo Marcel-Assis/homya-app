@@ -1,9 +1,8 @@
 /* As gravações do mercado da casa, como no PWA (saveBudget, saveMarketDay, saveMarketRepeat e aisleOrdSave em js/shop.js e
    js/shop-mercado.js): a verba, o Dia do mercado e a ordem das seções moram em households e valem para a casa toda.
    O limite só desta ida fica neste aparelho (quem está no mercado) e some ao finalizar ou quando o dia vira. */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback } from 'react';
 
-import { gravar, ler } from '@/lib/guardado';
 import { hojeStr } from '@/lib/datas';
 import { useDados, type TudoDaCasa } from './dados';
 import { gravarLinha } from './fila';
@@ -68,39 +67,3 @@ export function useMercado() {
 
   return { mudarVerba, mudarDia, mudarOrdem };
 }
-
-/* ---------- o limite só desta ida (L18 do PWA): neste aparelho, até finalizar a compra ou o dia acabar ---------- */
-const CHAVE = 'homya-limite-ida';
-let atual: { valor: number; dia: string } | null = null;
-let lido = false;
-const ouvintes = new Set<() => void>();
-const avisar = () => ouvintes.forEach(f => f());
-export function mudarLimiteIda(valor: number | null) {
-  atual = valor ? { valor, dia: hojeStr() } : null;
-  void gravar(CHAVE, atual);
-  avisar();
-}
-export function useLimiteIda() {
-  const [, setN] = useState(0);
-  useEffect(() => {
-    const f = () => setN(n => n + 1);
-    ouvintes.add(f);
-    if (!lido) {
-      lido = true;
-      void ler<typeof atual>(CHAVE, null).then(v => {
-        atual = v;
-        avisar();
-      });
-    }
-    return () => void ouvintes.delete(f);
-  }, []);
-  return atual && atual.dia === hojeStr() ? atual.valor : null;
-}
-
-/* o mercado da previsão que a pessoa escolheu na capa de Compras: o carrinho do botão flutuante abre nele, como o botão
-   "Ir ao mercado" fazia (null: o mercado da casa) */
-let lojaDaCapa: string | null = null;
-export const escolherLojaDaCapa = (nome: string | null) => {
-  lojaDaCapa = nome;
-};
-export const lojaEscolhidaNaCapa = () => lojaDaCapa;

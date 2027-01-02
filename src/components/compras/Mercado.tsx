@@ -1,14 +1,13 @@
 /* O mercado da casa (SHEETS.market, budget, tripbud e aisleord do PWA), numa janela com páginas:
-   Dia do mercado (uma vez, toda semana ou todo mês; hora; o mercado de sempre), Verba (quanto e por qual período; "só nesta
-   ida", que fica neste celular) e a Ordem das seções (a casa põe as seções na ordem do corredor de cada mercado). */
+   Dia do mercado (uma vez, toda semana ou todo mês; hora; o mercado de sempre), Verba (quanto e por qual período) e a Ordem das seções (a casa põe as seções na ordem do corredor de cada mercado). */
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { ArrowDown, ArrowUp, Repeat, Wallet } from 'lucide-react-native';
+import { ArrowDown, ArrowUp, Repeat } from 'lucide-react-native';
 
 import { Botao, Campo, Escolha, Fichas, Grupo, Icone, Janela, Texto, useAviso } from '@/components/ui';
 import { lerHora } from '@/components/casa/Quando';
 import { useDados } from '@/dados/dados';
-import { mudarLimiteIda, useLimiteIda, useMercado } from '@/dados/mercado';
+import { useMercado } from '@/dados/mercado';
 import {
   chaveDoMercado, chaveLoja, DIAS_CURTOS, lerValor, lojasDasCompras, moverSecao, nomeRepeteMercado, nomeVerba, ordemPropria, PERIODOS_VERBA, previsao, proximoMercado,
   SECOES, sequenciaDasSecoes, SUGESTOES_VERBA, quandoMercado, ultimosPrecos,
@@ -16,22 +15,16 @@ import {
 import { brl, curto, deYmd, DIAS_SEMANA, hojeStr, somarDias } from '@/lib/datas';
 import { CampoDinheiro, Erro, Rotulo, valorEscrito } from './pecas';
 
-export type PagMercado = 'dia' | 'verba' | 'ida' | 'ordem';
-const NOMES: Record<PagMercado, string> = { dia: 'Dia do mercado', verba: 'Limite do mercado', ida: 'Só nesta ida', ordem: 'Ordem das seções' };
+export type PagMercado = 'dia' | 'verba' | 'ordem';
+const NOMES: Record<PagMercado, string> = { dia: 'Dia do mercado', verba: 'Limite do mercado', ordem: 'Ordem das seções' };
 
-/* abre numa página (a linha que a pessoa tocou); do Dia do mercado, a verba e a ordem abrem por cima e voltam para ele */
+/* abre na página que a pessoa tocou */
 export function JanelaMercado({ inicio, aoFechar }: { inicio: PagMercado | null; aoFechar: () => void }) {
-  const [pilha, setPilha] = useState<PagMercado[]>([]);
-  const pg = pilha.at(-1) ?? inicio;
-  const fechar = () => (setPilha([]), aoFechar());
-  const voltar = () => (pilha.length ? setPilha(p => p.slice(0, -1)) : fechar());
-  const abrir = (p: PagMercado) => setPilha(x => [...x, p]);
   return (
-    <Janela aberta={!!inicio} titulo={pg ? NOMES[pg] : ''} aoFechar={fechar} aoVoltar={pilha.length ? voltar : undefined}>
-      {pg === 'dia' ? <Dia pronto={fechar} /> : null}
-      {pg === 'verba' ? <Verba abrir={abrir} pronto={voltar} /> : null}
-      {pg === 'ida' ? <Ida pronto={voltar} /> : null}
-      {pg === 'ordem' ? <Ordem pronto={voltar} /> : null}
+    <Janela aberta={!!inicio} titulo={inicio ? NOMES[inicio] : ''} aoFechar={aoFechar}>
+      {inicio === 'dia' ? <Dia pronto={aoFechar} /> : null}
+      {inicio === 'verba' ? <Verba pronto={aoFechar} /> : null}
+      {inicio === 'ordem' ? <Ordem pronto={aoFechar} /> : null}
     </Janela>
   );
 }
@@ -130,7 +123,7 @@ function Dia({ pronto }: { pronto: () => void }) {
   );
 }
 
-function Verba({ abrir, pronto }: { abrir: (p: PagMercado) => void; pronto: () => void }) {
+function Verba({ pronto }: { pronto: () => void }) {
   const { dados } = useDados();
   const { mudarVerba } = useMercado();
   const aviso = useAviso();
@@ -187,45 +180,6 @@ function Verba({ abrir, pronto }: { abrir: (p: PagMercado) => void; pronto: () =
             const desfazer = mudarVerba(null, 'trip');
             pronto();
             aviso('Limite tirado', { desfazer });
-          }}
-        />
-      ) : null}
-      <Botao titulo="Só para esta ida, sem mudar o limite" tipo="texto" icone={Wallet} className="mt-2" onPress={() => abrir('ida')} />
-    </>
-  );
-}
-
-function Ida({ pronto }: { pronto: () => void }) {
-  const { dados } = useDados();
-  const aviso = useAviso();
-  const limite = useLimiteIda();
-  const [valor, setValor] = useState(valorEscrito(limite));
-  const [erro, setErro] = useState<string | null>(null);
-  const v = lerValor(valor);
-  const salvar = () => {
-    if (!v || Number.isNaN(v) || v <= 0) return setErro('Escolha um valor, como 150,00.');
-    const antes = limite;
-    mudarLimiteIda(v);
-    pronto();
-    aviso(`Limite desta ida: ${brl(v)}`, { desfazer: () => mudarLimiteIda(antes) });
-  };
-  return (
-    <>
-      <Texto tom="suave" className="mb-4 px-2">
-        {`Quanto pode gastar nesta ida?${dados.mercado.valor ? ` O limite da casa (${nomeVerba(dados.mercado)}) não muda.` : ''} Vale neste celular até finalizar a compra ou o dia acabar.`}
-      </Texto>
-      <Fichas rotulo="Valores comuns" opcoes={[50, 100, 150, 200, 300, 500].map(x => [x, brl(x).replace(/,00$/, '')] as [number, string])} valor={v ?? null} aoTocar={x => (setValor(valorEscrito(x)), setErro(null))} className="mb-4" />
-      <CampoDinheiro rotulo="Outro valor" valor={valor} aoMudar={x => (setValor(x), setErro(null))} erro={erro} aoEnviar={salvar} />
-      <Botao titulo="Salvar" onPress={salvar} />
-      {limite ? (
-        <Botao
-          titulo="Tirar limite"
-          tipo="perigo"
-          className="mt-2"
-          onPress={() => {
-            mudarLimiteIda(null);
-            pronto();
-            aviso('Limite desta ida tirado', { desfazer: () => mudarLimiteIda(limite) });
           }}
         />
       ) : null}

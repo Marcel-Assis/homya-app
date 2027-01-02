@@ -4,12 +4,12 @@
    (livre no mês; o gasto por mês em barras é do Plus). */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
-import { Lock, Repeat, ShoppingBag, Check, House } from 'lucide-react-native';
+import { Repeat, ShoppingBag, Check, House } from 'lucide-react-native';
 import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
 
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
-import { AbasSeda, Barras, Botao, Campo, Capa, ChaveQuemVe, Escolha, Grupo, Icone, Janela, LinhaItem, QuemVe, SecaoDoGrupo, Texto, Troca, useAberta, useAviso, Vazio } from '@/components/ui';
+import { AbasSeda, Barras, Botao, Campo, ChaveQuemVe, Escolha, Grupo, Janela, LinhaItem, QuemVe, SecaoDoGrupo, Texto, Troca, useAberta, useAviso, Vazio } from '@/components/ui';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { comodosDe } from '@/dados/regras/casa';
@@ -17,7 +17,6 @@ import { gastoDaLista, lerValor, nomeDaLista, nomeRepetir, porComodo, previsaoOu
 import { abrirLink, linkSeguro } from '@/lib/abrirLink';
 import { brl, curto, hojeStr } from '@/lib/datas';
 
-const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
 const valorEscrito = (v: number | null | undefined) => (v == null ? '' : v.toFixed(2).replace('.', ','));
 
 export function ListaOutra({ lista }: { lista: string }) {
@@ -49,25 +48,6 @@ export function ListaOutra({ lista }: { lista: string }) {
 
   return (
     <>
-      <Capa className="mb-4">
-        <View className="flex-row items-center gap-1.5">
-          {soEu ? <Icone icone={Lock} tamanho={13} cor="capa-texto" /> : null}
-          <Texto estilo="rotulo" className="text-capa-texto opacity-75">
-            {soEu ? 'Só você vê' : 'Na lista'}
-          </Texto>
-        </View>
-        <Texto estilo="titulo" className="mt-2 font-regular text-capa-texto">
-          {falta.length ? `${n(falta.length, 'item', 'itens')} para comprar` : 'Tudo comprado'}
-        </Texto>
-        <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80">
-          {falta.length && prev.conhecidos
-            ? `Deve dar uns ${brl(Math.round(prev.total)).replace(/,00$/, '')}${prev.conhecidos < prev.de ? ` (pelo preço de ${prev.conhecidos})` : ''}`
-            : falta.length
-              ? 'Ponha o preço no item para ver quanto deve dar.'
-              : 'Anote abaixo o que precisa.'}
-        </Texto>
-      </Capa>
-
       {comprados.length ? (
         <View className="mb-5">
           <AbasSeda
@@ -97,7 +77,7 @@ export function ListaOutra({ lista }: { lista: string }) {
 
       {falta.length ? (
         /* os cômodos como faixas dentro de um cartão só, como as seções do mercado */
-        <Grupo rotulo={`Para comprar · ${falta.length}`}>
+        <Grupo rotulo={`Para comprar · ${falta.length}`} nota={[soEu ? 'Só você vê esta lista.' : '', prev.conhecidos ? `Deve dar uns ${brl(Math.round(prev.total)).replace(/,00$/, '')}${prev.conhecidos < prev.de ? ` (pelo preço de ${prev.conhecidos})` : ''}.` : ''].filter(Boolean).join(' ') || undefined}>
           {grupos.flatMap(g => [
             grupos.length > 1 ? <SecaoDoGrupo key={'s' + (g.comodo?.id ?? 'outros')} titulo={g.comodo ? g.comodo.n : 'Outros'} /> : null,
             ...g.itens.map(o => (

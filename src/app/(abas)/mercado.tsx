@@ -27,9 +27,8 @@ import { tam } from '@/tema/escala';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { chaveProduto } from '@/dados/regras/anotar';
-import { useLimiteIda } from '@/dados/mercado';
 import { useJogo } from '@/dados/pontos';
-import { chaveDoMercado, chaveLoja, lojasParaComparar, precosPorLoja, fraseVerba, lojasDasCompras, passoNoCarrinho, porSecao, resumoDaCompra, sugestoesAoDigitar, type Compra, sequenciaDasSecoes, sobraDaIda, sobraDaVerba, totalCarrinho, ultimosPrecos, type ItemLista } from '@/dados/regras/compras';
+import { chaveDoMercado, chaveLoja, lojasParaComparar, precosPorLoja, fraseVerba, lojasDasCompras, passoNoCarrinho, porSecao, resumoDaCompra, sugestoesAoDigitar, type Compra, sequenciaDasSecoes, sobraDaVerba, totalCarrinho, ultimosPrecos, type ItemLista } from '@/dados/regras/compras';
 import { brl, hojeStr, somarDias } from '@/lib/datas';
 
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
@@ -56,7 +55,6 @@ export default function Mercado() {
   const [finalizando, setFinalizando] = useState(false);
   const [pag, setPag] = useState<PagMercado | null>(null);
   const [nota, setNota] = useState<{ loja: string } | null>(null);
-  const limite = useLimiteIda();
 
   const precos = useMemo(() => ultimosPrecos(dados.itensIdas, dados.idas), [dados.itensIdas, dados.idas]);
   /* em qual mercado (Gus 01/11): com dois mercados ou mais com preços, a pessoa escolhe no alto (Compras já manda o da capa);
@@ -73,7 +71,7 @@ export default function Mercado() {
   const grupos = useMemo(() => porSecao(faltam, dados.secoes, seq), [faltam, dados.secoes, seq]);
   const total = totalCarrinho(dados.compras);
   const semPreco = carrinho.filter(i => i.price == null).length;
-  const verba = limite ? sobraDaIda(limite, total) : sobraDaVerba(dados.mercado, total, dados.idas, hojeStr());
+  const verba = sobraDaVerba(dados.mercado, total, dados.idas, hojeStr());
   const ultimo = (i: ItemLista) => naLoja(i) ?? precos.get(chaveProduto(i.title));
   /* o que está no carrinho sem preço entra no total pelo preço da última vez, com "~" (curadoria de 22/10, heurística 1) */
   const estimado = carrinho.reduce((s, i) => s + (i.price == null ? (ultimo(i)?.preco ?? 0) : 0), 0);
@@ -107,16 +105,9 @@ export default function Mercado() {
         </View>
         {/* quanto está no carrinho e quanto falta, à vista no alto (heurística 1): no mercado a pergunta é "falta muito?" */}
         <View accessibilityLiveRegion="polite" style={m.cabeca}>
-          <Text style={[m.total, { color: cores.texto }]}>{estimado ? `~${brl(total + estimado)}` : brl(total)}</Text>
-          <Text style={[m.pequeno, { color: cores['texto-suave'] }]}>
-            {[
-              'no carrinho',
-              carrinho.length + faltam.length ? `${carrinho.length} de ${n(carrinho.length + faltam.length, 'item', 'itens')}` : null,
-              previsto ? `previsto ~${brl(Math.round(previsto)).replace(/,00$/, '')}` : null,
-            ]
-              .filter(Boolean)
-              .join(' · ')}
-          </Text>
+          {/* o total fica só na barra de baixo (DEC-M-269) */}
+          <Text style={[m.total, { color: cores.texto }]}>{`${carrinho.length} de ${n(carrinho.length + faltam.length, 'item', 'itens')}`}</Text>
+          <Text style={[m.pequeno, { color: cores['texto-suave'] }]}>{previsto ? `no carrinho · deve dar ~${brl(Math.round(previsto)).replace(/,00$/, '')}` : 'no carrinho'}</Text>
           {carrinho.length + faltam.length ? (
             <View style={m.barra}>
               <BarraSeda parte={carrinho.length / (carrinho.length + faltam.length)} rotulo={`${carrinho.length} de ${carrinho.length + faltam.length} itens no carrinho`} />
@@ -195,7 +186,7 @@ export default function Mercado() {
       {/* a barra do carrinho, sempre à vista: total, verba e Finalizar */}
       <View style={[m.barraBaixo, lado != null && { paddingHorizontal: lado }, { paddingBottom: insets.bottom + 12, backgroundColor: cores.superficie, borderTopColor: cores.borda }]}>
         <View style={m.barraLinha}>
-          {/* tocar no total abre a verba (e o "só nesta ida") */}
+          {/* tocar no total abre a verba */}
           <Pressable accessibilityRole="button" accessibilityHint="Abre o limite do mercado" onPress={() => setPag('verba')} style={m.flex}>
             <Text style={[m.barraTotal, { color: cores.texto }]} accessibilityLiveRegion="polite">
               {estimado ? `~${brl(total + estimado)}` : brl(total)}
@@ -210,7 +201,7 @@ export default function Mercado() {
         </View>
       </View>
 
-      <JanelaPreco rapido item={pondo ? (dados.compras.find(i => i.id === pondo.id) ?? null) : null} aoFechar={() => setPondo(null)} />
+      <JanelaPreco item={pondo ? (dados.compras.find(i => i.id === pondo.id) ?? null) : null} aoFechar={() => setPondo(null)} />
       <JanelaSeda aberta={escolher} titulo="Em qual mercado" aoFechar={() => setEscolher(false)}>
         <CartaoVidro solido>
           {[...lojasCmp.map(l => l.nome), ...(lojaAtual && !lojasCmp.some(l => l.k === chaveLoja(lojaAtual)) ? [lojaAtual] : [])].map((x, i) => (

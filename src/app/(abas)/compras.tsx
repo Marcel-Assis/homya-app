@@ -1,25 +1,18 @@
-/* Compras na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022). No alto, as listas em abas sublinhadas (Mercado, cada outra
-   lista e + para uma nova; o Mercado abre primeiro) e o campo da IA. No Mercado: o cartão "Para comprar" (a previsão pelo último
-   preço pago, a verba e o botão que leva ao mercado); a lista com o campo "Anotar item" (com o código de barras), na ordem do
-   corredor, com o check à direita; o que pode estar acabando, num toque; e "Mais do mercado" (Registrar compra, Histórico, Nota
-   fiscal, Enviar a lista, Mercado da casa) no lugar da fileira de atalhos.
-   Redesenho aprovado pelo Gus em 10/12/2026 (etapa 1, print 3-compras): Compras separa planejar de comprar. O cartão responde
-   "quanto falta e quanto vai custar" e tem o "Começar compra", que abre o modo mercado (o carrinho redondo saiu); "Pode estar
-   acabando" fica logo abaixo do "Anotar item"; a lista sem o desenho do produto (a faixa e o preço da última vez); os preços que
-   mudaram numa linha que abre o Histórico. */
+/* Compras na Homya Seda. No alto, as listas em abas sublinhadas (Mercado, cada outra lista e + para uma nova). No Mercado, uma coisa
+   de cada vez (Marcel, 02/01/2027, DEC-M-269): o Anotar item com o que costuma acabar, a lista pronta para marcar e "Mais de Compras"
+   com o cardápio, o Registrar compra, os preços e o dia do mercado. O modo mercado (/mercado) cuida do preço e do carrinho. */
 import { ComecarDaArea, useComecarDaArea } from '@/components/comecar/Comecar';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { usePratoDeHoje } from '@/components/compras/Cardapio';
-import { CalendarDays, ChartLine, Check, ChefHat, ClipboardCheck, Clock, Gauge, House, Lightbulb, MessageCircle, Plus, Receipt, ShoppingBasket, Store } from 'lucide-react-native';
+import { CalendarDays, ChartLine, ChefHat, ClipboardCheck, House, MessageCircle, Plus, ShoppingBasket } from 'lucide-react-native';
 
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
 import { JanelaItem } from '@/components/compras/Item';
 import { JanelaMercado, type PagMercado } from '@/components/compras/Mercado';
 import { JanelaNota } from '@/components/compras/NotaFiscal';
-import { JanelaPreco } from '@/components/compras/Preco';
 import { JanelaNovaLista } from '@/components/compras/Outras';
 import { JanelaRegistrar } from '@/components/compras/Registrar';
 import { useJanelaPlanos, useTravas } from '@/components/eu/Plus';
@@ -27,32 +20,29 @@ import { CartaoDoResultado, PreviaBarras, PreviaNumero, PreviaVariacoes } from '
 import { pedirFalaNoChat, pedirFocoNoChat } from '@/dados/focoDoChat';
 import { mercadoDoMes, precoPorMercado } from '@/dados/regras/resultadoPlus';
 import { usePerfil } from '@/dados/perfil';
-import { AbasSeda, AlvoPasseio, BlocoResumo, BotaoPilula, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaRecolhida, LinhaSeda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
+import { AbasSeda, AlvoPasseio, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaRecolhida, LinhaSeda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
 import { JanelaSeda } from '@/components/ui/JanelaSeda';
 import { CampoDaTela, TelaSeda } from '@/components/ui/TelaSeda';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { useIALiberada } from '@/dados/homya2';
-import { escolherLojaDaCapa, useLimiteIda } from '@/dados/mercado';
 import { useTela } from '@/dados/telas';
 import {
-  candidatoRepetir, chaveDoMercado, chaveLoja, lojasParaComparar, precoDoItemNaLoja, precosPorLoja, previsaoNaLoja, costumaAcabar, podeAcabar, porSecao, somarQuantidade, sugestoesAoDigitar, fraseVerba, listasOutras, posicaoDaSecao, previsao, proximaIda, quandoMercado, nomeRepeteMercado, secaoDe,
-  sequenciaDasSecoes, sobraDaIda, sobraDaVerba, textoDaLista, totalCarrinho, ultimosPrecos, produtos, variacoesDePreco, type ItemLista,
+  chaveDoMercado, costumaAcabar, podeAcabar, somarQuantidade, sugestoesAoDigitar, fraseVerba, listasOutras, posicaoDaSecao, previsao, proximaIda, quandoMercado, nomeRepeteMercado, secaoDe, sequenciaDasSecoes, sobraDaVerba, textoDaLista, totalCarrinho, ultimosPrecos, produtos, variacoesDePreco, type ItemLista,
 } from '@/dados/regras/compras';
 import { cartaoDoMercado, fraseDoLimite, sugestoesDasCompras } from '@/dados/regras/comprasSeda';
-import { fraseAcabando } from '@/dados/regras/resumos';
 import { secaoDaAba } from '@/dados/regras/busca';
 import { brl, hojeStr, mesChave, nomeMes } from '@/lib/datas';
 import { chaveProduto, lerQtd } from '@/dados/regras/anotar';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
-import { FONTE, NUMERO_DO_CARTAO, ROTULO_DO_CARTAO } from '@/tema/tokens';
+import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 
-/* a lista vazia mostra itens comuns para pôr num toque (varredura de UX, Gus 11/12/2026) */
 /* quantos itens da lista aparecem na aba antes do "Mais N itens", que nunca esconde um item só (DEC-M-260) */
-const NA_ABA = 6;
+const NA_ABA = 12;
+/* a lista vazia mostra itens comuns para pôr num toque (varredura de UX, Gus 11/12/2026) */
 const ITENS_COMUNS = ['Leite', 'Pão', 'Ovos', 'Café', 'Arroz', 'Feijão', 'Banana', 'Papel higiênico'];
 
 export default function Compras() {
@@ -121,19 +111,16 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
     [dados.itensIdas, dados.idas],
   );
   const { cores } = useSeda();
-  const { anotarItem, anotarColada, mudarItem, repetirNaLista, naoSugerirRepetir } = useCompras();
+  const { anotarItem, anotarColada, mudarItem, alternar } = useCompras();
   const aviso = useAviso();
   const cardapio = usePratoDeHoje();
-  /* a lista inteira, com o campo de anotar vários; fechada, a aba mostra os primeiros itens (DEC-M-260) */
+  /* lista comprida: a aba mostra os primeiros e a última linha abre o resto ali mesmo */
   const [verLista, setVerLista] = useState(false);
   const router = useRouter();
   const [aberto, setAberto] = useState<ItemLista | null>(null);
-  /* o check do item já pergunta o preço, a quantidade e a marca, para ele ir ao carrinho preenchido; "Pular" põe como está */
-  const [pondo, setPondo] = useState<ItemLista | null>(null);
   const [mercado, setMercado] = useState<PagMercado | null>(null);
   const [nota, setNota] = useState(false);
   const [registrando, setRegistrando] = useState(false);
-  /* da busca do Anotar: abre a página do mercado da casa que a pessoa procurou */
   const { abrir } = useLocalSearchParams<{ abrir?: string }>();
   useEffect(() => {
     if (abrir === 'nota') setNota(true);
@@ -152,28 +139,9 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
   }, [dados.compras, dados.secoes, seq]);
   const noCarrinho = dados.compras.filter(i => i.checked).length;
   const precos = useMemo(() => ultimosPrecos(dados.itensIdas, dados.idas), [dados.itensIdas, dados.idas]);
-  /* preço por mercado (Gus 01/11): com dois mercados ou mais com preços, a capa troca entre os dois mais frequentes e a
-     previsão usa o preço de cada um; a linha do item diz o preço ali ou onde está mais barato */
-  const porLoja = useMemo(() => precosPorLoja(dados.itensIdas, dados.idas, dados.precosVistos), [dados.itensIdas, dados.idas, dados.precosVistos]);
-  const lojasCmp = useMemo(() => lojasParaComparar(dados.idas, porLoja, hojeStr(), dados.precosVistos), [dados.idas, porLoja, dados.precosVistos]);
-  const [lojaEscolhida, setLojaEscolhida] = useState<string | null>(null);
-  const comparar = lojasCmp.length >= 2 && mostra('previsao');
-  const lojaSel = comparar ? (lojasCmp.find(l => l.k === (lojaEscolhida ?? chaveLoja(dados.mercado.loja))) ?? lojasCmp[0]) : null;
-  /* a previsão em cada mercado (Gus 01/11: no lugar das pílulas, uma linha que abre todos, para caber 2, 3 ou 4 mercados) */
-  const prevs = useMemo(() => (comparar ? lojasCmp.map(l => ({ ...l, p: previsaoNaLoja(lista, l.k, porLoja, precos, lojasCmp) })) : []), [comparar, lojasCmp, lista, porLoja, precos]);
-  /* o carrinho do botão flutuante abre no mercado da previsão (só com dois mercados ou mais para comparar) */
-  const nomeLojaSel = lojaSel?.nome ?? null;
-  useEffect(() => {
-    escolherLojaDaCapa(nomeLojaSel);
-    return () => escolherLojaDaCapa(null);
-  }, [nomeLojaSel]);
-  const prevLoja = lojaSel ? prevs.find(x => x.k === lojaSel.k)!.p : null;
-  const maisBarata = prevs.length ? [...prevs].sort((a, b) => a.p.total - b.p.total)[0] : null;
-  const [escolherLoja, setEscolherLoja] = useState(false);
-  const prev = prevLoja ?? previsao(lista, precos);
-  const limite = useLimiteIda();
+  const prev = previsao(lista, precos);
   const carrinho = totalCarrinho(dados.compras);
-  const verba = mostra('verba') ? (limite ? sobraDaIda(limite, carrinho) : sobraDaVerba(dados.mercado, carrinho, dados.idas, hojeStr())) : null;
+  const verba = mostra('verba') ? sobraDaVerba(dados.mercado, carrinho, dados.idas, hojeStr()) : null;
   const ida = mostra('mercado') ? proximaIda(dados.mercado, hojeStr()) : null;
   /* Enviar a lista (revisão do produto, ok do Gus 22/12/2026, DEC-M-226): o texto da lista levava o convite da CASA inteira, e quem
      recebia entrava vendo contas, tarefas e gastos. Agora a pessoa escolhe: só a lista (sem convite) ou chamar para morar na casa */
@@ -201,13 +169,6 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
     return [...ritmo, ...mais].slice(0, 6);
   }, [dados.frequentes, dados.compras, dados.itensIdas, dados.idas, mostra]);
   const acabando1 = useMemo(() => new Set(dados.frequentes.filter(f => f.stock === 1).map(f => chaveProduto(f.title))), [dados.frequentes]);
-  const sugestao = useMemo(
-    () => (mostra('sugestao') ? candidatoRepetir(dados.frequentes, dados.compras, dados.itensIdas, dados.idas) : null),
-    [dados.frequentes, dados.compras, dados.itensIdas, dados.idas, mostra],
-  );
-  /* com 4 itens ou mais, a lista se divide pelas seções do mercado, cada uma com o seu título (como no PWA) */
-  const grupos = useMemo(() => (lista.length >= 4 ? porSecao(lista, dados.secoes, seq) : null), [lista, dados.secoes, seq]);
-  const voces = dados.membros.length > 1;
 
   const anotar = (t: string, qtd?: string | null) => {
     /* uma lista colada (a do WhatsApp): um item por linha, sem o que já está na lista nem o que veio riscado */
@@ -227,12 +188,8 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
     if (r.titulo) aviso(`Na lista: ${r.titulo}`, { desfazer: r.desfazer });
   };
   const linha = (i: ItemLista) => {
-    /* o preço da última vez (no mercado escolhido, quando há mais de um); "mais barato no X" quando outro sai melhor */
-    const u = precos.get(chaveProduto(i.title));
-    const valor = lojaSel
-      ? (p => (p.aqui ? p.aqui.preco : u ? u.preco : null))(precoDoItemNaLoja(i.title, lojaSel.k, porLoja, lojasCmp))
-      : (u?.preco ?? null);
-    /* sem quantidade, o preço é o da última compra inteira (a embalagem de 12): diz de quando é, com um mercado ou com dois */
+    const valor = precos.get(chaveProduto(i.title))?.preco ?? null;
+    /* sem quantidade, o preço é o da última compra inteira (a embalagem de 12): diz de quando é */
     const preco = valor == null ? '' : i.quantity ? brl(valor) : `${brl(valor)} da última vez`;
     return (
       <LinhaAgenda
@@ -244,20 +201,13 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
         nome={i.title}
         detalhe={[i.quantity ?? '', preco].filter(Boolean).join(' · ') || undefined}
         feito={false}
-        aoMarcar={() => setPondo(i)}
+        /* marcar é um toque só, como em toda lista; o preço fica para o modo mercado (DEC-M-269) */
+        aoMarcar={() => aviso(`No carrinho: ${i.title}`, { desfazer: alternar(i) })}
         aoTocar={() => setAberto(i)}
         rotuloTocar={`Abrir ${i.title}`}
       />
     );
   };
-  /* o bloco Acabando põe tudo na lista com um toque e um Desfazer só */
-  const porTodosNaLista = () => {
-    const feitos = acabar.map(f => anotarItem(f.titulo, f.quantidade)).filter(r => r.titulo);
-    if (!feitos.length) return aviso('Esses itens já estão na lista');
-    aviso(feitos.length === 1 ? `Na lista: ${feitos[0]!.titulo}` : `${feitos.length} itens na lista`, { desfazer: () => feitos.forEach(r => r.desfazer?.()) });
-  };
-  const ordenar = { titulo: 'Ordenar', rotulo: 'Ordenar as seções na ordem do mercado', aoTocar: () => setMercado('ordem' as PagMercado) };
-
   const cm = cartaoDoMercado({
     itens: lista.length,
     total: lista.length && prev.conhecidos && mostra('previsao') ? prev.total : null,
@@ -265,189 +215,86 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
     abrindo: carregando && !dados.compras.length,
   });
   /* passou do limite: a linha diz de onde vem o "passa" da pílula, o que já foi e o total com a lista (DEC-M-180) */
-  const naAba = lista.length === NA_ABA + 1 ? lista : lista.slice(0, NA_ABA);
+  const naAba = verLista || lista.length === NA_ABA + 1 ? lista : lista.slice(0, NA_ABA);
   const escondidos = lista.length - naAba.length;
+  /* um toque põe na lista: o que costuma acabar na casa; sem compras ainda e com a lista vazia, os itens comuns */
+  const fichas = acabar.length ? acabar : lista.length || carregando ? [] : ITENS_COMUNS.map(t => ({ chave: t, titulo: t, quantidade: null as string | null, ha: null as number | null }));
   const alerta = cm.pilula && cm.pilula.tom !== 'ok' ? cm.pilula : null;
   const porQue = alerta && verba ? (lista.length && prev.conhecidos ? fraseDoLimite({ usado: verba.usado, total: prev.total, verba: verba.verba }) : fraseVerba(verba)) : null;
 
   return (
     <View style={s.blocos}>
-      {/* o campo da Mya no alto, como nas outras abas; com a lista aberta, o campo
-          é o Anotar item, para não ter dois campos de escrever juntos (DEC-M-222) */}
-      {verLista ? null : <CampoDaTela />}
-
-      {/* a ideia da Mya logo abaixo do primeiro bloco (Gus 10/12/2026, EST-31) */}
-      {comIA ? <CartaoSugestaoIA tela="compras" jeito="pergunta" todos /> : null}
-
-      {/* sem cartão no alto (Marcel, 31/12/2026, DEC-M-260): a aba já abre na lista, pronta para marcar. O resto da lista e o campo de
-          anotar vários abrem na última linha */}
-      {verLista ? null : (
-        <AlvoPasseio nome="compras.lista">
-          <SecaoSeda titulo={lista.length ? `Para comprar · ${lista.length}` : 'Para comprar'} acao={lista.length ? { titulo: 'Enviar', rotulo: 'Enviar a lista', aoTocar: enviar } : undefined}>
-            <CartaoVidro>
-              {alerta ? (
-                <View style={s.pilulaLinha}>
-                  <Pilula tom={alerta.tom}>{alerta.texto}</Pilula>
-                  {porQue ? <Text style={[s.porQue, { color: cores['texto-suave'] }]}>{porQue}</Text> : null}
-                </View>
-              ) : null}
-              {noCarrinho ? (
-                <>
-                  <LinhaSeda icone={ShoppingBasket} titulo="Voltar à compra" valor={`${noCarrinho} no carrinho`} tomValor="texto-suave" aoTocar={() => router.navigate(lojaSel ? { pathname: '/mercado', params: { loja: lojaSel.nome } } : '/mercado')} />
-                  <DivisorSeda />
-                </>
-              ) : null}
-              {naAba.map(i => (
-                <View key={i.id}>
-                  {linha(i)}
-                  <DivisorSeda />
-                </View>
-              ))}
-              <LinhaRecolhida
-                titulo={escondidos ? `Mais ${escondidos} itens` : carregando && !dados.compras.length ? 'Abrindo…' : lista.length ? 'Anotar mais itens' : 'Lista vazia: anotar itens'}
-                aberta={false}
-                aoTocar={() => setVerLista(true)}
-              />
-            </CartaoVidro>
-          </SecaoSeda>
-        </AlvoPasseio>
-      )}
-
-      {verLista ? (
-        <>
-      {/* 2. Anotar item, com "Pode estar acabando" logo abaixo; depois a lista nas seções do corredor, com o check à direita */}
+      {/* quem escreve em Compras é o Anotar item, sempre à vista; o campo da Mya sai daqui (DEC-M-269) e, no Grátis, fica o convite dela */}
+      {gratis ? <CampoDaTela /> : null}
       <View>
         <AlvoPasseio nome="compras.campo">
-        <CampoAnotar
-          seda
-          placeholder="Anotar item: leite, arroz…"
-          rotulo="Anotar item"
-          colar
-          aoAnotar={(t, q) => anotar(t, q)}
-          sugerir={t => sugestoesAoDigitar(dados.frequentes, dados.compras, t).map(f => ({ id: f.id, titulo: f.title, qtd: f.quantity }))}
-          extra={
-            /* a nota fiscal dentro do campo (Gus 14/12/2026: "quero o botão de ler nota fiscal" no lugar do código de barras) */
-            <Pressable accessibilityRole="button" accessibilityLabel="Ler a nota fiscal" onPress={() => setNota(true)} style={s.codigo}>
-              <Receipt color={cores['texto-suave']} size={tam(22)} strokeWidth={2} />
-            </Pressable>
-          }
-        />
+          <CampoAnotar
+            seda
+            placeholder="Anotar item: leite, arroz…"
+            rotulo="Anotar item"
+            colar
+            aoAnotar={(t, q) => anotar(t, q)}
+            sugerir={t => sugestoesAoDigitar(dados.frequentes, dados.compras, t).map(f => ({ id: f.id, titulo: f.title, qtd: f.quantity }))}
+          />
         </AlvoPasseio>
-        {/* Pode estar acabando, logo abaixo do campo (onde a pessoa está pensando no que pôr): pelo ritmo das compras e o que a
-            casa mais compra, num toque; numa linha só */}
-        {acabar.length ? (
-          <>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.fichas} contentContainerStyle={s.fichasDentro}>
-              {acabar.map(f => {
-                const det = f.ha != null ? `há ${f.ha} dias` : acabando1.has(f.chave) ? 'acabando' : '';
-                return (
-                  <Pressable
-                    key={f.chave}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Pôr ${f.titulo} na lista${det ? `, comprado ${det}` : ''}`}
-                    onPress={() => anotar(f.titulo, f.quantidade)}
-                    style={({ pressed }) => [s.ficha, { borderColor: cores.borda }, pressed && { opacity: 0.6 }]}>
-                    <Plus color={cores['texto-suave']} size={tam(16)} strokeWidth={2} />
-                    <Text style={[s.fichaTexto, { color: cores.texto }]}>{f.titulo}</Text>
-                  </Pressable>
-                );
-              })}
-            </ScrollView>
-          </>
+        {/* o que costuma acabar, num toque, logo abaixo de onde a pessoa está pensando no que pôr */}
+        {fichas.length ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" accessibilityLabel="Costuma acabar" style={s.fichas} contentContainerStyle={s.fichasDentro}>
+            {fichas.map(f => {
+              const det = f.ha != null ? `há ${f.ha} dias` : acabando1.has(f.chave) ? 'acabando' : '';
+              return (
+                <Pressable
+                  key={f.chave}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Pôr ${f.titulo} na lista${det ? `, comprado ${det}` : ''}`}
+                  onPress={() => anotar(f.titulo, f.quantidade)}
+                  style={({ pressed }) => [s.ficha, { borderColor: cores.borda }, pressed && { opacity: 0.6 }]}>
+                  <Plus color={cores['texto-suave']} size={tam(16)} strokeWidth={2} />
+                  <Text style={[s.fichaTexto, { color: cores.texto }]}>{f.titulo}</Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
         ) : null}
       </View>
-      <SecaoSeda titulo={lista.length ? `Na lista · ${lista.length}` : 'Na lista'} acao={grupos ? { ...ordenar, titulo: 'Ordenar ›' } : undefined}>
-        <View style={s.lista}>
-          {grupos
-            ? grupos.flatMap(g => [
-                <Text key={'s' + g.secao.id} style={[s.grupo, { color: cores['texto-suave'] }]}>
-                  {g.secao.nome.toUpperCase()}
-                </Text>,
-                ...g.itens.map(linha),
-              ])
-            : lista.map(linha)}
-          {!lista.length && !(carregando && !dados.compras.length) ? (
-            <View>
-              <Text style={[s.vazia, { color: cores['texto-suave'] }]}>
-                {acabar.length ? 'A lista está vazia. Escreva no campo acima ou toque num dos itens logo abaixo dele.' : 'A lista está vazia. Escreva no campo acima ou toque num item comum:'}
-              </Text>
-              {acabar.length ? null : (
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.fichas} contentContainerStyle={s.fichasDentro}>
-                  {ITENS_COMUNS.map(t => (
-                    <Pressable
-                      key={t}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Pôr ${t} na lista`}
-                      onPress={() => anotar(t)}
-                      style={({ pressed }) => [s.ficha, { borderColor: cores.borda }, pressed && { opacity: 0.6 }]}>
-                      <Plus color={cores['texto-suave']} size={tam(16)} strokeWidth={2} />
-                      <Text style={[s.fichaTexto, { color: cores.texto }]}>{t}</Text>
-                    </Pressable>
-                  ))}
-                </ScrollView>
-              )}
-            </View>
-          ) : null}
-        </View>
-      </SecaoSeda>
-      <LinhaRecolhida titulo="Mostrar menos" aberta aoTocar={() => setVerLista(false)} />
-        </>
-      ) : null}
 
-      {/* Acabando: pelo jeito que a casa compra; um toque põe tudo na lista */}
-      {acabar.length && !verLista ? (
-        <BlocoResumo
-          icone={Clock}
-          titulo="Acabando"
-          frase={fraseAcabando(acabar.map(f => f.titulo))}
-          detalhe="pelo jeito que vocês compram"
-          acoes={[{ titulo: acabar.length === 1 ? 'Pôr na lista' : `Pôr os ${acabar.length} na lista`, aoTocar: porTodosNaLista }]}
-        />
-      ) : null}
+      {/* a ideia da Mya, numa linha (Gus 10/12/2026, EST-31) */}
+      {comIA ? <CartaoSugestaoIA tela="compras" jeito="pergunta" todos /> : null}
 
-      {/* o cardápio da semana (DEC-M-130): mora em Compras porque o que ele produz é a lista do mercado */}
-      <BlocoResumo
-        icone={ChefHat}
-        titulo="Cardápio da semana"
-        aoAbrir={() => router.push('/compras/cardapio')}
-        frase={cardapio.prato ? `Hoje: ${cardapio.prato.toLowerCase()}` : cardapio.temReceitas ? 'Nada escolhido para hoje' : 'Nenhuma receita ainda'}
-        detalhe={cardapio.falta ? `faltam ${cardapio.falta} ${cardapio.falta === 1 ? 'item' : 'itens'} da semana` : cardapio.temReceitas ? null : 'receitas e o que vão comer na semana'}
-      />
-
-      {/* as outras listas e o + de criar moram nas abas do alto; o cartão delas e o "Criar outra lista" repetiam (DEC-M-255) */}
-      {/* os mercados: onde a lista sai mais barata (só com dois mercados com preço, no Plus) */}
-      {!gratis && maisBarata && prevs.length >= 2 && lista.length ? (
-        <BlocoResumo
-          icone={Store}
-          titulo="Mercados"
-          aoAbrir={() => setEscolherLoja(true)}
-          frase={`A lista sai mais barata no ${maisBarata.nome}`}
-          detalhe={(c => (c && c.p.total - maisBarata.p.total >= 1 ? `uns ${brl(Math.round(c.p.total - maisBarata.p.total)).replace(/,00$/, '')} a menos que no ${c.nome}` : null))([...prevs].sort((x, y) => y.p.total - x.p.total)[0])}
-        />
-      ) : null}
-
-
-      {/* a sugestão de repetir: um produto comprado num ritmo regular, que ainda não volta sozinho */}
-      {sugestao ? (
-        <CartaoVidro>
-          <View style={s.sugestaoTopo}>
-            <Lightbulb color={cores['texto-suave']} size={tam(18)} strokeWidth={2} />
-            <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>Sugestão</Text>
-          </View>
-          <Text style={[s.texto, { color: cores.texto }]}>{`${voces ? 'Vocês compram' : 'Você compra'} ${sugestao.titulo} a cada ${sugestao.dias} dias. Quer que ele volte para a lista sozinho?`}</Text>
-          <View style={s.botoes}>
-            {/* em pílulas: o botão preto da tela é o Começar compra (um por tela, DEC-M-187) */}
-            <BotaoPilula
-              titulo={`Repetir a cada ${sugestao.dias} dias`}
-              aoTocar={() => {
-                repetirNaLista(sugestao.titulo, sugestao.dias);
-                aviso(`${sugestao.titulo} volta para a lista a cada ${sugestao.dias} dias`);
-              }}
-            />
-            <BotaoPilula titulo="Agora não" aoTocar={() => aviso('Não vou sugerir de novo', { desfazer: naoSugerirRepetir(sugestao.titulo) })} />
-          </View>
-        </CartaoVidro>
-      ) : null}
+      {/* uma lista só, pronta para marcar, na ordem do corredor (DEC-M-260 e DEC-M-269) */}
+      <AlvoPasseio nome="compras.lista">
+        <SecaoSeda titulo={lista.length ? `Para comprar · ${lista.length}` : 'Para comprar'} acao={lista.length ? { titulo: 'Enviar', rotulo: 'Enviar a lista', aoTocar: enviar } : undefined}>
+          <CartaoVidro>
+            {alerta ? (
+              <View style={s.pilulaLinha}>
+                <Pilula tom={alerta.tom}>{alerta.texto}</Pilula>
+                {porQue ? <Text style={[s.porQue, { color: cores['texto-suave'] }]}>{porQue}</Text> : null}
+              </View>
+            ) : null}
+            {noCarrinho ? (
+              <>
+                <LinhaSeda icone={ShoppingBasket} titulo="Voltar à compra" valor={`${noCarrinho} no carrinho`} tomValor="texto-suave" aoTocar={() => router.navigate('/mercado')} />
+                {lista.length ? <DivisorSeda /> : null}
+              </>
+            ) : null}
+            {naAba.map((i, k) => (
+              <View key={i.id}>
+                {k ? <DivisorSeda /> : null}
+                {linha(i)}
+              </View>
+            ))}
+            {lista.length || noCarrinho ? null : (
+              <Text style={[s.vazia, { color: cores['texto-suave'] }]}>{carregando ? 'Abrindo…' : 'Nada para comprar. Escreva no campo ou toque num item acima.'}</Text>
+            )}
+            {escondidos || (verLista && lista.length > NA_ABA + 1) ? (
+              <>
+                <DivisorSeda />
+                <LinhaRecolhida titulo={verLista ? 'Mostrar menos' : `Mais ${escondidos} itens`} aberta={verLista} aoTocar={() => setVerLista(v => !v)} />
+              </>
+            ) : null}
+          </CartaoVidro>
+        </SecaoSeda>
+      </AlvoPasseio>
 
       {/* no Grátis, depois da primeira compra registrada, o cartão do resultado do mercado (estratégia do Plus, Gus 05/12/2026) */}
       {mercadoPlus.compras ? (
@@ -466,9 +313,15 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
       {/* 4. Mais do mercado: as páginas que antes eram a fileira de atalhos (DEC-M-022: cada página abre pelo bloco dela) */}
       <SecaoSeda titulo="Mais de Compras">
         <CartaoVidro>
-          {/* 6 → 4 linhas (DEC-M-120): a nota fiscal mora no Registrar compra; "De quanto em quanto tempo" e os preços que mudaram,
-              em Preços e histórico */}
-          {/* o cardápio da semana (Gus 13/12/2026, DEC-M-130): mora em Compras porque o que ele produz é a lista do mercado */}
+          {/* o cardápio mora em Compras porque o que ele produz é a lista (DEC-M-130); a nota fiscal, no Registrar compra; o limite do
+              mercado, em Finanças e na barra do modo mercado (DEC-M-269) */}
+          <LinhaSeda
+            icone={ChefHat}
+            titulo="Cardápio da semana"
+            detalhe={cardapio.falta ? `faltam ${cardapio.falta} ${cardapio.falta === 1 ? 'item' : 'itens'} para a semana` : cardapio.prato ? `hoje: ${cardapio.prato.toLowerCase()}` : undefined}
+            aoTocar={() => router.push('/compras/cardapio')}
+          />
+          <DivisorSeda />
           <LinhaSeda icone={ClipboardCheck} titulo="Registrar compra" detalhe="pelo total ou pela nota fiscal" aoTocar={() => setRegistrando(true)} />
           <DivisorSeda />
           <LinhaSeda
@@ -487,13 +340,10 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
             tomValor="texto-suave"
             aoTocar={() => setMercado('dia')}
           />
-          <DivisorSeda />
-          <LinhaSeda icone={Gauge} titulo="Limite do mercado" valor={verba ? brl(verba.verba) : 'Escolher'} tomValor="texto-suave" aoTocar={() => setMercado('verba')} />
         </CartaoVidro>
       </SecaoSeda>
 
-      <JanelaItem item={aberto} aoFechar={() => setAberto(null)} />
-      <JanelaPreco rapido item={pondo} aoFechar={() => setPondo(null)} />
+      <JanelaItem item={aberto} aoFechar={() => setAberto(null)} aoOrdem={() => (setAberto(null), setTimeout(() => setMercado('ordem'), 350))} />
       <JanelaMercado inicio={mercado} aoFechar={() => setMercado(null)} />
       <JanelaNota aberta={nota} aoFechar={() => setNota(false)} />
       <JanelaRegistrar aberta={registrando} aoFechar={() => setRegistrando(false)} aoNota={() => setNota(true)} />
@@ -509,59 +359,17 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
           />
         </CartaoVidro>
       </JanelaSeda>
-      <JanelaSeda aberta={escolherLoja} titulo="Mercados" aoFechar={() => setEscolherLoja(false)}>
-        <CartaoVidro solido>
-          {prevs.map((x, i) => (
-            <View key={x.k}>
-              {i ? <DivisorSeda /> : null}
-              <LinhaSeda
-                icone={x.k === lojaSel?.k ? Check : Store}
-                titulo={x.nome}
-                detalhe={x.p.comparados ? `${x.p.baratos} de ${x.p.comparados} mais baratos aqui` : undefined}
-                valor={`~${brl(Math.round(x.p.total)).replace(/,00$/, '')}`}
-                aoTocar={() => (setLojaEscolhida(x.k), setEscolherLoja(false))}
-                rotulo={`${x.nome}, ~${brl(Math.round(x.p.total))}${x.k === lojaSel?.k ? ', escolhido' : ''}`}
-              />
-            </View>
-          ))}
-        </CartaoVidro>
-        <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>Conta o último preço de cada item nesse mercado. Se o item nunca foi comprado lá, usa o último preço de qualquer mercado.</Text>
-      </JanelaSeda>
     </View>
   );
 }
 
 const s = StyleSheet.create({
   blocos: { gap: ESPACO_SEDA[4] },
-  linhaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ESPACO_SEDA[3] },
-  rotulo: { ...ROTULO_DO_CARTAO, flexShrink: 1 },
-  previsto: { fontSize: tam(18), fontFamily: FONTE.regular, fontVariant: ['tabular-nums'] },
   pilulaLinha: { alignItems: 'flex-start', gap: ESPACO_SEDA[1], marginVertical: ESPACO_SEDA[2] },
   porQue: { fontSize: tam(14), lineHeight: tam(20), fontFamily: FONTE.regular },
-  comecar: { flexDirection: 'row', marginTop: ESPACO_SEDA[4] },
-  notaFichas: { fontSize: tam(13), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[2] },
   vazia: { fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular },
-  link: { fontSize: tam(14), fontFamily: FONTE.regular },
-  valorLinha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], flexWrap: 'wrap', marginTop: ESPACO_SEDA[2] },
-  numero: NUMERO_DO_CARTAO,
-  numeroMenor: { fontSize: tam(28), lineHeight: tam(36), letterSpacing: -tam(0.6), fontFamily: FONTE.leve },
-  loja: { flexDirection: 'row', alignItems: 'center', gap: tam(4), minHeight: ESPACO_SEDA.toque, alignSelf: 'flex-start' },
-  pequeno: { fontSize: tam(14), lineHeight: tam(20), fontFamily: FONTE.regular },
-  abaixo: { marginTop: ESPACO_SEDA[2] },
-  barra: { marginTop: ESPACO_SEDA[3] },
-  botoes: { flexDirection: 'row', gap: ESPACO_SEDA[2], marginTop: ESPACO_SEDA[4] },
-  numeros: { flexDirection: 'row', gap: ESPACO_SEDA[3], marginTop: ESPACO_SEDA[4], paddingTop: ESPACO_SEDA[4], borderTopWidth: StyleSheet.hairlineWidth },
-  numeroCol: { flex: 1, minWidth: 0 },
-  numeroRotulo: { fontSize: tam(11), letterSpacing: tam(1.2), fontFamily: FONTE.regular },
-  numeroValor: { fontSize: tam(18), lineHeight: tam(24), fontFamily: FONTE.regular, fontVariant: ['tabular-nums'], marginTop: tam(4) },
-  numeroNota: { fontSize: tam(13), lineHeight: tam(18), fontFamily: FONTE.regular },
-  codigo: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  lista: { marginTop: ESPACO_SEDA[3] },
-  grupo: { fontSize: tam(12), letterSpacing: tam(1.6), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[4], marginBottom: tam(2) },
   fichas: { flexGrow: 0, marginHorizontal: -ESPACO_SEDA[6], marginTop: ESPACO_SEDA[3] },
   fichasDentro: { gap: ESPACO_SEDA[2], paddingHorizontal: ESPACO_SEDA[6] },
   ficha: { flexDirection: 'row', alignItems: 'center', gap: tam(6), minHeight: ESPACO_SEDA.toque, borderWidth: 1, borderRadius: RAIO_SEDA.pilula, paddingLeft: tam(12), paddingRight: tam(16) },
   fichaTexto: { fontSize: tam(15), fontFamily: FONTE.regular },
-  sugestaoTopo: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2] },
-  texto: { fontSize: tam(16), lineHeight: tam(22), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[2] },
 });

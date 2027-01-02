@@ -1,14 +1,14 @@
 /* Histórico (Compras › Histórico e preços): as compras e os Preços numa página, como no PWA. Compras: o cartão do mercado
    do mês (o que saiu, a comparação com o mês anterior até o mesmo dia e as barras dos últimos 4 meses), todas as idas ao
-   mercado por mês e, em "Ver mais", para onde foi o dinheiro (rosca por produto ou por seção). Preços: os nomes que parecem
+   mercado por mês. Preços: os nomes que parecem
    o mesmo produto (Juntar), a busca por nome, marca ou mercado e os mais comprados, com ↑/↓; tocar abre a página do produto
    (/compras/produto/[k]) e a compra abre a página dela (/compras/compra/[id]). No Grátis, o mês atual; as barras, a
    comparação, a rosca, onde sai mais barato e o ↑/↓ ficam no Plus (Gus, 25/10), com a linha do Plus no lugar. */
 import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { ChartLine, ChartPie, Search, Store } from 'lucide-react-native';
+import { ChartLine, Search, Store } from 'lucide-react-native';
 
-import { Barras, Botao, Campo, Grupo, Janela, Linha, LinhaItem, Rosca, AbasSeda, Texto, Vazio, Troca, corDaFatia, useAviso } from '@/components/ui';
+import { Barras, Botao, Campo, Grupo, Janela, Linha, AbasSeda, Texto, Vazio, Troca, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
@@ -16,13 +16,10 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import {
-  MIN_PRODUTOS_LOJA, buscarProdutos, direcaoDoPreco, mercadoDoMes, nomesParecidos, ondeMaisBarato, paraOndeFoi, porMedida, produtos, serieDe,
-  type Compra,
+  MIN_PRODUTOS_LOJA, buscarProdutos, direcaoDoPreco, mercadoDoMes, nomesParecidos, ondeMaisBarato, porMedida, produtos, serieDe, type Compra,
 } from '@/dados/regras/compras';
 import { brl, diaFalado, hojeStr, nomeMes } from '@/lib/datas';
 import { gravar, ler } from '@/lib/guardado';
-import { useTema } from '@/tema/TemaProvider';
-import { degradeDe, type Cor } from '@/tema/tokens';
 
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
 
@@ -45,10 +42,6 @@ export default function Historico() {
   const todos = useMemo(() => produtos(dados.itensIdas, idasVistas), [dados.itensIdas, idasVistas]);
   const lista = useMemo(() => buscarProdutos(todos, busca), [todos, busca]);
   const mes = useMemo(() => mercadoDoMes(dados.idas, hojeStr()), [dados.idas]);
-  const [maisAberto, setMaisAberto] = useState(false);
-  const [porSecao, setPorSecao] = useState<'produto' | 'secao'>('produto');
-  const foi = useMemo(() => paraOndeFoi(dados.itensIdas, dados.idas, hojeStr(), porSecao === 'secao', dados.secoes), [dados.itensIdas, dados.idas, porSecao, dados.secoes]);
-  const { cores } = useTema();
   const { juntarNomes } = useCompras();
   const aviso = useAviso();
   /* Juntar vale para a casa toda e não volta atrás: confirma antes, dizendo o que muda */
@@ -123,46 +116,6 @@ export default function Historico() {
               );
             })}
             {antigas ? <LinhaPlus titulo={n(antigas, 'compra dos meses anteriores', 'compras dos meses anteriores')} motivo={FRASE_HISTORICO} /> : null}
-            {/* Ver mais (nível 3): para onde foi o dinheiro nos últimos 30 dias, por produto ou por seção */}
-            {foi.total > 0 || maisAberto ? (
-              <Grupo>
-                <Linha icone={ChartPie} titulo={maisAberto ? 'Esconder para onde foi' : 'Ver para onde foi'} aoTocar={() => setMaisAberto(!maisAberto)} />
-              </Grupo>
-            ) : null}
-            {maisAberto ? (
-              <PreviaPlus titulo="Veja para onde foi o dinheiro com o Homya Plus" motivo="Os gráficos e as comparações do mercado são do Homya Plus.">
-              <Grupo brilho rotulo="Para onde foi · últimos 30 dias">
-                <View className="gap-4 px-4 py-4">
-                  <AbasSeda
-                    rotulo="Ver por"
-                    opcoes={[
-                      ['produto', 'Por produto'],
-                      ['secao', 'Por seção'],
-                    ]}
-                    valor={porSecao}
-                    aoMudar={setPorSecao}
-                  />
-                  {foi.total > 0 ? (
-                    <View className="items-center">
-                      <Rosca
-                        fatias={foi.fatias.map((f, i) => {
-                          const outros = f.nome === 'Outros' && i === 5;
-                          return { v: f.v, cor: corDaFatia(cores, i, outros), deg: outros || i > 3 ? undefined : degradeDe(cores, `grafico-${i + 1}` as Cor) };
-                        })}
-                        centro={brl(Math.round(foi.total)).replace(/,00$/, '')}
-                        rotulo={`Saiu ${brl(foi.total)}: ${foi.fatias.map(f => `${f.nome} ${brl(f.v)}`).join(', ')}`}
-                      />
-                    </View>
-                  ) : (
-                    <Texto tom="suave">Sem compras com preço nos últimos 30 dias.</Texto>
-                  )}
-                </View>
-                {foi.fatias.map((f, i) => (
-                  <LinhaItem key={f.nome} titulo={f.nome} marca={f.nome === 'Outros' && i === 5 ? corDaFatia(cores, i, true) : i > 3 ? corDaFatia(cores, i, false) : degradeDe(cores, `grafico-${i + 1}` as Cor)[0]} direita={`${brl(f.v)} · ${Math.round((f.v / foi.total) * 100)}%`} />
-                ))}
-              </Grupo>
-              </PreviaPlus>
-            ) : null}
             </>
           ) : antigas ? (
             <LinhaPlus titulo={n(antigas, 'compra dos meses anteriores', 'compras dos meses anteriores')} motivo={FRASE_HISTORICO} />

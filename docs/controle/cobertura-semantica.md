@@ -23,7 +23,7 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | Módulo | Funcionalidades | Com descrição | Com "onde" | Com plano | Com plataforma | `lido-no-codigo` | `parcial` | `nao-verificado` | `nos-filhos` | Regras com evidência | Regras sem evidência |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | **auth** | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 9 | 0 |
-| **compras** | 27 | 27 | 16 | 5 | 2 | 18 | 2 | 6 | 1 | 72 | 2 |
+| **compras** | 27 | 27 | 16 | 5 | 2 | 18 | 2 | 6 | 1 | 70 | 2 |
 | **dinheiro** | 32 | 32 | 16 | 4 | 0 | 19 | 5 | 7 | 1 | 78 | 4 |
 | **habitos.dieta** | 5 | 1 | 1 | 0 | 0 | 3 | 2 | 0 | 0 | 9 | 2 |
 | **habitos.saude** | 7 | 1 | 0 | 0 | 0 | 7 | 0 | 0 | 0 | 12 | 0 |
@@ -56,7 +56,7 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | shell | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | tarefas | 10 | 7 | 3 | 1 | 0 | 1 | 0 | 8 | 1 | 2 | 0 |
 | widgets | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 0 |
-| **Total** | 203 | 159 | 80 | 17 | 15 | 85 | 12 | 95 | 11 | 446 | 11 |
+| **Total** | 203 | 159 | 80 | 17 | 15 | 85 | 12 | 95 | 11 | 444 | 11 |
 
 Plano e plataforma vazios valem "todos" e "todas" (o esquema em docs/product/funcionalidades.md: só se escreve quando não vale em todos); só a exceção se escreve, então contagem baixa nessas colunas não é falta.
 

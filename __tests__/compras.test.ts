@@ -103,7 +103,7 @@ test('código de barras: confere o dígito e acha o nome', () => {
 /* ---------- a medida e o preço ---------- */
 import {
   chaveDoMercado, comparaUltimo, contaDoItem, diasDeCompra, emCasa, fraseVolta, idDaNota, lerMedida, lerNota, lojaDaNota, marcasDe, moverSecao, nomeDaOrdem, nomeRepeteMercado, nomeVerba,
-  ondeMaisBarato, pagoNaNota, porMedida, precoNoCampo, precoPorLoja, proximaIda, proximoMercado, qtdDaNota, quandoMercado, rotuloDoPreco, sequenciaDasSecoes, sobraDaIda, soTotalDe,
+  ondeMaisBarato, pagoNaNota, porMedida, precoNoCampo, precoPorLoja, proximaIda, proximoMercado, qtdDaNota, quandoMercado, rotuloDoPreco, sequenciaDasSecoes, soTotalDe,
   sugestaoRepetir, textoDaLista, textoDaMedida, totalDoItem, trocaDoPreco, ultimoNaMedida, voltaDaLista,
 } from '../src/dados/regras/compras';
 
@@ -176,7 +176,6 @@ test('dia do mercado: a próxima ida fixa', () => {
 test('a verba: o nome e o limite só desta ida', () => {
   expect(nomeVerba({ valor: 400, periodo: 'week' })).toBe('R$ 400 por semana');
   expect(nomeVerba({ valor: null, periodo: null })).toBe('Sem limite');
-  expect(sobraDaIda(150, 120)).toMatchObject({ sobra: 30, ate: 'nesta ida' });
 });
 
 test('ordem do mercado: a do mercado, a da casa ou a do app', () => {
@@ -238,7 +237,7 @@ test('nota fiscal: a chave do QR, a quantidade e o mesmo código para a mesma no
 });
 
 /* ---------- o que faltava do PWA (frente de Compras, 25/10) ---------- */
-import { candidatoRepetir, compararComAnterior, passoNoCarrinho, podeAcabar, resumoDaCompra, somarQuantidade, sugestoesAoDigitar } from '../src/dados/regras/compras';
+import { compararComAnterior, passoNoCarrinho, podeAcabar, resumoDaCompra, somarQuantidade, sugestoesAoDigitar } from '../src/dados/regras/compras';
 
 test('Somar ao item da lista: mesma unidade soma, sem quantidade +1, embalagem igual, unidades diferentes não', () => {
   expect(somarQuantidade('2 kg', '1 kg')).toBe('3 kg');
@@ -269,14 +268,6 @@ test('pode estar acabando: pelo ritmo, com os marcados "Acabando" antes; o que r
   expect(podeAcabar([], [], its, cs, '2026-10-02')).toEqual([]); // 3 dias de 14: ainda não
 });
 
-test('sugestão de repetir: ritmo regular com 3 compras; "Agora não" e o que já repete não voltam', () => {
-  const cs = [ida('a', '2026-08-01'), ida('b', '2026-08-29'), ida('c', '2026-09-26'), ida('d', '2026-10-10')];
-  const its = [pi('a', 'Óleo de soja', 8), pi('b', 'Óleo de soja', 8), pi('c', 'Óleo de soja', 8), pi('a', 'Sal', 3), pi('d', 'Sal', 3)];
-  expect(candidatoRepetir([], [], its, cs)).toMatchObject({ titulo: 'Óleo de soja', dias: 28, n: 3 });
-  expect(candidatoRepetir([{ id: 'f', title: 'Óleo de soja', quantity: null, uses: 3, repeat_ask: false }], [], its, cs)).toBeNull();
-  expect(candidatoRepetir([], [item('Óleo de soja')], its, cs)).toBeNull();
-});
-
 test('resumo da compra: mais caros, mais baratos, sem valor, economia e pontos', () => {
   const cs = [{ ...ida('a', '2026-10-01'), priced_count: 2 }, { ...ida('b', '2026-10-15'), priced_count: 3 }];
   const its = [pi('a', 'Arroz', 30, '5 kg'), pi('a', 'Café', 20, '500 g'), pi('b', 'Arroz', 25, '5 kg'), pi('b', 'Café', 22, '500 g'), pi('b', 'Pão', 8, null), pi('b', 'Leite', null, '1 L')];
@@ -304,7 +295,7 @@ test('o frequente que só guarda o "Agora não" não aparece em Costuma acabar, 
 });
 
 /* ---------- grupo B: Histórico e preços ---------- */
-import { buscarProdutos, direcaoDoPreco, medidasDe, mercadoDoMes, nomesParecidos, paraOndeFoi, serieDe } from '../src/dados/regras/compras';
+import { buscarProdutos, direcaoDoPreco, medidasDe, mercadoDoMes, nomesParecidos, serieDe } from '../src/dados/regras/compras';
 
 test('mercado do mês: o total, a comparação até o mesmo dia e a média só dos meses fechados', () => {
   const c = (id: string, d: string, total: number) => ({ ...ida(id, d), total });
@@ -312,15 +303,6 @@ test('mercado do mês: o total, a comparação até o mesmo dia e a média só d
   expect(r).toMatchObject({ nome: 'outubro', total: 100, antes: 'setembro', pct: 25, dia: 10 });
   expect(r.barras.map(b => [b.rotulo, b.v])).toEqual([['jul', 40], ['ago', 0], ['set', 140], ['out', 100]]);
   expect(r.media).toBe(90);
-});
-
-test('para onde foi o dinheiro: 5 maiores e Outros, por produto ou por seção, nos últimos 30 dias', () => {
-  const cs = [ida('a', '2026-10-05'), ida('v', '2026-08-01')];
-  const its = [pi('a', 'Arroz', 30), pi('a', 'Feijão', 10), pi('a', 'Leite', 20), pi('a', 'Queijo', 15), pi('a', 'Café', 25), pi('a', 'Sal', 2), pi('a', 'Açúcar', 3), pi('v', 'Carne', 99)];
-  const p = paraOndeFoi(its, cs, '2026-10-10', false);
-  expect(p.fatias.map(f => f.nome)).toEqual(['Arroz', 'Café', 'Leite', 'Queijo', 'Feijão', 'Outros']);
-  expect(p.total).toBe(105);
-  expect(paraOndeFoi(its, cs, '2026-10-10', true).fatias[0]).toMatchObject({ nome: 'Mercearia' });
 });
 
 test('preços: a medida, o pacote primeiro, a direção e a busca por marca, mercado e letra trocada', () => {
